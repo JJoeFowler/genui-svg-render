@@ -239,7 +239,10 @@ export function expandWithNode(template: string): string {
     },
     (value) => {
       // It is an attribute's value when the output so far ends inside a tag.
-      if (!/<[^<>]*\s[\w:-]+=$/.test(output)) {
+      // Only the last tag can be open. Searching all of the output for every
+      // value took seconds for a drawing with thousands of them.
+      const lastTag = output.slice(output.lastIndexOf("<"));
+      if (!/^<[^<>]*\s[\w:-]+=$/.test(lastTag)) {
         output += escape(shown(value, ""));
         return;
       }
