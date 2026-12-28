@@ -3,6 +3,3 @@ dist/
 coverage/
 # The copy of the repository's notice made when the package is packed.
 THIRD_PARTY_NOTICES
-# Exact copies of ai-chat-exporter's files, not to be reformatted yet.
-src/genui/expr.ts
-src/genui/svg.ts

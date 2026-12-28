@@ -43,8 +43,6 @@ npm run check
 
 `npm run build` writes the library to `dist/`.
 
-`src/genui/expr.ts` and `svg.ts` are exact copies of ai-chat-exporter's, so version 1.0.0 behaves as they do there. For now the formatter and a few lint rules leave them alone, and a test fails if a byte changes.
-
 ## Shared cases
 
 Most tests are not written in TypeScript. They are the shared cases in [`cases/`](../cases/README.md), plain data that every implementation of this library must pass, and `npm test` runs them all. Add a case there for any behavior that can be written as an input and what it must give; keep a TypeScript test only for what cannot, such as which names the package exports.

@@ -1,13 +1,13 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
-    "noEmit": false,
     "types": [],
+    "noEmit": false,
     "rootDir": "src",
     "outDir": "dist",
     "declaration": true,
-    "tsBuildInfoFile": "node_modules/.cache/build.tsbuildinfo"
+    "declarationMap": false,
+    "sourceMap": false
   },
-  "include": ["src/index.ts"],
-  "references": [{ "path": "./src/genui" }]
+  "include": ["src"]
 }
