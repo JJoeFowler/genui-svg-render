@@ -1,13 +1,18 @@
 """Turns a ChatGPT generative-UI drawing template into plain SVG.
 
-The Python counterpart of the TypeScript package in ``typescript/``. Both give the same
-result for the shared cases in ``cases/``. So far this package evaluates the expressions
-of a drawing; the renderer comes next.
+This module is the package's whole public interface. It is the Python counterpart of the
+TypeScript package in ``typescript/``, and both give the same result for the same
+drawing.
+
+Drawings are untrusted input, and the output is not sanitized; the package's README says
+what a caller must do about that.
 """
 
 from genui_svg_render._budget import Budget, drawing_budget
 from genui_svg_render._errors import ExprError, RefusalCode
 from genui_svg_render._expr import eval_expr
+from genui_svg_render._standalone import SvgOptions
+from genui_svg_render._svg import expand_template, genui_svg_to_svg, to_valid_svg
 from genui_svg_render._values import UNDEFINED
 
 __all__ = [
@@ -15,6 +20,10 @@ __all__ = [
     "Budget",
     "ExprError",
     "RefusalCode",
+    "SvgOptions",
     "drawing_budget",
     "eval_expr",
+    "expand_template",
+    "genui_svg_to_svg",
+    "to_valid_svg",
 ]
