@@ -13,6 +13,7 @@ import {
   expandTemplate,
   toValidSvg,
 } from "../src/index.js";
+import { drawingBudget, evalInDrawing } from "../src/genui/expr.js";
 
 /** More steps than any input here takes, so only `size` can run out. */
 const ENOUGH_STEPS = 1_000_000;
@@ -65,7 +66,7 @@ describe("evalExpr", () => {
     // Act and Assert: refused. This alone proves little, since charging the
     // finished result would refuse it too.
     expect(() =>
-      evalExpr("items.flatMap(expand).length", scope, budget),
+      evalInDrawing("items.flatMap(expand).length", scope, budget),
     ).toThrow(ExprError);
 
     // Assert: the tenth array no longer fits beside the list itself; charging
@@ -137,7 +138,7 @@ describe("evalExpr", () => {
 
     // Act: make an array through the evaluator's own `Array.from`. The budget's
     // charge for the argument reads every property once, before the copy.
-    const items = evalExpr("Array.from(list)", { list });
+    const items = evalInDrawing("Array.from(list)", { list }, drawingBudget());
 
     // Assert: the right item, and no read beyond that charge.
     expect(items).toEqual(["a"]);
@@ -156,7 +157,11 @@ describe("evalExpr", () => {
 
     // Act: make an array of that length through the evaluator, which has to
     // read the length both to charge it and to use it.
-    const items = evalExpr("Array.from({ length: n })", { n });
+    const items = evalInDrawing(
+      "Array.from({ length: n })",
+      { n },
+      drawingBudget(),
+    );
 
     // Assert: the first reading is the only one, and the one used.
     expect(items).toEqual([undefined, undefined]);
@@ -216,11 +221,32 @@ describe("long names in a template", () => {
   it.each([
     {
       name: "an attribute name",
-      run: () => expandTemplate(`<a ${"a".repeat(LONG)}{1}/>`),
+      run: () => {
+        expect(() => expandTemplate(`<a ${"a".repeat(LONG)}{1}/>`)).toThrow(
+          "A value without a name",
+        );
+      },
     },
     {
-      name: "an #each key that never closes",
-      run: () => expandTemplate(`{#each [1] as ${"(".repeat(LONG)}}{/each}`),
+      name: "an #each key full of brackets",
+      run: () => expandTemplate(`{#each [1] as x ${"(".repeat(LONG)})}{/each}`),
+    },
+    {
+      name: "a comment again and again after a long name",
+      run: () =>
+        expandTemplate(`<a ${"a".repeat(LONG)}${"{/**/}".repeat(LONG / 10)}/>`),
+    },
+    {
+      name: "spaces after the comma of an #each",
+      run: () => {
+        expect(() =>
+          expandTemplate(`{#each [1] as x,${" ".repeat(LONG)}!}{/each}`),
+        ).toThrow("Bad #each");
+      },
+    },
+    {
+      name: "a document type with comments that never close",
+      run: () => toValidSvg(`<!DOCTYPE [${"<!--".repeat(LONG)}`),
     },
     {
       name: "a tag name that never closes",

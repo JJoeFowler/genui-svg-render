@@ -40,6 +40,16 @@ MARKUP: Final = {
     "stray marks in a tag": "<svg " + " =" * 900_000 + ">",
     "HTML comments that never close": "<!--" * 490_000,
     "document types that never close": "<!DOCTYPE [" * 180_000,
+    "comments that never close in a document type": "<!DOCTYPE [" + "<!--" * 490_000,
+    "comments after a long name": "<a " + "a" * 900_000 + "{/**/}" * 180_000 + "/>",
+    "spaces around an equals sign": "<a b"
+    + " " * 900_000
+    + "="
+    + " " * 900_000
+    + "{1}",
+    "spaces after the comma of an each": (
+        "{#each [1] as x," + " " * 1_900_000 + "!}{/each}"
+    ),
     "comments that never close": "{1" + " /*" * 600_000 + "}",
     "comments between numbers": "{[" + "/**/1," * 100_000 + "].length}",
     "digits of a numbered character": "&#" + "1" * 1_900_000 + ";",
@@ -63,6 +73,19 @@ EXPRESSIONS: Final = {
     "a number of many digits": "9" * 200_000,
     "a text of many escapes": "'" + r"\x41" * 200_000 + "'.length",
     "digits read as a number": "Number(Array.from({length: 100000}, () => 9).join(''))",
+    "a long key read often": (
+        f"(key => Array.from({{length: 100000}}, () => [0][key]).length)"
+        f"('{'1' * 900_000}')"
+    ),
+    # Two texts that are equal and not the same one are compared to their end.
+    "a long key equal to the property's name": (
+        f"((o, key) => Array.from({{length: 100000}}, () => o[key]).length)"
+        f"({{'{'k' * 400_000}': 1}}, '{'k' * 400_000}')"
+    ),
+    "a long key given twice": (
+        f"Array.from({{length: 100000}}, () => ({{'{'k' * 400_000}': 1, "
+        f"'{'k' * 400_000}': 2}}) && 1).length"
+    ),
     "spaces to trim": "Array.from({length: 100000}, () => ' ').join('').trim()",
 }
 

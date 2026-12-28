@@ -76,6 +76,8 @@ def read_property(owner: Value, key: Value, *, is_called: bool) -> Value:
 
     Raises:
         ExprError: If ``owner`` is null or undefined, or the property is not allowed.
+            Among those are the ``length`` and ``name`` of a function: those of an arrow
+            function would describe this library's code, not the drawing's.
 
     """
     if isinstance(key, float) and isinstance(owner, JSArray | str):
@@ -105,6 +107,10 @@ def read_property(owner: Value, key: Value, *, is_called: bool) -> Value:
         if name in owner:
             return owner[name]
     elif isinstance(owner, JSFunction | JSNamespace):
+        if isinstance(owner, JSFunction) and name in ("length", "name"):
+            raise ExprError(
+                f"Unsupported property {name}", RefusalCode.UNSUPPORTED_PROPERTY
+            )
         if name in owner.properties:
             return owner.properties[name]
         if name == "raw" and owner.properties.get("name") == "String":
@@ -136,10 +142,11 @@ def _is_position(name: str, length: int) -> bool:
         Whether it is a whole number below that, written as JavaScript writes it.
 
     """
+    # The length first: reading all of a very long name would cost a drawing nothing.
     return (
-        name.isdigit()
+        len(name) <= len(str(length))
+        and name.isdigit()
         and name.isascii()
-        and len(name) <= len(str(length))
         and (name == "0" or name[0] != "0")
         and int(name) < length
     )

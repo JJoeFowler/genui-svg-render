@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from genui_svg_render._errors import ExprError, RefusalCode
 from genui_svg_render._raw_sections import RawSections
 from genui_svg_render._text import LINE_BREAK_CLASS, WHITESPACE, WHITESPACE_CLASS
-from genui_svg_render._tokens import match_brace
+from genui_svg_render._tokens import can_name_value, find_loop_as, match_brace
 
 # A drawing's markup, before or after it runs, past this many characters is refused.
 MAX_MARKUP = 2_000_000
@@ -30,21 +30,24 @@ _BLOCK_TAG = re.compile(
 # The "if …" after ":else", which makes it an {:else if …}; "if(…)" needs no space.
 _ELSE_IF = re.compile(rf"if(?![A-Za-z0-9_])[{WHITESPACE_CLASS}]*+([\s\S]+)")
 
-# An {#each} head: the list, the last "as" with any space around it, and the names.
-_EACH_HEAD = re.compile(
-    rf"([\s\S]*)[{WHITESPACE_CLASS}]as[{WHITESPACE_CLASS}]([\s\S]*)"
+# What follows the "as" of an {#each}: the item's name, the index's name when there is
+# one, and a key in parentheses. Nothing after the comma means no index, the same as no
+# comma.
+_NAME = "([A-Za-z_$][A-Za-z0-9_$]*+)"
+_EACH_NAMES = re.compile(
+    rf"[{WHITESPACE_CLASS}]*+{_NAME}[{WHITESPACE_CLASS}]*+"
+    rf"(?:,[{WHITESPACE_CLASS}]*+(?:{_NAME}[{WHITESPACE_CLASS}]*+)?)?"
+    rf"(?:\([\s\S]*\)[{WHITESPACE_CLASS}]*+)?"
 )
 
 # The attribute at the end of the text before an expression, as in " cx=" before {x},
-# with one space before it when there is one. A match may only start where a name does:
-# tried from every letter of a long word, the search would take the square of the word's
-# length.
+# with one space before it when there is one and any around the "=". A match may only
+# start where a name does: tried from every letter of a long word, the search would take
+# the square of the word's length.
 _ATTRIBUTE_BEFORE = re.compile(
-    rf"[{WHITESPACE_CLASS}]?(?<![A-Za-z0-9_:-])([A-Za-z0-9_:-]++)="
-    rf"[{WHITESPACE_CLASS}]*+\Z"
+    rf"[{WHITESPACE_CLASS}]?(?<![A-Za-z0-9_:-])([A-Za-z0-9_:-]++)"
+    rf"[{WHITESPACE_CLASS}]*+=[{WHITESPACE_CLASS}]*+\Z"
 )
-
-_LINE_BREAK = re.compile(f"[{LINE_BREAK_CLASS}]")
 
 # Nothing but space and comments, which show nothing.
 _ONLY_COMMENTS = re.compile(
@@ -52,8 +55,16 @@ _ONLY_COMMENTS = re.compile(
     r"|/\*(?:[^*]++|\*(?!/))*+\*/)*+"
 )
 
-# The characters that can start or end a tag or a quoted value.
-_TAG_STOP = re.compile("[\"'<>]")
+# The characters that can end a tag, or start or end a quoted value.
+_TAG_STOP = re.compile("[\"'>]")
+
+# What makes a "<" start a tag, a comment or the like. Any other is text, as in `a < b`.
+# A brace counts, so that `<{name}>` is refused as a tag without a name and not shown as
+# text.
+STARTS_TAG = re.compile("<[A-Za-z/!?{]")
+
+# What can follow an attribute's value in a tag, so that no space has to be added.
+_AFTER_VALUE = re.compile(rf"[{WHITESPACE_CLASS}/>]")
 
 # Where plain markup may end: at an expression or block, or at a comment and the like.
 _MARKUP_STOP = re.compile("[{<]")
@@ -95,13 +106,13 @@ class Expression:
     Attributes:
         source: Its source.
         attribute: The attribute it is the whole value of, as in ``cx={x}``, or None.
-        is_quoted: Whether it is part of a quoted value, as in ``class="a {b}"``.
+        quote: The quotes it stands between, as in ``class="a {b}"``, or None.
 
     """
 
     source: str
     attribute: OpenAttribute | None = None
-    is_quoted: bool = False
+    quote: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -219,11 +230,16 @@ class _TagState:
     is_in_tag: bool = False
     quote: str | None = None
 
+    def open_tag(self) -> None:
+        """Move past a ``<`` that starts a tag, unless it is inside a quoted value."""
+        if self.quote is None:
+            self.is_in_tag = True
+
     def read(self, text: str) -> None:
         """Move past some plain markup.
 
         Args:
-            text: The markup.
+            text: The markup, without a ``<``.
 
         """
         for stop in _TAG_STOP.finditer(text):
@@ -231,8 +247,6 @@ class _TagState:
             if self.quote is not None:
                 if character == self.quote:
                     self.quote = None
-            elif character == "<":
-                self.is_in_tag = True
             elif character == ">":
                 self.is_in_tag = False
             elif self.is_in_tag:
@@ -251,7 +265,9 @@ def tokenize_template(source: str) -> list[TemplateToken]:
 
     Raises:
         ExprError: If the template is too large, a ``{`` has no ``}``, as when a reply
-            was cut off, an ``{#each}`` names nothing, or a block is not known.
+            was cut off, an ``{#each}`` names nothing, a block is not known, or a value
+            stands in a tag without being that of an attribute. It would become a name,
+            as ``{cx}`` would write ``5`` for Svelte's ``cx={cx}``.
 
     """
     if len(source) > MAX_MARKUP:
@@ -270,7 +286,8 @@ def tokenize_template(source: str) -> list[TemplateToken]:
         if stop.group() == "<":
             end = opening if state.is_in_tag else raw_sections.end_of(opening)
             if end == opening:
-                state.read("<")
+                if STARTS_TAG.match(source, opening):
+                    state.open_tag()
                 end += 1
             position = end
             continue
@@ -279,9 +296,9 @@ def tokenize_template(source: str) -> list[TemplateToken]:
         text = source[start:opening]
         inside = source[opening + 1 : closing].strip(WHITESPACE)
         position = closing + 1
-        is_quoted = state.is_in_tag and state.quote is not None
+        quote = state.quote if state.is_in_tag else None
         attribute = None
-        if state.is_in_tag and not is_quoted:
+        if state.is_in_tag and quote is None:
             attribute = _ATTRIBUTE_BEFORE.search(text)
 
         # Between tags a comment shows nothing. As a value it is refused when it runs,
@@ -292,6 +309,8 @@ def tokenize_template(source: str) -> list[TemplateToken]:
             start = position
             continue
         block = _BLOCK_TAG.fullmatch(inside)
+        if block is None and state.is_in_tag and attribute is None and quote is None:
+            raise _bad_template(f"A value without a name: {{{inside}}}")
         if block is None and attribute is not None:
             text = text[: attribute.start()]
         if text:
@@ -302,7 +321,12 @@ def tokenize_template(source: str) -> list[TemplateToken]:
         else:
             opened = attribute and OpenAttribute(attribute[1], attribute[0])
             # Equal sources become one string, which Python compares at once.
-            tokens.append(Expression(sys.intern(inside), opened, is_quoted))
+            tokens.append(Expression(sys.intern(inside), opened, quote))
+            # JSX needs no space after a value in braces. If this attribute is left out,
+            # the space before it goes too, and the next name would run into the one
+            # before.
+            if opened and not _AFTER_VALUE.match(source, position):
+                tokens.append(Markup(" "))
     if start < len(source):
         tokens.append(Markup(source[start:]))
     return tokens
@@ -346,50 +370,28 @@ def _each_tag(head: str) -> EachTag:
     """Read what follows ``#each``: ``list as item, index (key)``.
 
     Args:
-        head: The text. Its last ``as`` is the one that counts, since the list's
-            expression may hold one in a string.
+        head: The text. The key only matters to a page that changes, so it is left out
+            unread.
 
     Returns:
         The token.
 
     Raises:
-        ExprError: If the item has no name.
+        ExprError: If the item has no name, or a text or comment does not end, or a name
+            is one no expression could use, such as ``if``.
 
     """
-    parts = _EACH_HEAD.fullmatch(head)
-    if parts is None:
+    start = find_loop_as(head)
+    names = None if start < 0 else _EACH_NAMES.fullmatch(head, start + len(" as "))
+    if names is None:
         raise _bad_template(f"Bad #each: {head}")
-    item, _, others = _without_key(parts[2]).partition(",")
-    item = item.strip(WHITESPACE)
-    if not item:
+    item, index = names.groups()
+    if not can_name_value(item) or (index and not can_name_value(index)):
         raise _bad_template(f"Bad #each: {head}")
-    index = others.partition(",")[0].strip(WHITESPACE)
     # As with a name in an expression, equal ones become one string.
-    return EachTag(sys.intern(parts[1]), sys.intern(item), sys.intern(index) or None)
-
-
-def _without_key(names: str) -> str:
-    """Take the key off the names of an ``{#each}``.
-
-    The key, ``(item.id)`` at the end, only matters to a page that changes. It starts at
-    the first ``(`` of the last line. It is found by looking once from each end; a
-    pattern would try every ``(`` in turn and take the square of the length.
-
-    Args:
-        names: What follows ``as``.
-
-    Returns:
-        The names without it.
-
-    """
-    trimmed = names.rstrip(WHITESPACE)
-    if not trimmed.endswith(")"):
-        return names
-    line_start = 0
-    for line_break in _LINE_BREAK.finditer(trimmed):
-        line_start = line_break.end()
-    opening = trimmed.find("(", line_start)
-    return names if opening < 0 else names[:opening]
+    return EachTag(
+        sys.intern(head[:start]), sys.intern(item), index and sys.intern(index)
+    )
 
 
 # ---------- tree ----------

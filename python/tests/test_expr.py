@@ -9,6 +9,7 @@ import copy
 import math
 import pickle
 import random
+import tracemalloc
 from collections.abc import Callable, Iterator, Mapping
 from enum import StrEnum
 from typing import Final
@@ -93,6 +94,30 @@ def test_text_and_items_are_charged_as_they_are_made(
     # came.
     assert refusal.value.code is RefusalCode.TOO_MUCH_WORK
     assert 0 < -budget.size <= largest_piece
+
+
+def test_template_literal_is_charged_before_it_is_built() -> None:
+    """One long text can stand in a short template literal hundreds of times.
+
+    A refusal that comes after the text is built looks the same from outside, but by
+    then a drawing has already taken all of that memory.
+    """
+    # Arrange: a text of a million characters, used 200 times, so 200 MB if it's built.
+    scope = {"long": "x" * 1_000_000}
+    source = "`" + "${long}" * 200 + "`"
+
+    # Act: evaluate it while Python counts the memory it takes, until it's refused.
+    tracemalloc.start()
+    try:
+        with pytest.raises(ExprError) as refusal:
+            eval_expr(source, scope)
+        _, most_bytes = tracemalloc.get_traced_memory()
+    finally:
+        tracemalloc.stop()
+
+    # Assert: refused for the work, having taken a small part of that memory.
+    assert refusal.value.code is RefusalCode.TOO_MUCH_WORK
+    assert most_bytes < 20_000_000
 
 
 # One case for each piece of code that goes through a whole value: measuring it, turning

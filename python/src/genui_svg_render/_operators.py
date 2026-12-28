@@ -15,7 +15,6 @@ from genui_svg_render._errors import ExprError, RefusalCode
 from genui_svg_render._math import power
 from genui_svg_render._values import (
     JSArray,
-    JSFunction,
     JSNamespace,
     JSObject,
     Value,
@@ -23,6 +22,7 @@ from genui_svg_render._values import (
     is_less,
     is_loosely_equal,
     is_strictly_equal,
+    is_text_of_function,
     logical_size,
     to_number,
 )
@@ -114,14 +114,15 @@ def charge_conversion(budget: Budget, value: Value) -> None:
             its logical size. The rest costs nothing here.
 
     Raises:
-        ExprError: If the budget runs out, or the value is a function. Its text would be
-            its source, which means nothing in a drawing.
+        ExprError: If the budget runs out, or the value is a function or an array that
+            holds one. Its text would be that function's source, which means nothing in
+            a drawing.
 
     """
-    if isinstance(value, JSFunction):
-        raise ExprError("A function has no text or number", RefusalCode.BAD_TYPE)
     if is_object(value):
         spend(budget, logical_size(value))
+    if is_text_of_function(value):
+        raise ExprError("A function has no text or number", RefusalCode.BAD_TYPE)
 
 
 def charge_operands(budget: Budget, name: str, a: Value, b: Value) -> None:

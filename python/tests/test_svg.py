@@ -49,17 +49,28 @@ def test_drawing_becomes_svg() -> None:
     )
 
 
+def _expect_refusal(markup: str) -> None:
+    """Run a template that must be refused, for a row whose time is what matters.
+
+    Args:
+        markup: A template whose mistake is found only after its long word is read.
+
+    """
+    with pytest.raises(ExprError):
+        expand_template(markup)
+
+
 # Each case puts one very long word where a different pattern reads names, and leaves it
 # without its end where that makes the pattern try again.
 @pytest.mark.parametrize(
     "run",
     [
         pytest.param(
-            lambda: expand_template(f"<a {'a' * LONG}{{1}}/>"), id="an attribute name"
+            lambda: _expect_refusal(f"<a {'a' * LONG}{{1}}/>"), id="an attribute name"
         ),
         pytest.param(
-            lambda: expand_template(f"{{#each [1] as {'(' * LONG}}}{{/each}}"),
-            id="an #each key that never closes",
+            lambda: expand_template(f"{{#each [1] as x {'(' * LONG})}}{{/each}}"),
+            id="an #each key full of brackets",
         ),
         pytest.param(
             lambda: to_valid_svg(f"<{'a' * LONG}"), id="a tag name that never closes"

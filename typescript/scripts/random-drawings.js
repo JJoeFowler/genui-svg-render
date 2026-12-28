@@ -19,6 +19,9 @@ import {
   toValidSvg,
 } from "../dist/index.js";
 
+/** What a drawing gets as `Math`: the library's own object, not the engine's. */
+const DRAWING_MATH = evalExpr("Math");
+
 const DRAWINGS = join(import.meta.dirname, "..", "..", "cases", "drawings");
 
 /** What the names in the expressions stand for, as JavaScript source. */
@@ -285,7 +288,7 @@ const damaged = (source) => {
 function encode(value) {
   if (value === undefined) return { $undefined: true };
   if (typeof value === "function") return { $function: true };
-  if (value === Math) return { $math: true };
+  if (value === DRAWING_MATH) return { $math: true };
   if (typeof value === "number" && !Number.isFinite(value))
     return { $number: String(value) };
   if (Object.is(value, -0)) return { $number: "-0" };
@@ -316,15 +319,6 @@ function record(kind, source, run) {
     `${JSON.stringify({ kind, source, limit, ...outcome, left })}\n`,
   );
 }
-
-// A function's text is this library's compiled code, which Python cannot have.
-const nativeText = Function.prototype.toString;
-Function.prototype.toString = function toString() {
-  const text = nativeText.call(this);
-  return text.includes("[native code]")
-    ? text
-    : "function () { [native code] }";
-};
 
 const scope = Object.fromEntries(
   Object.entries(NAMES).map(([name, value]) => [name, evalExpr(value)]),

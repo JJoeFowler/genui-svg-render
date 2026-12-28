@@ -22,6 +22,7 @@ from genui_svg_render._tokens import (
     Template,
     Text,
     Token,
+    can_name_value,
     tokenize,
 )
 from genui_svg_render._walk import Walk, run_walk
@@ -193,6 +194,21 @@ class Arrow:
     body: Node
 
 
+@dataclass(frozen=True, slots=True, eq=False)
+class Group:
+    """An optional chain in parentheses, which end it: ``(a?.b).c``.
+
+    With ``a`` null, ``a?.b.c`` is undefined, while this reads ``c`` of undefined.
+    Parentheses change nothing around any other expression, so those are not kept.
+
+    Attributes:
+        chain: The chain.
+
+    """
+
+    chain: Member | Call
+
+
 type Node = (
     Literal
     | Identifier
@@ -206,6 +222,7 @@ type Node = (
     | Member
     | Call
     | Arrow
+    | Group
 )
 
 # Operators by how tightly they bind, as in JavaScript: 1 + 2 * 3 is 1 + (2 * 3). The
@@ -231,6 +248,39 @@ _PRECEDENCE = {
 }
 
 _NAMED_VALUES: dict[str, bool | None] = {"true": True, "false": False, "null": None}
+
+
+def _is_unary_operator(token: Token) -> bool:
+    """Say whether a token is an operator that stands before its one operand.
+
+    Args:
+        token: The token.
+
+    Returns:
+        Whether it is.
+
+    """
+    if isinstance(token, Mark):
+        return token.value in ("-", "+", "!")
+    return isinstance(token, Name) and token.value == "typeof"
+
+
+def _is_optional(chain: Member | Call) -> bool:
+    """Say whether a chain has a ``?.`` in it.
+
+    Args:
+        chain: Its last link.
+
+    Returns:
+        Whether it has.
+
+    """
+    link: Node = chain
+    while isinstance(link, Member | Call):
+        if link.is_optional:
+            return True
+        link = link.owner if isinstance(link, Member) else link.function
+    return False
 
 
 def _syntax_error(message: str) -> ExprError:
@@ -329,6 +379,8 @@ class _Parser:
     budget: Budget
     nesting: _Nesting
     _position: int = field(default=0, init=False)
+    # The operations written in parentheses.
+    _in_parentheses: set[Binary] = field(default_factory=set, init=False)
 
     def peek(self, offset: int = 0) -> Token:
         """Look at a token without reading it.
@@ -381,6 +433,12 @@ class _Parser:
         if parameters is None:
             tree = yield from self._ternary()
         else:
+            if not all(map(can_name_value, parameters)):
+                raise _syntax_error("A parameter has a reserved name")
+            # Braces hold statements. Read as an object, `x => {x}` would give one where
+            # JavaScript gives undefined.
+            if self._is_mark("{"):
+                raise _syntax_error("A function body in braces is not supported")
             tree = Arrow(parameters, (yield self.expression()))
         self.nesting.leave()
         return tree
@@ -433,6 +491,7 @@ class _Parser:
             The tree.
 
         """
+        starts_with_sign = _is_unary_operator(self.peek())
         left = yield self._unary()
         while True:
             token = self.peek()
@@ -441,20 +500,42 @@ class _Parser:
             )
             if not isinstance(token, Mark) or precedence < max(loosest, 1):
                 return left
+            # JavaScript can't tell which of `(-a) ** b` and `-(a ** b)` is meant.
+            if token.value == "**" and starts_with_sign and isinstance(left, Unary):
+                raise _syntax_error("A sign before ** needs parentheses")
             self._position += 1
             # a ** b ** c is a ** (b ** c); the others group from the left.
             is_right_first = token.value == "**"
             right = yield self._binary(precedence + (0 if is_right_first else 1))
+            # The same goes for `??` beside `&&` or `||`.
+            if token.value == "??" and (
+                self._is_bare_logic(left) or self._is_bare_logic(right)
+            ):
+                raise _syntax_error("?? with && or || needs parentheses")
             left = Binary(token.value, left, right)
+
+    def _is_bare_logic(self, tree: Node) -> bool:
+        """Say whether a tree is an ``&&`` or ``||`` with no parentheses around it.
+
+        Args:
+            tree: The tree.
+
+        Returns:
+            Whether it is.
+
+        """
+        return (
+            isinstance(tree, Binary)
+            and tree.operator in ("&&", "||")
+            and tree not in self._in_parentheses
+        )
 
     def _unary(self) -> Walk[Node, Node]:
         """Read ``-a``, ``+a``, ``!a``, ``typeof a``, or an expression without one."""
         self.nesting.enter()
         token = self.peek()
         tree: Node
-        if (isinstance(token, Mark) and token.value in ("-", "+", "!")) or (
-            isinstance(token, Name) and token.value == "typeof"
-        ):
+        if isinstance(token, Mark | Name) and _is_unary_operator(token):
             self._position += 1
             tree = Unary(token.value, (yield self._unary()))
         else:
@@ -497,6 +578,9 @@ class _Parser:
         while True:
             is_optional = self._skip("?.")
             has_dot = is_optional or self._skip(".")
+            # Only a `?.` can have a bracket after it.
+            if has_dot and not is_optional and not isinstance(self.peek(), Name):
+                raise _syntax_error("Expected a property name")
             if self._skip("("):
                 arguments = yield from self._list(")")
                 tree = Call(tree, arguments, is_optional)
@@ -521,6 +605,8 @@ class _Parser:
             case Name(name):
                 if name in _NAMED_VALUES:
                     return Literal(_NAMED_VALUES[name])
+                if not can_name_value(name):
+                    raise _syntax_error(f"Unexpected word {name}")
                 return Identifier(name)
             case Template(texts, sources):
                 values: list[Node] = []
@@ -532,6 +618,10 @@ class _Parser:
             case Mark("("):
                 tree = yield self.expression()
                 self._expect(")")
+                if isinstance(tree, Binary):
+                    self._in_parentheses.add(tree)
+                if isinstance(tree, Member | Call) and _is_optional(tree):
+                    return Group(tree)
                 return tree
             case Mark("["):
                 return ArrayLiteral((yield from self._list("]")))
@@ -544,6 +634,8 @@ class _Parser:
 
     def _object(self) -> Walk[Node, Node]:
         """Read an object literal after its ``{``; ``{length}`` is ``{length: length}``.
+
+        Only a name that can have a value may stand without one.
 
         Returns:
             The tree.
@@ -561,8 +653,10 @@ class _Parser:
                     raise _syntax_error("Bad object key")
             if self._skip(":"):
                 properties.append((name, (yield self.expression())))
-            else:
+            elif isinstance(key, Name) and can_name_value(name):
                 properties.append((name, Identifier(name)))
+            else:
+                raise _syntax_error("Expected :")
             if not self._skip(",") and not self._is_mark("}"):
                 raise _syntax_error("Expected , or }")
         return ObjectLiteral(properties)

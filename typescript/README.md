@@ -17,7 +17,7 @@ const svg = genuiSvgToSvg('<svg viewBox="0 0 30 10">{#each [5, 15, 25] as x}<cir
 | `genuiSvgToSvg(markup, options?)`   | Runs the template, then makes the result standalone SVG.                                    |
 | `expandTemplate(markup, budget?)`   | Runs the blocks and expressions only.                                                       |
 | `toValidSvg(svg, options?)`         | Renames JSX attributes and completes the root of literal SVG.                               |
-| `evalExpr(source, scope?, budget?)` | Evaluates one expression.                                                                   |
+| `evalExpr(source, scope?, budget?)` | Evaluates one expression. `scope` may hold simple values, arrays and plain objects.         |
 | `ExprError`                         | Thrown for a drawing that is broken, unsupported or over the limits; its `code` says which. |
 | `RefusalCode`                       | The codes, listed in the shared cases' README.                                              |
 | `Budget`, `drawingBudget()`         | The limit on the work one drawing may do.                                                   |
