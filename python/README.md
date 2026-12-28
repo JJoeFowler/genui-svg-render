@@ -1,5 +1,19 @@
-# Python
+# genui-svg-render (Python)
 
-This folder holds the repository's Python project, once it has one: its `pyproject.toml` and `uv.lock`, its source under `src/`, and its tests under `tests/`. CI's Python job starts as soon as `python/pyproject.toml` exists, and is skipped until then.
+Turns a ChatGPT generative-UI drawing template, an `<svg>` written in JSX with Svelte-style blocks and expressions, into plain SVG. It is the Python counterpart of the [TypeScript package](https://github.com/JJoeFowler/genui-svg-render/tree/main/typescript), and both must give the same result for the same drawing.
 
-The rules are in [STYLE.md](../STYLE.md) and [Python style](../docs/style/python.md); [CONTRIBUTING.md](../CONTRIBUTING.md#running-the-checks) has the commands CI runs. Replace this file with the project's own README when the project is added.
+**Not published yet, and not finished.** No version of this package is on PyPI, and so far it holds only the package's setup.
+
+## Develop
+
+Python 3.12 or newer and [uv](https://docs.astral.sh/uv/) are needed. In this folder:
+
+```bash
+uv sync --locked
+uv run --locked ruff format --check .
+uv run --locked ruff check .
+uv run --locked mypy --strict .
+uv run --locked pytest
+```
+
+`LICENSE` and `THIRD_PARTY_NOTICES` here are copies of the files in the repository's root, because a Python package can only include files from its own folder. A test fails when a copy differs.

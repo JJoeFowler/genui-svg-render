@@ -10,6 +10,7 @@ An entry is written for someone deciding whether to upgrade. When a release chan
 
 - The repository's starting files, generated from the maintainer's repository template.
 - A TypeScript package, in `typescript/`. Not published yet.
+- A Python package, in `python/`. Not published yet.
 - Shared cases, in `cases/`: the behavior every implementation of the library must have, as plain data.
 - The expression evaluator for generative-UI drawings.
 - The SVG renderer for generative-UI drawings.

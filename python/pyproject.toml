@@ -1,0 +1,70 @@
+# The Python package: its metadata, how it is built, and its development tools.
+# It has no dependencies of its own, so installing it installs nothing else.
+
+[project]
+name = "genui-svg-render"
+version = "1.0.0"
+description = "Renders ChatGPT generative-UI drawing templates to plain SVG"
+readme = "README.md"
+# MIT for the library itself. The formulas for Math follow Sun's fdlibm and V8, whose
+# notices are in THIRD_PARTY_NOTICES.
+license = "MIT AND BSD-3-Clause AND SunPro"
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES"]
+authors = [{ name = "Joe Fowler" }]
+requires-python = ">=3.12"
+dependencies = []
+classifiers = [
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Multimedia :: Graphics",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Repository = "https://github.com/JJoeFowler/genui-svg-render"
+Changelog = "https://github.com/JJoeFowler/genui-svg-render/blob/main/CHANGELOG.md"
+
+[dependency-groups]
+dev = [
+    "mypy>=1.15",
+    "pytest>=8.3",
+    "ruff>=0.11",
+]
+
+[build-system]
+# uv's own backend, which uv already brings; MIT or Apache-2.0, and used only to build.
+requires = ["uv_build>=0.9,<0.14"]
+build-backend = "uv_build"
+
+[tool.ruff.lint]
+# The rule families docs/style/python.md requires of every package.
+select = [
+    "E", "W", "F", "I", "N", "D", "UP", "B", "RUF", "S", "BLE", "TRY", "G", "PTH",
+    "DTZ", "PT",
+]
+# Refusals are one exception class with a reason, and most are raised where the rule is
+# checked, with a message made for it; a class for each message would say less.
+ignore = ["TRY003"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+# Tests check results with plain assert statements, which is how pytest is meant to be
+# used; S101 is about asserts in shipped code, which Python can strip with -O.
+"tests/*.py" = ["S101"]
+
+[tool.mypy]
+strict = true
+python_version = "3.12"
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "src"]
+# The examples in docstrings are tests too, so none of them can go out of date.
+addopts = "--doctest-modules"
+# A warning is a problem nobody has looked at yet.
+filterwarnings = ["error"]
