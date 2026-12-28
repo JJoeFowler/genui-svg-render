@@ -1,8 +1,8 @@
 /**
  * The named characters of HTML 4 that XML does not have. JSX lets a drawing
  * write `&deg;` or `&nbsp;`; in an SVG file such a name is an error, and the
- * whole picture fails to show. The five names XML has itself (`amp`, `lt`, `gt`,
- * `quot` and `apos`) are left out.
+ * whole picture fails to show. The five names XML has itself (`amp`, `lt`,
+ * `gt`, `quot` and `apos`) are left out.
  *
  * Each entry is the name and its character's code, as the HTML 4.01 standard
  * lists them (https://www.w3.org/TR/html401/sgml/entities.html).

@@ -183,6 +183,9 @@ class _Compiler:
         Args:
             node: The node.
 
+        Raises:
+            ExprError: If the node may never run, such as a spread outside a list.
+
         """
         match node:
             case Spread():

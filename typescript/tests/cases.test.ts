@@ -36,7 +36,12 @@ const BUILT_INS = [
   Function.prototype,
 ];
 
-/** Each built-in's own properties and their values, as they are now. */
+/**
+ * Each built-in's own properties and their values, as they are now.
+ *
+ * @returns For each object of `BUILT_INS`, in that order, pairs of a key and
+ *   its value. A getter counts as undefined and is not run.
+ */
 const builtInProperties = () =>
   BUILT_INS.map((builtIn) =>
     Reflect.ownKeys(builtIn).map((key): [PropertyKey, unknown] => [

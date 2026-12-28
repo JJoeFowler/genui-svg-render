@@ -36,7 +36,9 @@ import {
   runCase,
 } from "../tests/case-format.ts";
 
-/** The ai-chat-exporter commit the library was copied from: its version 0.11.2. */
+/**
+ * The ai-chat-exporter commit the library was copied from: its version 0.11.2.
+ */
 const UPSTREAM_COMMIT = "3fd3e0cf055cf4c31b3b1ef7bec38fe9b31864a7";
 
 /**
@@ -70,14 +72,26 @@ const UPSTREAM_MESSAGES = [
 /**
  * The refusal code for an upstream message. One that upstream didn't write
  * comes from a built-in function the drawing called.
+ *
+ * @param message - The message of an upstream `ExprError`.
+ * @returns The code this library gives for the same refusal.
  */
 const upstreamCode = (message) =>
   UPSTREAM_MESSAGES.find(([pattern]) => pattern.test(message))?.[1] ??
   "native-error";
 
+/** The repository's shared cases folder. */
 const CASES_FOLDER = join(import.meta.dirname, "..", "..", "cases");
 
-/** The upstream evaluator and renderer, compiled into a temporary folder and imported. */
+/**
+ * The upstream evaluator and renderer, compiled into a temporary folder and
+ * imported.
+ *
+ * @param checkout - The folder of an ai-chat-exporter checkout that has the
+ *   pinned commit.
+ * @returns Both modules' exports in one object. The temporary folder is gone by
+ *   then.
+ */
 async function loadUpstream(checkout) {
   const folder = mkdtempSync(join(tmpdir(), "genui-upstream-"));
   try {
@@ -103,13 +117,23 @@ async function loadUpstream(checkout) {
         outputText.replace(/from ["']\.\/expr["']/, 'from "./expr.mjs"'),
       );
     }
-    /** Import one of the compiled modules by its name, without its extension. */
+    /**
+     * Import one of the compiled modules by its name, without its extension.
+     *
+     * @param name - The module, `expr` or `svg`.
+     * @returns Its exports.
+     */
     const load = (name) =>
       import(pathToFileURL(join(folder, `${name}.mjs`)).href);
     const upstream = { ...(await load("expr")), ...(await load("svg")) };
 
     // Give upstream's errors the code that the case runner reads.
     Object.defineProperty(upstream.ExprError.prototype, "code", {
+      /**
+       * Works the code out each time, as upstream's errors only have a message.
+       *
+       * @returns The code this library gives.
+       */
       get() {
         return upstreamCode(this.message);
       },
@@ -120,7 +144,13 @@ async function loadUpstream(checkout) {
   }
 }
 
-/** A value as case JSON: the reverse of `decode`, for the tags a result needs. */
+/**
+ * A value as case JSON: the reverse of `decode`, for the tags a result needs.
+ *
+ * @param value - What upstream gave for a case.
+ * @returns The JSON.
+ * @throws Error for a function, which no case can hold.
+ */
 function encode(value) {
   if (value === undefined) return { $undefined: true };
   if (typeof value === "number") {
@@ -136,7 +166,14 @@ function encode(value) {
   );
 }
 
-/** The case's JSON with its expected result replaced by `outcome`. */
+/**
+ * The case's JSON with its expected result replaced by `outcome`.
+ *
+ * @param loaded - The case.
+ * @param outcome - What upstream gave for it.
+ * @returns The new JSON. When the result is in a file of its own, that file is
+ *   rewritten here.
+ */
 function withOutcome(loaded, outcome) {
   const raw = { ...loaded.raw };
   const svgFile = raw.svgFile;
@@ -154,6 +191,7 @@ function withOutcome(loaded, outcome) {
   return { ...raw, reviewed: false };
 }
 
+// Both from the command line; the second may be left out.
 const [checkout, flag] = process.argv.slice(2);
 if (!checkout || (flag !== undefined && flag !== "--write")) {
   process.stderr.write(
@@ -161,14 +199,21 @@ if (!checkout || (flag !== undefined && flag !== "--write")) {
   );
   process.exit(2);
 }
+/** Whether to write the differing results instead of listing them. */
 const write = flag === "--write";
+
+/** The original evaluator and renderer. */
 const upstream = await loadUpstream(checkout);
+
+/** The cases that must still come out as upstream has them. */
 const cases = loadCases(CASES_FOLDER, !write).filter(
   ({ file }) => !/^suites\/|\/(fixes|typical)\.jsonl$/.test(file),
 );
 
 /** The rewritten lines of each file that has a changed case. */
 const changedFiles = new Map();
+
+/** How many cases differ, written or only listed. */
 let differences = 0;
 for (const loaded of cases) {
   const actual = runCase(CASES_FOLDER, loaded, upstream);

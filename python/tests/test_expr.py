@@ -33,7 +33,15 @@ LONG_TEXT: Final = "x" * 1000
 
 
 def nested_list(levels: int) -> list[object]:
-    """Make a list inside a list, and so on, with a 1 in the middle."""
+    """Make a list inside a list, and so on, with a 1 in the middle.
+
+    Args:
+        levels: How many lists there are around the 1.
+
+    Returns:
+        The outermost list.
+
+    """
     value: list[object] = [1]
     for _ in range(levels - 1):
         value = [value]
@@ -290,19 +298,42 @@ class _Row(Mapping[str, object]):
     """A mapping that makes its value anew each time it is read, as some do."""
 
     def __init__(self, number: int) -> None:
-        """Remember the number that the row's list will hold."""
+        """Remember the number that the row's list will hold.
+
+        Args:
+            number: The number.
+
+        """
         self._number = number
 
     def __getitem__(self, key: str) -> object:
-        """Make the row's list."""
+        """Make the row's list.
+
+        Args:
+            key: The key, which is not looked at: there is only one.
+
+        Returns:
+            A new list each time, so that no two reads give the same object.
+
+        """
         return [self._number]
 
     def __iter__(self) -> Iterator[str]:
-        """Give the one key."""
+        """Give the one key.
+
+        Returns:
+            An iterator over it.
+
+        """
         return iter(["v"])
 
     def __len__(self) -> int:
-        """Count the one key."""
+        """Count the one key.
+
+        Returns:
+            1, always.
+
+        """
         return 1
 
 

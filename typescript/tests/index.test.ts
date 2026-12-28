@@ -6,9 +6,9 @@ import * as publicInterface from "../src/index.js";
 
 describe("index", () => {
   /**
-   * What the package exports is a promise to its users: a name added by accident
-   * would have to be kept, and one dropped would break them. The modules export
-   * more than this for each other's use.
+   * What the package exports is a promise to its users: a name added by
+   * accident would have to be kept, and one dropped would break them. The
+   * modules export more than this for each other's use.
    */
   it("index with every module loaded exports only the public names", () => {
     // Arrange: the sorted list of run-time exports, written out by hand; types
@@ -53,7 +53,10 @@ describe("index", () => {
     // its code says why, so a program never has to read the message.
     expect(thrown).toBeInstanceOf(publicInterface.ExprError);
     expect(thrown).toBeInstanceOf(Error);
+    // Nothing else shows its type; a value that is no error fails here all the
+    // same.
     expect((thrown as Error).name).toBe("ExprError");
+    // As above.
     expect((thrown as publicInterface.ExprError).code).toBe("unknown-name");
   });
 });

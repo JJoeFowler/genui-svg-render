@@ -45,7 +45,16 @@ CASES: Final = load_cases(CASES_FOLDER)
 
 
 def code_if_refused(run: Callable[[], object]) -> object:
-    """Call the library, giving a refusal as its code."""
+    """Call the library, giving a refusal as its code.
+
+    Args:
+        run: The call.
+
+    Returns:
+        What it returned, or the refusal's code. Any other error goes through, since a
+        refusal must be an ``ExprError``.
+
+    """
     try:
         return run()
     except ExprError as refusal:
@@ -95,7 +104,12 @@ def test_shared_case_gives_its_expected_result(case: LoadedCase) -> None:
 
 
 def built_ins() -> dict[str, Value]:
-    """List every function and constant drawings share, by its full name."""
+    """List every function and constant drawings share, by its full name.
+
+    Returns:
+        Them, by names such as ``Math.PI``.
+
+    """
     found: dict[str, Value] = {}
     for name, value in make_globals(Budget(steps=0, size=0)).items():
         # A drawing's own Array.from and JSON.stringify are made for it alone.

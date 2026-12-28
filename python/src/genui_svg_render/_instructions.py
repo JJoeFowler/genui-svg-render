@@ -89,7 +89,16 @@ def run_code(code: Code, scope: Scope, budget: Budget) -> Value:
 
 
 def unfilled(_stack: list[Value], _scope: Scope) -> int | None:
-    """Stand where a jump will be; it is always replaced before it can run."""
+    """Stand where a jump will be; it is always replaced before it can run.
+
+    Returns:
+        Nothing: it never returns.
+
+    Raises:
+        AssertionError: Always. Running it would mean that the evaluator forgot a jump,
+            which is a bug here and nothing a drawing can cause.
+
+    """
     raise AssertionError
 
 
@@ -105,7 +114,12 @@ def push(value: Value) -> Instruction:
     """
 
     def run(stack: list[Value], _scope: Scope) -> None:
-        """Add the value."""
+        """Add the value.
+
+        Args:
+            stack: The stack.
+
+        """
         stack.append(value)
 
     return run
@@ -124,7 +138,16 @@ def look_up(name: str, names: dict[str, Value]) -> Instruction:
     """
 
     def run(stack: list[Value], scope: Scope) -> None:
-        """Add the name's value."""
+        """Add the name's value.
+
+        Args:
+            stack: The stack.
+            scope: The names of the drawing.
+
+        Raises:
+            ExprError: If neither the scope nor the global names have it.
+
+        """
         if name in scope:
             stack.append(scope[name])
         elif name in names:
@@ -149,7 +172,13 @@ def type_of_name(name: str, names: dict[str, Value], budget: Budget) -> Instruct
     """
 
     def run(stack: list[Value], scope: Scope) -> None:
-        """Add the name of the type."""
+        """Add the name of the type.
+
+        Args:
+            stack: The stack.
+            scope: The names of the drawing.
+
+        """
         if name in scope or name in names:
             spend(budget)
             stack.append(type_name(scope[name] if name in scope else names[name]))
@@ -160,12 +189,22 @@ def type_of_name(name: str, names: dict[str, Value], budget: Budget) -> Instruct
 
 
 def type_of(stack: list[Value], _scope: Scope) -> None:
-    """Replace a value by the name of its type."""
+    """Replace a value by the name of its type.
+
+    Args:
+        stack: The stack, with the value last.
+
+    """
     stack[-1] = type_name(stack[-1])
 
 
 def negate(stack: list[Value], _scope: Scope) -> None:
-    """Replace a value by whether it counts as false."""
+    """Replace a value by whether it counts as false.
+
+    Args:
+        stack: The stack, with the value last.
+
+    """
     stack[-1] = not is_true(stack[-1])
 
 
@@ -182,7 +221,15 @@ def to_signed(budget: Budget, *, is_negative: bool) -> Instruction:
     """
 
     def run(stack: list[Value], _scope: Scope) -> None:
-        """Replace the value by its number."""
+        """Replace the value by its number.
+
+        Args:
+            stack: The stack, with the value last.
+
+        Raises:
+            ExprError: If the value is a function, or the budget runs out.
+
+        """
         value = stack[-1]
         charge_conversion(budget, value)
         if isinstance(value, str):
@@ -208,7 +255,15 @@ def operate(name: str, budget: Budget) -> Instruction:
     on_numbers = ON_NUMBERS[name]
 
     def run(stack: list[Value], _scope: Scope) -> None:
-        """Replace the two operands by the result."""
+        """Replace the two operands by the result.
+
+        Args:
+            stack: The stack, with the left and then the right operand last.
+
+        Raises:
+            ExprError: If an operand is a function, or the budget runs out.
+
+        """
         b = stack.pop()
         a = stack[-1]
         if type(a) is float and type(b) is float:
@@ -237,10 +292,26 @@ def keep_or_drop(
     """
 
     def make(target: int) -> Instruction:
-        """Make the instruction for a target."""
+        """Make the instruction for a target.
+
+        Args:
+            target: Where the right side ends.
+
+        Returns:
+            The instruction.
+
+        """
 
         def run(stack: list[Value], _scope: Scope) -> int | None:
-            """Keep the left value and jump, or drop it and go on."""
+            """Keep the left value and jump, or drop it and go on.
+
+            Args:
+                stack: The stack, with the left value last.
+
+            Returns:
+                Where the right side ends, or None to work it out.
+
+            """
             if stops(stack[-1]):
                 return target
             stack.pop()
@@ -292,10 +363,26 @@ def leave_chain(count: int, *, is_called: bool) -> Callable[[int], Instruction]:
     left: list[Value] = [UNDEFINED] * (2 if is_called else 1)
 
     def make(target: int) -> Instruction:
-        """Make the instruction for a target."""
+        """Make the instruction for a target.
+
+        Args:
+            target: Where the chain ends.
+
+        Returns:
+            The instruction.
+
+        """
 
         def run(stack: list[Value], _scope: Scope) -> int | None:
-            """Leave undefined as the chain's value and jump, or go on."""
+            """Leave undefined as the chain's value and jump, or go on.
+
+            Args:
+                stack: The stack, with what stands before the ``?.`` last.
+
+            Returns:
+                Where the chain ends, or None to go on.
+
+            """
             if stack[-1] is not None and stack[-1] is not UNDEFINED:
                 return None
             stack[-count:] = left
@@ -318,7 +405,15 @@ def convert_to_text(budget: Budget) -> Instruction:
     """
 
     def run(stack: list[Value], _scope: Scope) -> None:
-        """Replace the value by its text."""
+        """Replace the value by its text.
+
+        Args:
+            stack: The stack, with the value last.
+
+        Raises:
+            ExprError: If the value is a function, or the budget runs out.
+
+        """
         charge_conversion(budget, stack[-1])
         stack[-1] = to_text(stack[-1])
 
@@ -339,7 +434,15 @@ def join_template(texts: list[str], budget: Budget) -> Instruction:
     gaps = len(texts) - 1
 
     def run(stack: list[Value], _scope: Scope) -> None:
-        """Replace the values by the text."""
+        """Replace the values by the text.
+
+        Args:
+            stack: The stack, with one text for each gap last.
+
+        Raises:
+            ExprError: If the budget runs out.
+
+        """
         pieces = [texts[0]]
         first = len(stack) - gaps
         for value, text in zip(stack[first:], texts[1:], strict=True):
@@ -352,12 +455,22 @@ def join_template(texts: list[str], budget: Budget) -> Instruction:
 
 
 def start_list(stack: list[Value], _scope: Scope) -> None:
-    """Add an empty array, for the instructions that follow to fill."""
+    """Add an empty array, for the instructions that follow to fill.
+
+    Args:
+        stack: The stack.
+
+    """
     stack.append(JSArray())
 
 
 def append_to_list(stack: list[Value], _scope: Scope) -> None:
-    """Put a value at the end of the array below it."""
+    """Put a value at the end of the array below it.
+
+    Args:
+        stack: The stack, with the array and then the value last. The value is taken.
+
+    """
     value = stack.pop()
     cast(JSArray, stack[-1]).append(value)
 
@@ -374,7 +487,15 @@ def extend_list(budget: Budget) -> Instruction:
     """
 
     def run(stack: list[Value], _scope: Scope) -> None:
-        """Take the value and add its items."""
+        """Take the value and add its items.
+
+        Args:
+            stack: The stack, with the array and then the value last.
+
+        Raises:
+            ExprError: If the value is no array or text, or the budget runs out.
+
+        """
         value = stack.pop()
         cast(JSArray, stack[-1]).extend(spread_items(budget, value))
 
@@ -393,14 +514,27 @@ def charge_size(budget: Budget) -> Instruction:
     """
 
     def run(stack: list[Value], _scope: Scope) -> None:
-        """Charge the value's size and leave it."""
+        """Charge the value's size and leave it.
+
+        Args:
+            stack: The stack, with the finished array or object last.
+
+        Raises:
+            ExprError: If the budget runs out.
+
+        """
         spend(budget, logical_size(stack[-1]))
 
     return run
 
 
 def start_object(stack: list[Value], _scope: Scope) -> None:
-    """Add an empty object, for the instructions that follow to fill."""
+    """Add an empty object, for the instructions that follow to fill.
+
+    Args:
+        stack: The stack.
+
+    """
     stack.append(JSObject())
 
 
@@ -416,7 +550,13 @@ def refuse_key(key: str) -> Instruction:
     """
 
     def run(_stack: list[Value], _scope: Scope) -> None:
-        """Refuse."""
+        """Refuse.
+
+        Raises:
+            ExprError: Always. It runs only where JavaScript would set the key, so a
+                branch that is not taken refuses nothing.
+
+        """
         raise ExprError(f"Blocked key {key}", RefusalCode.BLOCKED)
 
     return run
@@ -435,7 +575,16 @@ def set_key(key: str, budget: Budget) -> Instruction:
     """
 
     def run(stack: list[Value], _scope: Scope) -> None:
-        """Take the value and put it in the object."""
+        """Take the value and put it in the object.
+
+        Args:
+            stack: The stack, with the object and then the value last.
+
+        Raises:
+            ExprError: If the value is a function JavaScript would call to convert the
+                object, or the budget runs out.
+
+        """
         value = stack.pop()
         if key in _CONVERSIONS and isinstance(value, JSFunction):
             raise ExprError(f"Blocked key {key}", RefusalCode.BLOCKED)
@@ -459,7 +608,15 @@ def read_named(name: str, budget: Budget, *, is_called: bool) -> Instruction:
     """
 
     def run(stack: list[Value], _scope: Scope) -> None:
-        """Read the property of the last value."""
+        """Read the property of the last value.
+
+        Args:
+            stack: The stack, with the owner last.
+
+        Raises:
+            ExprError: If the property may not be read, or the budget runs out.
+
+        """
         charge_scan(budget, len(name))
         value = read_property(stack[-1], name, is_called=is_called)
         if is_called:
@@ -484,7 +641,15 @@ def read_computed(budget: Budget, *, is_called: bool) -> Instruction:
     """
 
     def run(stack: list[Value], _scope: Scope) -> None:
-        """Take the key and read that property of the value below it."""
+        """Take the key and read that property of the value below it.
+
+        Args:
+            stack: The stack, with the owner and then the key last.
+
+        Raises:
+            ExprError: If the property may not be read, or the budget runs out.
+
+        """
         key = stack.pop()
         charge_conversion(budget, key)
         if isinstance(key, str):
@@ -499,7 +664,12 @@ def read_computed(budget: Budget, *, is_called: bool) -> Instruction:
 
 
 def add_no_owner(stack: list[Value], _scope: Scope) -> None:
-    """Put undefined below a function that was not read from anything."""
+    """Put undefined below a function that was not read from anything.
+
+    Args:
+        stack: The stack, with the function last.
+
+    """
     stack.insert(-1, UNDEFINED)
 
 
@@ -516,7 +686,15 @@ def call(budget: Budget) -> Instruction:
     """
 
     def run(stack: list[Value], _scope: Scope) -> None:
-        """Replace the three by what the call returns."""
+        """Replace the three by what the call returns.
+
+        Args:
+            stack: The stack, with the owner, the function and the arguments last.
+
+        Raises:
+            ExprError: As ``call_function`` does.
+
+        """
         arguments = cast(JSArray, stack.pop())
         function = stack.pop()
         stack[-1] = call_function(budget, function, stack[-1], arguments)
@@ -539,11 +717,30 @@ def make_function(parameters: list[str], body: Code, budget: Budget) -> Instruct
     """
 
     def make(stack: list[Value], scope: Scope) -> None:
-        """Add the function, tied to the scope it is made in."""
+        """Add the function, tied to the scope it is made in.
+
+        Args:
+            stack: The stack.
+            scope: The names the function will see besides its own.
+
+        """
         names = len(scope) + len(parameters)
 
         def run(_this: Value, arguments: list[Value]) -> Value:
-            """Run the body with the arguments under their names."""
+            """Run the body with the arguments under their names.
+
+            Args:
+                arguments: What it is called with. One left out is undefined, and any
+                    more are ignored.
+
+            Returns:
+                The body's value.
+
+            Raises:
+                ExprError: If calls are nested too deeply, the budget runs out, or the
+                    body is refused.
+
+            """
             budget.depth += 1
             try:
                 if budget.depth > _MAX_CALL_DEPTH:

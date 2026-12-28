@@ -23,7 +23,12 @@ const GOOD = { name: "adds", guards: "sums break", expr: "1+1", value: 2 };
 /** The folders made by the test that is running. */
 const folders: string[] = [];
 
-/** A new cases folder holding these files. */
+/**
+ * A new cases folder holding these files.
+ *
+ * @param files - The text of each file, by its path in the folder.
+ * @returns The folder's full path. It is deleted after the test.
+ */
 const casesFolder = (files: Record<string, string>): string => {
   const folder = mkdtempSync(join(tmpdir(), "genui-cases-"));
   folders.push(folder);
@@ -34,7 +39,12 @@ const casesFolder = (files: Record<string, string>): string => {
   return folder;
 };
 
-/** These cases as the text of a `.jsonl` file. */
+/**
+ * These cases as the text of a `.jsonl` file.
+ *
+ * @param cases - The cases, which may be broken on purpose.
+ * @returns One line of JSON for each.
+ */
 const lines = (...cases: object[]): string =>
   cases.map((each) => `${JSON.stringify(each)}\n`).join("");
 
@@ -170,6 +180,7 @@ describe("decode", () => {
 
 /** What the stand-in implementation throws to refuse an input. */
 class StandInError extends Error {
+  /** A code that no other failure in these tests has. */
   readonly code = "unknown-name";
 }
 
@@ -182,7 +193,13 @@ const EVALUATOR_ONLY: Implementation = {
   ExprError: StandInError,
 };
 
-/** The first case of a folder holding these files, with the folder. */
+/**
+ * The first case of a folder holding these files, with the folder.
+ *
+ * @param files - The text of each file, by its path in the folder.
+ * @returns The folder's path and the case.
+ * @throws Error when the folder holds no case, a mistake in the test itself.
+ */
 const onlyCase = (files: Record<string, string>) => {
   const folder = casesFolder(files);
   const [loaded] = loadCases(folder);

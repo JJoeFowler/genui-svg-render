@@ -150,7 +150,16 @@ def _with_charged_callback(
     used = None if callback.is_variadic else int(length)
 
     def run(this: Value, given: list[Value]) -> Value:
-        """Call the function and charge for it."""
+        """Call the function and charge for it.
+
+        Args:
+            this: What the method calls the function on.
+            given: What the method hands over: an item, its place and the array.
+
+        Returns:
+            What the function returned.
+
+        """
         if callback.is_built_in:
             result = call_function(budget, callback, UNDEFINED, given[:used])
         else:

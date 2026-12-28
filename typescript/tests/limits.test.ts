@@ -18,13 +18,21 @@ import { drawingBudget, evalInDrawing } from "../src/genui/expr.js";
 /** More steps than any input here takes, so only `size` can run out. */
 const ENOUGH_STEPS = 1_000_000;
 
-/** More than a drawing's whole budget, so making this many items must be refused. */
+/**
+ * More than a drawing's whole budget, so making this many items must be
+ * refused.
+ */
 const OVER_BUDGET = 3_000_000;
 
 /**
  * How far past its limit an expression went before it was refused. Text or
  * items charged only once they are all built overshoot by all of them; charged
  * piece by piece, by one piece at most.
+ *
+ * @param source - An expression that must be refused.
+ * @param scope - The names it can see.
+ * @param size - The size it is allowed.
+ * @returns How much more than that was charged, in items or characters.
  */
 function overshoot(
   source: string,
@@ -36,7 +44,13 @@ function overshoot(
   return -budget.size;
 }
 
-/** How long `run` takes, in milliseconds. */
+/**
+ * How long `run` takes, in milliseconds.
+ *
+ * @param run - What to time. Its result is not used.
+ * @returns The time on the wall clock, so another busy program can only make it
+ *   longer.
+ */
 function milliseconds(run: () => unknown): number {
   const startedAt = performance.now();
   run();
@@ -76,8 +90,8 @@ describe("evalExpr", () => {
 
   /**
    * `JSON.stringify` can write far more than its value holds. Each row is one
-   * way, and each would fill memory if its whole text were written before any of
-   * it was charged.
+   * way, and each would fill memory if its whole text were written before any
+   * of it was charged.
    */
   it.each([
     {
@@ -151,7 +165,8 @@ describe("evalExpr", () => {
    * and make millions.
    */
   it("evalExpr with Array.from and a changing length reads the length once", () => {
-    // Arrange: a length that is 2 when first read and over the budget afterwards.
+    // Arrange: a length that is 2 when first read and over the budget
+    // afterwards.
     let reads = 0;
     const n = { valueOf: () => (reads++ === 0 ? 2 : OVER_BUDGET) };
 
@@ -206,10 +221,16 @@ describe("evalExpr", () => {
   });
 });
 
-/** A long word that must be read once; read again from every letter, it takes over a second. */
+/**
+ * A long word that must be read once; read again from every letter, it takes
+ * over a second.
+ */
 const LONG = 50_000;
 
-/** Far above what reading `LONG` characters once takes, far below reading it that often. */
+/**
+ * Far above what reading `LONG` characters once takes, far below reading it
+ * that often.
+ */
 const QUICK_MILLISECONDS = 250;
 
 describe("long names in a template", () => {

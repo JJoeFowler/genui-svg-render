@@ -141,7 +141,12 @@ def _of_many_numbers(name: str, function: Callable[..., float]) -> JSFunction:
 
 
 def _largest(*numbers: float) -> float:
-    """``Math.max``: NaN when any is, and 0 is larger than -0."""
+    """``Math.max``: NaN when any is, and 0 is larger than -0.
+
+    Returns:
+        The largest, or minus infinity without a number.
+
+    """
     if any(map(math.isnan, numbers)):
         return math.nan
     # Among equal numbers only zeros can differ, by their sign.
@@ -149,7 +154,12 @@ def _largest(*numbers: float) -> float:
 
 
 def _smallest(*numbers: float) -> float:
-    """``Math.min``: NaN when any is, and -0 is smaller than 0."""
+    """``Math.min``: NaN when any is, and -0 is smaller than 0.
+
+    Returns:
+        The smallest, or infinity without a number.
+
+    """
     if any(map(math.isnan, numbers)):
         return math.nan
     return min(numbers, key=lambda x: (x, math.copysign(1.0, x)), default=math.inf)
@@ -224,12 +234,28 @@ _MATH = JSNamespace(
 
 
 def _is_finite_number(value: Value) -> bool:
-    """``Number.isFinite``: whether a value is a number other than NaN and infinity."""
+    """``Number.isFinite``: whether a value is a number other than NaN and infinity.
+
+    Args:
+        value: Any value. A text is not read as a number.
+
+    Returns:
+        Whether it is.
+
+    """
     return isinstance(value, float) and math.isfinite(value)
 
 
 def _is_whole_number(value: Value) -> bool:
-    """``Number.isInteger``: whether a value is a whole number."""
+    """``Number.isInteger``: whether a value is a whole number.
+
+    Args:
+        value: Any value. A text is not read as a number.
+
+    Returns:
+        Whether it is; false for NaN and infinity.
+
+    """
     return isinstance(value, float) and value.is_integer()
 
 
@@ -248,7 +274,16 @@ def _of_any_value(name: str, function: Callable[[Value], Value]) -> JSFunction:
 
 
 def _parse_int(_this: Value, arguments: list[Value]) -> Value:
-    """``parseInt``: the whole number a text starts with, in a base."""
+    """``parseInt``: the whole number a text starts with, in a base.
+
+    Args:
+        arguments: The text, and a base from 2 to 36; without one it is 10, or 16 after
+            ``0x``.
+
+    Returns:
+        The number, or NaN when the text does not start with one.
+
+    """
     text = to_text(argument(arguments, 0))
     return parse_int(text, to_int32(to_number(argument(arguments, 1))))
 
@@ -290,12 +325,31 @@ _NUMBER = _built_in(
 
 
 def _from_char_code(_this: Value, arguments: list[Value]) -> Value:
-    """``String.fromCharCode``: the text of these UTF-16 units."""
+    """``String.fromCharCode``: the text of these UTF-16 units.
+
+    Args:
+        arguments: The numbers of the units. Each is cut to 16 bits, as in JavaScript.
+
+    Returns:
+        The text.
+
+    """
     return "".join(chr(to_uint32(to_number(code)) & 0xFFFF) for code in arguments)
 
 
 def _from_code_point(_this: Value, arguments: list[Value]) -> Value:
-    """``String.fromCodePoint``: the text of these whole characters."""
+    """``String.fromCodePoint``: the text of these whole characters.
+
+    Args:
+        arguments: The numbers of the characters.
+
+    Returns:
+        The text, as UTF-16 units.
+
+    Raises:
+        ExprError: With JavaScript's own message, if a number is no character's.
+
+    """
     characters: list[str] = []
     for value in arguments:
         code = to_number(value)

@@ -44,11 +44,21 @@ class Undefined(Enum):
     UNDEFINED = "undefined"
 
     def __repr__(self) -> str:
-        """Write it as the name to import."""
+        """Write it as the name to import.
+
+        Returns:
+            That name.
+
+        """
         return self.value.upper()
 
     def __bool__(self) -> bool:
-        """Count as false, as in JavaScript."""
+        """Count as false, as in JavaScript.
+
+        Returns:
+            False, always.
+
+        """
         return False
 
 
