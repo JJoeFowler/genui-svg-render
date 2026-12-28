@@ -1,6 +1,6 @@
 # Shared cases
 
-The behavior every implementation of this library must have, as plain data: an input, and the output or refusal it must give. The TypeScript tests run every case here, and a Python package will run the same files.
+The behavior every implementation of this library must have, as plain data: an input, and the output or refusal it must give. The TypeScript and Python tests both run every case here.
 
 ## Files
 

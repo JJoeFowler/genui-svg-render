@@ -2,7 +2,7 @@
 
 They hold the behavior every implementation must have, so a test belongs there, and not
 here, whenever it can be written as an input and what it must give; ``cases/README.md``
-describes the format. The template cases wait for the renderer.
+describes the format.
 """
 
 import time
@@ -21,7 +21,16 @@ from case_format import (
     run_case,
 )
 
-from genui_svg_render import UNDEFINED, Budget, ExprError, eval_expr
+from genui_svg_render import (
+    UNDEFINED,
+    Budget,
+    ExprError,
+    SvgOptions,
+    eval_expr,
+    expand_template,
+    genui_svg_to_svg,
+    to_valid_svg,
+)
 from genui_svg_render._builtins import make_globals
 from genui_svg_render._methods import ARRAY_METHODS, NUMBER_METHODS, STRING_METHODS
 from genui_svg_render._values import JSFunction, JSNamespace, JSObject, Value
@@ -32,7 +41,7 @@ CASES_FOLDER: Final = Path(__file__).resolve().parents[2] / "cases"
 # which takes Python 2 seconds, or 3 on a busy computer. A real hang takes minutes.
 MAXIMUM_REFUSAL_SECONDS: Final = 10.0
 
-CASES: Final = [case for case in load_cases(CASES_FOLDER) if "expr" in case.raw]
+CASES: Final = load_cases(CASES_FOLDER)
 
 
 def code_if_refused(run: Callable[[], object]) -> object:
@@ -43,19 +52,20 @@ def code_if_refused(run: Callable[[], object]) -> object:
         return Refusal(refusal.code.value)
 
 
-def not_yet(*_arguments: object) -> object:
-    """Stand in for the renderer."""
-    raise NotImplementedError
-
-
 LIBRARY: Final = Implementation(
     undefined=UNDEFINED,
     evaluate=lambda source, scope, limits: code_if_refused(
         lambda: eval_expr(source, scope, Budget(**limits))
     ),
-    expand=not_yet,
-    make_valid=not_yet,
-    draw=not_yet,
+    expand=lambda markup, limits: code_if_refused(
+        lambda: expand_template(markup, Budget(**limits))
+    ),
+    make_valid=lambda markup, options: code_if_refused(
+        lambda: to_valid_svg(markup, SvgOptions(**options))
+    ),
+    draw=lambda markup, options: code_if_refused(
+        lambda: genui_svg_to_svg(markup, SvgOptions(**options))
+    ),
 )
 
 
