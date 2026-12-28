@@ -10,6 +10,6 @@
  * says what a caller must do about that.
  */
 export { drawingBudget, evalExpr, ExprError } from "./genui/expr.js";
-export type { Budget } from "./genui/expr.js";
+export type { Budget, RefusalCode } from "./genui/expr.js";
 export { expandTemplate, genuiSvgToSvg, toValidSvg } from "./genui/svg.js";
 export type { SvgOptions } from "./genui/svg.js";

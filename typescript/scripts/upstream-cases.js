@@ -35,6 +35,42 @@ import {
 /** The ai-chat-exporter commit the library was copied from: its version 0.11.2. */
 const UPSTREAM_COMMIT = "3fd3e0cf055cf4c31b3b1ef7bec38fe9b31864a7";
 
+/**
+ * What each upstream message means, tried in order, since some patterns are
+ * narrower than others (`Unexpected {` before `Unexpected`). Upstream has no
+ * refusal codes, so its reason has to be read from the wording. That is safe
+ * only because the commit above never changes.
+ */
+const UPSTREAM_MESSAGES = [
+  [/needs too much work/, "too-much-work"],
+  [/drawing is too large/, "too-large"],
+  [/nested too deeply/, "too-deep"],
+  [/^Unknown name /, "unknown-name"],
+  [/^(Blocked |The method \w+ can only be called$)/, "blocked"],
+  [/^Unsupported property /, "unsupported-property"],
+  [/^Bad (Unicode|\\[ux]) escape/, "bad-escape"],
+  [
+    /^(Unclosed|A branch after|Bad #each|Unexpected \{|\{#each\})/,
+    "bad-template",
+  ],
+  [
+    /^(Unexpected|Expected|Unterminated|Unbalanced|Bad object key|Spread outside|Unsupported operator)/,
+    "syntax",
+  ],
+  [
+    /^(Cannot read|Not a function|Array\.from needs|Bad Array\.from|Only arrays and strings|An object cannot)/,
+    "bad-type",
+  ],
+];
+
+/**
+ * The refusal code for an upstream message. One that upstream didn't write
+ * comes from a built-in function the drawing called.
+ */
+const upstreamCode = (message) =>
+  UPSTREAM_MESSAGES.find(([pattern]) => pattern.test(message))?.[1] ??
+  "native-error";
+
 const CASES_FOLDER = join(import.meta.dirname, "..", "..", "cases");
 
 /** The upstream evaluator and renderer, compiled into a temporary folder and imported. */
@@ -66,7 +102,15 @@ async function loadUpstream(checkout) {
     /** Import one of the compiled modules by its name, without its extension. */
     const load = (name) =>
       import(pathToFileURL(join(folder, `${name}.mjs`)).href);
-    return { ...(await load("expr")), ...(await load("svg")) };
+    const upstream = { ...(await load("expr")), ...(await load("svg")) };
+
+    // Give upstream's errors the code that the case runner reads.
+    Object.defineProperty(upstream.ExprError.prototype, "code", {
+      get() {
+        return upstreamCode(this.message);
+      },
+    });
+    return upstream;
   } finally {
     rmSync(folder, { recursive: true, force: true });
   }

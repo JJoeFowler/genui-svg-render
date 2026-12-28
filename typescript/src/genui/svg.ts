@@ -142,11 +142,11 @@ function eachHead(head: string): {
   index: string | null;
 } {
   const at = head.lastIndexOf(" as ");
-  if (at < 0) throw new ExprError(`Bad #each: ${head}`);
+  if (at < 0) throw new ExprError(`Bad #each: ${head}`, "bad-template");
   const [item, index] = withoutKey(head.slice(at + 4))
     .split(",")
     .map((s) => s.trim());
-  if (!item) throw new ExprError(`Bad #each: ${head}`);
+  if (!item) throw new ExprError(`Bad #each: ${head}`, "bad-template");
   return {
     src: head.slice(0, at),
     item,
@@ -168,7 +168,8 @@ function eachHead(head: string): {
  * it is part of the text of the value).
  */
 function tokenizeTemplate(src: string): TemplateToken[] {
-  if (src.length > MAX_MARKUP) throw new ExprError("The drawing is too large");
+  if (src.length > MAX_MARKUP)
+    throw new ExprError("The drawing is too large", "too-large");
   const out: TemplateToken[] = [];
   let text = "";
   const state: TagState = { inTag: false, quote: null };
@@ -232,7 +233,8 @@ function buildTree(tokens: TemplateToken[]): TemplateNode[] {
 
   /** Nodes up to, not including, the first token whose kind is in `stops`. */
   const block = (stops: TemplateToken["t"][]): TemplateNode[] => {
-    if (++depth > MAX_BLOCKS) throw new ExprError("Blocks nested too deeply");
+    if (++depth > MAX_BLOCKS)
+      throw new ExprError("Blocks nested too deeply", "too-deep");
     const nodes: TemplateNode[] = [];
     for (let tok = tokens[k]; tok && !stops.includes(tok.t); tok = tokens[k]) {
       k++;
@@ -251,7 +253,7 @@ function buildTree(tokens: TemplateToken[]): TemplateNode[] {
         case "each": {
           const body = block(["endeach"]);
           if (tokens[k]?.t !== "endeach")
-            throw new ExprError("Unclosed {#each}");
+            throw new ExprError("Unclosed {#each}", "bad-template");
           k++;
           nodes.push({
             type: "each",
@@ -268,20 +270,21 @@ function buildTree(tokens: TemplateToken[]): TemplateNode[] {
           ];
           for (let b = tokens[k]; b && b.t !== "endif"; b = tokens[k]) {
             if (branches.at(-1)?.src === null)
-              throw new ExprError("A branch after {:else}");
+              throw new ExprError("A branch after {:else}", "bad-template");
             k++;
             branches.push({
               src: b.t === "elseif" ? b.src : null,
               body: block(["elseif", "else", "endif"]),
             });
           }
-          if (tokens[k]?.t !== "endif") throw new ExprError("Unclosed {#if}");
+          if (tokens[k]?.t !== "endif")
+            throw new ExprError("Unclosed {#if}", "bad-template");
           k++;
           nodes.push({ type: "if", branches });
           break;
         }
         default:
-          throw new ExprError(`Unexpected {${tok.t}}`);
+          throw new ExprError(`Unexpected {${tok.t}}`, "bad-template");
       }
     }
     depth--;
@@ -334,7 +337,7 @@ class Writer {
   /** Adds `text`, refusing the drawing when it would grow past `MAX_MARKUP`. */
   add(text: string): void {
     if (this.length + text.length > MAX_MARKUP)
-      throw new ExprError("The drawing is too large");
+      throw new ExprError("The drawing is too large", "too-large");
     this.length += text.length;
     this.parts.push(text);
   }
@@ -363,7 +366,7 @@ class Writer {
     )
       this.add(String(v));
     else if (typeof v === "object")
-      throw new ExprError("An object cannot be shown as text");
+      throw new ExprError("An object cannot be shown as text", "bad-type");
   }
 
   /** Everything written so far. */
@@ -427,7 +430,8 @@ function render(
         Array.isArray(list) ||
         (typeof list === "object" &&
           typeof (list as { length?: unknown }).length === "number");
-      if (!listLike) throw new ExprError("{#each} needs a list");
+      if (!listLike)
+        throw new ExprError("{#each} needs a list", "bad-template");
       const items: unknown[] = Array.isArray(list)
         ? (list as unknown[])
         : boundedFrom(budget)(list);

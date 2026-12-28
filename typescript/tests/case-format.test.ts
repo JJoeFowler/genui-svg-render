@@ -14,7 +14,6 @@ import {
   expectedOutcome,
   type Implementation,
   loadCases,
-  refusalCode,
   runCase,
 } from "./case-format.js";
 
@@ -163,7 +162,9 @@ describe("decode", () => {
 });
 
 /** What the stand-in implementation throws to refuse an input. */
-class StandInError extends Error {}
+class StandInError extends Error {
+  readonly code = "unknown-name";
+}
 
 /**
  * An implementation with only an evaluator, which answers with what it was
@@ -277,7 +278,7 @@ describe("runCase", () => {
   it.each([
     {
       name: "the implementation's own error",
-      thrown: new StandInError("Unknown name window"),
+      thrown: new StandInError("any wording"),
       expected: { refused: true, code: "unknown-name" },
     },
     { name: "any other error", thrown: new TypeError("a bug"), expected: null },
@@ -306,37 +307,5 @@ describe("runCase", () => {
     // runner that catches everything would report the bug as a refusal.
     expect(outcome).toStrictEqual(each.expected);
     expect(escaped).toBe(each.expected ? null : each.thrown);
-  });
-});
-
-describe("refusalCode", () => {
-  /**
-   * The codes are what another language has to match, so a message given the
-   * wrong one would spread the mistake to every implementation.
-   */
-  it.each([
-    ["The drawing needs too much work", "too-much-work"],
-    ["The drawing is too large", "too-large"],
-    ["Calls nested too deeply", "too-deep"],
-    ["Unknown name fetch", "unknown-name"],
-    ["Blocked property constructor", "blocked"],
-    ["Unsupported property sort", "unsupported-property"],
-    ["Unexpected character @", "syntax"],
-    ["Bad \\u escape", "bad-escape"],
-    ["Not a function", "bad-type"],
-    ["Unexpected {endif}", "bad-template"],
-    ["Reduce of empty array with no initial value", "native-error"],
-  ])("refusalCode with %s returns %s", (message, code) => {
-    // Arrange: the message and code, both written out in the table above, with
-    // at least one message for each code. A code worked out here would repeat
-    // the function being tested.
-
-    // Act: name the reason for the message directly, without an expression that
-    // would have to fail in that way first.
-    const actual = refusalCode(message);
-
-    // Assert: the code the format gives it. The table shows each kind of
-    // message once, not every message the library has.
-    expect(actual).toBe(code);
   });
 });
