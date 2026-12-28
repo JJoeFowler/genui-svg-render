@@ -1,0 +1,342 @@
+/**
+ * The checks on the shared case files. A runner that skipped a case it could
+ * not read would pass while testing nothing, so each way a file can break the
+ * format must stop the run. These are tests of the runner, so they cannot be
+ * shared cases themselves.
+ */
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, describe, expect, it } from "vitest";
+import {
+  CaseFormatError,
+  decode,
+  expectedOutcome,
+  type Implementation,
+  loadCases,
+  refusalCode,
+  runCase,
+} from "./case-format.js";
+
+/** A case that is in order, to build broken ones from. */
+const GOOD = { name: "adds", guards: "sums break", expr: "1+1", value: 2 };
+
+/** The folders made by the test that is running. */
+const folders: string[] = [];
+
+/** A new cases folder holding these files. */
+const casesFolder = (files: Record<string, string>): string => {
+  const folder = mkdtempSync(join(tmpdir(), "genui-cases-"));
+  folders.push(folder);
+  for (const [name, text] of Object.entries(files))
+    writeFileSync(join(folder, name), text);
+  return folder;
+};
+
+/** These cases as the text of a `.jsonl` file. */
+const lines = (...cases: object[]): string =>
+  cases.map((each) => `${JSON.stringify(each)}\n`).join("");
+
+afterEach(() => {
+  for (const folder of folders.splice(0))
+    rmSync(folder, { recursive: true, force: true });
+});
+
+describe("loadCases", () => {
+  /** The control for the tests below: what they break is otherwise accepted. */
+  it("loadCases with a case in order returns it", () => {
+    // Arrange: one good case, and beside it a README, which the real folder has
+    // too and which must not be taken for a case or for a stray file.
+    const folder = casesFolder({ "a.jsonl": lines(GOOD), "README.md": "x" });
+
+    // Act: load the folder with every check on, the same way the real cases are
+    // loaded.
+    const names = loadCases(folder).map((loaded) => loaded.name);
+
+    // Assert: the one case, by its name. If this failed, the errors expected in
+    // the tests below could come from anything.
+    expect(names).toEqual(["adds"]);
+  });
+
+  /**
+   * Each of these would otherwise leave a case, or part of one, silently
+   * untested.
+   */
+  it.each([
+    {
+      name: "an unknown field",
+      files: { "a.jsonl": lines({ ...GOOD, valeu: 3 }) },
+      message: "unknown field valeu",
+    },
+    {
+      name: "a repeated name",
+      files: { "a.jsonl": lines(GOOD, GOOD) },
+      message: "repeated name adds",
+    },
+    {
+      name: "a file with no cases",
+      files: { "a.jsonl": lines(GOOD), "b.jsonl": "" },
+      message: "holds no cases",
+    },
+    {
+      name: "no expected result",
+      files: { "a.jsonl": lines({ ...GOOD, value: undefined }) },
+      message: "exactly one expected result",
+    },
+    {
+      name: "a drawing no case names",
+      files: { "a.jsonl": lines(GOOD), "b.genui": "<svg/>" },
+      message: "no case names it",
+    },
+    {
+      name: "a file of another kind",
+      files: { "a.jsonl": lines(GOOD), "b.json": "[]" },
+      message: "not a kind of file",
+    },
+    {
+      name: "a named file that is missing",
+      files: {
+        "a.jsonl": lines({
+          name: "b",
+          guards: "g",
+          op: "drawing",
+          markupFile: "b.genui",
+          refuses: "syntax",
+        }),
+      },
+      message: "does not exist",
+    },
+    {
+      name: "an unknown refusal code",
+      files: {
+        "a.jsonl": lines({ name: "c", guards: "g", expr: "1", refuses: "no" }),
+      },
+      message: "unknown refusal code",
+    },
+    {
+      name: "a budget on a drawing",
+      files: {
+        "a.jsonl": lines({
+          name: "d",
+          guards: "g",
+          op: "drawing",
+          markup: "<svg/>",
+          svg: "<svg/>",
+          budget: { steps: 1 },
+        }),
+      },
+      message: "budget is for expand only",
+    },
+    { name: "no file at all", files: {}, message: "No cases found" },
+  ])("loadCases with $name throws", ({ files, message }) => {
+    // Arrange: a folder with this row's one mistake. Where a second file is
+    // needed, it's a good one, so it can't be what is refused.
+    const folder = casesFolder(files);
+
+    // Act: load it inside a function, so that the error can be looked at twice
+    // below.
+    const load = () => loadCases(folder);
+
+    // Assert: the error made for this, with a message that names the mistake.
+    // Another message would mean that the folder was refused for something
+    // else.
+    expect(load).toThrow(CaseFormatError);
+    expect(load).toThrow(message);
+  });
+});
+
+describe("decode", () => {
+  /** A misspelled tag read as a plain object would change what a case tests. */
+  it("decode with an unknown tag throws", () => {
+    // Arrange: a tag with one letter missing, the mistake a person is most
+    // likely to make and least likely to see.
+    const json = { $undefned: true };
+
+    // Act: decode it directly, so that no other check on the case files can
+    // refuse it first.
+    const run = () => decode(json);
+
+    // Assert: the error made for this. Returning the object as it is would let
+    // the case run with a value its author didn't mean.
+    expect(run).toThrow(CaseFormatError);
+  });
+});
+
+/** What the stand-in implementation throws to refuse an input. */
+class StandInError extends Error {}
+
+/**
+ * An implementation with only an evaluator, which answers with what it was
+ * given, so a test can see what a case passed to it.
+ */
+const EVALUATOR_ONLY: Implementation = {
+  evalExpr: (source, scope, budget) => ({ source, scope, budget }),
+  ExprError: StandInError,
+};
+
+/** The first case of a folder holding these files, with the folder. */
+const onlyCase = (files: Record<string, string>) => {
+  const folder = casesFolder(files);
+  const [loaded] = loadCases(folder);
+  if (!loaded) throw new Error("The test's folder holds no case");
+  return { folder, loaded };
+};
+
+describe("runCase", () => {
+  /** A case's scope or budget silently dropped would change what it tests. */
+  it("runCase with an expression case passes its decoded parts on", () => {
+    // Arrange: a case that uses each part in the form that needs work: a source
+    // written as a repetition, a value with a tag, and a budget that sets only
+    // the size.
+    const { folder, loaded } = onlyCase({
+      "a.jsonl": lines({
+        name: "a",
+        guards: "g",
+        expr: { $repeat: [["x", 2]] },
+        scope: { x: { $number: "NaN" } },
+        budget: { size: 5 },
+        value: 0,
+      }),
+    });
+
+    // Act: run it with the stand-in, which answers with what it was given. The
+    // real library would show only a result, not what led to it.
+    const outcome = runCase(folder, loaded, EVALUATOR_ONLY);
+
+    // Assert: the source was written out, the tag became NaN, and the budget
+    // has the case's size and the usual steps. toStrictEqual also notices a
+    // part that is missing.
+    expect(outcome).toStrictEqual({
+      refused: false,
+      output: {
+        source: "xx",
+        scope: { x: Number.NaN },
+        budget: { steps: 2_000_000, size: 5, depth: 0 },
+      },
+    });
+  });
+
+  /** A renderer's input read from a file must reach it as a reply holds it. */
+  it("runCase with a drawing in a file trims it and passes the options", () => {
+    // Arrange: a markup file with blank space around it, as files usually have,
+    // and a stand-in renderer whose output shows both the markup and the option
+    // it was given.
+    const { folder, loaded } = onlyCase({
+      "a.jsonl": lines({
+        name: "a",
+        guards: "g",
+        op: "drawing",
+        markupFile: "a.genui",
+        options: { ink: "red" },
+        svgFile: "a.svg",
+      }),
+      "a.genui": "\n <svg/> \n",
+      "a.svg": '<svg/> "red"',
+    });
+    const renderer: Implementation = {
+      ...EVALUATOR_ONLY,
+      expandTemplate: (markup) => markup,
+      toValidSvg: (svg) => svg,
+      genuiSvgToSvg: (markup, options) =>
+        `${markup} ${JSON.stringify(options.ink)}`,
+    };
+
+    // Act: run it, and read separately what it expects, as the real run does.
+    const actual = runCase(folder, loaded, renderer);
+    const expected = expectedOutcome(folder, loaded);
+
+    // Assert: the output matches the expected file, which holds the trimmed
+    // markup and the option. Losing either one would change the text.
+    expect(actual).toStrictEqual(expected);
+  });
+
+  /** Before a renderer exists, its cases must fail, not pass unrun. */
+  it("runCase with a template case and no renderer throws", () => {
+    // Arrange: a good template case, so that the missing renderer is the only
+    // thing in the way.
+    const { folder, loaded } = onlyCase({
+      "a.jsonl": lines({
+        name: "a",
+        guards: "g",
+        op: "expand",
+        markup: "<g/>",
+        svg: "<g/>",
+      }),
+    });
+
+    // Act: run it with an implementation that has only an evaluator, which is
+    // how a new port starts out.
+    const run = () => runCase(folder, loaded, EVALUATOR_ONLY);
+
+    // Assert: an error that says what is missing. Skipping the case quietly
+    // would show a port as complete when it can't draw anything.
+    expect(run).toThrow("there is no renderer");
+  });
+
+  /** An ordinary error taken for a refusal would let a bug pass a case. */
+  it.each([
+    {
+      name: "the implementation's own error",
+      thrown: new StandInError("Unknown name window"),
+      expected: { refused: true, code: "unknown-name" },
+    },
+    { name: "any other error", thrown: new TypeError("a bug"), expected: null },
+  ])("runCase with $name tells a refusal from a bug", (each) => {
+    // Arrange: a good case, and an evaluator that throws this row's error
+    // whatever it's given, so only the kind of error can decide the outcome.
+    const { folder, loaded } = onlyCase({ "a.jsonl": lines(GOOD) });
+    const throwing: Implementation = {
+      ...EVALUATOR_ONLY,
+      evalExpr: () => {
+        throw each.thrown;
+      },
+    };
+
+    // Act: run the case and keep both what it returns and what escapes, since
+    // one row expects the first and the other row the second.
+    let outcome: unknown = null;
+    let escaped: unknown = null;
+    try {
+      outcome = runCase(folder, loaded, throwing);
+    } catch (error) {
+      escaped = error;
+    }
+
+    // Assert: a refusal with its code, or the very same error passed on. A
+    // runner that catches everything would report the bug as a refusal.
+    expect(outcome).toStrictEqual(each.expected);
+    expect(escaped).toBe(each.expected ? null : each.thrown);
+  });
+});
+
+describe("refusalCode", () => {
+  /**
+   * The codes are what another language has to match, so a message given the
+   * wrong one would spread the mistake to every implementation.
+   */
+  it.each([
+    ["The drawing needs too much work", "too-much-work"],
+    ["The drawing is too large", "too-large"],
+    ["Calls nested too deeply", "too-deep"],
+    ["Unknown name fetch", "unknown-name"],
+    ["Blocked property constructor", "blocked"],
+    ["Unsupported property sort", "unsupported-property"],
+    ["Unexpected character @", "syntax"],
+    ["Bad \\u escape", "bad-escape"],
+    ["Not a function", "bad-type"],
+    ["Unexpected {endif}", "bad-template"],
+    ["Reduce of empty array with no initial value", "native-error"],
+  ])("refusalCode with %s returns %s", (message, code) => {
+    // Arrange: the message and code, both written out in the table above, with
+    // at least one message for each code. A code worked out here would repeat
+    // the function being tested.
+
+    // Act: name the reason for the message directly, without an expression that
+    // would have to fail in that way first.
+    const actual = refusalCode(message);
+
+    // Assert: the code the format gives it. The table shows each kind of
+    // message once, not every message the library has.
+    expect(actual).toBe(code);
+  });
+});

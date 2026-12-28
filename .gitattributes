@@ -13,6 +13,11 @@
 # normalizing them would destroy what the tests check.
 **/tests/fixtures/** -text
 
+# The drawings the shared cases read and the SVG they expect are compared byte
+# for byte, so they are stored exactly as written too.
+cases/**/*.genui -text
+cases/**/*.svg -text
+
 # Files that are never text.
 *.png binary
 *.jpg binary
