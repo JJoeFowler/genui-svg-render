@@ -13,7 +13,14 @@ describe("index", () => {
   it("index with every module loaded exports only the public names", () => {
     // Arrange: the sorted list of run-time exports, written out by hand; types
     // leave nothing behind at run time.
-    const publicNames = ["ExprError", "drawingBudget", "evalExpr"];
+    const publicNames = [
+      "ExprError",
+      "drawingBudget",
+      "evalExpr",
+      "expandTemplate",
+      "genuiSvgToSvg",
+      "toValidSvg",
+    ];
 
     // Act: list what a user of the package can import.
     const exportedNames = Object.keys(publicInterface).sort();

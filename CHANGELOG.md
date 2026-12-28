@@ -12,3 +12,4 @@ An entry is written for someone deciding whether to upgrade. When a release chan
 - A TypeScript package, in `typescript/`. Not published yet.
 - Shared cases, in `cases/`: the behavior every implementation of the library must have, as plain data.
 - The expression evaluator for generative-UI drawings.
+- The SVG renderer for generative-UI drawings.

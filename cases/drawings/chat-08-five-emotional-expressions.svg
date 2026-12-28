@@ -1,0 +1,126 @@
+<svg viewBox="0 0 660 205" xmlns="http://www.w3.org/2000/svg" color="#1f2937" font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+  <rect width="660" height="205" rx="12" fill="#f8fafc"/>
+  
+    <g transform="translate(66 80)">
+      <circle cx="0" cy="0" r="52" fill="#bfdbfe" stroke="#2563eb" stroke-width="2.5"/>
+      <circle cx="-34" cy="12" r="7" fill="#f472b6" fill-opacity="0.14"/>
+      <circle cx="34" cy="12" r="7" fill="#f472b6" fill-opacity="0.14"/>
+      
+        
+          <ellipse cx="-18" cy="-9" rx="4.2" ry="6" fill="#1e293b"/>
+          <path d="M-27 -19 L-9 -31" fill="none" stroke="#334155" stroke-width="2.5" stroke-linecap="round"/>
+        
+      
+        
+          <ellipse cx="18" cy="-9" rx="4.2" ry="6" fill="#1e293b"/>
+          <path d="M9 -31 L27 -19" fill="none" stroke="#334155" stroke-width="2.5" stroke-linecap="round"/>
+        
+      
+      
+        <path d="M-20 19 Q0 -5 20 19" fill="none" stroke="#334155" stroke-width="3.5" stroke-linecap="round"/>
+      
+      
+        <path d="M-19 2 Q-27 14 -19 19 Q-11 14 -19 2 Z" fill="#60a5fa" stroke="#2563eb" stroke-width=".8"/>
+      
+    </g>
+    <text x="66" y="153" text-anchor="middle" font-size="13" font-weight="bold" fill="#2563eb">Very sad</text>
+    <rect x="44" y="163" width="44" height="23" rx="11" fill="#bfdbfe"/>
+    <text x="66" y="179" text-anchor="middle" font-size="12" font-weight="bold" fill="#334155">-2</text>
+  
+    <g transform="translate(198 80)">
+      <circle cx="0" cy="0" r="52" fill="#ddd6fe" stroke="#7c3aed" stroke-width="2.5"/>
+      <circle cx="-34" cy="12" r="7" fill="#f472b6" fill-opacity="0.14"/>
+      <circle cx="34" cy="12" r="7" fill="#f472b6" fill-opacity="0.14"/>
+      
+        
+          <ellipse cx="-18" cy="-9" rx="4.2" ry="5" fill="#1e293b"/>
+          <path d="M-27 -22 L-9 -28" fill="none" stroke="#334155" stroke-width="2.5" stroke-linecap="round"/>
+        
+      
+        
+          <ellipse cx="18" cy="-9" rx="4.2" ry="5" fill="#1e293b"/>
+          <path d="M9 -28 L27 -22" fill="none" stroke="#334155" stroke-width="2.5" stroke-linecap="round"/>
+        
+      
+      
+        <path d="M-20 19 Q0 7 20 19" fill="none" stroke="#334155" stroke-width="3.5" stroke-linecap="round"/>
+      
+      
+    </g>
+    <text x="198" y="153" text-anchor="middle" font-size="13" font-weight="bold" fill="#7c3aed">Sad</text>
+    <rect x="176" y="163" width="44" height="23" rx="11" fill="#ddd6fe"/>
+    <text x="198" y="179" text-anchor="middle" font-size="12" font-weight="bold" fill="#334155">-1</text>
+  
+    <g transform="translate(330 80)">
+      <circle cx="0" cy="0" r="52" fill="#fef3c7" stroke="#ca8a04" stroke-width="2.5"/>
+      <circle cx="-34" cy="12" r="7" fill="#f472b6" fill-opacity="0.14"/>
+      <circle cx="34" cy="12" r="7" fill="#f472b6" fill-opacity="0.14"/>
+      
+        
+          <ellipse cx="-18" cy="-9" rx="4.2" ry="5" fill="#1e293b"/>
+          <path d="M-27 -25 L-9 -25" fill="none" stroke="#334155" stroke-width="2.5" stroke-linecap="round"/>
+        
+      
+        
+          <ellipse cx="18" cy="-9" rx="4.2" ry="5" fill="#1e293b"/>
+          <path d="M9 -25 L27 -25" fill="none" stroke="#334155" stroke-width="2.5" stroke-linecap="round"/>
+        
+      
+      
+        <path d="M-20 19 Q0 19 20 19" fill="none" stroke="#334155" stroke-width="3.5" stroke-linecap="round"/>
+      
+      
+    </g>
+    <text x="330" y="153" text-anchor="middle" font-size="13" font-weight="bold" fill="#ca8a04">Neutral</text>
+    <rect x="308" y="163" width="44" height="23" rx="11" fill="#fef3c7"/>
+    <text x="330" y="179" text-anchor="middle" font-size="12" font-weight="bold" fill="#334155">0</text>
+  
+    <g transform="translate(462 80)">
+      <circle cx="0" cy="0" r="52" fill="#d9f99d" stroke="#65a30d" stroke-width="2.5"/>
+      <circle cx="-34" cy="12" r="7" fill="#f472b6" fill-opacity="0.38"/>
+      <circle cx="34" cy="12" r="7" fill="#f472b6" fill-opacity="0.38"/>
+      
+        
+          <ellipse cx="-18" cy="-9" rx="4.2" ry="5" fill="#1e293b"/>
+          <path d="M-27 -28 L-9 -22" fill="none" stroke="#334155" stroke-width="2.5" stroke-linecap="round"/>
+        
+      
+        
+          <ellipse cx="18" cy="-9" rx="4.2" ry="5" fill="#1e293b"/>
+          <path d="M9 -22 L27 -28" fill="none" stroke="#334155" stroke-width="2.5" stroke-linecap="round"/>
+        
+      
+      
+        <path d="M-20 19 Q0 39 20 19" fill="none" stroke="#334155" stroke-width="3.5" stroke-linecap="round"/>
+      
+      
+    </g>
+    <text x="462" y="153" text-anchor="middle" font-size="13" font-weight="bold" fill="#65a30d">Happy</text>
+    <rect x="440" y="163" width="44" height="23" rx="11" fill="#d9f99d"/>
+    <text x="462" y="179" text-anchor="middle" font-size="12" font-weight="bold" fill="#334155">+1</text>
+  
+    <g transform="translate(594 80)">
+      <circle cx="0" cy="0" r="52" fill="#86efac" stroke="#16a34a" stroke-width="2.5"/>
+      <circle cx="-34" cy="12" r="7" fill="#f472b6" fill-opacity="0.38"/>
+      <circle cx="34" cy="12" r="7" fill="#f472b6" fill-opacity="0.38"/>
+      
+        
+          <path d="M-25 -7 Q-18 -21 -11 -7" fill="none" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/>
+        
+      
+        
+          <path d="M11 -7 Q18 -21 25 -7" fill="none" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/>
+        
+      
+      
+        <path d="M-25 14 Q0 52 25 14 Z" fill="#334155" stroke="#1e293b" stroke-width="2"/>
+        <path d="M-20 15 H20 L16 22 H-16 Z" fill="#ffffff"/>
+        <ellipse cx="0" cy="30" rx="11" ry="5" fill="#fb7185"/>
+      
+      
+    </g>
+    <text x="594" y="153" text-anchor="middle" font-size="13" font-weight="bold" fill="#16a34a">Very happy</text>
+    <rect x="572" y="163" width="44" height="23" rx="11" fill="#86efac"/>
+    <text x="594" y="179" text-anchor="middle" font-size="12" font-weight="bold" fill="#334155">+2</text>
+  
+</svg>

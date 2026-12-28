@@ -1,0 +1,267 @@
+<svg viewBox="0 0 620 460" xmlns="http://www.w3.org/2000/svg" color="#1f2937" font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+  <rect width="620" height="460" rx="12" fill="#f8fafc"/>
+  <text x="274" y="29" text-anchor="middle" font-size="17" font-weight="bold" fill="#0f172a">Sample intensity matrix</text>
+  
+    <text x="125" y="62" text-anchor="middle" font-size="13" font-weight="bold" fill="#475569">A</text>
+    <text x="81" y="104" text-anchor="end" font-size="13" font-weight="bold" fill="#475569">1</text>
+  
+    <text x="185" y="62" text-anchor="middle" font-size="13" font-weight="bold" fill="#475569">B</text>
+    <text x="81" y="164" text-anchor="end" font-size="13" font-weight="bold" fill="#475569">2</text>
+  
+    <text x="245" y="62" text-anchor="middle" font-size="13" font-weight="bold" fill="#475569">C</text>
+    <text x="81" y="224" text-anchor="end" font-size="13" font-weight="bold" fill="#475569">3</text>
+  
+    <text x="305" y="62" text-anchor="middle" font-size="13" font-weight="bold" fill="#475569">D</text>
+    <text x="81" y="284" text-anchor="end" font-size="13" font-weight="bold" fill="#475569">4</text>
+  
+    <text x="365" y="62" text-anchor="middle" font-size="13" font-weight="bold" fill="#475569">E</text>
+    <text x="81" y="344" text-anchor="end" font-size="13" font-weight="bold" fill="#475569">5</text>
+  
+    <text x="425" y="62" text-anchor="middle" font-size="13" font-weight="bold" fill="#475569">F</text>
+    <text x="81" y="404" text-anchor="end" font-size="13" font-weight="bold" fill="#475569">6</text>
+  
+  
+    
+      <rect x="96" y="70" width="57" height="57" rx="5" fill="hsl(220.8, 82%, 42%)" stroke="#ffffff" stroke-width="1"/>
+      <text x="124.5" y="104" text-anchor="middle" font-size="17" font-weight="bold" fill="#ffffff">8</text>
+    
+      <rect x="156" y="70" width="57" height="57" rx="5" fill="hsl(199.2, 82%, 42%)" stroke="#ffffff" stroke-width="1"/>
+      <text x="184.5" y="104" text-anchor="middle" font-size="17" font-weight="bold" fill="#ffffff">17</text>
+    
+      <rect x="216" y="70" width="57" height="57" rx="5" fill="hsl(170.4, 82%, 51%)" stroke="#ffffff" stroke-width="1"/>
+      <text x="244.5" y="104" text-anchor="middle" font-size="17" font-weight="bold" fill="#172554">29</text>
+    
+      <rect x="276" y="70" width="57" height="57" rx="5" fill="hsl(144, 82%, 51%)" stroke="#ffffff" stroke-width="1"/>
+      <text x="304.5" y="104" text-anchor="middle" font-size="17" font-weight="bold" fill="#172554">40</text>
+    
+      <rect x="336" y="70" width="57" height="57" rx="5" fill="hsl(100.80000000000001, 82%, 51%)" stroke="#ffffff" stroke-width="1"/>
+      <text x="364.5" y="104" text-anchor="middle" font-size="17" font-weight="bold" fill="#172554">58</text>
+    
+      <rect x="396" y="70" width="57" height="57" rx="5" fill="hsl(67.20000000000002, 82%, 51%)" stroke="#ffffff" stroke-width="1"/>
+      <text x="424.5" y="104" text-anchor="middle" font-size="17" font-weight="bold" fill="#172554">72</text>
+    
+  
+    
+      <rect x="96" y="130" width="57" height="57" rx="5" fill="hsl(211.2, 82%, 42%)" stroke="#ffffff" stroke-width="1"/>
+      <text x="124.5" y="164" text-anchor="middle" font-size="17" font-weight="bold" fill="#ffffff">12</text>
+    
+      <rect x="156" y="130" width="57" height="57" rx="5" fill="hsl(180, 82%, 51%)" stroke="#ffffff" stroke-width="1"/>
+      <text x="184.5" y="164" text-anchor="middle" font-size="17" font-weight="bold" fill="#172554">25</text>
+    
+      <rect x="216" y="130" width="57" height="57" rx="5" fill="hsl(148.8, 82%, 51%)" stroke="#ffffff" stroke-width="1"/>
+      <text x="244.5" y="164" text-anchor="middle" font-size="17" font-weight="bold" fill="#172554">38</text>
+    
+      <rect x="276" y="130" width="57" height="57" rx="5" fill="hsl(108, 82%, 51%)" stroke="#ffffff" stroke-width="1"/>
+      <text x="304.5" y="164" text-anchor="middle" font-size="17" font-weight="bold" fill="#172554">55</text>
+    
+      <rect x="336" y="130" width="57" height="57" rx="5" fill="hsl(76.80000000000001, 82%, 51%)" stroke="#ffffff" stroke-width="1"/>
+      <text x="364.5" y="164" text-anchor="middle" font-size="17" font-weight="bold" fill="#172554">68</text>
+    
+      <rect x="396" y="130" width="57" height="57" rx="5" fill="hsl(36, 82%, 51%)" stroke="#ffffff" stroke-width="1"/>
+      <text x="424.5" y="164" text-anchor="middle" font-size="17" font-weight="bold" fill="#172554">85</text>
+    
+  
+    
+      <rect x="96" y="190" width="57" height="57" rx="5" fill="hsl(194.4, 82%, 42%)" stroke="#ffffff" stroke-width="1"/>
+      <text x="124.5" y="224" text-anchor="middle" font-size="17" font-weight="bold" fill="#ffffff">19</text>
+    
+      <rect x="156" y="190" width="57" height="57" rx="5" fill="hsl(158.4, 82%, 51%)" stroke="#ffffff" stroke-width="1"/>
+      <text x="184.5" y="224" text-anchor="middle" font-size="17" font-weight="bold" fill="#172554">34</text>
+    
+      <rect x="216" y="190" width="57" height="57" rx="5" fill="hsl(115.2, 82%, 51%)" stroke="#ffffff" stroke-width="1"/>
+      <text x="244.5" y="224" text-anchor="middle" font-size="17" font-weight="bold" fill="#172554">52</text>
+    
+      <rect x="276" y="190" width="57" height="57" rx="5" fill="hsl(69.6, 82%, 51%)" stroke="#ffffff" stroke-width="1"/>
+      <text x="304.5" y="224" text-anchor="middle" font-size="17" font-weight="bold" fill="#172554">71</text>
+    
+      <rect x="336" y="190" width="57" height="57" rx="5" fill="hsl(28.80000000000001, 82%, 51%)" stroke="#ffffff" stroke-width="1"/>
+      <text x="364.5" y="224" text-anchor="middle" font-size="17" font-weight="bold" fill="#ffffff">88</text>
+    
+      <rect x="396" y="190" width="57" height="57" rx="5" fill="hsl(9.600000000000023, 82%, 51%)" stroke="#ffffff" stroke-width="1"/>
+      <text x="424.5" y="224" text-anchor="middle" font-size="17" font-weight="bold" fill="#ffffff">96</text>
+    
+  
+    
+      <rect x="96" y="250" width="57" height="57" rx="5" fill="hsl(177.6, 82%, 51%)" stroke="#ffffff" stroke-width="1"/>
+      <text x="124.5" y="284" text-anchor="middle" font-size="17" font-weight="bold" fill="#172554">26</text>
+    
+      <rect x="156" y="250" width="57" height="57" rx="5" fill="hsl(129.60000000000002, 82%, 51%)" stroke="#ffffff" stroke-width="1"/>
+      <text x="184.5" y="284" text-anchor="middle" font-size="17" font-weight="bold" fill="#172554">46</text>
+    
+      <rect x="216" y="250" width="57" height="57" rx="5" fill="hsl(88.80000000000001, 82%, 51%)" stroke="#ffffff" stroke-width="1"/>
+      <text x="244.5" y="284" text-anchor="middle" font-size="17" font-weight="bold" fill="#172554">63</text>
+    
+      <rect x="276" y="250" width="57" height="57" rx="5" fill="hsl(43.20000000000002, 82%, 51%)" stroke="#ffffff" stroke-width="1"/>
+      <text x="304.5" y="284" text-anchor="middle" font-size="17" font-weight="bold" fill="#172554">82</text>
+    
+      <rect x="336" y="250" width="57" height="57" rx="5" fill="hsl(0, 82%, 51%)" stroke="#ffffff" stroke-width="1"/>
+      <text x="364.5" y="284" text-anchor="middle" font-size="17" font-weight="bold" fill="#ffffff">100</text>
+    
+      <rect x="396" y="250" width="57" height="57" rx="5" fill="hsl(21.599999999999994, 82%, 51%)" stroke="#ffffff" stroke-width="1"/>
+      <text x="424.5" y="284" text-anchor="middle" font-size="17" font-weight="bold" fill="#ffffff">91</text>
+    
+  
+    
+      <rect x="96" y="310" width="57" height="57" rx="5" fill="hsl(204, 82%, 42%)" stroke="#ffffff" stroke-width="1"/>
+      <text x="124.5" y="344" text-anchor="middle" font-size="17" font-weight="bold" fill="#ffffff">15</text>
+    
+      <rect x="156" y="310" width="57" height="57" rx="5" fill="hsl(165.60000000000002, 82%, 51%)" stroke="#ffffff" stroke-width="1"/>
+      <text x="184.5" y="344" text-anchor="middle" font-size="17" font-weight="bold" fill="#172554">31</text>
+    
+      <rect x="216" y="310" width="57" height="57" rx="5" fill="hsl(124.80000000000001, 82%, 51%)" stroke="#ffffff" stroke-width="1"/>
+      <text x="244.5" y="344" text-anchor="middle" font-size="17" font-weight="bold" fill="#172554">48</text>
+    
+      <rect x="276" y="310" width="57" height="57" rx="5" fill="hsl(81.6, 82%, 51%)" stroke="#ffffff" stroke-width="1"/>
+      <text x="304.5" y="344" text-anchor="middle" font-size="17" font-weight="bold" fill="#172554">66</text>
+    
+      <rect x="336" y="310" width="57" height="57" rx="5" fill="hsl(50.400000000000006, 82%, 51%)" stroke="#ffffff" stroke-width="1"/>
+      <text x="364.5" y="344" text-anchor="middle" font-size="17" font-weight="bold" fill="#172554">79</text>
+    
+      <rect x="396" y="310" width="57" height="57" rx="5" fill="hsl(86.4, 82%, 51%)" stroke="#ffffff" stroke-width="1"/>
+      <text x="424.5" y="344" text-anchor="middle" font-size="17" font-weight="bold" fill="#172554">64</text>
+    
+  
+    
+      <rect x="96" y="370" width="57" height="57" rx="5" fill="hsl(232.8, 82%, 42%)" stroke="#ffffff" stroke-width="1"/>
+      <text x="124.5" y="404" text-anchor="middle" font-size="17" font-weight="bold" fill="#ffffff">3</text>
+    
+      <rect x="156" y="370" width="57" height="57" rx="5" fill="hsl(206.4, 82%, 42%)" stroke="#ffffff" stroke-width="1"/>
+      <text x="184.5" y="404" text-anchor="middle" font-size="17" font-weight="bold" fill="#ffffff">14</text>
+    
+      <rect x="216" y="370" width="57" height="57" rx="5" fill="hsl(182.4, 82%, 51%)" stroke="#ffffff" stroke-width="1"/>
+      <text x="244.5" y="404" text-anchor="middle" font-size="17" font-weight="bold" fill="#ffffff">24</text>
+    
+      <rect x="276" y="370" width="57" height="57" rx="5" fill="hsl(151.2, 82%, 51%)" stroke="#ffffff" stroke-width="1"/>
+      <text x="304.5" y="404" text-anchor="middle" font-size="17" font-weight="bold" fill="#172554">37</text>
+    
+      <rect x="336" y="370" width="57" height="57" rx="5" fill="hsl(120, 82%, 51%)" stroke="#ffffff" stroke-width="1"/>
+      <text x="364.5" y="404" text-anchor="middle" font-size="17" font-weight="bold" fill="#172554">50</text>
+    
+      <rect x="396" y="370" width="57" height="57" rx="5" fill="hsl(136.8, 82%, 51%)" stroke="#ffffff" stroke-width="1"/>
+      <text x="424.5" y="404" text-anchor="middle" font-size="17" font-weight="bold" fill="#172554">43</text>
+    
+  
+  <text x="527" y="52" text-anchor="middle" font-size="12" font-weight="bold" fill="#334155">INTENSITY</text>
+  
+    <rect x="501" y="70" width="35" height="7.4" fill="hsl(0, 82%, 51%)"/>
+  
+    <rect x="501" y="77.14" width="35" height="7.4" fill="hsl(4.800000000000011, 82%, 51%)"/>
+  
+    <rect x="501" y="84.28" width="35" height="7.4" fill="hsl(9.600000000000023, 82%, 51%)"/>
+  
+    <rect x="501" y="91.42" width="35" height="7.4" fill="hsl(14.400000000000006, 82%, 51%)"/>
+  
+    <rect x="501" y="98.56" width="35" height="7.4" fill="hsl(19.200000000000017, 82%, 51%)"/>
+  
+    <rect x="501" y="105.69999999999999" width="35" height="7.4" fill="hsl(24, 82%, 51%)"/>
+  
+    <rect x="501" y="112.84" width="35" height="7.4" fill="hsl(28.80000000000001, 82%, 51%)"/>
+  
+    <rect x="501" y="119.97999999999999" width="35" height="7.4" fill="hsl(33.599999999999994, 82%, 51%)"/>
+  
+    <rect x="501" y="127.12" width="35" height="7.4" fill="hsl(38.400000000000006, 82%, 51%)"/>
+  
+    <rect x="501" y="134.26" width="35" height="7.4" fill="hsl(43.20000000000002, 82%, 51%)"/>
+  
+    <rect x="501" y="141.39999999999998" width="35" height="7.4" fill="hsl(48, 82%, 51%)"/>
+  
+    <rect x="501" y="148.54" width="35" height="7.4" fill="hsl(52.80000000000001, 82%, 51%)"/>
+  
+    <rect x="501" y="155.68" width="35" height="7.4" fill="hsl(57.599999999999994, 82%, 51%)"/>
+  
+    <rect x="501" y="162.82" width="35" height="7.4" fill="hsl(62.400000000000006, 82%, 51%)"/>
+  
+    <rect x="501" y="169.95999999999998" width="35" height="7.4" fill="hsl(67.20000000000002, 82%, 51%)"/>
+  
+    <rect x="501" y="177.1" width="35" height="7.4" fill="hsl(72, 82%, 51%)"/>
+  
+    <rect x="501" y="184.24" width="35" height="7.4" fill="hsl(76.80000000000001, 82%, 51%)"/>
+  
+    <rect x="501" y="191.38" width="35" height="7.4" fill="hsl(81.6, 82%, 51%)"/>
+  
+    <rect x="501" y="198.51999999999998" width="35" height="7.4" fill="hsl(86.4, 82%, 51%)"/>
+  
+    <rect x="501" y="205.66" width="35" height="7.4" fill="hsl(91.20000000000002, 82%, 51%)"/>
+  
+    <rect x="501" y="212.79999999999998" width="35" height="7.4" fill="hsl(96, 82%, 51%)"/>
+  
+    <rect x="501" y="219.94" width="35" height="7.4" fill="hsl(100.80000000000001, 82%, 51%)"/>
+  
+    <rect x="501" y="227.07999999999998" width="35" height="7.4" fill="hsl(105.6, 82%, 51%)"/>
+  
+    <rect x="501" y="234.22" width="35" height="7.4" fill="hsl(110.4, 82%, 51%)"/>
+  
+    <rect x="501" y="241.35999999999999" width="35" height="7.4" fill="hsl(115.2, 82%, 51%)"/>
+  
+    <rect x="501" y="248.5" width="35" height="7.4" fill="hsl(120, 82%, 51%)"/>
+  
+    <rect x="501" y="255.64" width="35" height="7.4" fill="hsl(124.80000000000001, 82%, 51%)"/>
+  
+    <rect x="501" y="262.78" width="35" height="7.4" fill="hsl(129.60000000000002, 82%, 51%)"/>
+  
+    <rect x="501" y="269.91999999999996" width="35" height="7.4" fill="hsl(134.4, 82%, 51%)"/>
+  
+    <rect x="501" y="277.06" width="35" height="7.4" fill="hsl(139.2, 82%, 51%)"/>
+  
+    <rect x="501" y="284.2" width="35" height="7.4" fill="hsl(144, 82%, 51%)"/>
+  
+    <rect x="501" y="291.34000000000003" width="35" height="7.4" fill="hsl(148.8, 82%, 51%)"/>
+  
+    <rect x="501" y="298.48" width="35" height="7.4" fill="hsl(153.60000000000002, 82%, 51%)"/>
+  
+    <rect x="501" y="305.62" width="35" height="7.4" fill="hsl(158.4, 82%, 51%)"/>
+  
+    <rect x="501" y="312.76" width="35" height="7.4" fill="hsl(163.2, 82%, 51%)"/>
+  
+    <rect x="501" y="319.9" width="35" height="7.4" fill="hsl(168, 82%, 51%)"/>
+  
+    <rect x="501" y="327.03999999999996" width="35" height="7.4" fill="hsl(172.8, 82%, 51%)"/>
+  
+    <rect x="501" y="334.18" width="35" height="7.4" fill="hsl(177.6, 82%, 51%)"/>
+  
+    <rect x="501" y="341.32" width="35" height="7.4" fill="hsl(182.4, 82%, 51%)"/>
+  
+    <rect x="501" y="348.46" width="35" height="7.4" fill="hsl(187.2, 82%, 51%)"/>
+  
+    <rect x="501" y="355.59999999999997" width="35" height="7.4" fill="hsl(192, 82%, 51%)"/>
+  
+    <rect x="501" y="362.74" width="35" height="7.4" fill="hsl(196.8, 82%, 42%)"/>
+  
+    <rect x="501" y="369.88" width="35" height="7.4" fill="hsl(201.6, 82%, 42%)"/>
+  
+    <rect x="501" y="377.02" width="35" height="7.4" fill="hsl(206.4, 82%, 42%)"/>
+  
+    <rect x="501" y="384.15999999999997" width="35" height="7.4" fill="hsl(211.2, 82%, 42%)"/>
+  
+    <rect x="501" y="391.3" width="35" height="7.4" fill="hsl(216, 82%, 42%)"/>
+  
+    <rect x="501" y="398.44" width="35" height="7.4" fill="hsl(220.8, 82%, 42%)"/>
+  
+    <rect x="501" y="405.58" width="35" height="7.4" fill="hsl(225.6, 82%, 42%)"/>
+  
+    <rect x="501" y="412.71999999999997" width="35" height="7.4" fill="hsl(230.4, 82%, 42%)"/>
+  
+    <rect x="501" y="419.85999999999996" width="35" height="7.4" fill="hsl(235.2, 82%, 42%)"/>
+  
+  
+    <line x1="536" y1="427" x2="544" y2="427" stroke="#475569"/>
+    <text x="551" y="431" font-size="12" fill="#334155">0</text>
+  
+    <line x1="536" y1="355.59999999999997" x2="544" y2="355.59999999999997" stroke="#475569"/>
+    <text x="551" y="359.59999999999997" font-size="12" fill="#334155">20</text>
+  
+    <line x1="536" y1="284.2" x2="544" y2="284.2" stroke="#475569"/>
+    <text x="551" y="288.2" font-size="12" fill="#334155">40</text>
+  
+    <line x1="536" y1="212.79999999999998" x2="544" y2="212.79999999999998" stroke="#475569"/>
+    <text x="551" y="216.79999999999998" font-size="12" fill="#334155">60</text>
+  
+    <line x1="536" y1="141.39999999999998" x2="544" y2="141.39999999999998" stroke="#475569"/>
+    <text x="551" y="145.39999999999998" font-size="12" fill="#334155">80</text>
+  
+    <line x1="536" y1="70" x2="544" y2="70" stroke="#475569"/>
+    <text x="551" y="74" font-size="12" fill="#334155">100</text>
+  
+  <text x="518" y="440" text-anchor="middle" font-size="11" fill="#475569">Low → High</text>
+  <text x="274" y="448" text-anchor="middle" font-size="11" fill="#475569">Columns A–F · Rows 1–6 · Synthetic data</text>
+</svg>

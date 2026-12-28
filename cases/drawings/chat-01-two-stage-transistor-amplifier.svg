@@ -1,0 +1,121 @@
+<svg viewBox="0 0 720 390" xmlns="http://www.w3.org/2000/svg" color="#1f2937" font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+  <rect width="720" height="390" rx="12" fill="#f8fafc"/>
+  <defs>
+    <marker id="amp-arrow" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7 Z" fill="#2563eb"/></marker>
+  </defs>
+  <rect x="113" y="33" width="225" height="291" rx="10" fill="#dbeafe" fill-opacity=".45" stroke="#93c5fd" stroke-dasharray="5 4"/>
+  <rect x="354" y="33" width="225" height="291" rx="10" fill="#dcfce7" fill-opacity=".5" stroke="#86efac" stroke-dasharray="5 4"/>
+  <g font-size="12" font-weight="bold" text-anchor="middle">
+    <text x="225" y="24" fill="#1d4ed8">STAGE 1 — VOLTAGE GAIN</text>
+    <text x="466" y="24" fill="#15803d">STAGE 2 — VOLTAGE GAIN</text>
+  </g>
+  <g stroke="#b45309" stroke-width="2.5" fill="none">
+    <path d="M125 47 H610"/>
+    
+      <path d="M145 47 V69"/>
+      <circle cx="145" cy="47" r="3.5" fill="#b45309"/>
+    
+      <path d="M270 47 V69"/>
+      <circle cx="270" cy="47" r="3.5" fill="#b45309"/>
+    
+      <path d="M386 47 V69"/>
+      <circle cx="386" cy="47" r="3.5" fill="#b45309"/>
+    
+      <path d="M511 47 V69"/>
+      <circle cx="511" cy="47" r="3.5" fill="#b45309"/>
+    
+  </g>
+  <text x="615" y="51" font-size="13" font-weight="bold" fill="#b45309">+12 V</text>
+  <g stroke="#334155" stroke-width="2" fill="none" stroke-linejoin="round">
+    
+      <path d="M145 69 l-6 5 12 8 -12 8 12 8 -12 8 6 5 V124"/>
+    
+      <path d="M270 69 l-6 5 12 8 -12 8 12 8 -12 8 6 5 V124"/>
+    
+      <path d="M386 69 l-6 5 12 8 -12 8 12 8 -12 8 6 5 V124"/>
+    
+      <path d="M511 69 l-6 5 12 8 -12 8 12 8 -12 8 6 5 V124"/>
+    
+    
+      <path d="M145 124 V170 H210 M145 170 V215 l-6 5 12 8 -12 8 12 8 -12 8 6 5 V305"/>
+      <circle cx="145" cy="170" r="3.5" fill="#334155"/>
+    
+      <path d="M386 124 V170 H451 M386 170 V215 l-6 5 12 8 -12 8 12 8 -12 8 6 5 V305"/>
+      <circle cx="386" cy="170" r="3.5" fill="#334155"/>
+    
+    
+      <path d="M270 124 V135 L225 157 M225 183 L270 205 V215 l-6 5 12 8 -12 8 12 8 -12 8 6 5 V305"/>
+      <path d="M225 145 V195 M210 170 H225"/>
+      <circle cx="238" cy="170" r="33" stroke="#64748b"/>
+      <path d="M258 193 l-3 -11 -8 8 Z" fill="#334155" transform="rotate(180 253 188)"/>
+      <circle cx="270" cy="124" r="3.5" fill="#334155"/>
+    
+      <path d="M511 124 V135 L466 157 M466 183 L511 205 V215 l-6 5 12 8 -12 8 12 8 -12 8 6 5 V305"/>
+      <path d="M466 145 V195 M451 170 H466"/>
+      <circle cx="479" cy="170" r="33" stroke="#64748b"/>
+      <path d="M499 193 l-3 -11 -8 8 Z" fill="#334155" transform="rotate(180 494 188)"/>
+      <circle cx="511" cy="124" r="3.5" fill="#334155"/>
+    
+    <path d="M125 305 H657 M391 305 V319 M377 319 H405 M382 325 H400 M387 331 H395"/>
+  </g>
+  <g fill="#334155" font-size="12">
+    
+      <text x="158" y="84" font-weight="bold">R1</text>
+      <text x="158" y="99">47 kΩ</text>
+      <text x="283" y="84" font-weight="bold">R3</text>
+      <text x="283" y="99">4.7 kΩ</text>
+      <text x="158" y="233" font-weight="bold">R2</text>
+      <text x="158" y="248">10 kΩ</text>
+      <text x="283" y="233" font-weight="bold">R4</text>
+      <text x="283" y="248">1 kΩ</text>
+      <text x="207" y="278" font-weight="bold">Q1 · 2N3904</text>
+      <text x="211" y="293" font-size="11">NPN transistor</text>
+      <text x="198" y="164" font-size="10">B</text>
+      <text x="256" y="140" font-size="10">C</text>
+      <text x="256" y="211" font-size="10">E</text>
+    
+      <text x="399" y="84" font-weight="bold">R5</text>
+      <text x="399" y="99">47 kΩ</text>
+      <text x="524" y="84" font-weight="bold">R7</text>
+      <text x="524" y="99">4.7 kΩ</text>
+      <text x="399" y="233" font-weight="bold">R6</text>
+      <text x="399" y="248">10 kΩ</text>
+      <text x="524" y="233" font-weight="bold">R8</text>
+      <text x="524" y="248">1 kΩ</text>
+      <text x="448" y="278" font-weight="bold">Q2 · 2N3904</text>
+      <text x="452" y="293" font-size="11">NPN transistor</text>
+      <text x="439" y="164" font-size="10">B</text>
+      <text x="497" y="140" font-size="10">C</text>
+      <text x="497" y="211" font-size="10">E</text>
+    
+  </g>
+  <g stroke="#2563eb" stroke-width="2.5" fill="none">
+    <path d="M22 170 H72 M80 170 H145 M72 156 V184 M80 156 V184"/>
+    <path d="M270 124 H326 M334 124 H350 V170 H386 M326 110 V138 M334 110 V138"/>
+    <path d="M511 124 H590 M598 124 H657 M590 110 V138 M598 110 V138"/>
+    <path d="M640 124 V170" marker-end="url(#amp-arrow)"/>
+  </g>
+  <g font-size="12" fill="#1d4ed8" text-anchor="middle">
+    <text x="42" y="150" font-weight="bold">Vᵢₙ</text>
+    <text x="76" y="201">C1</text>
+    <text x="76" y="216">1 µF</text>
+    <text x="330" y="91">C2</text>
+    <text x="330" y="105">10 µF</text>
+    <text x="594" y="91">C3</text>
+    <text x="594" y="105">10 µF</text>
+    <text x="666" y="113" font-weight="bold">Vₒᵤₜ</text>
+  </g>
+  <g stroke="#334155" stroke-width="2" fill="none"><path d="M657 124 V207 l-6 5 12 8 -12 8 12 8 -12 8 6 5 V305"/></g>
+  <text x="642" y="267" fill="#334155" font-size="12" text-anchor="end">RL = 10 kΩ</text>
+  <text x="408" y="332" fill="#334155" font-size="11">0 V / GND</text>
+  
+    <line x1="65" y1="360" x2="90" y2="360" stroke="#2563eb" stroke-width="3"/>
+    <text x="97" y="364" font-size="11" fill="#334155">AC signal path</text>
+  
+    <line x1="251" y1="360" x2="276" y2="360" stroke="#b45309" stroke-width="3"/>
+    <text x="283" y="364" font-size="11" fill="#334155">DC supply rail</text>
+  
+    <line x1="437" y1="360" x2="462" y2="360" stroke="#334155" stroke-width="3"/>
+    <text x="469" y="364" font-size="11" fill="#334155">Bias and ground connections</text>
+  
+</svg>
