@@ -2,6 +2,7 @@
 {"name":"calls-array-every","guards":"a method drawings may call is refused, or gives another result than JavaScript","expr":"[[1, 2].every(v => v > 0), [1, 2].every(v => v > 1), [].every(v => false)]","value":[true,false,true]}
 {"name":"calls-array-find-index","guards":"a method drawings may call is refused, or gives another result than JavaScript","expr":"[[5, 6].findIndex(v => v === 6), [5].findIndex(v => v === 7)]","value":[1,-1]}
 {"name":"calls-array-includes","guards":"a method drawings may call is refused, or gives another result than JavaScript","expr":"[[1, 0/0].includes(0/0), [1].includes('1')]","value":[true,false]}
+{"name":"searches-an-empty-array-without-reading-the-start","guards":"the start is turned into a number although there is nothing to search","expr":"[[].includes(1, {toString: 1}), [].indexOf(1, {toString: 1}), [].lastIndexOf(1, {toString: 1})]","value":[false,-1,-1]}
 {"name":"calls-array-index-of","guards":"a method drawings may call is refused, or gives another result than JavaScript","expr":"[[1, 2, 1].indexOf(1), [1].indexOf(2), [0/0].indexOf(0/0)]","value":[0,-1,-1]}
 {"name":"calls-array-last-index-of","guards":"a method drawings may call is refused, or gives another result than JavaScript","expr":"[1, 2, 1].lastIndexOf(1)","value":2}
 {"name":"calls-array-some","guards":"a method drawings may call is refused, or gives another result than JavaScript","expr":"[[1, 2].some(v => v > 1), [].some(v => true)]","value":[true,false]}
@@ -18,3 +19,4 @@
 {"name":"calls-string-trim-end","guards":"a method drawings may call is refused, or gives another result than JavaScript","expr":"' a '.trimEnd()","value":" a"}
 {"name":"calls-string-trim-start","guards":"a method drawings may call is refused, or gives another result than JavaScript","expr":"' a '.trimStart()","value":"a "}
 {"name":"calls-number-to-string","guards":"a method drawings may call is refused, or gives another result than JavaScript","expr":"[(255).toString(16), (0.5).toString(2), (1e21).toString()]","value":["ff","0.1","1e+21"]}
+{"name":"changes-the-case-of-letters-past-the-first-65536","guards":"a letter that takes two units keeps its case","expr":"['𐐀'.toLowerCase(), '𐐨'.toUpperCase(), 'a𐐀b'.toLowerCase().length]","value":["𐐨","𐐀",4]}

@@ -12,7 +12,7 @@ An entry is written for someone deciding whether to upgrade. When a release chan
 - A TypeScript package, in `typescript/`. Not published yet.
 - A Python package, in `python/`. Not published yet.
 - Shared cases, in `cases/`: the behavior every implementation of the library must have, as plain data.
-- The expression evaluator for generative-UI drawings.
+- The expression evaluator for generative-UI drawings, in TypeScript and Python.
 - The SVG renderer for generative-UI drawings.
 - Shared cases for `Math` and for numbers as text, down to the last digit.
 - 119 SVG files from the tests of [resvg](https://github.com/linebender/resvg), used as shared cases. They aren't in the published package.

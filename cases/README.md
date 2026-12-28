@@ -67,7 +67,7 @@ A refusal is named by its reason, never by its message.
 
 ## Limits a runner applies to every case
 
-- A refusal must come within 3 seconds.
+- A refusal must come within 3 seconds in TypeScript and 10 in Python, which is slower.
 - The cases must leave the language's built-in objects unchanged.
 
 ## SVG files from other projects
