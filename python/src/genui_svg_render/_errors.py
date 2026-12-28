@@ -1,0 +1,83 @@
+"""The one error a drawing can cause, and the codes for its reasons."""
+
+from enum import StrEnum
+
+
+class RefusalCode(StrEnum):
+    r"""Why an input was refused: the codes of ``cases/README.md``.
+
+    Attributes:
+        TOO_MUCH_WORK: It spent the budget's steps or size.
+        TOO_LARGE: The markup passed its length cap.
+        TOO_DEEP: Brackets, calls or blocks are nested too deeply.
+        UNKNOWN_NAME: It names something not in scope or among the allowed globals.
+        BLOCKED: It reaches for a property or function that is never allowed.
+        UNSUPPORTED_PROPERTY: It reads an inherited property that is not allowed.
+        SYNTAX: The expression is not in the supported language.
+        BAD_ESCAPE: A ``\u`` or ``\x`` escape is malformed.
+        BAD_TYPE: A value is the wrong kind for what is done with it.
+        BAD_TEMPLATE: A block is unclosed, misplaced or malformed.
+        NATIVE_ERROR: A built-in the expression called failed, where JavaScript's
+            own would throw.
+
+    """
+
+    TOO_MUCH_WORK = "too-much-work"
+    TOO_LARGE = "too-large"
+    TOO_DEEP = "too-deep"
+    UNKNOWN_NAME = "unknown-name"
+    BLOCKED = "blocked"
+    UNSUPPORTED_PROPERTY = "unsupported-property"
+    SYNTAX = "syntax"
+    BAD_ESCAPE = "bad-escape"
+    BAD_TYPE = "bad-type"
+    BAD_TEMPLATE = "bad-template"
+    NATIVE_ERROR = "native-error"
+
+
+class ExprError(Exception):
+    """A drawing that is broken, unsupported or over the limits.
+
+    Callers catch it to keep the drawing as its source. Any other error from this
+    package is a bug, or a wrong argument from the caller.
+
+    Attributes:
+        code: Why, as a code that stays the same when the message is reworded.
+
+    """
+
+    def __init__(self, message: str, code: RefusalCode) -> None:
+        """Make the error.
+
+        Args:
+            message: What was wrong, for a person.
+            code: The same, for a program.
+
+        """
+        super().__init__(message)
+        self.code = code
+
+    def __reduce__(self) -> tuple[type["ExprError"], tuple[str, RefusalCode]]:
+        """Say how to make the error again, as pickling and copying do.
+
+        An exception is remade from its message alone by default, which fails here. One
+        refused drawing would then break a whole pool of worker processes.
+
+        Returns:
+            The class and what to call it with.
+
+        """
+        return type(self), (str(self), self.code)
+
+
+def native_error(message: str) -> ExprError:
+    """Make the error for a built-in that JavaScript would have throw.
+
+    Args:
+        message: What was wrong, close to V8's own words.
+
+    Returns:
+        The error, to be raised.
+
+    """
+    return ExprError(message, RefusalCode.NATIVE_ERROR)
