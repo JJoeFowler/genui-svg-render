@@ -1,0 +1,21 @@
+{"name":"subtracts-from-a-name","guards":"a form the real drawings use stops evaluating as JavaScript does","expr":"x-20","scope":{"x":64,"i":1,"j":0,"a":null},"value":44}
+{"name":"chains-ternaries","guards":"a form the real drawings use stops evaluating as JavaScript does","expr":"i===0?5:i===1?3:7","scope":{"x":64,"i":1,"j":0,"a":null},"value":3}
+{"name":"fills-a-template-literal","guards":"a form the real drawings use stops evaluating as JavaScript does","expr":"`M${x-20} 65 l6 -5`","scope":{"x":64,"i":1,"j":0,"a":null},"value":"M44 65 l6 -5"}
+{"name":"indexes-an-array-literal","guards":"a form the real drawings use stops evaluating as JavaScript does","expr":"[\"a\",\"b\",\"c\"][i+1]","scope":{"x":64,"i":1,"j":0,"a":null},"value":"c"}
+{"name":"counts-array-from-a-length","guards":"a form the real drawings use stops evaluating as JavaScript does","expr":"Array.from({length:3}).length","scope":{"x":64,"i":1,"j":0,"a":null},"value":3}
+{"name":"calls-math-pow","guards":"a form the real drawings use stops evaluating as JavaScript does","expr":"105-Math.pow(j-2,2)*1.6","scope":{"x":64,"i":1,"j":0,"a":null},"value":98.6}
+{"name":"maps-with-an-arrow-and-joins","guards":"a form the real drawings use stops evaluating as JavaScript does","expr":"[1,2,3].map((v,k) => v*k).join(\",\")","scope":{"x":64,"i":1,"j":0,"a":null},"value":"0,2,6"}
+{"name":"raises-powers-right-to-left","guards":"** groups from the left","expr":"2**3**2","scope":{"x":64,"i":1,"j":0,"a":null},"value":512}
+{"name":"falls-back-with-nullish","guards":"a form the real drawings use stops evaluating as JavaScript does","expr":"a ?? 4","scope":{"x":64,"i":1,"j":0,"a":null},"value":4}
+{"name":"reads-question-dot-before-a-digit-as-a-ternary","guards":"score>0?.38:.14 is read as optional chaining and the drawing is refused","expr":"score>0?.38:.14","scope":{"score":1},"value":0.38}
+{"name":"takes-the-other-branch-of-a-short-ternary","guards":"the second branch of a ternary with bare decimals is lost","expr":"score>0?.38:.14","scope":{"score":-1},"value":0.14}
+{"name":"optional-call-on-null","guards":"an optional chain on nothing is refused instead of giving undefined","expr":"a?.b()","scope":{"a":null,"f":{"$undefined":true},"o":{}},"value":{"$undefined":true}}
+{"name":"optional-chain-on-null","guards":"an optional chain on nothing is refused instead of giving undefined","expr":"a?.b.c","scope":{"a":null,"f":{"$undefined":true},"o":{}},"value":{"$undefined":true}}
+{"name":"optional-call-of-undefined","guards":"an optional chain on nothing is refused instead of giving undefined","expr":"f?.()","scope":{"a":null,"f":{"$undefined":true},"o":{}},"value":{"$undefined":true}}
+{"name":"optional-call-of-a-missing-method","guards":"an optional chain on nothing is refused instead of giving undefined","expr":"o.missing?.()","scope":{"a":null,"f":{"$undefined":true},"o":{}},"value":{"$undefined":true}}
+{"name":"optional-index-on-null","guards":"an optional chain on nothing is refused instead of giving undefined","expr":"a?.[0]","scope":{"a":null,"f":{"$undefined":true},"o":{}},"value":{"$undefined":true}}
+{"name":"typeof-an-unknown-name","guards":"typeof of a missing name refuses the drawing","expr":"typeof nothingHere","value":"undefined"}
+{"name":"decodes-escapes-in-a-string","guards":"\\u and \\x escapes come out as the letter after the backslash","expr":"'\\u03c0 \\x41'","value":"π A"}
+{"name":"decodes-a-code-point-in-a-template","guards":"a code point escape in a template literal comes out wrong","expr":"`\\u{1F600} ${1}`","value":"😀 1"}
+{"name":"reads-math-max-over-array-from","guards":"the safe globals stop working together","expr":"Math.max(...Array.from({length: 3}, (_, i) => i))","value":2}
+{"name":"finds-array-and-json-globals","guards":"Array.isArray or JSON.stringify goes missing","expr":"Array.isArray([1]) && typeof JSON.stringify","value":"function"}

@@ -1,0 +1,18 @@
+{"name":"refuses-the-name-prototype","guards":"an expression can reach code or objects outside the drawing","expr":"x.prototype","scope":{"x":{}},"refuses":"blocked"}
+{"name":"refuses-the-name-define-getter","guards":"an expression can reach code or objects outside the drawing","expr":"x.__defineGetter__","scope":{"x":{}},"refuses":"blocked"}
+{"name":"refuses-the-name-define-setter","guards":"an expression can reach code or objects outside the drawing","expr":"x.__defineSetter__","scope":{"x":{}},"refuses":"blocked"}
+{"name":"refuses-the-name-lookup-getter","guards":"an expression can reach code or objects outside the drawing","expr":"x.__lookupGetter__","scope":{"x":{}},"refuses":"blocked"}
+{"name":"refuses-the-name-lookup-setter","guards":"an expression can reach code or objects outside the drawing","expr":"x.__lookupSetter__","scope":{"x":{}},"refuses":"blocked"}
+{"name":"refuses-the-name-call","guards":"an expression can reach code or objects outside the drawing","expr":"x.call","scope":{"x":{}},"refuses":"blocked"}
+{"name":"refuses-the-name-apply","guards":"an expression can reach code or objects outside the drawing","expr":"x.apply","scope":{"x":{}},"refuses":"blocked"}
+{"name":"refuses-the-name-caller","guards":"an expression can reach code or objects outside the drawing","expr":"x.caller","scope":{"x":{}},"refuses":"blocked"}
+{"name":"refuses-the-name-arguments","guards":"an expression can reach code or objects outside the drawing","expr":"x.arguments","scope":{"x":{}},"refuses":"blocked"}
+{"name":"refuses-another-inherited-name","guards":"an expression can reach code or objects outside the drawing","expr":"x.hasOwnProperty","scope":{"x":{}},"refuses":"unsupported-property"}
+{"name":"names-the-type-of-each-known-name","guards":"typeof of a name that exists gives undefined","expr":"[typeof Math, typeof Array, typeof x, typeof (1 + 1)]","scope":{"x":"a"},"value":["object","object","string","number"]}
+{"name":"keeps-the-reason-inside-a-callback","guards":"a refusal inside a built-in method's callback loses its reason","expr":"[1].map(v => nothingHere)","refuses":"unknown-name"}
+{"name":"stops-a-long-optional-chain","guards":"an optional chain continues, or stops, where JavaScript would not","expr":"[a?.b.c.d, a?.b.c(), a?.b[0].c(1), a?.b().c, f?.()()]","scope":{"a":null,"f":{"$undefined":true}},"value":[{"$undefined":true},{"$undefined":true},{"$undefined":true},{"$undefined":true},{"$undefined":true}]}
+{"name":"follows-an-optional-chain-that-has-a-value","guards":"an optional chain continues, or stops, where JavaScript would not","expr":"[s?.trim(), o?.b?.c, o?.['b'].c, m?.(2)]","scope":{"s":" a ","o":{"b":{"c":7}},"m":{"$undefined":true}},"value":["a",7,7,{"$undefined":true}]}
+{"name":"refuses-a-plain-link-after-an-optional-one","guards":"an optional chain continues, or stops, where JavaScript would not","expr":"o?.b.c","scope":{"o":{"b":null}},"refuses":"bad-type"}
+{"name":"refuses-calling-a-missing-method","guards":"an optional chain continues, or stops, where JavaScript would not","expr":"o.missing()","scope":{"o":{}},"refuses":"bad-type"}
+{"name":"refuses-calling-a-missing-method-after-an-optional-link","guards":"an optional chain continues, or stops, where JavaScript would not","expr":"o?.missing()","scope":{"o":{}},"refuses":"bad-type"}
+{"name":"refuses-indexing-null","guards":"reading an item of null gives a value","expr":"a[0]","scope":{"a":null},"refuses":"bad-type"}

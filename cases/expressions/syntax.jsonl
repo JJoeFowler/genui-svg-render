@@ -1,0 +1,11 @@
+{"name":"refuses-text-after-an-expression","guards":"a broken expression is read as something else","expr":"a b","scope":{"a":1,"b":2},"refuses":"syntax"}
+{"name":"refuses-an-unterminated-string","guards":"a broken expression is read as something else","expr":"'abc","refuses":"syntax"}
+{"name":"refuses-an-unterminated-template","guards":"a broken expression is read as something else","expr":"`abc","refuses":"syntax"}
+{"name":"refuses-an-unknown-character","guards":"a broken expression is read as something else","expr":"1 @ 2","refuses":"syntax"}
+{"name":"refuses-a-missing-operand","guards":"a broken expression is read as something else","expr":"1 +","refuses":"syntax"}
+{"name":"refuses-an-unclosed-bracket","guards":"a broken expression is read as something else","expr":"[1, 2","refuses":"syntax"}
+{"name":"refuses-assignment","guards":"an expression can change a name","expr":"x = 2","scope":{"x":1},"refuses":"syntax"}
+{"name":"refuses-new","guards":"an expression can construct an object","expr":"new Date()","refuses":"syntax"}
+{"name":"refuses-a-blocked-object-key","guards":"an object literal can set its own prototype","expr":"({__proto__: 1})","refuses":"blocked"}
+{"name":"refuses-spreading-an-object","guards":"spreading runs an object's own iterator","expr":"[...{a: 1}]","refuses":"bad-type"}
+{"name":"refuses-calling-a-number","guards":"calling a non-function gives a value","expr":"(1)()","refuses":"bad-type"}

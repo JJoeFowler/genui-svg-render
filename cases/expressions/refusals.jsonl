@@ -1,0 +1,15 @@
+{"name":"refuses-the-function-constructor","guards":"an expression can reach code or objects outside the drawing","expr":"[].map.constructor(\"return 1\")()","scope":{"x":{}},"refuses":"blocked"}
+{"name":"refuses-the-prototype","guards":"an expression can reach code or objects outside the drawing","expr":"x.__proto__","scope":{"x":{}},"refuses":"blocked"}
+{"name":"refuses-the-window","guards":"an expression can reach code or objects outside the drawing","expr":"window","scope":{"x":{}},"refuses":"unknown-name"}
+{"name":"refuses-fetch","guards":"an expression can reach code or objects outside the drawing","expr":"fetch(\"/\")","scope":{"x":{}},"refuses":"unknown-name"}
+{"name":"refuses-a-plain-chain-on-null","guards":"reading a property of null gives a value","expr":"a.b.c","scope":{"a":null,"f":{"$undefined":true},"o":{}},"refuses":"bad-type"}
+{"name":"refuses-an-empty-reduce","guards":"a built-in method's error escapes as something other than a refusal","expr":"[].reduce((a, b) => a + b)","refuses":"native-error"}
+{"name":"refuses-a-bad-precision","guards":"a built-in method's error escapes as something other than a refusal","expr":"(5).toFixed(200)","refuses":"native-error"}
+{"name":"refuses-self-application","guards":"runaway recursion overflows the stack","expr":"(f => f(f))(f => f(f))","refuses":"too-deep"}
+{"name":"refuses-a-borrowed-push","guards":"a method borrowed from an array changes Math","expr":"[].push.call(Math, 1)","scope":{"x":{}},"refuses":"unsupported-property"}
+{"name":"refuses-bind","guards":"a method is re-aimed at another object","expr":"[].map.bind([])","scope":{"x":{}},"refuses":"blocked"}
+{"name":"refuses-sort","guards":"a method that changes its value in place is allowed","expr":"[3, 1].sort()","scope":{"x":{}},"refuses":"unsupported-property"}
+{"name":"refuses-repeat","guards":"a method that allocates by a count is allowed","expr":"\"a\".repeat(3)","scope":{"x":{}},"refuses":"unsupported-property"}
+{"name":"refuses-a-computed-blocked-name","guards":"a blocked name built from pieces gets through","expr":"x[\"con\" + \"structor\"]","scope":{"x":{}},"refuses":"blocked"}
+{"name":"refuses-a-malformed-unicode-escape","guards":"a broken escape is drawn as wrong text","expr":"'\\uZZ'","refuses":"bad-escape"}
+{"name":"refuses-brackets-nested-too-deeply","guards":"deep nesting overflows the stack while parsing","expr":{"$repeat":[["(",5000],["1",1],[")",5000]]},"refuses":"too-deep"}

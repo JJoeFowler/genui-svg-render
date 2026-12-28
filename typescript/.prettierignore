@@ -1,3 +1,7 @@
 # Build output.
 dist/
 coverage/
+# The copy of the repository's notice made when the package is packed.
+THIRD_PARTY_NOTICES
+# An exact copy of an ai-chat-exporter file, not to be reformatted yet.
+src/genui/expr.ts

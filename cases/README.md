@@ -69,3 +69,7 @@ A refusal is named by its reason, never by its message.
 
 - A refusal must come within 3 seconds.
 - The cases must leave the language's built-in objects unchanged.
+
+## Where the expected results come from
+
+They are produced by running the source this library was copied from, the [ai-chat-exporter](https://github.com/nikolaylosev/ai-chat-exporter) evaluator and renderer of version 0.11.2, commit `3fd3e0cf055cf4c31b3b1ef7bec38fe9b31864a7`, never written by hand. `typescript/scripts/upstream-cases.js` checks them against that source or writes them; [the TypeScript README](../typescript/README.md#shared-cases) says how to run it.

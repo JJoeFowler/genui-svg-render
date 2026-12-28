@@ -1,3 +1,4 @@
-# The copy of the repository's license made by scripts/prepare-package.js so
-# that npm can include it in the package.
+# Copies of the repository's license files, made by scripts/prepare-package.js
+# so that npm can include them in the package.
 /LICENSE
+/THIRD_PARTY_NOTICES

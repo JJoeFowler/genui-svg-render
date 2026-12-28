@@ -13,7 +13,7 @@ describe("index", () => {
   it("index with every module loaded exports only the public names", () => {
     // Arrange: the sorted list of run-time exports, written out by hand; types
     // leave nothing behind at run time.
-    const publicNames: string[] = [];
+    const publicNames = ["ExprError", "drawingBudget", "evalExpr"];
 
     // Act: list what a user of the package can import.
     const exportedNames = Object.keys(publicInterface).sort();
@@ -21,5 +21,30 @@ describe("index", () => {
     // Assert: exactly those. A list with one more or one less fails, so
     // changing the interface has to be a decision and can't happen by accident.
     expect(exportedNames).toEqual(publicNames);
+  });
+
+  /**
+   * Callers tell a refused drawing from a bug by this class. A shared case can
+   * say that an input is refused, but not what this package throws to say so.
+   */
+  it("index with a refused expression throws an ExprError that is an Error", () => {
+    // Arrange: window, a name that exists in every browser but that no drawing
+    // may use, so it's the library that refuses it.
+    const source = "window";
+
+    // Act: evaluate it through the public interface and keep what is thrown,
+    // because three things about it are checked.
+    let thrown: unknown;
+    try {
+      publicInterface.evalExpr(source);
+    } catch (error) {
+      thrown = error;
+    }
+
+    // Assert: it's the class callers look for, it's an ordinary Error for code
+    // that knows nothing about this package, and its name reads well in a log.
+    expect(thrown).toBeInstanceOf(publicInterface.ExprError);
+    expect(thrown).toBeInstanceOf(Error);
+    expect((thrown as Error).name).toBe("ExprError");
   });
 });
