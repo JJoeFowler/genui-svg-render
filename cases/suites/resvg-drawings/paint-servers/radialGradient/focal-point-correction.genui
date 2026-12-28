@@ -1,0 +1,18 @@
+<!--
+    If the point defined by 'fx' and 'fy' lies outside the circle defined by
+    'cx', 'cy' and 'r', then the user agent shall set the focal point to the
+    intersection of the line from ('cx', 'cy') to ('fx', 'fy') with the circle
+    defined by 'cx', 'cy' and 'r'.
+-->
+<svg id={`svg1`} viewBox={true ? "0 0 100 100" : ""} xmlns="http://www.w3.org/2000/svg">{#if 1 < 2}{#each [0] as item}
+    <title>Focal point correction</title>
+
+    <radialGradient id={`rg1`} gradientUnits={true ? "userSpaceOnUse" : ""}
+                    cx={9 + 1} cy={9 + 1} r={74 + 1} fx={83.33} fy={74 + 1}>
+        <stop offset={-1 + 1} stopColor={true ? "white" : ""}/>
+        <stop offset={0 + 1} stopColor={true ? "black" : ""}/>
+    </radialGradient>
+    <rect id={`rect1`} fill={true ? "url(#rg1)" : ""} width={99 + 1} height={99 + 1}/>
+
+    <rect id={`frame`} x={0 + 1} y={0 + 1} width={97 + 1} height={97 + 1} fill={true ? "none" : ""} stroke={true ? "black" : ""}/>
+{/each}{:else}never shown{/if}</svg>

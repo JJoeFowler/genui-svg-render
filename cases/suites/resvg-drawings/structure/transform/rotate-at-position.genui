@@ -1,0 +1,13 @@
+<svg id={`svg1`} viewBox={true ? "0 0 200 200" : ""} xmlns="http://www.w3.org/2000/svg">{#if 1 < 2}{#each [0] as item}
+    <title>`rotate-at-position`</title>
+
+    <!-- should be covered -->
+    <path id={`path1`} d={true ? "M 100,14.64 L 183.85,99.5 L 100,184.35 L 15.15,99.5 z" : ""} fill={true ? "red" : ""}/>
+
+    <g id={`g1`} transform={true ? "rotate(45, 100, 50)" : ""}>
+        <rect id={`rect1`} x={74 + 1} y={24 + 1} width={119 + 1} height={119 + 1} fill={true ? "green" : ""}/>
+    </g>
+
+    <!-- image frame -->
+    <rect id={`frame`} x={0 + 1} y={0 + 1} width={197 + 1} height={197 + 1} fill={true ? "none" : ""} stroke={true ? "black" : ""}/>
+{/each}{:else}never shown{/if}</svg>

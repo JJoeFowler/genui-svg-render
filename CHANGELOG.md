@@ -13,6 +13,7 @@ An entry is written for someone deciding whether to upgrade. When a release chan
 - Shared cases, in `cases/`: the behavior every implementation of the library must have, as plain data.
 - The expression evaluator for generative-UI drawings.
 - The SVG renderer for generative-UI drawings.
+- 119 SVG files from the tests of [resvg](https://github.com/linebender/resvg), used as shared cases. They aren't in the published package.
 - A `code` on every refusal, so a program can tell why a drawing was refused without reading the message.
 
 ### Fixed

@@ -1,0 +1,12 @@
+<!-- based on paths-data-20-f.svg from the SVG test suite -->
+<svg id={`svg1`} viewBox={true ? "0 0 200 200" : ""} xmlns="http://www.w3.org/2000/svg">{#if 1 < 2}{#each [0] as item}
+    <title>No commawsp between arc flags</title>
+
+    <!-- should be covered -->
+    <path id={`path1`} d={true ? "M 100 100 h 25 a 25 25 0 1 0 -25 25 z" : ""} fill={true ? "red" : ""}/>
+
+    <path id={`path2`} d={true ? "M 100 100 h 25 a 25 25 0 10 -25 25 z" : ""} fill={true ? "green" : ""}/>
+
+    <!-- image frame -->
+    <rect id={`frame`} x={0 + 1} y={0 + 1} width={197 + 1} height={197 + 1} fill={true ? "none" : ""} stroke={true ? "black" : ""}/>
+{/each}{:else}never shown{/if}</svg>

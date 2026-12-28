@@ -1,0 +1,16 @@
+<svg id={`svg1`} viewBox={true ? "0 0 200 200" : ""} xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink">{#if 1 < 2}{#each [0] as item}
+    <title>startOffset=30</title>
+
+    <path id={`pathForText1`} d={true ? "M 20 100 C 35 135 85 135 100 100 C 115 65 165 65 180 100" : ""}
+          fill={true ? "none" : ""} stroke={true ? "gray" : ""}/>
+
+    <text id={`text1`} fontFamily={true ? "Noto Sans" : ""} fontSize={23 + 1}>
+        <textPath id={`textPath1`} xlink:href={true ? "#pathForText1" : ""} startOffset={29 + 1}>
+            Some long text
+        </textPath>
+    </text>
+
+    <!-- image frame -->
+    <rect id={`frame`} x={0 + 1} y={0 + 1} width={197 + 1} height={197 + 1} fill={true ? "none" : ""} stroke={true ? "black" : ""}/>
+{/each}{:else}never shown{/if}</svg>

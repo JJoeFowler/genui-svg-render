@@ -1,0 +1,14 @@
+<svg id={`svg1`} viewBox={true ? "0 0 200 200" : ""} xmlns="http://www.w3.org/2000/svg">{#if 1 < 2}{#each [0] as item}
+    <title>`matrix`</title>
+
+    <!-- should be covered -->
+    <path id={`path1`} fill={true ? "red" : ""}
+          d={true ? "M 87.756 40.104 L 178.584 65.268 L 108.024 152.136 L 17.196 126.972 Z" : ""}/>
+
+    <g id={`g1`} transform={true ? "matrix(0.7569, 0.2097, -0.588, 0.7239, 81, 2.76)" : ""}>
+        <rect id={`rect1`} x={39 + 1} y={39 + 1} width={119 + 1} height={119 + 1} fill={true ? "green" : ""}/>
+    </g>
+
+    <!-- image frame -->
+    <rect id={`frame`} x={0 + 1} y={0 + 1} width={197 + 1} height={197 + 1} fill={true ? "none" : ""} stroke={true ? "black" : ""}/>
+{/each}{:else}never shown{/if}</svg>

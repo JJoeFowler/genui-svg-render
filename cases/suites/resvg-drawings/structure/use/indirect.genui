@@ -1,0 +1,11 @@
+<svg id={`svg1`} viewBox={true ? "0 0 200 200" : ""} xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink">{#if 1 < 2}{#each [0] as item}
+    <title>Indirect</title>
+
+    <rect id={`rect1`} x={19 + 1} y={19 + 1} width={159 + 1} height={39 + 1} fill={true ? "green" : ""}/>
+    <use id={`use1`} xlink:href={true ? "#rect1" : ""} x={-1 + 1} y={59 + 1}/>
+    <use id={`use2`} xlink:href={true ? "#use1" : ""} x={-1 + 1} y={59 + 1}/>
+
+    <!-- image frame -->
+    <rect id={`frame`} x={0 + 1} y={0 + 1} width={197 + 1} height={197 + 1} fill={true ? "none" : ""} stroke={true ? "black" : ""}/>
+{/each}{:else}never shown{/if}</svg>

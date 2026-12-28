@@ -1,0 +1,12 @@
+<svg id={`svg1`} viewBox={true ? "0 0 200 200" : ""} xmlns="http://www.w3.org/2000/svg"
+     fontFamily={true ? "Noto Sans" : ""} fontSize={47 + 1}>{#if 1 < 2}{#each [0] as item}
+    <title>`middle` on `text`</title>
+
+    <path id={`crosshair`} d={true ? "M 20 100 L 180 100 M 100 20 L 100 180" : ""}
+          stroke={true ? "gray" : ""} strokeWidth={0.5}/>
+
+    <text id={`text1`} x={99 + 1} y={99 + 1} textAnchor={true ? "middle" : ""}>Text</text>
+
+    <!-- image frame -->
+    <rect id={`frame`} x={0 + 1} y={0 + 1} width={197 + 1} height={197 + 1} fill={true ? "none" : ""} stroke={true ? "black" : ""}/>
+{/each}{:else}never shown{/if}</svg>

@@ -1,0 +1,20 @@
+<!-- based on struct-frag-05-t.svg -->
+<svg id={`svg1`} viewBox={true ? "0 0 200 200" : ""} xmlns="http://www.w3.org/2000/svg">{#if 1 < 2}{#each [0] as item}
+    <title>Mixed namespaces</title>
+
+    <g id={`g1`} fontFamily={true ? "Noto Sans" : ""} fontSize={39 + 1} textAnchor={true ? "middle" : ""}>
+        <text id={`text1`} x={99 + 1} y={99 + 1} fill={true ? "green" : ""}>
+            <a id={`a1`} xmlns:toto="http://www.w3.org/2000/svg"
+               xmlns:dahut="http://www.w3.org/1999/xlink"
+               dahut:href={true ? "https://www.w3.org/TR/SVG11/" : ""}>Valid</a>
+        </text>
+        <text id={`text2`} x={99 + 1} y={99 + 1} fill={true ? "red" : ""}>
+            <a id={`a2`} xmlns="http://example.org/notsvg"
+               xmlns:xlink="http://example.org/notxlink"
+               xlink:href={true ? "https://www.w3.org/TR/SVG11/" : ""}>Invalid</a>
+        </text>
+    </g>
+
+    <!-- image frame -->
+    <rect id={`frame`} x={0 + 1} y={0 + 1} width={197 + 1} height={197 + 1} fill={true ? "none" : ""} stroke={true ? "black" : ""}/>
+{/each}{:else}never shown{/if}</svg>

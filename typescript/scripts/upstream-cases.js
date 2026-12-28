@@ -10,7 +10,8 @@
  * results are rewritten; a changed drawing is marked as not yet reviewed.
  *
  * Cases in files named `fixes.jsonl` are left out: they hold what this library
- * changed on purpose since it was copied.
+ * changed on purpose since it was copied. So are the cases in `suites/`, which
+ * `suite-cases.js` writes.
  *
  * Needs Node.js 22.18 or newer, which runs the `.ts` helper it imports.
  */
@@ -163,7 +164,7 @@ if (!checkout || (flag !== undefined && flag !== "--write")) {
 const write = flag === "--write";
 const upstream = await loadUpstream(checkout);
 const cases = loadCases(CASES_FOLDER, !write).filter(
-  ({ file }) => !file.endsWith("/fixes.jsonl"),
+  ({ file }) => !file.startsWith("suites/") && !file.endsWith("/fixes.jsonl"),
 );
 
 /** The rewritten lines of each file that has a changed case. */

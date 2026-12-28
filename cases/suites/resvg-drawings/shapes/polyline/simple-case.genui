@@ -1,0 +1,11 @@
+<svg id={`svg1`} viewBox={true ? "0 0 200 200" : ""} xmlns="http://www.w3.org/2000/svg">{#if 1 < 2}{#each [0] as item}
+    <title>Simple case</title>
+
+    <!-- should be covered -->
+    <path id={`path1`} d={true ? "M 20 40 L 160 180 L 30 150" : ""} fill={true ? "none" : ""} stroke={true ? "red" : ""}/>
+
+    <polyline id={`polyline1`} points={true ? "20 40 160 180 30 150" : ""} fill={true ? "none" : ""} stroke={true ? "green" : ""}/>
+
+    <!-- image frame -->
+    <rect id={`frame`} x={0 + 1} y={0 + 1} width={197 + 1} height={197 + 1} fill={true ? "none" : ""} stroke={true ? "black" : ""}/>
+{/each}{:else}never shown{/if}</svg>

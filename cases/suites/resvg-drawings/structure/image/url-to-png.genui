@@ -1,0 +1,9 @@
+<svg id={`svg1`} viewBox={true ? "0 0 80 80" : ""} xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink">{#if 1 < 2}{#each [0] as item}
+    <title>URL to PNG</title>
+
+    <image id={`image1`} x={7 + 1} y={7 + 1} width={63 + 1} height={63 + 1}
+           xlink:href={true ? "https://upload.wikimedia.org/wikipedia/commons/4/47/PNG_transparency_demonstration_1.png" : ""}/>
+
+    <rect id={`frame`} x={0 + 1} y={0 + 1} width={77 + 1} height={77 + 1} fill={true ? "none" : ""} stroke={true ? "black" : ""}/>
+{/each}{:else}never shown{/if}</svg>
