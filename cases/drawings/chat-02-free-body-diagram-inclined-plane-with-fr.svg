@@ -1,0 +1,91 @@
+<svg viewBox="0 0 650 440" xmlns="http://www.w3.org/2000/svg" color="#1f2937" font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+  <rect width="650" height="440" rx="12" fill="#f8fafc"/>
+  <defs>
+    
+      <marker id="gravity" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#dc2626"/></marker>
+    
+      <marker id="normal" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#2563eb"/></marker>
+    
+      <marker id="friction" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#16a34a"/></marker>
+    
+      <marker id="component" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#9333ea"/></marker>
+    
+  </defs>
+  <path d="M90 347 L550 81 L550 347 Z" fill="#cbd5e1" stroke="#64748b" stroke-width="2"/>
+  
+    <path d="M90 347 l-10 12" stroke="#94a3b8" stroke-width="1.5"/>
+  
+    <path d="M113 347 l-10 12" stroke="#94a3b8" stroke-width="1.5"/>
+  
+    <path d="M136 347 l-10 12" stroke="#94a3b8" stroke-width="1.5"/>
+  
+    <path d="M159 347 l-10 12" stroke="#94a3b8" stroke-width="1.5"/>
+  
+    <path d="M182 347 l-10 12" stroke="#94a3b8" stroke-width="1.5"/>
+  
+    <path d="M205 347 l-10 12" stroke="#94a3b8" stroke-width="1.5"/>
+  
+    <path d="M228 347 l-10 12" stroke="#94a3b8" stroke-width="1.5"/>
+  
+    <path d="M251 347 l-10 12" stroke="#94a3b8" stroke-width="1.5"/>
+  
+    <path d="M274 347 l-10 12" stroke="#94a3b8" stroke-width="1.5"/>
+  
+    <path d="M297 347 l-10 12" stroke="#94a3b8" stroke-width="1.5"/>
+  
+    <path d="M320 347 l-10 12" stroke="#94a3b8" stroke-width="1.5"/>
+  
+    <path d="M343 347 l-10 12" stroke="#94a3b8" stroke-width="1.5"/>
+  
+    <path d="M366 347 l-10 12" stroke="#94a3b8" stroke-width="1.5"/>
+  
+    <path d="M389 347 l-10 12" stroke="#94a3b8" stroke-width="1.5"/>
+  
+    <path d="M412 347 l-10 12" stroke="#94a3b8" stroke-width="1.5"/>
+  
+    <path d="M435 347 l-10 12" stroke="#94a3b8" stroke-width="1.5"/>
+  
+    <path d="M458 347 l-10 12" stroke="#94a3b8" stroke-width="1.5"/>
+  
+    <path d="M481 347 l-10 12" stroke="#94a3b8" stroke-width="1.5"/>
+  
+    <path d="M504 347 l-10 12" stroke="#94a3b8" stroke-width="1.5"/>
+  
+    <path d="M527 347 l-10 12" stroke="#94a3b8" stroke-width="1.5"/>
+  
+    <path d="M550 347 l-10 12" stroke="#94a3b8" stroke-width="1.5"/>
+  
+  <g transform="translate(290 185) rotate(-30)">
+    <rect x="-46" y="-40" width="92" height="80" rx="5" fill="#fde68a" stroke="#92400e" stroke-width="2"/>
+    <text x="0" y="-6" text-anchor="middle" font-weight="bold" font-size="17" fill="#78350f">m</text>
+    <text x="0" y="14" text-anchor="middle" font-size="11" fill="#78350f">Block</text>
+  </g>
+  <path d="M90 347 H590" stroke="#475569" stroke-width="1.5"/>
+  <path d="M154 347 A64 64 0 0 0 145.4 315" stroke="#b45309" stroke-width="2.5" fill="none"/>
+  <text x="161" y="330" font-size="14" font-weight="bold" fill="#92400e">θ = 30°</text>
+  <g stroke-width="3" fill="none">
+    <path d="M290 185 V335" stroke="#dc2626" marker-end="url(#gravity)"/>
+    <path d="M290 185 L225 72.4" stroke="#2563eb" marker-end="url(#normal)"/>
+    <path d="M290 185 L387 129" stroke="#16a34a" marker-end="url(#friction)"/>
+    <path d="M290 185 L225 222.5" stroke="#9333ea" stroke-dasharray="6 4" marker-end="url(#component)"/>
+    <path d="M290 185 L355 297.5" stroke="#9333ea" stroke-dasharray="6 4" marker-end="url(#component)"/>
+  </g>
+  <path d="M225 222.5 L290 335 L355 297.5" stroke="#a855f7" stroke-dasharray="4 5" fill="none" stroke-width="1.4"/>
+  <circle cx="290" cy="185" r="4" fill="#0f172a"/>
+  <g font-size="13" font-weight="bold">
+    <text x="137" y="49" fill="#2563eb">N = mg cos θ</text>
+    <text x="137" y="65" fill="#2563eb" font-weight="normal">Normal force</text>
+    <text x="397" y="115" fill="#15803d">fₖ = μₖN</text>
+    <text x="397" y="131" fill="#15803d" font-weight="normal">Kinetic friction</text>
+    <text x="131" y="239" fill="#9333ea">mg sin θ</text>
+    <text x="131" y="255" fill="#9333ea" font-weight="normal">Downhill component</text>
+    <text x="369" y="290" fill="#9333ea">mg cos θ</text>
+    <text x="369" y="306" fill="#9333ea" font-weight="normal">Into-plane component</text>
+    <text x="302" y="339" fill="#dc2626">W = mg</text>
+  </g>
+  <path d="M440 196 L390 225" stroke="#475569" stroke-width="2.5" marker-end="url(#component)"/>
+  <text x="443" y="204" font-size="11" fill="#334155">Sliding downhill</text>
+  <rect x="60" y="378" width="530" height="43" rx="7" fill="#e2e8f0"/>
+  <text x="325" y="395" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="bold">Along slope: Fₙₑₜ = mg sin θ − μₖmg cos θ</text>
+  <text x="325" y="411" text-anchor="middle" fill="#475569" font-size="12">Perpendicular to slope: N − mg cos θ = 0</text>
+</svg>

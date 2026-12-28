@@ -20,5 +20,7 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["src", "tests", "vitest.config.ts"]
+  "include": ["src", "tests", "vitest.config.ts"],
+  "exclude": ["src/genui"],
+  "references": [{ "path": "./src/genui" }]
 }

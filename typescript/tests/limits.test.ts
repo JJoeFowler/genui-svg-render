@@ -7,7 +7,12 @@
  * seconds instead of hanging or filling memory.
  */
 import { describe, expect, it } from "vitest";
-import { evalExpr, ExprError } from "../src/index.js";
+import {
+  evalExpr,
+  ExprError,
+  expandTemplate,
+  toValidSvg,
+} from "../src/index.js";
 
 /** More steps than any input here takes, so only `size` can run out. */
 const ENOUGH_STEPS = 1_000_000;
@@ -28,6 +33,13 @@ function overshoot(
   const budget = { steps: ENOUGH_STEPS, size, depth: 0 };
   expect(() => evalExpr(source, scope, budget)).toThrow(ExprError);
   return -budget.size;
+}
+
+/** How long `run` takes, in milliseconds. */
+function milliseconds(run: () => unknown): number {
+  const startedAt = performance.now();
+  run();
+  return performance.now() - startedAt;
 }
 
 describe("evalExpr", () => {
@@ -149,5 +161,44 @@ describe("evalExpr", () => {
     // Assert: the first reading is the only one, and the one used.
     expect(items).toEqual([undefined, undefined]);
     expect(reads).toBe(1);
+  });
+});
+
+/** A long word that must be read once; read again from every letter, it takes over a second. */
+const LONG = 50_000;
+
+/** Far above what reading `LONG` characters once takes, far below reading it that often. */
+const QUICK_MILLISECONDS = 250;
+
+describe("long names in a template", () => {
+  /**
+   * A pattern that starts again from every letter or parenthesis takes the
+   * square of the length: 1,000,000 characters don't end in 15 seconds, and a
+   * drawing may have 2,000,000.
+   */
+  it.each([
+    {
+      name: "an attribute name",
+      run: () => expandTemplate(`<a ${"a".repeat(LONG)}{1}/>`),
+    },
+    {
+      name: "an #each key that never closes",
+      run: () => expandTemplate(`{#each [1] as ${"(".repeat(LONG)}}{/each}`),
+    },
+    {
+      name: "a tag name that never closes",
+      run: () => toValidSvg(`<${"a".repeat(LONG)}`),
+    },
+  ])("a template with $name reads it once", ({ run }) => {
+    // Arrange: this row's input. It is long, and nothing in it ends what was
+    // begun, so a pattern that starts again from every character shows.
+
+    // Act: time the whole public call, since each pattern is private to its
+    // module.
+    const elapsed = milliseconds(run);
+
+    // Assert: quick enough that the length was not squared. Reading it once for
+    // each letter takes over a second, about four times this limit.
+    expect(elapsed).toBeLessThan(QUICK_MILLISECONDS);
   });
 });

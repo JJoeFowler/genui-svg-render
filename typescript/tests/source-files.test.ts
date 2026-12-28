@@ -1,8 +1,9 @@
 /**
- * The library starts from ai-chat-exporter's evaluator, byte for byte. This
- * checks the copy against the id Git gave the file in ai-chat-exporter 0.11.2,
- * commit `3fd3e0cf055cf4c31b3b1ef7bec38fe9b31864a7`. Remove an entry with the change
- * that first edits its file.
+ * The library starts from ai-chat-exporter's evaluator and renderer, byte for
+ * byte. This checks the copies against the ids Git gave the files in
+ * ai-chat-exporter 0.11.2, commit
+ * `3fd3e0cf055cf4c31b3b1ef7bec38fe9b31864a7`. Remove an entry with the
+ * change that first edits its file.
  */
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -23,6 +24,7 @@ describe("copied source files", () => {
    */
   it.each([
     { name: "expr.ts", id: "83cbadf973802bbcece2450c29fb9a3b35144ee1" },
+    { name: "svg.ts", id: "2e295892df5ccca01a570f24edfd78cef86fe48e" },
   ])("source file $name has the id it had in ai-chat-exporter", (file) => {
     // Arrange: the copy's bytes, as they are on disk. Reading it as text could hide
     // a changed line ending, which is one of the things looked for.

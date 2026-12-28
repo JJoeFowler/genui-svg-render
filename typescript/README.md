@@ -1,29 +1,36 @@
 # genui-svg-render (TypeScript)
 
-The TypeScript package of genui-svg-render, a library that turns a ChatGPT generative-UI drawing template into plain SVG. So far it has the evaluator for the expressions in a template; the renderer comes next. It has no runtime dependencies: it reads no files, makes no network calls, and never uses `eval` or `new Function`.
+Turns a ChatGPT generative-UI drawing template, an `<svg>` written in JSX with Svelte-style blocks and expressions, into plain SVG. It works on strings only, with no runtime dependencies: it reads no files, makes no network calls, and never uses `eval` or `new Function`.
 
 **Not published yet.** No version of this package is on npm.
 
 ## Use
 
 ```ts
-import { evalExpr } from "genui-svg-render";
+import { genuiSvgToSvg } from "genui-svg-render";
 
-const value = evalExpr("`M${x - 20} 65`", { x: 64 });
+const svg = genuiSvgToSvg('<svg viewBox="0 0 30 10">{#each [5, 15, 25] as x}<circle cx={x} cy="5" r="4"/>{/each}</svg>');
 ```
 
-| Export                              | What it does                                                          |
-| ----------------------------------- | --------------------------------------------------------------------- |
-| `evalExpr(source, scope?, budget?)` | Evaluates one expression.                                             |
-| `ExprError`                         | Thrown for an expression that is broken, unsupported or over a limit. |
-| `Budget`, `drawingBudget()`         | The limit on the work one drawing may do.                             |
+| Export                              | What it does                                                         |
+| ----------------------------------- | -------------------------------------------------------------------- |
+| `genuiSvgToSvg(markup, options?)`   | Runs the template, then makes the result standalone SVG.             |
+| `expandTemplate(markup, budget?)`   | Runs the blocks and expressions only.                                |
+| `toValidSvg(svg, options?)`         | Renames JSX attributes and completes the root of literal SVG.        |
+| `evalExpr(source, scope?, budget?)` | Evaluates one expression.                                            |
+| `ExprError`                         | Thrown for a drawing that is broken, unsupported or over the limits. |
+| `Budget`, `drawingBudget()`         | The limit on the work one drawing may do.                            |
+| `SvgOptions`                        | The color (`ink`) and `font` for the root element.                   |
 
 ## Treat drawings as untrusted
 
-A drawing is written by a model, so any expression in it may be hostile.
+A drawing is written by a model, so anything in it may be hostile.
 
-- **The budget is not a hard limit on time or memory.** It refuses runaway expressions it can count, not every one. Run untrusted ones where they can be stopped, such as in a worker with a timeout.
-- **Catch every error,** not only `ExprError`.
+- **The output is not sanitized.** A `<script>`, an `onload` attribute or a link to another host in the drawing is still in the SVG. Show the result where none of that runs or loads, such as in an `<img>` element or drawn to a picture, or sanitize it first. Don't insert it into a page's HTML as it is.
+- **The budget is not a hard limit on time or memory.** It refuses runaway templates it can count, not every one. Run untrusted drawings where they can be stopped, such as in a worker with a timeout.
+- **A small SVG can stand for billions of shapes.** Nested `<use>` copies, patterns, masks, clips, and markers multiply when they are drawn, and the library does not count them. Count them, or draw with a timeout, before giving the result to a browser.
+- **Catch every error,** and keep the drawing as its source when conversion fails.
+- **Set `ink` and `font` yourself.** They are written into the SVG without escaping, so they must not come from the drawing or a user, and must not hold `"`, `<` or `&`.
 
 ## Develop
 
@@ -36,7 +43,7 @@ npm run check
 
 `npm run build` writes the library to `dist/`.
 
-`src/genui/expr.ts` is an exact copy of ai-chat-exporter's, so version 1.0.0 behaves as it does there. For now the formatter and a few lint rules leave it alone, and a test fails if a byte changes.
+`src/genui/expr.ts` and `svg.ts` are exact copies of ai-chat-exporter's, so version 1.0.0 behaves as they do there. For now the formatter and a few lint rules leave them alone, and a test fails if a byte changes.
 
 ## Shared cases
 
@@ -52,4 +59,4 @@ Without `--write` it only checks, and lists every case that differs. It needs No
 
 ## Where it comes from
 
-The evaluator began as work contributed to [ai-chat-exporter](https://github.com/nikolaylosev/ai-chat-exporter) under the MIT License; the package carries that notice in `THIRD_PARTY_NOTICES`.
+The evaluator and renderer began as work contributed to [ai-chat-exporter](https://github.com/nikolaylosev/ai-chat-exporter) under the MIT License; the package carries that notice in `THIRD_PARTY_NOTICES`.

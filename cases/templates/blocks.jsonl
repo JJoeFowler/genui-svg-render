@@ -1,0 +1,19 @@
+{"name":"repeats-each-and-keeps-one-branch","guards":"loops and branches come out as template text","op":"expand","markup":"<g>{#each [10,20] as x, i}<circle cx={x} r=\"2\"/>{#if i===0}<text>{x}</text>{:else}<text>last</text>{/if}{/each}</g>","svg":"<g><circle cx=\"10\" r=\"2\"/><text>10</text><circle cx=\"20\" r=\"2\"/><text>last</text></g>"}
+{"name":"repeats-over-a-length","guards":"the repeat-N-times idiom draws nothing","op":"expand","markup":"{#each {length: 3} as _, i}<c n={i}/>{/each}","svg":"<c n=\"0\"/><c n=\"1\"/><c n=\"2\"/>"}
+{"name":"repeats-over-a-string","guards":"a string is not walked by letter","op":"expand","markup":"{#each \"ab\" as c}<t>{c}</t>{/each}","svg":"<t>a</t><t>b</t>"}
+{"name":"repeats-nothing-for-null","guards":"an absent list fails the drawing","op":"expand","markup":"{#each null as c}<t/>{/each}","svg":""}
+{"name":"refuses-an-unclosed-each","guards":"a cut-off or malformed reply is drawn wrong instead of refused","op":"expand","markup":"{#each [1,2] as x}<c/>","refuses":"bad-template"}
+{"name":"refuses-an-unclosed-if","guards":"a cut-off or malformed reply is drawn wrong instead of refused","op":"expand","markup":"{#if true}<c/>","refuses":"bad-template"}
+{"name":"refuses-a-branch-after-else","guards":"a cut-off or malformed reply is drawn wrong instead of refused","op":"expand","markup":"{#if a}<a/>{:else}<b/>{:else}<c/>{/if}","refuses":"bad-template"}
+{"name":"picks-an-else-if-branch","guards":"{:else if} is skipped or always taken","op":"expand","markup":"{#each [0,1,2] as i}{#if i===0}<a/>{:else if i===1}<b/>{:else}<c/>{/if}{/each}","svg":"<a/><b/><c/>"}
+{"name":"ignores-an-each-key","guards":"a key in an #each head breaks the drawing","op":"expand","markup":"{#each [1,2] as v, i (v)}<c n={v} i={i}/>{/each}","svg":"<c n=\"1\" i=\"0\"/><c n=\"2\" i=\"1\"/>"}
+{"name":"shares-the-outer-names-with-a-nested-each","guards":"an inner loop loses the outer loop's names","op":"expand","markup":"{#each [1,2] as a}{#each [3,4] as b}<c v={a*b}/>{/each}{/each}","svg":"<c v=\"3\"/><c v=\"4\"/><c v=\"6\"/><c v=\"8\"/>"}
+{"name":"refuses-each-over-a-number","guards":"a non-list is silently drawn as nothing","op":"expand","markup":"{#each 5 as x}<c/>{/each}","refuses":"bad-template"}
+{"name":"refuses-an-each-without-as","guards":"a cut-off or malformed reply is drawn wrong instead of refused","op":"expand","markup":"{#each [1]}<c/>{/each}","refuses":"bad-template"}
+{"name":"refuses-a-closing-tag-with-nothing-open","guards":"a cut-off or malformed reply is drawn wrong instead of refused","op":"expand","markup":"<c/>{/if}","refuses":"bad-template"}
+{"name":"keeps-an-unknown-block-word-as-text","guards":"an unknown block tag is silently dropped","op":"expand","markup":"<text>{#await y}a{/await}</text>","svg":"<text>{#await y}a{/await}</text>"}
+{"name":"refuses-blocks-nested-too-deeply","guards":"deep blocks overflow the stack","op":"expand","markup":{"$repeat":[["<svg>",1],["{#if true}",100],["x",1],["{/if}",100],["</svg>",1]]},"refuses":"too-deep"}
+{"name":"allows-sixty-three-nested-blocks","guards":"the nesting limit moves","op":"expand","markup":{"$repeat":[["{#if true}",63],["x",1],["{/if}",63]]},"svg":"x"}
+{"name":"refuses-sixty-four-nested-blocks","guards":"the nesting limit moves","op":"expand","markup":{"$repeat":[["{#if true}",64],["x",1],["{/if}",64]]},"refuses":"too-deep"}
+{"name":"drops-a-jsx-comment","guards":"a JSX comment makes the drawing unreadable","op":"expand","markup":"<g>{/* axes */}<line/></g>","svg":"<g><line/></g>"}
+{"name":"refuses-thirty-thousand-open-braces","guards":"unmatched braces cost a scan each","op":"expand","markup":{"$repeat":[["<svg>",1],["{",30000],["</svg>",1]]},"refuses":"syntax"}

@@ -1,8 +1,8 @@
 Third-party notices for genui-svg-render
 ========================================
 
-The expression evaluator and many of the shared cases in this project come from
-work contributed to ai-chat-exporter
+The expression evaluator, the SVG renderer, and many of the shared cases and
+test drawings in this project come from work contributed to ai-chat-exporter
 (https://github.com/nikolaylosev/ai-chat-exporter), and include code written by
 its author. That material is used under the following license.
 

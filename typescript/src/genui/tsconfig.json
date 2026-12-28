@@ -1,0 +1,21 @@
+{
+  // expr.ts and svg.ts are exact copies of ai-chat-exporter's, and svg.ts
+  // imports "./expr" with no extension, which "nodenext" does not accept. Only
+  // these two files are resolved as a bundler would; scripts/finish-build.js
+  // adds the extension to what is built. Temporary: delete this project once
+  // the files may be changed.
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "composite": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "types": [],
+    "noEmit": false,
+    "rootDir": "..",
+    "outDir": "../../dist",
+    "tsBuildInfoFile": "../../node_modules/.cache/genui.tsbuildinfo"
+  },
+  "include": ["expr.ts", "svg.ts"],
+  "exclude": [],
+  "references": []
+}
