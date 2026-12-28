@@ -9,3 +9,4 @@ An entry is written for someone deciding whether to upgrade. When a release chan
 ### Added
 
 - The repository's starting files, generated from the maintainer's repository template.
+- A TypeScript package, in `typescript/`. Not published yet.

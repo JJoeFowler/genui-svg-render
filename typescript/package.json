@@ -1,0 +1,46 @@
+{
+  "name": "genui-svg-render",
+  "version": "1.0.0",
+  "description": "Renders ChatGPT generative-UI drawing templates to plain SVG",
+  "license": "MIT",
+  "author": "Joe Fowler",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JJoeFowler/genui-svg-render.git",
+    "directory": "typescript"
+  },
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepack": "node scripts/prepare-package.js",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.build.json --noEmit",
+    "lint": "eslint --max-warnings 0 .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "check": "npm run typecheck && npm run lint && npm run format:check && npm run test"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.20.8",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "prettier": "^3.10.3",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.77.0",
+    "vitest": "^5.1.2"
+  }
+}
