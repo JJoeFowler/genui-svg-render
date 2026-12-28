@@ -1,0 +1,13 @@
+<svg viewBox="0 0 320 150" fontFamily="monospace">
+  {#each [[{name:"Ada",score:91.25,ok:true},{name:"Bo",score:7,ok:false},{name:"Çelik",score:NaN,ok:null}]] as rows}
+    {#each Object.keys(rows[0]) as key,c}
+      <text x={20+c*100} y="24" fontWeight="bold">{key.charAt(0).toUpperCase()+key.slice(1)}</text>
+    {/each}
+    {#each rows as row,r}
+      <rect x="10" y={32+r*34} width="300" height="30" fill={r%2?"none":"#f8fafc"}/>
+      {#each Object.values(row) as cell,c}
+        <text x={20+c*100} y={52+r*34}>{typeof cell==="number"?(isNaN(cell)?"–":cell.toFixed(1)):cell===true?"yes":cell===false?"no":cell??"unknown"}</text>
+      {/each}
+    {/each}
+  {/each}
+</svg>

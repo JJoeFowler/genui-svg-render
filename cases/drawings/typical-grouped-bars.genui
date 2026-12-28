@@ -1,0 +1,14 @@
+<svg viewBox="0 0 420 240" width="100%">
+  {/* Quarterly sales; the year's highest value sets the axis */}
+  {#each [0,25,50,75,100] as tick}
+    <line x1="40" x2="400" y1={200-tick*1.6} y2={200-tick*1.6} stroke="#e2e8f0" strokeWidth={tick===0?2:1}/>
+    <text x="34" y={204-tick*1.6} textAnchor="end" fontSize="11">{tick}%</text>
+  {/each}
+  {#each [{q:"Q1",v:[42,55,31]},{q:"Q2",v:[61,48,77]},{q:"Q3",v:[80,66,92]},{q:"Q4",v:[73,99,58]}] as group,g (group.q)}
+    {#each group.v as value,s}
+      <rect x={56+g*88+s*22} y={200-value*1.6} width="20" height={value*1.6} fill={["#2563eb","#f59e0b","#10b981"][s]} rx={2}/>
+      {#if value===Math.max(...group.v)}<text x={66+g*88+s*22} y={194-value*1.6} textAnchor="middle" fontSize="10" fontWeight="bold">{value}</text>{/if}
+    {/each}
+    <text x={88+g*88} y="218" textAnchor="middle" fontSize="12">{group.q}</text>
+  {/each}
+</svg>

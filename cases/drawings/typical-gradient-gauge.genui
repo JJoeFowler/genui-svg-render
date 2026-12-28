@@ -1,0 +1,13 @@
+<svg viewBox="0 0 240 150">
+  <defs>
+    <linearGradient id="g" gradientUnits="userSpaceOnUse" x1="20" x2="220">
+      {#each [["0%","#22c55e"],["50%","#eab308"],["100%","#ef4444"]] as stop}<stop offset={stop[0]} stopColor={stop[1]}/>{/each}
+    </linearGradient>
+  </defs>
+  <path d="M20 120A100 100 0 0 1 220 120" fill="none" stroke="url(#g)" strokeWidth="18" strokeLinecap="round"/>
+  {#each Array.from({length:11},(_,i)=>Math.PI*(1-i/10)) as a,i}
+    <line x1={120+84*Math.cos(a)} y1={120-84*Math.sin(a)} x2={120+(i%5?78:72)*Math.cos(a)} y2={120-(i%5?78:72)*Math.sin(a)} stroke="currentColor" strokeWidth={i%5?1:2.5}/>
+  {/each}
+  <line x1="120" y1="120" x2={120+70*Math.cos(Math.PI*(1-.68))} y2={120-70*Math.sin(Math.PI*(1-.68))} stroke="#0f172a" strokeWidth="4"/>
+  <text x="120" y="145" textAnchor="middle">{Number("68")}{" "}km/h</text>
+</svg>

@@ -1,0 +1,12 @@
+{"name":"typical-chessboard","guards":"counting loops, or a character picked from a text, come out wrong","op":"drawing","markupFile":"typical-chessboard.genui","svgFile":"typical-chessboard.svg","reviewed":false}
+{"name":"typical-flow-chart","guards":"HTML names or an apostrophe in a comment break the file","op":"drawing","markupFile":"typical-flow-chart.genui","svgFile":"typical-flow-chart.svg","reviewed":false}
+{"name":"typical-function-plot","guards":"functions kept in a list are called wrongly","op":"drawing","markupFile":"typical-function-plot.genui","svgFile":"typical-function-plot.svg","reviewed":false}
+{"name":"typical-gradient-gauge","guards":"gradients, or coordinates with many digits, come out wrong","op":"drawing","markupFile":"typical-gradient-gauge.genui","svgFile":"typical-gradient-gauge.svg","reviewed":false}
+{"name":"typical-grouped-bars","guards":"a loop inside a loop, with its own names, comes out wrong","op":"drawing","markupFile":"typical-grouped-bars.genui","svgFile":"typical-grouped-bars.svg","reviewed":false}
+{"name":"typical-heat-map","guards":"a grid of computed values comes out wrong","op":"drawing","markupFile":"typical-heat-map.genui","svgFile":"typical-heat-map.svg","reviewed":false}
+{"name":"typical-line-chart","guards":"a path joined from computed points comes out wrong","op":"drawing","markupFile":"typical-line-chart.genui","svgFile":"typical-line-chart.svg","reviewed":false}
+{"name":"typical-network","guards":"items found by their name, or a missing dash pattern, come out wrong","op":"drawing","markupFile":"typical-network.genui","svgFile":"typical-network.svg","reviewed":false}
+{"name":"typical-pie-chart","guards":"angles added up over a list give the wrong slices","op":"drawing","markupFile":"typical-pie-chart.genui","svgFile":"typical-pie-chart.svg","reviewed":false}
+{"name":"typical-table","guards":"values of different types in one row are shown wrongly","op":"drawing","markupFile":"typical-table.genui","svgFile":"typical-table.svg","reviewed":false}
+{"name":"typical-timeline","guards":"a chain of else-ifs picks the wrong branch","op":"drawing","markupFile":"typical-timeline.genui","svgFile":"typical-timeline.svg","reviewed":false}
+{"name":"typical-wrapped-labels","guards":"labels with & < and quotes break the file","op":"drawing","markupFile":"typical-wrapped-labels.genui","svgFile":"typical-wrapped-labels.svg","reviewed":false}
