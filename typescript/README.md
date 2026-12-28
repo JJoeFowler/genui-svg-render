@@ -31,7 +31,7 @@ A drawing is written by a model, so anything in it may be hostile.
 - **The budget is not a hard limit on time or memory.** It refuses runaway templates it can count, not every one. Run untrusted drawings where they can be stopped, such as in a worker with a timeout.
 - **A small SVG can stand for billions of shapes.** Nested `<use>` copies, patterns, masks, clips, and markers multiply when they are drawn, and the library does not count them. Count them, or draw with a timeout, before giving the result to a browser.
 - **Catch every error,** and keep the drawing as its source when conversion fails.
-- **Set `ink` and `font` yourself.** They are written into the SVG without escaping, so they must not come from the drawing or a user, and must not hold `"`, `<` or `&`.
+- **Set `ink` and `font` yourself.** They are escaped, so they can't break out of their attribute, but a `url(…)` in one can still load something from another host.
 
 ## Develop
 
@@ -54,7 +54,7 @@ A case's expected result is never written by hand. It comes from the source the 
 node scripts/upstream-cases.js <path to the checkout> --write
 ```
 
-Without `--write` it only checks, and lists every case that differs. It needs Node.js 22.18 or newer, and the pinned commit present in the checkout. Once this library changes behavior on purpose, the cases for that change no longer match the old source, and this script is what will need to change.
+Without `--write` it only checks, and lists every case that differs. It needs Node.js 22.18 or newer, and the pinned commit present in the checkout. It leaves out the cases in files named `fixes.jsonl`, which hold what this library changed on purpose since it was copied.
 
 ## Where it comes from
 

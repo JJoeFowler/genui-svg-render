@@ -72,4 +72,6 @@ A refusal is named by its reason, never by its message.
 
 ## Where the expected results come from
 
-They are produced by running the source this library was copied from, the [ai-chat-exporter](https://github.com/nikolaylosev/ai-chat-exporter) evaluator and renderer of version 0.11.2, commit `3fd3e0cf055cf4c31b3b1ef7bec38fe9b31864a7`, never written by hand. `typescript/scripts/upstream-cases.js` checks them against that source or writes them; [the TypeScript README](../typescript/README.md#shared-cases) says how to run it.
+Files named `fixes.jsonl` hold what this library changed on purpose after it was copied. The old source gives another result for most of them, so theirs come from this library and are read by a person or an AI model before they are added.
+
+All other results are produced by running the source this library was copied from, the [ai-chat-exporter](https://github.com/nikolaylosev/ai-chat-exporter) evaluator and renderer of version 0.11.2, commit `3fd3e0cf055cf4c31b3b1ef7bec38fe9b31864a7`, never written by hand. `typescript/scripts/upstream-cases.js` checks them against that source or writes them; [the TypeScript README](../typescript/README.md#shared-cases) says how to run it.

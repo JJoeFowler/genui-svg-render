@@ -189,6 +189,22 @@ describe("long names in a template", () => {
       name: "a tag name that never closes",
       run: () => toValidSvg(`<${"a".repeat(LONG)}`),
     },
+    {
+      name: "comments that never close",
+      run: () => toValidSvg("<!--".repeat(LONG)),
+    },
+    {
+      name: "an attribute name with no value after its =",
+      run: () => toValidSvg(`<a ${"a".repeat(LONG)}=>`),
+    },
+    {
+      name: "space before a mark that starts no attribute",
+      run: () => toValidSvg(`<a${" ".repeat(LONG)}=>`),
+    },
+    {
+      name: "space inside a quoted value",
+      run: () => toValidSvg(`<a b="${" ".repeat(LONG)}c">`),
+    },
   ])("a template with $name reads it once", ({ run }) => {
     // Arrange: this row's input. It is long, and nothing in it ends what was
     // begun, so a pattern that starts again from every character shows.

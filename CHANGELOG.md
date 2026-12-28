@@ -14,3 +14,12 @@ An entry is written for someone deciding whether to upgrade. When a release chan
 - The expression evaluator for generative-UI drawings.
 - The SVG renderer for generative-UI drawings.
 - A `code` on every refusal, so a program can tell why a drawing was refused without reading the message.
+
+### Fixed
+
+Compared with ai-chat-exporter 0.11.2, whose code the library started from:
+
+- The finished SVG is accepted by XML readers in more cases: HTML names such as `&deg;` and `&nbsp;` become their character, an attribute given twice is kept once, one without a value means `true`, and characters XML forbids are left out.
+- Twelve older SVG attributes keep their capitals, such as `preserveAlpha`, and JSX names such as `xmlSpace` and `xlinkShow` get their right SVG name. Attributes with a prefix, such as an editor's own, are left alone.
+- The root is completed correctly when it closes itself, uses single quotes, or follows an `<svg>` in a comment.
+- The `ink` and `font` options are escaped.
