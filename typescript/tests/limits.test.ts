@@ -190,7 +190,15 @@ describe("long names in a template", () => {
       run: () => toValidSvg(`<${"a".repeat(LONG)}`),
     },
     {
-      name: "comments that never close",
+      name: "HTML comments that never close",
+      run: () => expandTemplate("<!--".repeat(LONG)),
+    },
+    {
+      name: "a comment before every number of a list",
+      run: () => expandTemplate(`{[${"/**/1,".repeat(LONG / 10)}].length}`),
+    },
+    {
+      name: "HTML comments that never close, in finished markup",
       run: () => toValidSvg("<!--".repeat(LONG)),
     },
     {

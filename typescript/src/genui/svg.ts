@@ -23,7 +23,9 @@ import {
   drawingBudget,
   ExprError,
   evalExpr,
+  LINE_BREAK,
   matchBrace,
+  skipComment,
   spend,
   type Budget,
 } from "./expr.js";
@@ -34,13 +36,23 @@ import { rawSections } from "./raw-sections.js";
 type Scope = Record<string, unknown>;
 
 /**
+ * The start of an attribute whose value is an expression: its name, and its
+ * text up to that value, such as ` cx=`. It is kept apart from the text before
+ * it, since an attribute whose value comes out empty is not written at all.
+ */
+interface OpenAttribute {
+  name: string;
+  text: string;
+}
+
+/**
  * One piece of the markup: plain text, an `{expression}` (with the attribute
  * it is the value of, when it is one), or one of the block tags
  * `{#each …}`, `{#if …}`, `{:else if …}`, `{:else}`, `{/each}`, `{/if}`.
  */
 type TemplateToken =
   | { t: "text"; s: string }
-  | { t: "expr"; src: string; attr: string | null; quoted: boolean }
+  | { t: "expr"; src: string; attribute: OpenAttribute | null; quoted: boolean }
   | { t: "each"; src: string; item: string; index: string | null }
   | { t: "if"; src: string }
   | { t: "elseif"; src: string }
@@ -55,7 +67,12 @@ type TemplateToken =
  */
 type TemplateNode =
   | { type: "text"; s: string }
-  | { type: "expr"; src: string; attr: string | null; quoted: boolean }
+  | {
+      type: "expr";
+      src: string;
+      attribute: OpenAttribute | null;
+      quoted: boolean;
+    }
   | {
       type: "each";
       src: string;
@@ -65,31 +82,22 @@ type TemplateNode =
     }
   | { type: "if"; branches: { src: string | null; body: TemplateNode[] }[] };
 
-/**
- * Marks an attribute whose value came out empty; JSX leaves such attributes
- * out. The null characters cannot occur in real markup, so the marker cannot
- * clash with text.
- */
-const OMIT = "\u0000omit\u0000";
-
 /** A block tag's inside: `#each`, `#if`, `:else` or `/each`, and whatever follows the word. */
 const BLOCK_TAG = /^([#:/])(\w+)\s*([\s\S]*)$/;
 
-/** The `if …` after `:else`, which makes it an `{:else if …}`. */
-const ELSE_IF = /^if\s+([\s\S]+)$/;
+/** The `if …` after `:else`, which makes it an `{:else if …}`; `if(…)` needs no space. */
+const ELSE_IF = /^if\b\s*([\s\S]+)$/;
+
+/** An `#each` head: the list, then the last `as` with any space around it, then the names. */
+const EACH_HEAD = /^([\s\S]*)\sas\s([\s\S]*)$/;
 
 /**
- * The attribute name at the end of the text before an expression, as in `cx=`
- * before `{x}`. A match may only start where a name does: tried from every
- * letter of a long word, the search takes the square of the word's length.
+ * The attribute at the end of the text before an expression, as in ` cx=`
+ * before `{x}`, with one space before it when there is one. A match may only
+ * start where a name does: tried from every letter of a long word, the search
+ * takes the square of the word's length.
  */
-const ATTRIBUTE_BEFORE = /(?<![\w:-])([\w:-]+)=\s*$/;
-
-/** A character that ends a line, as `.` in a pattern sees it. */
-const LINE_BREAK = /[\n\r\u2028\u2029]/;
-
-/** A JSX comment, `{/* … *\/}`, which shows nothing. */
-const JSX_COMMENT = /^\/\*[\s\S]*\*\/$/;
+const ATTRIBUTE_BEFORE = /\s?(?<![\w:-])([\w:-]+)=\s*$/;
 
 /** A drawing's markup past this many characters is refused rather than built. */
 const MAX_MARKUP = 2_000_000;
@@ -135,7 +143,7 @@ function withoutKey(names: string): string {
 /**
  * The parts of an `#each` head, `EXPR as item, index`: the list's expression,
  * the item's name and the index's name (null when there is none). The last
- * ` as ` is the separator, since the expression itself could contain one in a
+ * `as` is the separator, since the expression itself could contain one in a
  * string.
  */
 function eachHead(head: string): {
@@ -143,18 +151,60 @@ function eachHead(head: string): {
   item: string;
   index: string | null;
 } {
-  const at = head.lastIndexOf(" as ");
-  if (at < 0) throw new ExprError(`Bad #each: ${head}`, "bad-template");
-  const [item, index] = withoutKey(head.slice(at + 4))
+  const [, src, names] = EACH_HEAD.exec(head) ?? [];
+  if (src === undefined || names === undefined)
+    throw new ExprError(`Bad #each: ${head}`, "bad-template");
+  const [item, index] = withoutKey(names)
     .split(",")
     .map((s) => s.trim());
   if (!item) throw new ExprError(`Bad #each: ${head}`, "bad-template");
   return {
-    src: head.slice(0, at),
+    src,
     item,
     // Nothing after the comma means no index, the same as no comma.
     index: index === undefined || index === "" ? null : index,
   };
+}
+
+/** Whether the inside of a `{…}` is only comments and space, which show nothing. */
+function isOnlyComments(inner: string): boolean {
+  let i = 0;
+  while (i < inner.length) {
+    const next = /\s/.test(inner.charAt(i)) ? i + 1 : skipComment(inner, i);
+    if (next === i) return false;
+    i = next;
+  }
+  return true;
+}
+
+/**
+ * The token for a block tag, such as `{#each …}` or `{/if}`. A word this does
+ * not know, such as Svelte's `{#key}` or a mistyped `{:elseif}`, is an
+ * `ExprError`: shown as text, it would leave its source in the middle of the
+ * picture, and both branches of an `{#if}` beside each other.
+ *
+ * @param tag - The whole tag, for the message.
+ * @param word - Its sigil and word, such as `#each`.
+ * @param rest - What follows the word.
+ */
+function blockToken(tag: string, word: string, rest: string): TemplateToken {
+  switch (word) {
+    case "#each":
+      return { t: "each", ...eachHead(rest) };
+    case "#if":
+      return { t: "if", src: rest };
+    case ":else": {
+      if (rest === "") return { t: "else" };
+      const condition = ELSE_IF.exec(rest)?.[1];
+      if (condition !== undefined) return { t: "elseif", src: condition };
+      break;
+    }
+    case "/each":
+      return { t: "endeach" };
+    case "/if":
+      return { t: "endif" };
+  }
+  throw new ExprError(`Unknown block ${tag}`, "bad-template");
 }
 
 /**
@@ -162,7 +212,8 @@ function eachHead(head: string): {
  * with `matchBrace`, so braces inside strings do not count) ends a block tag
  * or an expression. A `{` with no matching `}` is an `ExprError`, as it is in
  * JSX: the drawing is broken, and finding that out at once keeps the scan
- * linear. A block word this does not know is kept as text.
+ * linear. A comment, CDATA or document type is text as it stands: a brace or an
+ * apostrophe in one means nothing.
  *
  * The tag state is followed through the plain text, so an expression knows
  * whether it is an attribute value: unquoted after `name=` inside a tag
@@ -175,9 +226,16 @@ function tokenizeTemplate(src: string): TemplateToken[] {
   const out: TemplateToken[] = [];
   let text = "";
   const state: TagState = { inTag: false, quote: null };
+  const afterRaw = rawSections(src);
   let i = 0;
   while (i < src.length) {
     const ch = src.charAt(i);
+    const rawEnd = ch === "<" && !state.inTag ? afterRaw(i) : i;
+    if (rawEnd > i) {
+      text += src.slice(i, rawEnd);
+      i = rawEnd;
+      continue;
+    }
     if (ch !== "{") {
       stepTag(state, ch);
       text += ch;
@@ -186,36 +244,32 @@ function tokenizeTemplate(src: string): TemplateToken[] {
     }
     const end = matchBrace(src, i);
     const inner = src.slice(i + 1, end).trim();
-    if (text) out.push({ t: "text", s: text });
-    if (JSX_COMMENT.test(inner)) {
+    i = end + 1;
+
+    // An attribute this is the value of takes its name from the text before.
+    const quoted = state.inTag && state.quote !== null;
+    const opened = state.inTag && !quoted ? ATTRIBUTE_BEFORE.exec(text) : null;
+
+    // Between tags a comment shows nothing. As a value it is refused below, as an
+    // empty expression: the attribute would be left without one.
+    if (!opened && isOnlyComments(inner)) continue;
+    const [, sigil, word, rest = ""] = BLOCK_TAG.exec(inner) ?? [];
+    if (sigil !== undefined && word !== undefined) {
+      if (text) out.push({ t: "text", s: text });
       text = "";
-      i = end + 1;
+      out.push(blockToken(`{${inner}}`, sigil + word, rest));
       continue;
     }
-    const block = BLOCK_TAG.exec(inner);
-    if (block) {
-      const [, sigil, word, rest = ""] = block;
-      if (sigil === "#" && word === "each")
-        out.push({ t: "each", ...eachHead(rest) });
-      else if (sigil === "#" && word === "if") out.push({ t: "if", src: rest });
-      else if (sigil === ":" && word === "else") {
-        const elseIf = ELSE_IF.exec(rest);
-        out.push(elseIf?.[1] ? { t: "elseif", src: elseIf[1] } : { t: "else" });
-      } else if (sigil === "/" && word === "each") out.push({ t: "endeach" });
-      else if (sigil === "/" && word === "if") out.push({ t: "endif" });
-      else out.push({ t: "text", s: src.slice(i, end + 1) });
-    } else if (state.inTag && state.quote) {
-      // Inside a quoted value: part of its text, escaped for the quotes around it.
-      out.push({ t: "expr", src: inner, attr: null, quoted: true });
-    } else {
-      // An attribute value only inside a tag, when the text before it ends with `name=`
-      const attr = state.inTag
-        ? (ATTRIBUTE_BEFORE.exec(text)?.[1] ?? null)
-        : null;
-      out.push({ t: "expr", src: inner, attr, quoted: false });
-    }
+
+    if (opened) text = text.slice(0, opened.index);
+    if (text) out.push({ t: "text", s: text });
     text = "";
-    i = end + 1;
+    out.push({
+      t: "expr",
+      src: inner,
+      attribute: opened ? { name: opened[1] ?? "", text: opened[0] } : null,
+      quoted,
+    });
   }
   if (text) out.push({ t: "text", s: text });
   return out;
@@ -248,7 +302,7 @@ function buildTree(tokens: TemplateToken[]): TemplateNode[] {
           nodes.push({
             type: "expr",
             src: tok.src,
-            attr: tok.attr,
+            attribute: tok.attribute,
             quoted: tok.quoted,
           });
           break;
@@ -390,8 +444,7 @@ function cssValue(prop: string, v: unknown, budget: Budget): string {
  * The tree run into plain markup, written to `out`. An expression in text is
  * escaped; inside a quoted attribute value it is escaped for the quotes too;
  * as an unquoted attribute value it is quoted and escaped, a `style` object
- * becomes CSS, and an empty value is marked with `OMIT` so `expandTemplate`
- * drops the attribute. An `#each` renders its body once per item of an array,
+ * becomes CSS, and an attribute with an empty value is left out. An `#each` renders its body once per item of an array,
  * a string or anything with a `length` (Svelte's `{#each {length: 5} as _, i}`),
  * with the item and its index added to a fresh scope; null or undefined
  * render nothing, as in Svelte. An `#if` renders its first branch whose
@@ -407,10 +460,14 @@ function render(
     if (n.type === "text") out.add(n.s);
     else if (n.type === "expr") {
       const v = evalExpr(n.src, scope, budget);
-      if (!n.attr) out.value(v, n.quoted ? escAttr : escText);
-      else if (v === null || v === undefined || v === false) out.add(OMIT);
-      else if (
-        n.attr === "style" &&
+      if (!n.attribute) {
+        out.value(v, n.quoted ? escAttr : escText);
+        continue;
+      }
+      if (v === null || v === undefined || v === false) continue;
+      out.add(`${n.attribute.text}"`);
+      if (
+        n.attribute.name === "style" &&
         typeof v === "object" &&
         !Array.isArray(v)
       ) {
@@ -418,12 +475,9 @@ function render(
           spend(budget);
           return `${kebab(k)}:${cssValue(kebab(k), val, budget)}`;
         });
-        out.add(`"${escAttr(css.join(";"))}"`);
-      } else {
-        out.add('"');
-        out.value(v, escAttr, " ");
-        out.add('"');
-      }
+        out.add(escAttr(css.join(";")));
+      } else out.value(v, escAttr, " ");
+      out.add('"');
     } else if (n.type === "each") {
       const list = evalExpr(n.src, scope, budget);
       if (list === null || list === undefined) continue;
@@ -461,8 +515,8 @@ function render(
 
 /**
  * Runs the template blocks and `{expressions}`; what is left holds literal
- * values only. Attributes marked with `OMIT` are removed with the space
- * before them, so `<rect fill={null} x="1"/>` becomes `<rect x="1"/>`.
+ * values only. An attribute whose value is empty is left out with the space
+ * before it, so `<rect fill={null} x="1"/>` becomes `<rect x="1"/>`.
  */
 export function expandTemplate(
   markup: string,
@@ -470,7 +524,7 @@ export function expandTemplate(
 ): string {
   const out = new Writer(budget);
   render(buildTree(tokenizeTemplate(markup)), {}, budget, out);
-  return out.toString().replace(new RegExp(`\\s[\\w:-]+=\\s*${OMIT}`, "g"), "");
+  return out.toString();
 }
 
 /** SVG attributes that really are camelCase; any other camelCase name is JSX for a kebab-case one. */

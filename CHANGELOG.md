@@ -19,6 +19,8 @@ An entry is written for someone deciding whether to upgrade. When a release chan
 
 Compared with ai-chat-exporter 0.11.2, whose code the library started from:
 
+- An apostrophe, a quote or a brace in a comment no longer deletes part of a drawing or refuses it, and an expression beside a comment is drawn.
+- `{:else if(…)}` without a space is an else-if. A block the library doesn't know, such as `{#key}` or a mistyped `{:elseif}`, is refused; its source used to be drawn as text.
 - The finished SVG is accepted by XML readers in more cases: HTML names such as `&deg;` and `&nbsp;` become their character, an attribute given twice is kept once, one without a value means `true`, and characters XML forbids are left out.
 - Twelve older SVG attributes keep their capitals, such as `preserveAlpha`, and JSX names such as `xmlSpace` and `xlinkShow` get their right SVG name. Attributes with a prefix, such as an editor's own, are left alone.
 - The root is completed correctly when it closes itself, uses single quotes, or follows an `<svg>` in a comment.

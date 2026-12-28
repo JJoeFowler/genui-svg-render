@@ -11,7 +11,6 @@
 {"name":"refuses-each-over-a-number","guards":"a non-list is silently drawn as nothing","op":"expand","markup":"{#each 5 as x}<c/>{/each}","refuses":"bad-template"}
 {"name":"refuses-an-each-without-as","guards":"a cut-off or malformed reply is drawn wrong instead of refused","op":"expand","markup":"{#each [1]}<c/>{/each}","refuses":"bad-template"}
 {"name":"refuses-a-closing-tag-with-nothing-open","guards":"a cut-off or malformed reply is drawn wrong instead of refused","op":"expand","markup":"<c/>{/if}","refuses":"bad-template"}
-{"name":"keeps-an-unknown-block-word-as-text","guards":"an unknown block tag is silently dropped","op":"expand","markup":"<text>{#await y}a{/await}</text>","svg":"<text>{#await y}a{/await}</text>"}
 {"name":"refuses-blocks-nested-too-deeply","guards":"deep blocks overflow the stack","op":"expand","markup":{"$repeat":[["<svg>",1],["{#if true}",100],["x",1],["{/if}",100],["</svg>",1]]},"refuses":"too-deep"}
 {"name":"allows-sixty-three-nested-blocks","guards":"the nesting limit moves","op":"expand","markup":{"$repeat":[["{#if true}",63],["x",1],["{/if}",63]]},"svg":"x"}
 {"name":"refuses-sixty-four-nested-blocks","guards":"the nesting limit moves","op":"expand","markup":{"$repeat":[["{#if true}",64],["x",1],["{/if}",64]]},"refuses":"too-deep"}

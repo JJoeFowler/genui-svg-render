@@ -4,13 +4,10 @@
 {"name":"quotes-attributes-after-a-single-quoted-value","guards":"a > inside a single-quoted value ends the tag early","op":"expand","markup":"<a b='x > y' c={1}/>","svg":"<a b='x > y' c=\"1\"/>"}
 {"name":"escapes-every-special-character-in-text","guards":"only the first of several characters is escaped, or & is not","op":"expand","markup":"<text>{'a & b < c > d & e < f > g \"h\"'}</text>","svg":"<text>a &amp; b &lt; c &gt; d &amp; e &lt; f &gt; g \"h\"</text>"}
 {"name":"escapes-every-special-character-in-an-attribute","guards":"only the first of several characters is escaped, or & is not","op":"expand","markup":"<a b={'& < > \" & < > \"'}/>","svg":"<a b=\"&amp; &lt; &gt; &quot; &amp; &lt; &gt; &quot;\"/>"}
-{"name":"refuses-an-expression-after-a-comment","guards":"text beside a comment is dropped with it","op":"expand","markup":"<text>{/* a */ 1}</text>","refuses":"syntax"}
-{"name":"refuses-an-expression-before-a-comment","guards":"text beside a comment is dropped with it","op":"expand","markup":"<text>{1 /* a */}</text>","refuses":"syntax"}
 {"name":"refuses-an-each-with-no-item-name","guards":"a cut-off or malformed reply is drawn wrong instead of refused","op":"expand","markup":"{#each [1] as (k)}<c/>{/each}","refuses":"bad-template"}
 {"name":"refuses-an-else-with-nothing-open","guards":"a cut-off or malformed reply is drawn wrong instead of refused","op":"expand","markup":"<c/>{:else}","refuses":"bad-template"}
 {"name":"refuses-an-each-closed-as-an-if","guards":"a cut-off or malformed reply is drawn wrong instead of refused","op":"expand","markup":"{#each [1] as x}<c/>{/if}","refuses":"bad-template"}
 {"name":"refuses-a-single-unclosed-brace","guards":"a cut-off or malformed reply is drawn wrong instead of refused","op":"expand","markup":"<text>{1</text>","refuses":"syntax"}
-{"name":"keeps-near-block-words-as-text","guards":"an unknown block tag is taken for a known one","op":"expand","markup":"<text>{#else}{:then}{:each}{/else}</text>","svg":"<text>{#else}{:then}{:each}{/else}</text>"}
 {"name":"allows-many-blocks-side-by-side","guards":"the nesting limit counts blocks that are not nested","op":"expand","markup":{"$repeat":[["{#if true}x{/if}",100]]},"svg":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
 {"name":"splits-each-at-its-last-as","guards":"an as inside the list's text splits the head","op":"expand","markup":"{#each ['a as b'] as x}<t>{x}</t>{/each}","svg":"<t>a as b</t>"}
 {"name":"refuses-each-over-an-object","guards":"a non-list is silently drawn as nothing","op":"expand","markup":"{#each {a: 1} as x}<c/>{/each}","refuses":"bad-template"}
@@ -18,4 +15,3 @@
 {"name":"takes-the-first-branch-that-holds","guards":"a later branch is taken, or two are","op":"expand","markup":"{#if 0}<a/>{:else if 1}<b/>{:else if 1}<c/>{:else}<d/>{/if}","svg":"<b/>"}
 {"name":"draws-nothing-when-no-branch-holds","guards":"an if with no else draws something","op":"expand","markup":"<g>{#if 0}<a/>{:else if 0}<b/>{/if}</g>","svg":"<g></g>"}
 {"name":"charges-each-round-of-an-empty-each","guards":"a loop that draws nothing costs nothing","op":"expand","markup":"{#each {length: 1000} as _}{/each}","budget":{"steps":500,"size":1000000},"refuses":"too-much-work"}
-{"name":"takes-a-near-if-after-else-as-an-else","guards":"words after else that are not an if are read as one","op":"expand","markup":"{#if 0}a{:else notif 0}b{/if}","svg":"b"}
