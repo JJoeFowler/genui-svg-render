@@ -799,8 +799,6 @@ Co-Authored-By: ChatGPT <noreply@openai.com>
 
 Everything above applies to any of the maintainer's repositories. This part is specific to genui-svg-render.
 
-> **Fill this part in for the repository**, starting from the defaults below, and delete this note. Keep each section's heading, because other documents link to them.
-
 ## Commit types and scopes
 
 | Scope        | The part of the repository |
@@ -810,7 +808,7 @@ Everything above applies to any of the maintainer's repositories. This part is s
 | `typescript` | The TypeScript project, under `typescript/`. |
 | `tools`      | The repository's development tools, under `tools/`. |
 
-Add any narrower scopes the repository needs. For example: `fix(python): round halfway values in toFixed as V8 does`. A change that spans several parts leaves the scope out, and changes to the workflows use the `ci` type with no scope.
+The shared cases have no scope of their own: a commit that only adds cases is `test: …`, and one that changes a package's behavior takes that package's scope. For example: `fix(python): round halfway values in toFixed as V8 does`. A change that spans several parts leaves the scope out, and changes to the workflows use the `ci` type with no scope.
 
 ## CI jobs
 
@@ -823,11 +821,11 @@ Every check except the CodeQL security scan runs from one workflow, `.github/wor
 
 The final `all checks` job is the one required check (see [One required check](#one-required-check)).
 
-> **This repository:** list the supported versions each language job tests, and any job added for this project.
+The Python job tests Python 3.12 and 3.14, and the TypeScript job Node.js 22 and the newest long-term-support line. The shared cases are outside the language folders and aren't Markdown, so a change to one runs both jobs. The repository tools' job also reads every expected SVG in `cases/` with an XML parser of its own.
 
 ## Releasing
 
-> **This repository:** describe what is released, where it's published, and under which version numbers, then delete this note. The defaults below assume one version number for the whole repository.
+Two packages are released, both named `genui-svg-render`: the TypeScript one on npm and the Python one on PyPI. They always have the same version number, even when only one has changed, so that the same number always means the same drawings come out the same. The first release is `1.0.0`.
 
 One version number covers the whole repository. A release is one annotated tag on `main`, `vMAJOR.MINOR.PATCH`. Pushing it publishes every package the repository builds, under that same version. **Publishing can't be undone**: PyPI, npm, NuGet, and the PowerShell Gallery all refuse to replace a published version.
 
@@ -839,6 +837,8 @@ The next version number is decided as part of the release approval. While the ve
 - **Everything else is a patch release**, as in `0.2.0` to `0.2.1`: new features that break nothing, fixes, speed improvements, documentation, and packaging fixes. Work that changes nothing a user installs, such as tests or CI, needs no release at all.
 
 From `1.0.0`, the usual [semantic versioning](https://semver.org/) rules apply: a breaking change raises the major version, a new feature the minor version, and a fix the patch version.
+
+For this library, a drawing that now comes out differently is a change to output that callers may rely on. Correcting output that was wrong, by JavaScript's or SVG's own rules, is a fix; so is drawing something that was refused before by mistake. Accepting more of JavaScript is a new feature.
 
 Every release has a changelog entry, written for someone deciding whether to upgrade.
 
@@ -874,7 +874,7 @@ git ls-remote --tags origin refs/tags/v0.1.0 "refs/tags/v0.1.0^{}"
 
 ### Publishing the packages
 
-> **This repository:** describe the release workflow, `.github/workflows/release.yml`, once it exists, then delete this note.
+The release workflow, `.github/workflows/release.yml`, doesn't exist yet. It's added in a pull request of its own before the first release, and must do what this section says. That pull request also takes the "Not published yet" lines out of the three READMEs and SECURITY.md, since a published package's page can't be edited afterward.
 
 Pushing a tag that matches `v*` starts the release workflow. It checks out the tag, confirms that the tag and every package's version agree, runs every check once more, builds the packages, and publishes them. The release workflow is a separate file from `ci.yml`, because it's started by a tag rather than by a change.
 

@@ -251,11 +251,7 @@ def test_to_fixed_with_exact_halfway_value_rounds_up() -> None:
 
 ## This repository
 
-> **Fill this in for each repository.** List the rules that apply here and nowhere else, each with its reason, and delete this note. Typical entries:
->
-> - **Supported versions:** the oldest version of each language or runtime the project supports and CI tests, and that raising one is a breaking change.
-> - **Ported or generated code:** which parts are ports of another implementation or generated from another source, so [Porting and conversion](#porting-and-conversion) applies, and how the correspondence is kept visible.
-> - **Shared test data:** whether there are data-driven cases that stand in for individual tests, and how each case file documents what its cases have in common.
-> - **Untrusted input:** what input may be hostile, and which limits protect against it, so that a realistic attack on them counts as a real-user case in review.
->
-> If the repository has no rules of its own, replace this note with "None beyond the standard above."
+- **Supported versions:** Python 3.12 and Node.js 22 are the oldest, and CI tests both. Raising either is a breaking change.
+- **Ported code:** the Python package is a port of the TypeScript one, so [Porting and conversion](#porting-and-conversion) applies. The code is arranged differently, because Python allows far fewer calls inside each other. What must match is the result, the refusal code, and every charge to the budget, and the shared cases and the comparison of random drawings check that. `python/src/genui_svg_render/_math.py` is a port of V8's `ieee754.cc`: it keeps V8's names and its order of steps, because the order decides the last digit.
+- **Shared test data:** the cases in `cases/` stand in for individual tests in both languages. Each has a unique name and a `guards` line saying what goes wrong if it fails, in place of a test's documentation.
+- **Untrusted input:** every drawing may be hostile. The limits are listed in [What a drawing may hold](docs/drawings.md#limits), and an attack on one of them counts as a real-user case in review.

@@ -63,7 +63,8 @@ Every repository made from the maintainer's template has the same top-level fold
 | `docs/` | The repository's own documentation, such as how-to guides, and the style guides every repository shares, in `docs/style/`. |
 | `python/` | The Python project, with its `pyproject.toml` and `uv.lock`. |
 | `typescript/` | The TypeScript project, with its `package.json` and `package-lock.json`. |
-| `tools/` | The repository's own development tools: the Markdown check, the script that applies the GitHub settings, and the script that decides which CI jobs run. |
+| `cases/` | The shared cases that the tests of both languages run. |
+| `tools/` | The repository's own development tools: the Markdown check, the check of the cases' SVG files, the script that applies the GitHub settings, and the script that decides which CI jobs run. |
 
 The governance files, such as this one, the README, and the commit message guide, stay at the root, where GitHub looks for them.
 
@@ -174,7 +175,15 @@ This repository has no `content/` folder, and can't gain one: `content/` belongs
 
 ## This repository
 
-> **Fill this in for each repository**, then delete this note: anything a contributor must know about this project in particular, such as parts that must stay in step, files that are generated and never edited by hand, data that must stay private, and the project's own policy on runtime dependencies. If there's nothing beyond the general rules, write "Nothing beyond the general rules above."
+**The two packages stay in step.** They must give the same SVG, the same refusal code, and the same charge to the budget for every drawing. A change to what one does is made in the other in the same pull request. After it, run the comparison of random drawings that [the Python README](python/README.md#compare-with-the-typescript-package) describes. It is a tool to run by hand and not part of a build or test, since it reads both languages' folders.
+
+**Behavior is defined by the shared cases,** in `cases/`. A bug fix starts with a case that fails in both packages. [Its README](cases/README.md) describes the format and says where expected results come from: a script writes them, and a person or an AI model reads them. No result is written by hand. The files under `cases/suites/` come from another project and stay byte for byte as they are.
+
+**A drawing is untrusted.** An expression may reach only what is on a list of allowed names and methods. Work is charged to the budget before it's done. Text is read once from front to back, because a pattern that goes back takes the square of the length. Never use `eval` or anything like it.
+
+**Neither package has a runtime dependency,** and adding one needs a very good reason. The Python package follows V8's formulas for `Math` closely, so that both write the same digits; don't tidy them.
+
+**Two files exist twice.** `python/LICENSE` and `python/THIRD_PARTY_NOTICES` are copies of the files in the root, because a Python package can only include files from its own folder. A test fails when they differ.
 
 ## Licenses
 
