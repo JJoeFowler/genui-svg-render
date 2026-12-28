@@ -88,7 +88,15 @@ def refuses_deep_recursion[**P, R](function: Callable[P, R]) -> Callable[P, R]:
 
     @wraps(function)
     def run(*args: P.args, **kwargs: P.kwargs) -> R:
-        """Call the function."""
+        """Call the function.
+
+        Returns:
+            What it returns.
+
+        Raises:
+            ExprError: As the function does, and in place of a ``RecursionError``.
+
+        """
         try:
             return function(*args, **kwargs)
         except RecursionError as error:
@@ -101,7 +109,7 @@ def refuses_deep_recursion[**P, R](function: Callable[P, R]) -> Callable[P, R]:
 
 
 def native_error(message: str) -> ExprError:
-    """Make the error for a built-in that JavaScript would have throw.
+    """Make the error for a built-in that JavaScript would have thrown.
 
     Args:
         message: What was wrong, close to V8's own words.

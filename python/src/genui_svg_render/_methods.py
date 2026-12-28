@@ -113,7 +113,19 @@ def _callback(arguments: list[Value]) -> NativeCode:
 
 
 def _array_at(items: JSArray, arguments: list[Value]) -> Value:
-    """``at``: the item at a place, counted from the end when it is negative."""
+    """``at``: the item at a place, counted from the end when it is negative.
+
+    Args:
+        items: The array the method is called on.
+        arguments: The place; 0 when left out.
+
+    Returns:
+        The item, or undefined when there is none.
+
+    Raises:
+        ExprError: As ``to_text`` does, for an argument that has to become a number.
+
+    """
     place = to_integer(to_number(argument(arguments, 0)))
     if place < 0:
         place += len(items)
@@ -121,7 +133,16 @@ def _array_at(items: JSArray, arguments: list[Value]) -> Value:
 
 
 def _array_concat(items: JSArray, arguments: list[Value]) -> Value:
-    """``concat``: the items, then each argument, or its items when it is an array."""
+    """``concat``: the items, then each argument, or its items when it is an array.
+
+    Args:
+        items: The array the method is called on.
+        arguments: What to add.
+
+    Returns:
+        A new array.
+
+    """
     result = JSArray(items)
     for value in arguments:
         if isinstance(value, JSArray):
@@ -132,7 +153,19 @@ def _array_concat(items: JSArray, arguments: list[Value]) -> Value:
 
 
 def _array_every(items: JSArray, arguments: list[Value]) -> Value:
-    """``every``: whether the function is true for each item, up to the first false."""
+    """``every``: whether the function is true for each item, up to the first false.
+
+    Args:
+        items: The array the method is called on.
+        arguments: The function. It gets the item, its place and the array.
+
+    Returns:
+        True or false; true for an empty array.
+
+    Raises:
+        ExprError: If the first argument is no function, and as that function does.
+
+    """
     callback = _callback(arguments)
     for index, item in enumerate(items):
         if not is_true(callback(UNDEFINED, [item, float(index), items])):
@@ -141,7 +174,19 @@ def _array_every(items: JSArray, arguments: list[Value]) -> Value:
 
 
 def _array_filter(items: JSArray, arguments: list[Value]) -> Value:
-    """``filter``: the items the function is true for."""
+    """``filter``: the items the function is true for.
+
+    Args:
+        items: The array the method is called on.
+        arguments: The function. It gets the item, its place and the array.
+
+    Returns:
+        A new array, in the same order.
+
+    Raises:
+        ExprError: If the first argument is no function, and as that function does.
+
+    """
     callback = _callback(arguments)
     result = JSArray()
     for index, item in enumerate(items):
@@ -151,7 +196,19 @@ def _array_filter(items: JSArray, arguments: list[Value]) -> Value:
 
 
 def _array_find(items: JSArray, arguments: list[Value]) -> Value:
-    """``find``: the first item the function is true for, or undefined."""
+    """``find``: the first item the function is true for, or undefined.
+
+    Args:
+        items: The array the method is called on.
+        arguments: The function. It gets the item, its place and the array.
+
+    Returns:
+        That item.
+
+    Raises:
+        ExprError: If the first argument is no function, and as that function does.
+
+    """
     callback = _callback(arguments)
     for index, item in enumerate(items):
         if is_true(callback(UNDEFINED, [item, float(index), items])):
@@ -160,7 +217,19 @@ def _array_find(items: JSArray, arguments: list[Value]) -> Value:
 
 
 def _array_find_index(items: JSArray, arguments: list[Value]) -> Value:
-    """``findIndex``: the place of the first item the function is true for, or -1."""
+    """``findIndex``: the place of the first item the function is true for, or -1.
+
+    Args:
+        items: The array the method is called on.
+        arguments: The function. It gets the item, its place and the array.
+
+    Returns:
+        That place.
+
+    Raises:
+        ExprError: If the first argument is no function, and as that function does.
+
+    """
     callback = _callback(arguments)
     for index, item in enumerate(items):
         if is_true(callback(UNDEFINED, [item, float(index), items])):
@@ -169,7 +238,19 @@ def _array_find_index(items: JSArray, arguments: list[Value]) -> Value:
 
 
 def _array_flat(items: JSArray, arguments: list[Value]) -> Value:
-    """``flat``: the items of arrays inside this one, as many levels down as asked."""
+    """``flat``: the items of arrays inside this one, as many levels down as asked.
+
+    Args:
+        items: The array the method is called on.
+        arguments: How many levels, which may be infinite; 1 when left out.
+
+    Returns:
+        A new array.
+
+    Raises:
+        ExprError: As ``to_text`` does, for an argument that has to become a number.
+
+    """
     depth = argument(arguments, 0)
     levels = 1.0 if depth is UNDEFINED else to_integer(to_number(depth))
     result = JSArray()
@@ -194,7 +275,19 @@ def _flat_walk(items: JSArray, levels: float, result: JSArray) -> Walk[None, Non
 
 
 def _array_flat_map(items: JSArray, arguments: list[Value]) -> Value:
-    """``flatMap``: what the function gives for each item, one level opened."""
+    """``flatMap``: what the function gives for each item, one level opened.
+
+    Args:
+        items: The array the method is called on.
+        arguments: The function. It gets the item, its place and the array.
+
+    Returns:
+        A new array.
+
+    Raises:
+        ExprError: If the first argument is no function, and as that function does.
+
+    """
     callback = _callback(arguments)
     result = JSArray()
     for index, item in enumerate(items):
@@ -207,7 +300,19 @@ def _array_flat_map(items: JSArray, arguments: list[Value]) -> Value:
 
 
 def _array_includes(items: JSArray, arguments: list[Value]) -> Value:
-    """``includes``: whether an item is this value, where NaN is NaN."""
+    """``includes``: whether an item is this value, where NaN is NaN.
+
+    Args:
+        items: The array the method is called on.
+        arguments: The value, and the place to start from.
+
+    Returns:
+        True or false.
+
+    Raises:
+        ExprError: As ``to_text`` does, for an argument that has to become a number.
+
+    """
     if not items:
         return False  # before the place is converted, which can fail
     wanted = argument(arguments, 0)
@@ -220,7 +325,19 @@ def _array_includes(items: JSArray, arguments: list[Value]) -> Value:
 
 
 def _array_index_of(items: JSArray, arguments: list[Value]) -> Value:
-    """``indexOf``: the place of the first item ``===`` to this value, or -1."""
+    """``indexOf``: the place of the first item ``===`` to this value, or -1.
+
+    Args:
+        items: The array the method is called on.
+        arguments: The value, and the place to start from.
+
+    Returns:
+        The place. NaN is never found.
+
+    Raises:
+        ExprError: As ``to_text`` does, for an argument that has to become a number.
+
+    """
     if not items:
         return -1.0  # before the place is converted, which can fail
     start = _position(argument(arguments, 1), len(items), 0)
@@ -228,7 +345,19 @@ def _array_index_of(items: JSArray, arguments: list[Value]) -> Value:
 
 
 def _array_last_index_of(items: JSArray, arguments: list[Value]) -> Value:
-    """``lastIndexOf``: the place of the last item ``===`` to this value, or -1."""
+    """``lastIndexOf``: the place of the last item ``===`` to this value, or -1.
+
+    Args:
+        items: The array the method is called on.
+        arguments: The value, and the place to start from, going back.
+
+    Returns:
+        The place. NaN is never found.
+
+    Raises:
+        ExprError: As ``to_text`` does, for an argument that has to become a number.
+
+    """
     if not items:
         return -1.0  # before the place is converted, which can fail
     last = float(len(items) - 1)
@@ -260,13 +389,37 @@ def _find_equal(items: JSArray, wanted: Value, places: Iterable[int]) -> float:
 
 
 def _array_join(items: JSArray, arguments: list[Value]) -> Value:
-    """``join``: the items as text, with commas or this text between them."""
+    """``join``: the items as text, with commas or this text between them.
+
+    Args:
+        items: The array the method is called on.
+        arguments: The text; undefined counts as left out.
+
+    Returns:
+        The text. Null and undefined are written as nothing.
+
+    Raises:
+        ExprError: As ``to_text`` does, for the argument or an item.
+
+    """
     separator = argument(arguments, 0)
     return join_items(items, "," if separator is UNDEFINED else to_text(separator))
 
 
 def _array_map(items: JSArray, arguments: list[Value]) -> Value:
-    """``map``: what the function gives for each item."""
+    """``map``: what the function gives for each item.
+
+    Args:
+        items: The array the method is called on.
+        arguments: The function. It gets the item, its place and the array.
+
+    Returns:
+        A new array of the same length.
+
+    Raises:
+        ExprError: If the first argument is no function, and as that function does.
+
+    """
     callback = _callback(arguments)
     result = JSArray()
     for index, item in enumerate(items):
@@ -275,7 +428,21 @@ def _array_map(items: JSArray, arguments: list[Value]) -> Value:
 
 
 def _array_reduce(items: JSArray, arguments: list[Value]) -> Value:
-    """``reduce``: the function applied to a running result and each item in turn."""
+    """``reduce``: the function applied to a running result and each item in turn.
+
+    Args:
+        items: The array the method is called on.
+        arguments: The function, and what to start with; without that, the first item.
+            The function gets the result so far, the item, its place and the array.
+
+    Returns:
+        What the last call gave, or the start when there was no call.
+
+    Raises:
+        ExprError: If the first argument is no function, if there is neither an item nor
+            a start, and as the function does.
+
+    """
     callback = _callback(arguments)
     if len(arguments) > 1:
         result = arguments[1]
@@ -291,14 +458,39 @@ def _array_reduce(items: JSArray, arguments: list[Value]) -> Value:
 
 
 def _array_slice(items: JSArray, arguments: list[Value]) -> Value:
-    """``slice``: the items from one place up to another."""
+    """``slice``: the items from one place up to another.
+
+    Args:
+        items: The array the method is called on.
+        arguments: The two places, the second one not included; the start and the end
+            when left out.
+
+    Returns:
+        A new array, empty when the places are not in order.
+
+    Raises:
+        ExprError: As ``to_text`` does, for an argument that has to become a number.
+
+    """
     start = _position(argument(arguments, 0), len(items), 0)
     end = _position(argument(arguments, 1), len(items), len(items))
     return JSArray(items[start:end])
 
 
 def _array_some(items: JSArray, arguments: list[Value]) -> Value:
-    """``some``: whether the function is true for an item, up to the first."""
+    """``some``: whether the function is true for an item, up to the first.
+
+    Args:
+        items: The array the method is called on.
+        arguments: The function. It gets the item, its place and the array.
+
+    Returns:
+        True or false; false for an empty array.
+
+    Raises:
+        ExprError: If the first argument is no function, and as that function does.
+
+    """
     callback = _callback(arguments)
     for index, item in enumerate(items):
         if is_true(callback(UNDEFINED, [item, float(index), items])):
@@ -307,7 +499,18 @@ def _array_some(items: JSArray, arguments: list[Value]) -> Value:
 
 
 def _array_to_string(items: JSArray, _arguments: list[Value]) -> Value:
-    """``toString``: the items joined with commas."""
+    """``toString``: the items joined with commas.
+
+    Args:
+        items: The array the method is called on.
+
+    Returns:
+        The text. Null and undefined are written as nothing.
+
+    Raises:
+        ExprError: As ``to_text`` does, for an item.
+
+    """
     return join_items(items, ",")
 
 
@@ -315,7 +518,19 @@ def _array_to_string(items: JSArray, _arguments: list[Value]) -> Value:
 
 
 def _string_at(text: str, arguments: list[Value]) -> Value:
-    """``at``: the unit at a place, counted from the end when it is negative."""
+    """``at``: the unit at a place, counted from the end when it is negative.
+
+    Args:
+        text: The text the method is called on.
+        arguments: The place; 0 when left out.
+
+    Returns:
+        The unit, or undefined when there is none.
+
+    Raises:
+        ExprError: As ``to_text`` does, for an argument that has to become a number.
+
+    """
     place = to_integer(to_number(argument(arguments, 0)))
     if place < 0:
         place += len(text)
@@ -323,38 +538,112 @@ def _string_at(text: str, arguments: list[Value]) -> Value:
 
 
 def _string_char_at(text: str, arguments: list[Value]) -> Value:
-    """``charAt``: the unit at a place, or no text when there is none."""
+    """``charAt``: the unit at a place, or no text when there is none.
+
+    Args:
+        text: The text the method is called on.
+        arguments: The place; 0 when left out.
+
+    Returns:
+        The unit. A negative place has none.
+
+    Raises:
+        ExprError: As ``to_text`` does, for an argument that has to become a number.
+
+    """
     place = to_integer(to_number(argument(arguments, 0)))
     return text[int(place)] if 0 <= place < len(text) else ""
 
 
 def _string_char_code_at(text: str, arguments: list[Value]) -> Value:
-    """``charCodeAt``: the unit's number at a place, or NaN when there is none."""
+    """``charCodeAt``: the unit's number at a place, or NaN when there is none.
+
+    Args:
+        text: The text the method is called on.
+        arguments: The place; 0 when left out.
+
+    Returns:
+        The number, from 0 to 65535. A negative place has none.
+
+    Raises:
+        ExprError: As ``to_text`` does, for an argument that has to become a number.
+
+    """
     place = to_integer(to_number(argument(arguments, 0)))
     return float(ord(text[int(place)])) if 0 <= place < len(text) else math.nan
 
 
 def _string_ends_with(text: str, arguments: list[Value]) -> Value:
-    """``endsWith``: whether the text up to a place ends with another."""
+    """``endsWith``: whether the text up to a place ends with another.
+
+    Args:
+        text: The text the method is called on.
+        arguments: The other text, and the place, which is not included; the end when
+            left out.
+
+    Returns:
+        True or false.
+
+    Raises:
+        ExprError: As ``to_text`` does, for an argument.
+
+    """
     wanted = to_text(argument(arguments, 0))
     end = _clamped(argument(arguments, 1), len(text), len(text))
     return text[:end].endswith(wanted)
 
 
 def _string_includes(text: str, arguments: list[Value]) -> Value:
-    """``includes``: whether another text is in this one, from a place on."""
+    """``includes``: whether another text is in this one, from a place on.
+
+    Args:
+        text: The text the method is called on.
+        arguments: The other text, and the place; 0 when left out.
+
+    Returns:
+        True or false; true for an empty text.
+
+    Raises:
+        ExprError: As ``to_text`` does, for an argument.
+
+    """
     wanted = to_text(argument(arguments, 0))
     return text.find(wanted, _clamped(argument(arguments, 1), len(text), 0)) >= 0
 
 
 def _string_index_of(text: str, arguments: list[Value]) -> Value:
-    """``indexOf``: where another text first is, from a place on, or -1."""
+    """``indexOf``: where another text first is, from a place on, or -1.
+
+    Args:
+        text: The text the method is called on.
+        arguments: The other text, and the place; 0 when left out.
+
+    Returns:
+        The place it starts at.
+
+    Raises:
+        ExprError: As ``to_text`` does, for an argument.
+
+    """
     wanted = to_text(argument(arguments, 0))
     return float(text.find(wanted, _clamped(argument(arguments, 1), len(text), 0)))
 
 
 def _string_last_index_of(text: str, arguments: list[Value]) -> Value:
-    """``lastIndexOf``: where another text last starts, up to a place, or -1."""
+    """``lastIndexOf``: where another text last starts, up to a place, or -1.
+
+    Args:
+        text: The text the method is called on.
+        arguments: The other text, and the last place it may start at; anywhere when
+            left out.
+
+    Returns:
+        The place it starts at.
+
+    Raises:
+        ExprError: As ``to_text`` does, for an argument.
+
+    """
     wanted = to_text(argument(arguments, 0))
     place = to_number(argument(arguments, 1))
     # Not a number means anywhere, not 0 as in the other methods.
@@ -363,14 +652,40 @@ def _string_last_index_of(text: str, arguments: list[Value]) -> Value:
 
 
 def _string_slice(text: str, arguments: list[Value]) -> Value:
-    """``slice``: the text from one place up to another, from the end if negative."""
+    """``slice``: the text from one place up to another, from the end if negative.
+
+    Args:
+        text: The text the method is called on.
+        arguments: The two places, the second one not included; the start and the end
+            when left out.
+
+    Returns:
+        The text, empty when the places are not in order.
+
+    Raises:
+        ExprError: As ``to_text`` does, for an argument that has to become a number.
+
+    """
     start = _position(argument(arguments, 0), len(text), 0)
     end = _position(argument(arguments, 1), len(text), len(text))
     return text[start:end]
 
 
 def _string_split(text: str, arguments: list[Value]) -> Value:
-    """``split``: the pieces between a separator, or every unit for an empty one."""
+    """``split``: the pieces between a separator, or every unit for an empty one.
+
+    Args:
+        text: The text the method is called on.
+        arguments: The separator, and the most pieces to give. Without a separator the
+            whole text is the one piece.
+
+    Returns:
+        A new array of texts.
+
+    Raises:
+        ExprError: As ``to_text`` does, for an argument.
+
+    """
     separator, limit = argument(arguments, 0), argument(arguments, 1)
     most = 2**32 - 1 if limit is UNDEFINED else to_uint32(to_number(limit))
     if separator is UNDEFINED:
@@ -383,45 +698,118 @@ def _string_split(text: str, arguments: list[Value]) -> Value:
 
 
 def _string_starts_with(text: str, arguments: list[Value]) -> Value:
-    """``startsWith``: whether the text from a place on starts with another."""
+    """``startsWith``: whether the text from a place on starts with another.
+
+    Args:
+        text: The text the method is called on.
+        arguments: The other text, and the place; 0 when left out.
+
+    Returns:
+        True or false.
+
+    Raises:
+        ExprError: As ``to_text`` does, for an argument.
+
+    """
     wanted = to_text(argument(arguments, 0))
     return text.startswith(wanted, _clamped(argument(arguments, 1), len(text), 0))
 
 
 def _string_substring(text: str, arguments: list[Value]) -> Value:
-    """``substring``: the text between two places, in either order."""
+    """``substring``: the text between two places, in either order.
+
+    Args:
+        text: The text the method is called on.
+        arguments: The two places, the larger one not included. A negative one counts as
+            0.
+
+    Returns:
+        The text.
+
+    Raises:
+        ExprError: As ``to_text`` does, for an argument that has to become a number.
+
+    """
     start = _clamped(argument(arguments, 0), len(text), 0)
     end = _clamped(argument(arguments, 1), len(text), len(text))
     return text[min(start, end) : max(start, end)]
 
 
 def _string_to_lower_case(text: str, _arguments: list[Value]) -> Value:
-    """``toLowerCase``, on whole characters."""
+    """``toLowerCase``, on whole characters.
+
+    Args:
+        text: The text the method is called on.
+
+    Returns:
+        The text, which may have another length.
+
+    """
     return to_units(from_units(text).lower())
 
 
 def _string_to_upper_case(text: str, _arguments: list[Value]) -> Value:
-    """``toUpperCase``, on whole characters."""
+    """``toUpperCase``, on whole characters.
+
+    Args:
+        text: The text the method is called on.
+
+    Returns:
+        The text, which may be longer: ``ß`` becomes ``SS``.
+
+    """
     return to_units(from_units(text).upper())
 
 
 def _string_to_string(text: str, _arguments: list[Value]) -> Value:
-    """``toString``: the text itself."""
+    """``toString``: the text itself.
+
+    Args:
+        text: The text the method is called on.
+
+    Returns:
+        The same text.
+
+    """
     return text
 
 
 def _string_trim(text: str, _arguments: list[Value]) -> Value:
-    """``trim``: the text without the space around it."""
+    """``trim``: the text without the space around it.
+
+    Args:
+        text: The text the method is called on.
+
+    Returns:
+        The text. Space is what JavaScript counts as space.
+
+    """
     return text.strip(WHITESPACE)
 
 
 def _string_trim_end(text: str, _arguments: list[Value]) -> Value:
-    """``trimEnd``: the text without the space after it."""
+    """``trimEnd``: the text without the space after it.
+
+    Args:
+        text: The text the method is called on.
+
+    Returns:
+        The text. Space is what JavaScript counts as space.
+
+    """
     return text.rstrip(WHITESPACE)
 
 
 def _string_trim_start(text: str, _arguments: list[Value]) -> Value:
-    """``trimStart``: the text without the space before it."""
+    """``trimStart``: the text without the space before it.
+
+    Args:
+        text: The text the method is called on.
+
+    Returns:
+        The text. Space is what JavaScript counts as space.
+
+    """
     return text.lstrip(WHITESPACE)
 
 
@@ -429,12 +817,38 @@ def _string_trim_start(text: str, _arguments: list[Value]) -> Value:
 
 
 def _number_to_fixed(x: float, arguments: list[Value]) -> Value:
-    """``toFixed``: the number with this many decimals."""
+    """``toFixed``: the number with this many decimals.
+
+    Args:
+        x: The number the method is called on.
+        arguments: How many decimals; 0 when left out.
+
+    Returns:
+        The text, rounded as ``to_fixed`` says.
+
+    Raises:
+        ExprError: If there would be more than 100 decimals or fewer than 0, or as
+            ``to_text`` does for the argument.
+
+    """
     return to_fixed(x, to_integer(to_number(argument(arguments, 0))))
 
 
 def _number_to_precision(x: float, arguments: list[Value]) -> Value:
-    """``toPrecision``: the number with this many digits, or as it is without."""
+    """``toPrecision``: the number with this many digits, or as it is without.
+
+    Args:
+        x: The number the method is called on.
+        arguments: How many digits.
+
+    Returns:
+        The text, rounded as ``to_precision`` says.
+
+    Raises:
+        ExprError: If a finite number would have more than 100 digits or fewer than 1,
+            or as ``to_text`` does for the argument.
+
+    """
     precision = argument(arguments, 0)
     if precision is UNDEFINED:
         return number_to_text(x)
@@ -442,7 +856,20 @@ def _number_to_precision(x: float, arguments: list[Value]) -> Value:
 
 
 def _number_to_string(x: float, arguments: list[Value]) -> Value:
-    """``toString``: the number as text, in base 10 or another."""
+    """``toString``: the number as text, in base 10 or another.
+
+    Args:
+        x: The number the method is called on.
+        arguments: The base, 10 when left out.
+
+    Returns:
+        The text.
+
+    Raises:
+        ExprError: If the base is not from 2 to 36, or as ``to_text`` does for the
+            argument.
+
+    """
     radix = argument(arguments, 0)
     if radix is UNDEFINED:
         return number_to_text(x)

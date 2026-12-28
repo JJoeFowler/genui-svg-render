@@ -166,7 +166,15 @@ def _reduce_large_angle(size: float) -> tuple[int, float, float]:
     first = jv - len(x) + 1
 
     def two_over_pi(j: int) -> int:
-        """Give one 24-bit piece of 2/pi, or 0 before its first."""
+        """Give one 24-bit piece of 2/pi, or 0 before its first.
+
+        Args:
+            j: Which piece, from 0 for the first one needed.
+
+        Returns:
+            The piece, 24 bits of it.
+
+        """
         if first + j < 0:
             return 0
         place = _TWO_OVER_PI_PIECES - 1 - first - j
@@ -414,7 +422,15 @@ def _negative_inverse(w: float, tail: float) -> float:
 
 
 def sin(x: float) -> float:
-    """Take the sine of an angle in radians; NaN for an infinity or NaN."""
+    """Take the sine of an angle in radians; NaN for an infinity or NaN.
+
+    Args:
+        x: An angle in radians.
+
+    Returns:
+        The sine, from -1 to 1.
+
+    """
     if not math.isfinite(x):
         return _NAN
     if _magnitude_word(x) <= 0x3FE921FB:  # |x| <= pi/4
@@ -432,7 +448,15 @@ def sin(x: float) -> float:
 
 
 def cos(x: float) -> float:
-    """Take the cosine of an angle in radians; NaN for an infinity or NaN."""
+    """Take the cosine of an angle in radians; NaN for an infinity or NaN.
+
+    Args:
+        x: An angle in radians.
+
+    Returns:
+        The cosine, from -1 to 1.
+
+    """
     if not math.isfinite(x):
         return _NAN
     if _magnitude_word(x) <= 0x3FE921FB:  # |x| <= pi/4
@@ -450,7 +474,15 @@ def cos(x: float) -> float:
 
 
 def tan(x: float) -> float:
-    """Take the tangent of an angle in radians; NaN for an infinity or NaN."""
+    """Take the tangent of an angle in radians; NaN for an infinity or NaN.
+
+    Args:
+        x: An angle in radians.
+
+    Returns:
+        The tangent.
+
+    """
     if not math.isfinite(x):
         return _NAN
     if _magnitude_word(x) <= 0x3FE921FB:  # |x| <= pi/4
@@ -500,7 +532,15 @@ def _asin_ratio(t: float) -> float:
 
 
 def asin(x: float) -> float:
-    """Take the arcsine, in radians; NaN outside -1 to 1."""
+    """Take the arcsine, in radians; NaN outside -1 to 1.
+
+    Args:
+        x: A sine.
+
+    Returns:
+        The angle, from -pi/2 to pi/2.
+
+    """
     size = abs(x)
     if not size <= 1:
         return _NAN
@@ -525,7 +565,15 @@ def asin(x: float) -> float:
 
 
 def acos(x: float) -> float:
-    """Take the arccosine, in radians; NaN outside -1 to 1."""
+    """Take the arccosine, in radians; NaN outside -1 to 1.
+
+    Args:
+        x: A cosine.
+
+    Returns:
+        The angle, from 0 to pi.
+
+    """
     size = abs(x)
     if not size <= 1:
         return _NAN
@@ -565,7 +613,15 @@ _ATAN_LOW = (
 
 
 def atan(x: float) -> float:
-    """Take the arctangent, in radians."""
+    """Take the arctangent, in radians.
+
+    Args:
+        x: A tangent.
+
+    Returns:
+        The angle, from -pi/2 to pi/2; NaN stays NaN.
+
+    """
     if math.isnan(x):
         return x
     ix = _magnitude_word(x)
@@ -625,7 +681,16 @@ def atan(x: float) -> float:
 
 
 def atan2(y: float, x: float) -> float:
-    """Take the angle of the point (x, y), in radians, between -pi and pi."""
+    """Take the angle of the point (x, y), in radians, between -pi and pi.
+
+    Args:
+        y: The height of the point.
+        x: Its distance to the right.
+
+    Returns:
+        The angle; NaN when either is.
+
+    """
     if math.isnan(x) or math.isnan(y):
         return _NAN
     if x == 1.0:
@@ -688,7 +753,15 @@ _SMALLEST_EXPONENT = -7.45133219101941108420e02
 
 
 def exp(x: float) -> float:
-    """Raise e to a power."""
+    """Raise e to a power.
+
+    Args:
+        x: The exponent.
+
+    Returns:
+        The power; infinity past about 709.78, and 0 below about -745.13.
+
+    """
     if math.isnan(x):
         return x
     if x > _LARGEST_EXPONENT:
@@ -722,7 +795,15 @@ def exp(x: float) -> float:
 
 
 def expm1(x: float) -> float:
-    """Raise e to a power and take away 1, exactly even for a tiny power."""
+    """Raise e to a power and take away 1, exactly even for a tiny power.
+
+    Args:
+        x: The exponent.
+
+    Returns:
+        The power less 1.
+
+    """
     if math.isnan(x):
         return x
     hx = _magnitude_word(x)
@@ -831,7 +912,15 @@ def _split_near_one(x: float) -> tuple[int, float, int]:
 
 
 def log(x: float) -> float:
-    """Take the natural logarithm; -Infinity for zero, NaN below it."""
+    """Take the natural logarithm; -Infinity for zero, NaN below it.
+
+    Args:
+        x: Any number.
+
+    Returns:
+        The logarithm: NaN below 0, and minus infinity for 0.
+
+    """
     special = _log_special(x)
     if special is not None:
         return special
@@ -859,7 +948,15 @@ def log(x: float) -> float:
 
 
 def log1p(x: float) -> float:
-    """Take the natural logarithm of ``1 + x``, exactly even for a tiny ``x``."""
+    """Take the natural logarithm of ``1 + x``, exactly even for a tiny ``x``.
+
+    Args:
+        x: Any number.
+
+    Returns:
+        The logarithm: NaN below -1, and minus infinity for -1.
+
+    """
     if math.isnan(x) or x == _INFINITY:
         return x
     if x <= -1.0:
@@ -910,7 +1007,15 @@ def log1p(x: float) -> float:
 
 
 def log2(x: float) -> float:
-    """Take the logarithm to base 2; exact for a power of two."""
+    """Take the logarithm to base 2; exact for a power of two.
+
+    Args:
+        x: Any number.
+
+    Returns:
+        The logarithm: NaN below 0, and minus infinity for 0.
+
+    """
     special = _log_special(x)
     if special is not None:
         return special
@@ -937,7 +1042,15 @@ def log2(x: float) -> float:
 
 
 def log10(x: float) -> float:
-    """Take the logarithm to base 10."""
+    """Take the logarithm to base 10.
+
+    Args:
+        x: Any number.
+
+    Returns:
+        The logarithm: NaN below 0, and minus infinity for 0.
+
+    """
     special = _log_special(x)
     if special is not None:
         return special
@@ -964,7 +1077,15 @@ _LARGEST_HYPERBOLIC = 710.4758600739439
 
 
 def sinh(x: float) -> float:
-    """Take the hyperbolic sine."""
+    """Take the hyperbolic sine.
+
+    Args:
+        x: Any number.
+
+    Returns:
+        The hyperbolic sine, infinite past about 710.48.
+
+    """
     if not math.isfinite(x):
         return x
     size = abs(x)
@@ -985,7 +1106,15 @@ def sinh(x: float) -> float:
 
 
 def cosh(x: float) -> float:
-    """Take the hyperbolic cosine."""
+    """Take the hyperbolic cosine.
+
+    Args:
+        x: Any number.
+
+    Returns:
+        The hyperbolic cosine, 1 or more, infinite past about 710.48.
+
+    """
     if math.isnan(x):
         return x
     size = abs(x)
@@ -1007,7 +1136,15 @@ def cosh(x: float) -> float:
 
 
 def tanh(x: float) -> float:
-    """Take the hyperbolic tangent."""
+    """Take the hyperbolic tangent.
+
+    Args:
+        x: Any number.
+
+    Returns:
+        The hyperbolic tangent, from -1 to 1.
+
+    """
     if math.isnan(x):
         return x
     size = abs(x)
@@ -1025,7 +1162,15 @@ def tanh(x: float) -> float:
 
 
 def asinh(x: float) -> float:
-    """Take the inverse hyperbolic sine."""
+    """Take the inverse hyperbolic sine.
+
+    Args:
+        x: Any number.
+
+    Returns:
+        The number whose hyperbolic sine it is.
+
+    """
     size = abs(x)
     if not math.isfinite(x) or size < 2.0**-28:
         return x
@@ -1041,7 +1186,15 @@ def asinh(x: float) -> float:
 
 
 def acosh(x: float) -> float:
-    """Take the inverse hyperbolic cosine; NaN below 1."""
+    """Take the inverse hyperbolic cosine; NaN below 1.
+
+    Args:
+        x: Any number.
+
+    Returns:
+        The number, 0 or more, whose hyperbolic cosine it is; NaN below 1.
+
+    """
     if not x >= 1:
         return _NAN
     if x == _INFINITY:
@@ -1058,7 +1211,16 @@ def acosh(x: float) -> float:
 
 
 def atanh(x: float) -> float:
-    """Take the inverse hyperbolic tangent; NaN outside -1 to 1."""
+    """Take the inverse hyperbolic tangent; NaN outside -1 to 1.
+
+    Args:
+        x: Any number.
+
+    Returns:
+        The number whose hyperbolic tangent it is: infinite for 1 and -1, and NaN
+        outside them.
+
+    """
     size = abs(x)
     if not size <= 1:
         return _NAN
@@ -1078,7 +1240,15 @@ def atanh(x: float) -> float:
 
 
 def cbrt(x: float) -> float:
-    """Take the cube root, which a negative number has too."""
+    """Take the cube root, which a negative number has too.
+
+    Args:
+        x: Any number.
+
+    Returns:
+        The root, with the sign of the number.
+
+    """
     if not math.isfinite(x) or x == 0:
         return x
     size = abs(x)
@@ -1139,7 +1309,15 @@ def power(base: float, exponent: float) -> float:
 
 
 def sqrt(x: float) -> float:
-    """Take the square root; NaN below zero, where Python would raise."""
+    """Take the square root; NaN below zero, where Python would raise.
+
+    Args:
+        x: Any number.
+
+    Returns:
+        The root, 0 or more, or -0 for -0; NaN below 0.
+
+    """
     return _NAN if x < 0 else math.sqrt(x)
 
 
@@ -1177,21 +1355,45 @@ def hypot(*values: float) -> float:
 
 
 def floor(x: float) -> float:
-    """Round down, keeping infinities, NaN and the sign of zero."""
+    """Round down, keeping infinities, NaN and the sign of zero.
+
+    Args:
+        x: Any number.
+
+    Returns:
+        The largest whole number that is not above it.
+
+    """
     if not math.isfinite(x) or x == 0:
         return x
     return float(math.floor(x))
 
 
 def ceil(x: float) -> float:
-    """Round up, giving -0 between -1 and 0, as JavaScript does."""
+    """Round up, giving -0 between -1 and 0, as JavaScript does.
+
+    Args:
+        x: Any number.
+
+    Returns:
+        The smallest whole number that is not below it.
+
+    """
     if not math.isfinite(x):
         return x
     return math.copysign(float(math.ceil(x)), x)
 
 
 def trunc(x: float) -> float:
-    """Round toward zero, keeping the sign of zero."""
+    """Round toward zero, keeping the sign of zero.
+
+    Args:
+        x: Any number.
+
+    Returns:
+        The number without its fraction, and with its sign.
+
+    """
     if not math.isfinite(x):
         return x
     return math.copysign(float(math.trunc(x)), x)
@@ -1217,14 +1419,30 @@ def round_half_up(x: float) -> float:
 
 
 def sign(x: float) -> float:
-    """Give 1, -1, or the zero or NaN that was given."""
+    """Give 1, -1, or the zero or NaN that was given.
+
+    Args:
+        x: Any number.
+
+    Returns:
+        One of those.
+
+    """
     if x == 0 or math.isnan(x):
         return x
     return math.copysign(1.0, x)
 
 
 def to_single(x: float) -> float:
-    """Round to the nearest 32-bit float: ``Math.fround``."""
+    """Round to the nearest 32-bit float: ``Math.fround``.
+
+    Args:
+        x: Any number.
+
+    Returns:
+        That float, as a double; an infinity when it is too large for one.
+
+    """
     try:
         (value,) = _SINGLE.unpack(_SINGLE.pack(x))
     except OverflowError:

@@ -1,7 +1,7 @@
 /**
  * What an expression can reach through the values a caller gives it. The shared
- * cases are JSON, so they can't hold what matters here: an object that inherits,
- * runs code when it's read, or changes between two calls.
+ * cases are JSON, so they can't hold what matters here: an object that
+ * inherits, runs code when it's read, or changes between two calls.
  */
 import { describe, expect, it } from "vitest";
 import { evalExpr } from "../src/index.js";
@@ -9,14 +9,17 @@ import { evalExpr } from "../src/index.js";
 describe("evalExpr", () => {
   /**
    * `JSON.stringify` and `Array.from` read more of an object than an expression
-   * may: what it inherits, and its `toJSON`. An object of the caller's own class
-   * could so give a drawing data, or run code, that the caller never meant to
-   * share. Such a value is the caller's mistake, not the drawing's, so it's not
-   * an `ExprError`, which callers handle by showing the drawing's source.
+   * may: what it inherits, and its `toJSON`. An object of the caller's own
+   * class could so give a drawing data, or run code, that the caller never
+   * meant to share. Such a value is the caller's mistake, not the drawing's, so
+   * it's not an `ExprError`, which callers handle by showing the drawing's
+   * source.
    */
   it.each([
     {
       name: "an object that inherits data",
+      // create gives any, which would switch the checks off for the whole
+      // table.
       value: Object.create({ note: "inherited" }) as unknown,
     },
     { name: "a Date, which has a toJSON", value: new Date(0) },
@@ -44,6 +47,12 @@ describe("evalExpr", () => {
     // Arrange: a list measured once while it's small, and then made far larger
     // than the budget used below.
     const items = [1, 2];
+
+    /**
+     * A new budget for each call, since a call uses its budget up.
+     *
+     * @returns Enough steps, and room for 50 values.
+     */
     const smallBudget = () => ({ steps: 1000, size: 50, depth: 0 });
     evalExpr("items.includes(9)", { items }, smallBudget());
     for (let item = 0; item < 1000; item += 1) items.push(item);
@@ -55,9 +64,13 @@ describe("evalExpr", () => {
     expect(run).toThrow("too much work");
   });
 
-  /** Copying each value by itself would make one list into two that aren't equal. */
+  /**
+   * Copying each value by itself would make one list into two that aren't
+   * equal.
+   */
   it("evalExpr with a value given twice sees one value", () => {
-    // Arrange: a list under two names, and an equal list that isn't the same one.
+    // Arrange: a list under two names, and an equal list that isn't the same
+    // one.
     const shared = [1];
     const scope = { a: shared, b: [shared], other: [1] };
 
@@ -73,7 +86,8 @@ describe("evalExpr", () => {
    * plain assignment, it would become what the copy inherits.
    */
   it("evalExpr with a key named __proto__ keeps it as data", () => {
-    // Arrange: such data. A literal in the code would set the prototype instead.
+    // Arrange: such data. A literal in the code would set the prototype
+    // instead.
     const data: unknown = JSON.parse('{"__proto__": {"note": 1}, "a": 2}');
 
     // Act: list the keys, and read the name that would now be inherited.

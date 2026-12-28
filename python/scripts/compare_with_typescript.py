@@ -133,7 +133,15 @@ def as_text(outcome: object) -> str:
     """
 
     def with_floats(value: object) -> object:
-        """Turn every number in a value into a float."""
+        """Turn every number in a value into a float.
+
+        Args:
+            value: A value of the kinds JSON has.
+
+        Returns:
+            The same value with floats, at every depth.
+
+        """
         match value:
             case bool() | str() | None:
                 return value

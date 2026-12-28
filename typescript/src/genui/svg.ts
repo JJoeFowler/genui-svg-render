@@ -33,7 +33,10 @@ import {
 import { NAMED_CHARACTERS } from "./entities.js";
 import { rawSections, readDoctype } from "./raw-sections.js";
 
-/** The names an expression can see: the variables of the `#each` blocks around it. */
+/**
+ * The names an expression can see: the variables of the `#each` blocks around
+ * it.
+ */
 type Scope = Record<string, unknown>;
 
 /**
@@ -42,7 +45,10 @@ type Scope = Record<string, unknown>;
  * it, since an attribute whose value comes out empty is not written at all.
  */
 interface OpenAttribute {
+  /** Its name, as the markup has it. */
   name: string;
+
+  /** Its text up to the value, with at most one space before it. */
   text: string;
 }
 
@@ -52,7 +58,8 @@ type Quote = '"' | "'";
 /**
  * One piece of the markup: plain text, an `{expression}` (with the attribute it
  * is the value of, or the quotes it stands between, when there are any), or one
- * of the block tags `{#each …}`, `{#if …}`, `{:else if …}`, `{:else}`, `{/each}`, `{/if}`.
+ * of the block tags `{#each …}`, `{#if …}`, `{:else if …}`, `{:else}`,
+ * `{/each}`, `{/if}`.
  */
 type TemplateToken =
   | { t: "text"; s: string }
@@ -91,10 +98,16 @@ type TemplateNode =
     }
   | { type: "if"; branches: { src: string | null; body: TemplateNode[] }[] };
 
-/** A block tag's inside: `#each`, `#if`, `:else` or `/each`, and whatever follows the word. */
+/**
+ * A block tag's inside: `#each`, `#if`, `:else` or `/each`, and whatever
+ * follows the word.
+ */
 const BLOCK_TAG = /^([#:/])(\w+)\s*([\s\S]*)$/;
 
-/** The `if …` after `:else`, which makes it an `{:else if …}`; `if(…)` needs no space. */
+/**
+ * The `if …` after `:else`, which makes it an `{:else if …}`; `if(…)` needs no
+ * space.
+ */
 const ELSE_IF = /^if\b\s*([\s\S]+)$/;
 
 /**
@@ -113,10 +126,16 @@ const EACH_NAMES =
  */
 const ATTRIBUTE_BEFORE = /\s?(?<![\w:-])([\w:-]+)\s*=\s*$/;
 
-/** Markup past this many characters is refused: a drawing's, what it runs into, and what `toValidSvg` is given. */
+/**
+ * Markup past this many characters is refused: a drawing's, what it runs into,
+ * and what `toValidSvg` is given.
+ */
 const MAX_MARKUP = 2_000_000;
 
-/** `{#each}` and `{#if}` blocks nested deeper than this are refused; real drawings nest two or three. */
+/**
+ * `{#each}` and `{#if}` blocks nested deeper than this are refused; real
+ * drawings nest two or three.
+ */
 const MAX_BLOCKS = 64;
 
 /**
@@ -125,21 +144,34 @@ const MAX_BLOCKS = 64;
  * quoted value (`aria-label="a > b"`) does not end the tag.
  */
 interface TagState {
+  /** Whether a tag has opened and not yet ended. */
   inTag: boolean;
+
+  /** The quote around the value it is in, or null outside a quoted value. */
   quote: Quote | null;
 }
 
 /**
- * What makes the `<` before it start a tag, a comment or the like. Any other `<`
- * is text, as in `a < b`. A brace counts, so that `<{name}>` is refused as a tag
- * without a name and not shown as text.
+ * What makes the `<` before it start a tag, a comment or the like. Any other
+ * `<` is text, as in `a < b`. A brace counts, so that `<{name}>` is refused as
+ * a tag without a name and not shown as text.
  */
 const STARTS_TAG = /[A-Za-z/!?{]/;
 
-/** What can follow an attribute's value in a tag, so that no space has to be added. */
+/**
+ * What can follow an attribute's value in a tag, so that no space has to be
+ * added.
+ */
 const AFTER_VALUE = /[\s/>]/;
 
-/** Moves `state` past `ch`, one character of plain markup text with `next` after it. */
+/**
+ * Moves `state` past `ch`, one character of plain markup text with `next` after
+ * it.
+ *
+ * @param state - Where the text before `ch` left off, which this changes.
+ * @param ch - The character.
+ * @param next - The one after it; empty at the end of the text.
+ */
 function stepTag(state: TagState, ch: string, next: string): void {
   if (state.quote) {
     if (ch === state.quote) state.quote = null;
@@ -154,6 +186,11 @@ function stepTag(state: TagState, ch: string, next: string): void {
  * The key only matters for re-rendering, so it is left out unread. Without an
  * `as`, or with a name no expression could use, such as `if`, it is an
  * `ExprError`.
+ *
+ * @param head - What follows `#each`, without the braces.
+ * @returns The list's source and the two names.
+ * @throws {ExprError} With `bad-template` for a head it cannot read, or
+ *   `syntax` when a string or comment in it never ends.
  */
 function eachHead(head: string): {
   src: string;
@@ -168,7 +205,13 @@ function eachHead(head: string): {
   return { src: head.slice(0, as), item, index: index ?? null };
 }
 
-/** Whether the inside of a `{…}` is only comments and space, which show nothing. */
+/**
+ * Whether the inside of a `{…}` is only comments and space, which show nothing.
+ *
+ * @param inner - What the braces hold, trimmed.
+ * @returns True for nothing at all, too.
+ * @throws {ExprError} With `syntax` for a comment that never closes.
+ */
 function isOnlyComments(inner: string): boolean {
   let i = 0;
   while (i < inner.length) {
@@ -188,6 +231,9 @@ function isOnlyComments(inner: string): boolean {
  * @param tag - The whole tag, for the message.
  * @param word - Its sigil and word, such as `#each`.
  * @param rest - What follows the word.
+ * @returns The token.
+ * @throws {ExprError} With `bad-template` for an unknown word, or as `eachHead`
+ *   does.
  */
 function blockToken(tag: string, word: string, rest: string): TemplateToken {
   switch (word) {
@@ -223,6 +269,13 @@ function blockToken(tag: string, word: string, rest: string): TemplateToken {
  * it is part of the text of the value). Any other place in a tag is an
  * `ExprError`: the value would become a name, as `{cx}` would write `5` for
  * Svelte's `cx={cx}`.
+ *
+ * @param src - The markup.
+ * @returns The tokens in order. Put together again, their texts are the whole
+ *   markup but for its comments in braces.
+ * @throws {ExprError} With `too-large` past `MAX_MARKUP`, `syntax` for a `{`
+ *   without its `}`, or `bad-template` for an unknown block or a value where a
+ *   tag can have none.
  */
 function tokenizeTemplate(src: string): TemplateToken[] {
   if (src.length > MAX_MARKUP)
@@ -254,10 +307,11 @@ function tokenizeTemplate(src: string): TemplateToken[] {
     const quote = state.inTag ? state.quote : null;
     const opened = state.inTag && !quote ? ATTRIBUTE_BEFORE.exec(text) : null;
 
-    // Between tags a comment shows nothing. As a value it is refused below, as an
-    // empty expression: the attribute would be left without one.
+    // Between tags a comment shows nothing. As a value it is refused below, as
+    // an empty expression: the attribute would be left without one.
     if (!opened && isOnlyComments(inner)) {
-      // The text before it is done, or every further comment would search it again.
+      // The text before it is done, or every further comment would search it
+      // again.
       if (text) out.push({ t: "text", s: text });
       text = "";
       continue;
@@ -282,8 +336,9 @@ function tokenizeTemplate(src: string): TemplateToken[] {
       attribute: opened ? { name: opened[1] ?? "", text: opened[0] } : null,
       quote,
     });
-    // JSX needs no space after a value in braces. If this attribute is left out, the
-    // space before it goes too, and the next name would run into the one before.
+    // JSX needs no space after a value in braces. If this attribute is left
+    // out, the space before it goes too, and the next name would run into the
+    // one before.
     if (opened && !AFTER_VALUE.test(src.charAt(i)))
       out.push({ t: "text", s: " " });
   }
@@ -298,12 +353,25 @@ function tokenizeTemplate(src: string): TemplateToken[] {
  * closes (a reply cut off mid-drawing), a branch after `{:else}` and blocks
  * nested past `MAX_BLOCKS` are each an `ExprError`, so a broken template is
  * kept as its source rather than drawn wrong.
+ *
+ * @param tokens - The tokens, as `tokenizeTemplate` gives them.
+ * @returns The outermost nodes, in order.
+ * @throws {ExprError} With `bad-template` for blocks that do not match each
+ *   other, or `too-deep` past `MAX_BLOCKS`.
  */
 function buildTree(tokens: TemplateToken[]): TemplateNode[] {
   let k = 0;
   let depth = 0;
 
-  /** Nodes up to, not including, the first token whose kind is in `stops`. */
+  /**
+   * Nodes up to, not including, the first token whose kind is in `stops`.
+   *
+   * @param stops - The kinds of token that end the block; none for the
+   *   outermost one.
+   * @returns The nodes. The token that ended them is still to be read, or there
+   *   is none left.
+   * @throws {ExprError} As `buildTree` does.
+   */
   const block = (stops: TemplateToken["t"][]): TemplateNode[] => {
     if (++depth > MAX_BLOCKS)
       throw new ExprError("Blocks nested too deeply", "too-deep");
@@ -365,20 +433,40 @@ function buildTree(tokens: TemplateToken[]): TemplateNode[] {
   return block([]);
 }
 
-/** Text made safe inside an element: `&`, `<` and `>` as entities. */
+/**
+ * Text made safe inside an element: `&`, `<` and `>` as entities.
+ *
+ * @param s - Any text.
+ * @returns The text as markup.
+ */
 const escText = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-/** Text made safe inside a double-quoted attribute value: as for an element, plus `"`. */
+/**
+ * Text made safe inside a double-quoted attribute value: as for an element,
+ * plus `"`.
+ *
+ * @param s - Any text.
+ * @returns The text as it stands between two `"`.
+ */
 const escAttr = (s: string) => escText(s).replace(/"/g, "&quot;");
 
-/** How to make a value safe where it stands: inside the quotes given, or in text. */
+/**
+ * How to make a value safe where it stands: inside the quotes given, or in
+ * text.
+ */
 const ESCAPES = {
   '"': escAttr,
   "'": (s: string) => escAttr(s).replace(/'/g, "&apos;"),
 };
 
-/** `strokeWidth` → `stroke-width`: a dash and the lowercase letter for each capital. */
+/**
+ * `strokeWidth` → `stroke-width`: a dash and the lowercase letter for each
+ * capital.
+ *
+ * @param s - A name as JSX writes it.
+ * @returns The name with dashes, and unchanged without a capital from A to Z.
+ */
 const kebab = (s: string) => s.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
 
 /**
@@ -429,13 +517,21 @@ const UNITLESS = new Set([
 const BROWSER_PREFIX = /^-(?:webkit|moz|ms|o)-/;
 
 /**
- * A style's name in CSS. `ms` is the one browser prefix that JSX writes without a
- * capital, so `kebab` alone would leave out its first dash.
+ * A style's name in CSS. `ms` is the one browser prefix that JSX writes without
+ * a capital, so `kebab` alone would leave out its first dash.
+ *
+ * @param name - The name as a `style` object has it.
+ * @returns The name CSS knows.
  */
 const cssName = (name: string) =>
   isCustomProperty(name) ? name : kebab(name).replace(/^ms-/, "-ms-");
 
-/** A custom property's name keeps its capitals, and its number has no unit. */
+/**
+ * A custom property's name keeps its capitals, and its number has no unit.
+ *
+ * @param name - A style's name.
+ * @returns Whether it starts with two dashes.
+ */
 const isCustomProperty = (name: string) => name.startsWith("--");
 
 /**
@@ -445,11 +541,26 @@ const isCustomProperty = (name: string) => name.startsWith("--");
  * budget: an array shown many times costs each time it is walked.
  */
 class Writer {
+  /** The pieces in order, joined only at the end. */
   private readonly parts: string[] = [];
+
+  /** The characters in all of them together. */
   private length = 0;
+
+  /**
+   * Starts with nothing written.
+   *
+   * @param budget - The drawing's budget, which each value shown spends.
+   */
   constructor(private readonly budget: Budget) {}
 
-  /** Adds `text`, refusing the drawing when it would grow past `MAX_MARKUP`. */
+  /**
+   * Adds `text`, refusing the drawing when it would grow past `MAX_MARKUP`.
+   *
+   * @param text - Markup, already escaped.
+   * @throws {ExprError} With `too-large` when the markup would become too long.
+   *   Nothing is added then.
+   */
   add(text: string): void {
     if (this.length + text.length > MAX_MARKUP)
       throw new ExprError("The drawing is too large", "too-large");
@@ -464,6 +575,12 @@ class Writer {
    * form in a drawing (React refuses it too), so it is an `ExprError` rather
    * than a JSON dump of whatever it holds. `separator` goes between the items
    * of an array (a space in an attribute value, as for a class list).
+   *
+   * @param v - The value. Functions show nothing.
+   * @param escape - What makes a text safe where it goes.
+   * @param separator - What goes between an array's items, at every depth.
+   * @throws {ExprError} With `bad-type` for an object, `too-large` past
+   *   `MAX_MARKUP`, or `too-much-work` when the budget runs out.
    */
   value(v: unknown, escape: (s: string) => string, separator = ""): void {
     spend(this.budget);
@@ -484,17 +601,28 @@ class Writer {
       throw new ExprError("An object cannot be shown as text", "bad-type");
   }
 
-  /** Everything written so far. */
+  /**
+   * Everything written so far.
+   *
+   * @returns The whole markup, in the order it was added.
+   */
   toString(): string {
     return this.parts.join("");
   }
 }
 
 /**
- * A `style` object's value as CSS, as in React: a nonzero number gets `px` unless
- * the property is unitless, and an array's items are joined with commas. The
- * result is empty for a value that means "not set": null, undefined, true, false
- * or a function.
+ * A `style` object's value as CSS, as in React: a nonzero number gets `px`
+ * unless the property is unitless, and an array's items are joined with commas.
+ * The result is empty for a value that means "not set": null, undefined, true,
+ * false or a function.
+ *
+ * @param prop - The property's name in CSS.
+ * @param v - Its value from the `style` object.
+ * @param budget - The drawing's budget.
+ * @returns The value, not yet escaped for the attribute; empty when the
+ *   property is to be left out.
+ * @throws {ExprError} As `Writer.value` does.
  */
 function cssValue(prop: string, v: unknown, budget: Budget): string {
   if (
@@ -510,23 +638,34 @@ function cssValue(prop: string, v: unknown, budget: Budget): string {
 }
 
 /**
- * What goes between the items of an array that is an attribute's value: a comma in
- * a list of fonts, whose names can hold spaces, and a space in any other list, such
- * as one of classes or points.
+ * What goes between the items of an array that is an attribute's value: a comma
+ * in a list of fonts, whose names can hold spaces, and a space in any other
+ * list, such as one of classes or points.
+ *
+ * @param attribute - The attribute's name, as the markup has it.
+ * @returns The separator.
  */
 const listSeparator = (attribute: string) =>
   attribute === "fontFamily" || attribute === "font-family" ? "," : " ";
 
 /**
  * The tree run into plain markup, written to `out`. An expression in text is
- * escaped; inside a quoted attribute value it is escaped for the quotes too;
- * as an unquoted attribute value it is quoted and escaped, and a `style` object
- * becomes CSS without the properties that are not set. An attribute whose value is
- * null, undefined, false or a function, such as an `onClick`, is left out. An `#each` renders its body once per item of an array,
- * a string or anything with a `length` (Svelte's `{#each {length: 5} as _, i}`),
- * with the item and its index added to a fresh scope; null or undefined
- * render nothing, as in Svelte. An `#if` renders its first branch whose
- * condition holds. Every expression and loop round spends from `budget`.
+ * escaped; inside a quoted attribute value it is escaped for the quotes too; as
+ * an unquoted attribute value it is quoted and escaped, and a `style` object
+ * becomes CSS without the properties that are not set. An attribute whose value
+ * is null, undefined, false or a function, such as an `onClick`, is left out.
+ * An `#each` renders its body once per item of an array, a string or anything
+ * with a `length` (Svelte's `{#each {length: 5} as _, i}`), with the item and
+ * its index added to a fresh scope; null or undefined render nothing, as in
+ * Svelte. An `#if` renders its first branch whose condition holds. Every
+ * expression and loop round spends from `budget`.
+ *
+ * @param nodes - The nodes to run, in order.
+ * @param scope - The names of the blocks around them.
+ * @param budget - The drawing's budget.
+ * @param out - Where the markup goes.
+ * @throws {ExprError} With `bad-template` when an `#each` is given no list, and
+ *   as `evalInDrawing` and `Writer` do.
  */
 function render(
   nodes: TemplateNode[],
@@ -555,6 +694,8 @@ function render(
         typeof v === "object" &&
         !Array.isArray(v)
       ) {
+        // Null was left out above, so an object that is no array is read by
+        // name.
         const css = Object.entries(v as Scope).flatMap(([k, val]) => {
           spend(budget);
           const prop = cssName(k);
@@ -571,17 +712,21 @@ function render(
         typeof list === "string" ||
         Array.isArray(list) ||
         (typeof list === "object" &&
+          // The type is asked here, so nothing is claimed about it.
           typeof (list as { length?: unknown }).length === "number");
       if (!listLike)
         throw new ExprError("{#each} needs a list", "bad-template");
       const items: unknown[] = Array.isArray(list)
-        ? (list as unknown[])
+        ? // isArray gives any[]; its items may be anything.
+          (list as unknown[])
         : boundedFrom(budget)(list);
       // Each round copies the names around it, and its own two, into its scope.
       const names = Object.keys(scope).length + 2;
       for (const [i, item] of items.entries()) {
         spend(budget);
         chargeNames(budget, names);
+        // No names but its own, as for a function's scope in expr.ts; create
+        // gives any.
         const inner: Scope = Object.assign(
           Object.create(null) as Scope,
           scope,
@@ -603,6 +748,13 @@ function render(
  * Runs the template blocks and `{expressions}`; what is left holds literal
  * values only. An attribute whose value is empty is left out with the space
  * before it, so `<rect fill={null} x="1"/>` becomes `<rect x="1"/>`.
+ *
+ * @param markup - The drawing's template.
+ * @param budget - How much work it may do, which running it uses up; a fresh
+ *   `drawingBudget()` when left out.
+ * @returns The markup.
+ * @throws {ExprError} When the template is broken, an expression in it is
+ *   refused, or it is too large or needs too much work. The code says which.
  */
 export function expandTemplate(
   markup: string,
@@ -613,7 +765,10 @@ export function expandTemplate(
   return out.toString();
 }
 
-/** SVG attributes that really are camelCase; any other camelCase name is JSX for a kebab-case one. */
+/**
+ * SVG attributes that really are camelCase; any other camelCase name is JSX for
+ * a kebab-case one.
+ */
 const SVG_CAMEL = new Set([
   "viewBox",
   "preserveAspectRatio",
@@ -683,8 +838,8 @@ const SVG_CAMEL = new Set([
 ]);
 
 /**
- * JSX names whose SVG name is not just the kebab-case form. A Map, since a plain
- * object also has names of its own, such as `constructor`.
+ * JSX names whose SVG name is not just the kebab-case form. A Map, since a
+ * plain object also has names of its own, such as `constructor`.
  */
 const RENAMED = new Map([
   ["className", "class"],
@@ -705,8 +860,8 @@ const RENAMED = new Map([
 ]);
 
 /**
- * JSX names that HTML writes as one lowercase word, with no dash. SVG's elements
- * share the first few; the others are for HTML in a `<foreignObject>`.
+ * JSX names that HTML writes as one lowercase word, with no dash. SVG's
+ * elements share the first few; the others are for HTML in a `<foreignObject>`.
  */
 const ONE_WORD = new Set([
   "autoFocus",
@@ -736,7 +891,10 @@ const ONE_WORD = new Set([
   "useMap",
 ]);
 
-/** The start of an event's name in JSX, such as `onClick`, which HTML and SVG write in lowercase. */
+/**
+ * The start of an event's name in JSX, such as `onClick`, which HTML and SVG
+ * write in lowercase.
+ */
 const EVENT_NAME = /^on[A-Z]/;
 
 /** A lowercase letter followed by a capital: the sign of a camelCase name. */
@@ -744,9 +902,12 @@ const CAMEL_CASE = /[a-z][A-Z]/;
 
 /**
  * The SVG name for an attribute the markup wrote in JSX: renamed, left as it
- * is, or made one lowercase word or kebab-case. A name with a prefix, such as an
- * editor's `inkscape:connectorCurvature`, is another format's and always left as
- * it is.
+ * is, or made one lowercase word or kebab-case. A name with a prefix, such as
+ * an editor's `inkscape:connectorCurvature`, is another format's and always
+ * left as it is.
+ *
+ * @param name - The name as the markup has it.
+ * @returns The name to write.
  */
 const svgAttributeName = (name: string) =>
   RENAMED.get(name) ??
@@ -772,13 +933,19 @@ const TAG = /<([a-zA-Z][\w:-]*)(?![\w:-])((?:[^<>"']|"[^"]*"|'[^']*')*)>/y;
 const ATTRIBUTE =
   /(\s*)([^\s=/"'<>]+)(?:(\s*=\s*)(?:"([^"]*)"|'([^']*)'|([^\s=/"'<>]+)))?/y;
 
-/** A name XML allows for an attribute, with the prefix before its `:` when it has one. */
+/**
+ * A name XML allows for an attribute, with the prefix before its `:` when it
+ * has one.
+ */
 const XML_NAME = /^(?:([A-Za-z_][\w.-]*):)?[A-Za-z_][\w.-]*$/;
 
 /** Where markup says what a prefix stands for, as in `xmlns:inkscape="…"`. */
 const PREFIX_DECLARATION = /\sxmlns:([\w.-]+)\s*=/g;
 
-/** The prefixes that need no declaration in the markup: XML's own, and the one `toValidSvg` adds. */
+/**
+ * The prefixes that need no declaration in the markup: XML's own, and the one
+ * `toValidSvg` adds.
+ */
 const KNOWN_PREFIXES = ["xml", "xmlns", "xlink"];
 
 /** What can't start an attribute, with the space before it. */
@@ -801,19 +968,29 @@ const FORBIDDEN_IN_XML =
   // eslint-disable-next-line no-control-regex -- control characters are the point
   /[\0-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]/g;
 
-/** Half of a character that takes two code units, such as one half of an emoji. */
+/**
+ * Half of a character that takes two code units, such as one half of an emoji.
+ */
 const HALF_CHARACTER = /\p{Surrogate}/gu;
 
 /** Shown in place of half a character, as a browser does. */
 const REPLACEMENT_CHARACTER = "\ufffd";
 
-/** Text without the characters XML forbids, and with half characters replaced. */
+/**
+ * Text without the characters XML forbids, and with half characters replaced.
+ *
+ * @param text - Any text.
+ * @returns A text that XML accepts and that can be written as UTF-8.
+ */
 const onlyXmlCharacters = (text: string) =>
   text
     .replace(FORBIDDEN_IN_XML, "")
     .replace(HALF_CHARACTER, REPLACEMENT_CHARACTER);
 
-/** An `&`, with the rest of the `&#176;`, `&#xb0;` or `&deg;` it starts, if it does. */
+/**
+ * An `&`, with the rest of the `&#176;`, `&#xb0;` or `&deg;` it starts, if it
+ * does.
+ */
 const AMPERSAND = /&(?:#(\d+);|#x([0-9a-fA-F]+);|([A-Za-z_][\w.:-]*);)?/g;
 
 /** The names every XML reader knows, which stay as they are. */
@@ -822,10 +999,19 @@ const XML_NAMES = new Set(["amp", "lt", "gt", "quot", "apos"]);
 /** The name of a root, which may have a prefix, as in `<svg:svg>`. */
 const ROOT_NAME = /^(?:.*:)?svg$/;
 
-/** A `width` or `height` in percent, which only meant something in the page around the drawing. */
+/**
+ * A `width` or `height` in percent, which only meant something in the page
+ * around the drawing.
+ */
 const PERCENT = /^\s*[\d.]*%\s*$/;
 
-/** Whether XML allows the character with this code. */
+/**
+ * Whether XML allows the character with this code.
+ *
+ * @param code - The number of a `&#…;`, of any size.
+ * @returns False past the last code point, for half a character, and for a
+ *   control character other than tab, line feed and carriage return.
+ */
 function isAllowedInXml(code: number): boolean {
   if (code > 0x10ffff) return false;
   const character = String.fromCodePoint(code);
@@ -839,6 +1025,8 @@ function isAllowedInXml(code: number): boolean {
  *
  * @param text - The text, as the markup has it.
  * @param declared - The names the drawing's own document type declares.
+ * @returns The text. `<` is left to the caller, as it means something else in a
+ *   value than in text.
  */
 const withXmlEntities = (text: string, declared: ReadonlySet<string>) =>
   text.replace(
@@ -863,13 +1051,15 @@ const withXmlEntities = (text: string, declared: ReadonlySet<string>) =>
  * A tag's attributes with SVG names and values XML accepts, by their SVG name.
  * One without a value means true, as in JSX. When two have the same name, which
  * XML forbids, the last wins, also as in JSX; but the old `xlinkHref` never
- * replaces an `href`, as SVG 2 says. One whose name XML cannot read is left out:
- * a single `5="a"`, `@click` or prefix that nothing declares would keep every
- * reader from opening the whole file, and none of them means anything in SVG.
+ * replaces an `href`, as SVG 2 says. One whose name XML cannot read is left
+ * out: a single `5="a"`, `@click` or prefix that nothing declares would keep
+ * every reader from opening the whole file, and none of them means anything in
+ * SVG.
  *
  * @param source - What the tag has between its name and its end.
  * @param declared - The names the drawing's own document type declares.
  * @param prefixes - The prefixes an attribute may have.
+ * @returns The attributes, in the order their names first came.
  */
 function readAttributes(
   source: string,
@@ -882,8 +1072,9 @@ function readAttributes(
     ATTRIBUTE.lastIndex = at;
     const match = ATTRIBUTE.exec(source);
     if (!match) {
-      // A stray mark, such as a quote with no name: it can't be kept in XML. The
-      // space before it goes too, or it would be read again for each of its characters.
+      // A stray mark, such as a quote with no name: it can't be kept in XML.
+      // The space before it goes too, or it would be read again for each of its
+      // characters.
       STRAY_MARK.lastIndex = at;
       STRAY_MARK.exec(source);
       at = STRAY_MARK.lastIndex;
@@ -916,7 +1107,13 @@ function readAttributes(
   return attributes;
 }
 
-/** Attributes as a tag's text. */
+/**
+ * Attributes as a tag's text.
+ *
+ * @param attributes - The attributes, by their SVG name.
+ * @returns Their text, starting with the space before the first one; empty for
+ *   none.
+ */
 const writeAttributes = (attributes: ReadonlyMap<string, Attribute>) =>
   Array.from(
     attributes.values(),
@@ -924,14 +1121,19 @@ const writeAttributes = (attributes: ReadonlyMap<string, Attribute>) =>
   ).join("");
 
 /**
- * A comment as XML allows it: no two dashes together in it, and none at its end.
- * HTML and JSX don't mind them, so a heading such as `<!-- ---- axes ---- -->` is
- * common.
+ * A comment as XML allows it: no two dashes together in it, and none at its
+ * end. HTML and JSX don't mind them, so a heading such as `<!-- ---- axes ----
+ * -->` is common.
+ *
+ * @param comment - The whole comment, with its `<!--` and `-->`.
+ * @returns The comment, unchanged when XML allows it already.
  */
 const xmlComment = (comment: string) =>
   `<!--${comment.slice("<!--".length, -"-->".length).replace(/-(?=-|$)/g, "- ")}-->`;
 
-/** How a drawing that stands on its own should look in place of the chat page. */
+/**
+ * How a drawing that stands on its own should look in place of the chat page.
+ */
 export interface SvgOptions {
   /** What `currentColor` was on the page: the colour of its text. */
   ink?: string | undefined;
@@ -940,10 +1142,15 @@ export interface SvgOptions {
   font?: string | undefined;
 }
 
-/** Dark grey for `currentColor`: readable on the white background the PNG gets. */
+/**
+ * Dark grey for `currentColor`: readable on the white background the PNG gets.
+ */
 export const DEFAULT_INK = "#1f2937";
 
-/** A system sans-serif stack, close to the chat page's font; without it SVG text falls back to Times. */
+/**
+ * A system sans-serif stack, close to the chat page's font; without it SVG text
+ * falls back to Times.
+ */
 export const DEFAULT_FONT =
   "system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif";
 
@@ -960,12 +1167,17 @@ export const DEFAULT_FONT =
  *   color and font are set only when the drawing did not set its own, so
  *   nothing it chose is changed.
  *
- * CDATA, processing instructions and a document type are kept as they are, and a
- * comment too, but for a space between two dashes. Space before an XML declaration
- * is taken away. Tags that don't match each other, or whose names have a prefix
- * nothing declares, are not repaired. Throws `ExprError`
- * for more than `MAX_MARKUP` characters; the result can be a few times longer
- * than the markup, since an `&` alone becomes five characters.
+ * CDATA, processing instructions and a document type are kept as they are, and
+ * a comment too, but for a space between two dashes. Space before an XML
+ * declaration is taken away. Tags that don't match each other, or whose names
+ * have a prefix nothing declares, are not repaired. Throws `ExprError` for more
+ * than `MAX_MARKUP` characters; the result can be a few times longer than the
+ * markup, since an `&` alone becomes five characters.
+ *
+ * @param svg - The markup, with no expressions or blocks left in it.
+ * @param options - What to use for the color and font of the page.
+ * @returns The SVG. It is not sanitized: a script or a link in it stays.
+ * @throws {ExprError} With `too-large` past `MAX_MARKUP`.
  */
 export function toValidSvg(
   svg: string,
@@ -1015,15 +1227,16 @@ export function toValidSvg(
     TAG.lastIndex = i;
     const tag = TAG.exec(source);
     if (!tag) {
-      // A closing tag, or one that never ends, is kept as it is. Any other `<` is text.
+      // A closing tag, or one that never ends, is kept as it is. Any other `<`
+      // is text.
       out.push(STARTS_TAG.test(source.charAt(i + 1)) ? "<" : "&lt;");
       i++;
       continue;
     }
     i = TAG.lastIndex;
     const [, name = "", inside = ""] = tag;
-    // The space and `/` at the end stay after whatever is added. They are not found
-    // with a pattern, which would try every space of a long run in turn.
+    // The space and `/` at the end stay after whatever is added. They are not
+    // found with a pattern, which would try every space of a long run in turn.
     const written = inside.replace(/\/$/, "").trimEnd();
     const trailing = inside.slice(written.length);
     const attributes = readAttributes(written, declared, prefixes);
@@ -1042,7 +1255,12 @@ export function toValidSvg(
       if (PERCENT.test(attributes.get(size)?.quoted.slice(1, -1) ?? ""))
         attributes.delete(size);
 
-    /** Gives the root an attribute that the drawing did not set itself. */
+    /**
+     * Gives the root an attribute that the drawing did not set itself.
+     *
+     * @param attribute - Its name.
+     * @param value - Its value, not yet escaped.
+     */
     const complete = (attribute: string, value: string) => {
       if (!attributes.has(attribute))
         attributes.set(attribute, {
@@ -1065,6 +1283,13 @@ export function toValidSvg(
  * A GenUI drawing as plain SVG: the template run, then the names and the root
  * fixed. Throws `ExprError` for markup it cannot evaluate, which callers take
  * as a sign to keep the drawing as it was.
+ *
+ * @param markup - The template, from its `<svg` to its `</svg>`.
+ * @param options - What to use for the color and font of the page; the defaults
+ *   when left out.
+ * @returns The SVG. It is not sanitized: a script or a link in it stays.
+ * @throws {ExprError} When the drawing is broken, uses something that is not
+ *   supported, or needs too much work.
  */
 export function genuiSvgToSvg(markup: string, options?: SvgOptions): string {
   return toValidSvg(expandTemplate(markup), options);

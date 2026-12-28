@@ -205,6 +205,9 @@ class _Writer:
             value: The value.
             escapes: As in ``add_value``.
 
+        Raises:
+            ExprError: As ``add_value`` does.
+
         """
         spend(self._budget)
         if isinstance(value, str):
@@ -217,7 +220,12 @@ class _Writer:
             raise ExprError("An object cannot be shown as text", RefusalCode.BAD_TYPE)
 
     def written(self) -> str:
-        """Give everything added so far."""
+        """Give everything added so far.
+
+        Returns:
+            The markup, in the order it was added.
+
+        """
         return "".join(self._pieces)
 
 

@@ -353,6 +353,9 @@ def _parse_source(source: str, budget: Budget, nesting: _Nesting) -> Walk[Node, 
     Returns:
         The tree.
 
+    Raises:
+        ExprError: As ``parse`` does.
+
     """
     spend(budget, len(source))
     nesting.enter()
@@ -396,18 +399,40 @@ class _Parser:
         return self.tokens[position] if position < len(self.tokens) else End()
 
     def _next(self) -> Token:
-        """Read the next token."""
+        """Read the next token.
+
+        Returns:
+            The token, or ``End`` past the last one.
+
+        """
         token = self.peek()
         self._position += 1
         return token
 
     def _is_mark(self, mark: str, offset: int = 0) -> bool:
-        """Say whether a token ahead is this operator or bracket."""
+        """Say whether a token ahead is this operator or bracket.
+
+        Args:
+            mark: The operator or bracket.
+            offset: How many places ahead; 0 is the next token.
+
+        Returns:
+            Whether it is; false for a text with the same characters.
+
+        """
         token = self.peek(offset)
         return isinstance(token, Mark) and token.value == mark
 
     def _skip(self, mark: str) -> bool:
-        """Read this operator or bracket if it comes next, and say whether it did."""
+        """Read this operator or bracket if it comes next, and say whether it did.
+
+        Args:
+            mark: The operator or bracket.
+
+        Returns:
+            Whether it came next. When it did not, nothing is read.
+
+        """
         if not self._is_mark(mark):
             return False
         self._position += 1
@@ -427,7 +452,16 @@ class _Parser:
             raise _syntax_error(f"Expected {mark}")
 
     def expression(self) -> Walk[Node, Node]:
-        """Read any expression: an arrow function, or a ternary and all below it."""
+        """Read any expression: an arrow function, or a ternary and all below it.
+
+        Returns:
+            The tree of the longest expression that starts at the next token.
+
+        Raises:
+            ExprError: If no expression starts there, it is nested too deeply, or it has
+                a part that is not supported, such as a function body in braces.
+
+        """
         self.nesting.enter()
         parameters = self._arrow_parameters()
         if parameters is None:
@@ -472,7 +506,12 @@ class _Parser:
         return None
 
     def _ternary(self) -> Walk[Node, Node]:
-        """Read ``a ? b : c``, or just ``a``."""
+        """Read ``a ? b : c``, or just ``a``.
+
+        Returns:
+            The tree.
+
+        """
         condition = yield self._binary(0)
         if not self._skip("?"):
             return condition
@@ -489,6 +528,10 @@ class _Parser:
 
         Returns:
             The tree.
+
+        Raises:
+            ExprError: If it has ``-a ** b`` or ``a ?? b || c``, which JavaScript
+                refuses without parentheses.
 
         """
         starts_with_sign = _is_unary_operator(self.peek())
@@ -531,7 +574,12 @@ class _Parser:
         )
 
     def _unary(self) -> Walk[Node, Node]:
-        """Read ``-a``, ``+a``, ``!a``, ``typeof a``, or an expression without one."""
+        """Read ``-a``, ``+a``, ``!a``, ``typeof a``, or an expression without one.
+
+        Returns:
+            The tree.
+
+        """
         self.nesting.enter()
         token = self.peek()
         tree: Node
@@ -553,6 +601,9 @@ class _Parser:
         Returns:
             Them; each may be a spread.
 
+        Raises:
+            ExprError: If something other than a comma or ``closing`` follows an item.
+
         """
         items: list[Node] = []
         while not self._skip(closing):
@@ -572,6 +623,9 @@ class _Parser:
 
         Returns:
             One chain, such as ``x.map(f).join(",")``.
+
+        Raises:
+            ExprError: If no name follows a dot, or a bracket never closes.
 
         """
         tree = start
@@ -597,7 +651,15 @@ class _Parser:
                 return tree
 
     def _primary(self) -> Walk[Node, Node]:
-        """Read the smallest whole expression: a literal, a name or a bracketed one."""
+        """Read the smallest whole expression: a literal, a name or a bracketed one.
+
+        Returns:
+            The tree.
+
+        Raises:
+            ExprError: If the next token starts no expression, or is a reserved word.
+
+        """
         token = self._next()
         match token:
             case Number(value) | Text(value):
@@ -639,6 +701,10 @@ class _Parser:
 
         Returns:
             The tree.
+
+        Raises:
+            ExprError: If a key is not a name, text or number, or has no value and needs
+                one.
 
         """
         properties: list[tuple[str, Node]] = []

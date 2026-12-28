@@ -270,7 +270,12 @@ class _Tag:
     end: str
 
     def written(self) -> str:
-        """Give the tag as markup."""
+        """Give the tag as markup.
+
+        Returns:
+            The whole tag, from its ``<`` to its ``>``.
+
+        """
         attributes = "".join(
             f"{each.space}{each.name}{each.equals}{each.quote}{each.value}{each.quote}"
             for each in self.attributes.values()
@@ -462,7 +467,15 @@ def _with_xml_entities(text: str, declared: Set[str]) -> str:
     """
 
     def replace(match: re.Match[str]) -> str:
-        """Write one ``&`` with whatever it starts."""
+        """Write one ``&`` with whatever it starts.
+
+        Args:
+            match: A match of ``_AMPERSAND``.
+
+        Returns:
+            What to put in its place.
+
+        """
         whole = match.group()
         decimal, hexadecimal, name = match.groups()
         if decimal or hexadecimal:

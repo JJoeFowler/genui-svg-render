@@ -11,6 +11,7 @@ import type { RefusalCode } from "../src/index.js";
 
 /** A case file that breaks the format; its message names the file and line. */
 export class CaseFormatError extends Error {
+  /** The name shown before the message. */
   override name = "CaseFormatError";
 }
 
@@ -49,15 +50,28 @@ export const REFUSAL_CODES: readonly RefusalCode[] = [
 /** A JSON object, before any of its fields is checked. */
 type JsonObject = Readonly<Record<string, unknown>>;
 
-/** Whether a value is a JSON object, and not a list or null, which JavaScript also calls objects. */
+/**
+ * Whether a value is a JSON object, and not a list or null, which JavaScript
+ * also calls objects.
+ *
+ * @param value - A value `JSON.parse` gave.
+ * @returns Whether its fields can be read by name.
+ */
 const isObject = (value: unknown): value is JsonObject =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
-/** A count in a `$repeat` or `$fill`, or an error. */
+/**
+ * A count in a `$repeat` or `$fill`, or an error.
+ *
+ * @param value - The number in the case.
+ * @returns The same number.
+ * @throws {@link CaseFormatError} When it is no whole number from 0 up, so a
+ *   mistyped count cannot quietly make an empty text.
+ */
 const count = (value: unknown): number => {
-  if (!Number.isSafeInteger(value) || (value as number) < 0)
+  if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 0)
     throw new CaseFormatError(`Bad count ${JSON.stringify(value)}`);
-  return value as number;
+  return value;
 };
 
 /** The numbers JSON cannot hold, by the name the format gives them. */
@@ -91,6 +105,8 @@ export function decode(json: unknown): unknown {
   if (tag === "$repeat" && Array.isArray(body))
     return body
       .map((pair: unknown) => {
+        // JSON.parse gives any. Both parts are checked below, so a pair that is
+        // none is found there.
         const [text, times] = pair as [unknown, unknown];
         if (typeof text !== "string")
           throw new CaseFormatError("$repeat needs [text, times] pairs");
@@ -116,7 +132,15 @@ export interface LoadedCase {
   readonly guards: string;
 }
 
-/** A field that must be a string when present, decoded. */
+/**
+ * A field that must be a string when present, decoded.
+ *
+ * @param raw - The case's JSON.
+ * @param field - The field's name.
+ * @param where - The file and line, for the message.
+ * @returns The string, or undefined when the case has no such field.
+ * @throws {@link CaseFormatError} When it is anything else.
+ */
 const textField = (
   raw: JsonObject,
   field: string,
@@ -132,6 +156,13 @@ const textField = (
 /**
  * Checks one case's fields and returns it. With `requireExpectation` false, a
  * case may still lack its expected result, for the script that writes it.
+ *
+ * @param raw - The line's JSON.
+ * @param file - The file's path, for the messages.
+ * @param line - The line's number, from 1.
+ * @param requireExpectation - Whether the case must have its expected result.
+ * @returns The case. Its files are not looked for yet.
+ * @throws {@link CaseFormatError} For the first break of the format it meets.
  */
 function checkCase(
   raw: unknown,
@@ -158,6 +189,8 @@ function checkCase(
   if (!guards) throw new CaseFormatError(`${where}: needs a guards line`);
   if (
     "refuses" in raw &&
+    // Only to ask: includes() takes nothing but a code, and this may be any
+    // value.
     !REFUSAL_CODES.includes(raw["refuses"] as RefusalCode)
   )
     throw new CaseFormatError(`${where}: unknown refusal code`);
@@ -184,7 +217,13 @@ function checkCase(
   return { file, line, raw, name, guards };
 }
 
-/** The checks only a template case needs. */
+/**
+ * The checks only a template case needs.
+ *
+ * @param raw - The case's JSON.
+ * @param where - The file and line, for the messages.
+ * @throws {@link CaseFormatError} For the first break of the format it meets.
+ */
 function checkTemplateFields(raw: JsonObject, where: string): void {
   const op = raw["op"];
   if (op !== "expand" && op !== "valid" && op !== "drawing")
@@ -214,7 +253,12 @@ function checkTemplateFields(raw: JsonObject, where: string): void {
     );
 }
 
-/** Every file under `folder`, as paths relative to it with `/`, sorted. */
+/**
+ * Every file under `folder`, as paths relative to it with `/`, sorted.
+ *
+ * @param folder - The folder.
+ * @returns The paths. Folders themselves are not among them.
+ */
 const listFiles = (folder: string): string[] =>
   readdirSync(folder, { recursive: true, encoding: "utf8" })
     .filter((path) => statSync(join(folder, path)).isFile())
@@ -247,8 +291,8 @@ export function caseFilePath(
  * Every case in `folder`, checked. Nothing is skipped silently: an unknown
  * field, a repeated name, a `.jsonl` file without cases, a `.genui` or `.svg`
  * file that no case names, a named file that is missing and any other kind of
- * file each throw. The top `README.md` and the `LICENSE-*` files under `suites/`
- * are not read.
+ * file each throw. The top `README.md` and the `LICENSE-*` files under
+ * `suites/` are not read.
  *
  * @param folder - The cases folder.
  * @param requireExpectation - Whether each case must have its expected result;
@@ -315,23 +359,32 @@ export function loadCases(
  * functions; a template case then fails rather than being skipped.
  */
 export interface Implementation {
+  /** Gives an expression's value. */
   readonly evalExpr: (
     source: string,
     scope: Record<string, unknown>,
     budget: { steps: number; size: number; depth: number },
   ) => unknown;
+
+  /** Runs a template, for `expand` cases. */
   readonly expandTemplate?: (
     markup: string,
     budget: { steps: number; size: number; depth: number },
   ) => string;
+
+  /** Finishes literal markup, for `valid` cases. */
   readonly toValidSvg?: (
     svg: string,
     options: { ink?: string; font?: string },
   ) => string;
+
+  /** Does both, for `drawing` cases. */
   readonly genuiSvgToSvg?: (
     markup: string,
     options: { ink?: string; font?: string },
   ) => string;
+
+  /** The class of its refusals, which tells them from its bugs. */
   readonly ExprError: new (
     message: string,
     code: RefusalCode,
@@ -363,15 +416,19 @@ export function runCase(
     steps: 2_000_000,
     size: 2_000_000,
     depth: 0,
+    // checkCase let nothing but these two counts through.
     ...(raw["budget"] as { steps?: number; size?: number } | undefined),
   };
+  // checkTemplateFields let nothing but these two texts through.
   const options = (raw["options"] ?? {}) as { ink?: string; font?: string };
   try {
     if ("expr" in raw)
       return {
         refused: false,
         output: library.evalExpr(
+          // checkCase made sure that this is a text, and the scope an object.
           decode(raw["expr"]) as string,
+          // As above.
           decode(raw["scope"] ?? {}) as Record<string, unknown>,
           budget,
         ),
@@ -382,7 +439,8 @@ export function runCase(
             caseFilePath(folder, loaded, raw["markupFile"]),
             "utf8",
           ).trim()
-        : (decode(raw["markup"]) as string);
+        : // checkTemplateFields made sure that this is a text.
+          (decode(raw["markup"]) as string);
     const { expandTemplate, toValidSvg, genuiSvgToSvg } = library;
     if (!expandTemplate || !toValidSvg || !genuiSvgToSvg)
       throw new CaseFormatError(`${loaded.name}: there is no renderer to run`);
@@ -409,6 +467,7 @@ export function runCase(
 export function expectedOutcome(folder: string, loaded: LoadedCase): Outcome {
   const { raw } = loaded;
   if ("refuses" in raw)
+    // checkCase let nothing but a known code through.
     return { refused: true, code: raw["refuses"] as RefusalCode };
   if (typeof raw["svgFile"] === "string")
     return {

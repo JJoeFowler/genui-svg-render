@@ -29,7 +29,17 @@ from genui_svg_render._values import (
 
 
 def _divide(a: float, b: float) -> float:
-    """Divide as JavaScript does, where zero is no error."""
+    """Divide as JavaScript does, where zero is no error.
+
+    Args:
+        a: The number to divide.
+        b: The number to divide by.
+
+    Returns:
+        The result: an infinity for a number divided by zero, with the sign the two give
+        together, and NaN for zero by zero.
+
+    """
     if b != 0:
         return a / b
     if a == 0 or math.isnan(a):
@@ -38,7 +48,16 @@ def _divide(a: float, b: float) -> float:
 
 
 def _remainder(a: float, b: float) -> float:
-    """Give the remainder of a division, with the sign of ``a``."""
+    """Give the remainder of a division, with the sign of ``a``.
+
+    Args:
+        a: The number to divide.
+        b: The number to divide by.
+
+    Returns:
+        The remainder, -0 included; NaN when ``b`` is zero or ``a`` is infinite.
+
+    """
     if b == 0 or math.isinf(a):
         return math.nan
     return math.fmod(a, b)
@@ -101,7 +120,15 @@ def apply_operator(name: str, a: Value, b: Value) -> Value:
 
 
 def is_object(value: Value) -> bool:
-    """Say whether a value is an array or object, which costs its size to convert."""
+    """Say whether a value is an array or object, which costs its size to convert.
+
+    Args:
+        value: Any value.
+
+    Returns:
+        Whether it is; false for a function and for null.
+
+    """
     return isinstance(value, JSArray | JSObject | JSNamespace)
 
 

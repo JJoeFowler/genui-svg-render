@@ -11,7 +11,10 @@ const SECTIONS = [
   ["<?", "?>"],
 ] as const;
 
-/** What a document type is read by: what can hide a mark, a declared name, and the marks themselves. */
+/**
+ * What a document type is read by: what can hide a mark, a declared name, and
+ * the marks themselves.
+ */
 const DOCTYPE_PART = /<!--|<\?|<!ENTITY\s+([^\s%"']+)|["'[\]>]/g;
 
 /** What hides everything in it from a document type, with how each ends. */
@@ -22,13 +25,20 @@ const HIDES = new Map([
   ["'", "'"],
 ]);
 
-/** Finds where the next `closer` ends, from a position on, or null when there is none. */
+/**
+ * Finds where the next `closer` ends, from a position on, or null when there is
+ * none.
+ */
 type Seek = (closer: string, from: number) => number | null;
 
 /**
  * Makes a `Seek` for one reading of a text from start to end. That a closing
  * mark is missing is remembered: looking for it again from each of a hundred
  * thousand `<!--` would take the square of the length.
+ *
+ * @param source - The text. Its positions must be asked for in increasing
+ *   order.
+ * @returns The `Seek`.
  */
 function seekIn(source: string): Seek {
   const missing = new Set<string>();
