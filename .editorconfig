@@ -55,3 +55,14 @@ trim_trailing_whitespace = unset
 indent_style = unset
 indent_size = unset
 max_line_length = unset
+
+# The drawings the shared cases read and the SVG they expect, kept byte for byte
+# as .gitattributes also says.
+[cases/**.{genui,svg}]
+charset = unset
+end_of_line = unset
+insert_final_newline = unset
+trim_trailing_whitespace = unset
+indent_style = unset
+indent_size = unset
+max_line_length = unset
