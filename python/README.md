@@ -26,11 +26,13 @@ svg = genui_svg_to_svg(
 | `SvgOptions` | The color (`ink`) and `font` for the root element. |
 | `UNDEFINED` | JavaScript's `undefined`, as a value of its own; `null` is `None`. |
 
+[What a drawing may hold](https://github.com/JJoeFowler/genui-svg-render/blob/main/docs/drawings.md) lists the parts of JavaScript and of the template that work, the ones that are refused, and the limits.
+
 ## Treat drawings as untrusted
 
-A drawing is written by a model, so anything in it may be hostile.
+This library is made for drawings that come from ChatGPT. It can't check that one did, and even a real one is written by a model, which may have copied something harmful from what it read.
 
-- **The output is not sanitized.** A `<script>`, an `onload` attribute or a link to another host in the drawing is still in the SVG. Show the result where none of that runs or loads, such as in an `<img>` element or drawn to a picture, or sanitize it first. Don't insert it into a page's HTML as it is.
+- **The output is not sanitized, on purpose.** The library gives what ChatGPT wrote, so a `<script>`, an `onload` attribute or a link to another host in the drawing is still in the SVG. Show the result where none of that runs or loads, such as in an `<img>` element or drawn to a picture, or sanitize it first. Don't insert it into a page's HTML as it is.
 - **The budget is not a hard limit on time or memory.** It refuses runaway templates it can count, not every one. Run untrusted drawings where they can be stopped, such as in a process of their own with a timeout.
 - **A small SVG can stand for billions of shapes.** Nested `<use>` copies, patterns, masks, clips, and markers multiply when they are drawn, and the library does not count them. Count them, or draw with a timeout, before giving the result to a browser.
 - **Catch `ExprError`,** and keep the drawing as its source when conversion fails.

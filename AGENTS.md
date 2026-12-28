@@ -6,9 +6,13 @@ If you're working on behalf of the maintainer, also follow [AGENTS_MAINTAINER.md
 
 ## Project overview
 
-Renders ChatGPT generative-UI drawing templates to SVG, with matching TypeScript and Python implementations checked against a shared conformance suite.
+Turns the drawings ChatGPT writes in its answers, SVG templates with JavaScript expressions inside, into plain SVG. A TypeScript and a Python package do the same work and must give the same result.
 
-> **This repository:** add a few lines on what the project is for and what each part holds, and which files to read before changing a part, then delete this note.
+Both packages work in the same steps: cut the template into text, expressions, and blocks; evaluate each expression within a budget; write the markup; and finish it as an SVG file. Before changing a step, read:
+
+- [docs/drawings.md](docs/drawings.md): what a drawing may hold, and the limits.
+- [cases/README.md](cases/README.md): the shared cases, which define the behavior of both packages.
+- In TypeScript, `typescript/src/genui/expr.ts` for expressions and `svg.ts` beside it for the rest. In Python, `python/src/genui_svg_render/_evaluator.py`, `_template.py`, `_renderer.py`, and `_standalone.py`.
 
 Read [README.md](README.md) first, and the README of the part you're working on before changing it.
 
@@ -17,6 +21,7 @@ The repository follows the template's layout, with each kind of content in its o
 - `docs/`: the repository's own documentation, and the shared style guides in `docs/style/`.
 - `python/`, `typescript/`: the code in each language. Put new code in its language's folder; CI starts checking a language once its project is in place there. A project's build, package metadata, and tests read only its own folder and shared files outside the language folders that aren't Markdown: never another language's folder, and never Markdown outside its own folder, such as the root README: [CONTRIBUTING.md](CONTRIBUTING.md#what-a-project-may-read) explains why.
 - Only the languages this repository uses have folders, guides, and CI jobs. Adding another one is a template update, not a new folder made by hand: [CONTRIBUTING.md](CONTRIBUTING.md#adding-a-language) says how, and it needs the maintainer's approval. Never remove a language from `.copier-answers.yml`, or change the kind or the license there, and never add a `content/` folder: CI fails on each.
+- `cases/`: the shared cases, which the tests of both languages run.
 - `tools/`: the repository's own development tools.
 - The governance files, such as this one, stay at the root.
 
@@ -75,7 +80,13 @@ Follow [STYLE.md](STYLE.md), and the file for your language in [docs/style/](doc
 
 ## Rules specific to this repository
 
-> **This repository:** list the rules an assistant must follow here that the general documents don't cover, such as which outputs are generated and must never be edited by hand, which parts must stay in step, and what must be treated as untrusted input. Link each one to where CONTRIBUTING.md explains it. Delete this note once the list is written.
+[CONTRIBUTING.md](CONTRIBUTING.md#this-repository) explains each of these:
+
+- **Change both packages together.** A change in what one package does, its refusals and its charges to the budget included, is made in the other in the same pull request, with a shared case.
+- **Never write a case's expected result by hand,** and never change one to make a test pass. The scripts in `typescript/scripts/` write them; read each new result and check that it's right.
+- **Never edit the files under `cases/suites/`** or reformat anything in `cases/`. Their exact bytes matter.
+- **Treat a drawing as hostile.** Reach nothing through a drawing's names that isn't on a list of what is allowed, charge the budget before the work is done, and use no pattern that can read the same text again and again.
+- **Add no runtime dependency** to either package.
 
 ## Commits and pull requests
 
