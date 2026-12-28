@@ -27,6 +27,8 @@ import {
   spend,
   type Budget,
 } from "./expr.js";
+import { NAMED_CHARACTERS } from "./entities.js";
+import { rawSections } from "./raw-sections.js";
 
 /** The names an expression can see: the variables of the `#each` blocks around it. */
 type Scope = Record<string, unknown>;
@@ -525,56 +527,217 @@ const SVG_CAMEL = new Set([
   "stitchTiles",
   "requiredExtensions",
   "systemLanguage",
+  // In SVG 1.1 and SVG Tiny 1.2; SVG 2 dropped most of these.
+  "baseProfile",
+  "contentScriptType",
+  "contentStyleType",
+  "externalResourcesRequired",
+  "filterRes",
+  "glyphRef",
+  "preserveAlpha",
+  "requiredFeatures",
+  "requiredFonts",
+  "requiredFormats",
+  "viewTarget",
+  "zoomAndPan",
 ]);
 
-/** JSX names whose SVG name is not just the kebab-case form. */
-const RENAMED: Record<string, string> = {
-  className: "class",
-  xlinkHref: "href",
-  htmlFor: "for",
-};
+/**
+ * JSX names whose SVG name is not just the kebab-case form. A Map, since a plain
+ * object also has names of its own, such as `constructor`.
+ */
+const RENAMED = new Map([
+  ["className", "class"],
+  ["htmlFor", "for"],
+  ["xlinkActuate", "xlink:actuate"],
+  ["xlinkArcrole", "xlink:arcrole"],
+  ["xlinkHref", "href"],
+  ["xlinkRole", "xlink:role"],
+  ["xlinkShow", "xlink:show"],
+  ["xlinkTitle", "xlink:title"],
+  ["xlinkType", "xlink:type"],
+  ["xmlBase", "xml:base"],
+  ["xmlLang", "xml:lang"],
+  ["xmlSpace", "xml:space"],
+  ["xmlnsXlink", "xmlns:xlink"],
+]);
 
 /** A lowercase letter followed by a capital: the sign of a camelCase name. */
 const CAMEL_CASE = /[a-z][A-Z]/;
 
-/** The SVG name for an attribute the markup wrote in JSX: renamed, left as it is, or made kebab-case. */
+/**
+ * The SVG name for an attribute the markup wrote in JSX: renamed, left as it
+ * is, or made kebab-case. A name with a prefix, such as an editor's
+ * `inkscape:connectorCurvature`, is another format's and always left as it is.
+ */
 const svgAttributeName = (name: string) =>
-  RENAMED[name] ??
-  (SVG_CAMEL.has(name) || !CAMEL_CASE.test(name) ? name : kebab(name));
+  RENAMED.get(name) ??
+  (SVG_CAMEL.has(name) || name.includes(":") || !CAMEL_CASE.test(name)
+    ? name
+    : kebab(name));
 
 /**
- * An opening or self-closing tag: its name, then its attributes, then an
- * optional `/`. A quoted value is taken whole, so a `>` inside one (a title
- * like "a > b") does not end the tag. Closing tags (`</g>`) do not match, as
- * they have no attributes to rename. The name is always taken whole: a shorter
- * one would be tried for every letter of a long name that never closes.
+ * An opening or self-closing tag at one position: its name, then everything up
+ * to its `>`. A quoted value is taken whole, so a `>` inside one (a title like
+ * "a > b") does not end the tag. Closing tags (`</g>`) do not match, as they
+ * have no attributes.
  */
-const TAG =
-  /<([a-zA-Z][\w:-]*)(?![\w:-])((?:[^<>"']|"[^"]*"|'[^']*')*?)(\/?)>/g;
+const TAG = /<([a-zA-Z][\w:-]*)(?![\w:-])((?:[^<>"']|"[^"]*"|'[^']*')*)>/y;
 
 /**
- * One whole attribute: a space, its name, then its quoted value kept as it
- * is. Matching the value too means a word inside it that looks like an
- * attribute (`aria-label="use strokeWidth=2"`) is never renamed.
+ * One attribute at one position: the space before it, its name, and its value
+ * when it has one, in either quotes or none. Taking the value too means a word
+ * inside it that looks like an attribute (`aria-label="use strokeWidth=2"`) is
+ * never mistaken for one.
  */
-const ATTRIBUTE_NAME = /(\s)([A-Za-z_][\w:-]*)(\s*=\s*(?:"[^"]*"|'[^']*'))/g;
+const ATTRIBUTE =
+  /(\s*)([^\s=/"'<>]+)(?:(\s*=\s*)(?:"([^"]*)"|'([^']*)'|([^\s=/"'<>]+)))?/y;
 
-/** The root `<svg …>` tag with its attributes, including quoted values that hold a `>`. */
-const SVG_ROOT = /<svg\b((?:[^<>"']|"[^"]*"|'[^']*')*)>/;
+/** What can't start an attribute, with the space before it. */
+const STRAY_MARK = /\s*[\s\S]/y;
 
-/** An `&` that does not start an entity such as `&amp;` or `&#38;`; JSX allows it, XML does not. */
-const BARE_AMPERSAND = /&(?!#?\w+;)/g;
+/** One attribute, in the parts it is written from. */
+interface Attribute {
+  /** The space before it, kept so that a drawing keeps its layout. */
+  space: string;
+  /** Its SVG name. */
+  name: string;
+  /** The `=` with any space around it. */
+  equals: string;
+  /** Its value with the quotes around it, ready to write. */
+  quoted: string;
+}
 
-/** A `width` or `height` given in percent, which only meant something inside the chat column. */
-const PERCENT_SIZE = /\s(width|height)="[\d.]*%"/g;
+/** A character that XML allows nowhere, not even as a `&#…;`. */
+const FORBIDDEN_IN_XML =
+  // eslint-disable-next-line no-control-regex -- control characters are the point
+  /[\0-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]/g;
+
+/** Half of a character that takes two code units, such as one half of an emoji. */
+const HALF_CHARACTER = /\p{Surrogate}/gu;
+
+/** Shown in place of half a character, as a browser does. */
+const REPLACEMENT_CHARACTER = "\ufffd";
+
+/** Text without the characters XML forbids, and with half characters replaced. */
+const onlyXmlCharacters = (text: string) =>
+  text
+    .replace(FORBIDDEN_IN_XML, "")
+    .replace(HALF_CHARACTER, REPLACEMENT_CHARACTER);
+
+/** An `&`, with the rest of the `&#176;`, `&#xb0;` or `&deg;` it starts, if it does. */
+const AMPERSAND = /&(?:#(\d+);|#x([0-9a-fA-F]+);|([A-Za-z_][\w.:-]*);)?/g;
+
+/** The names every XML reader knows, which stay as they are. */
+const XML_NAMES = new Set(["amp", "lt", "gt", "quot", "apos"]);
+
+/** A name that a document type gives a meaning of its own. */
+const ENTITY_DECLARATION = /<!ENTITY\s+([^\s%"']+)/g;
+
+/** The name of a root, which may have a prefix, as in `<svg:svg>`. */
+const ROOT_NAME = /^(?:.*:)?svg$/;
+
+/** A `width` or `height` in percent, which only meant something in the page around the drawing. */
+const PERCENT = /^\s*[\d.]*%\s*$/;
+
+/** Whether XML allows the character with this code. */
+function isAllowedInXml(code: number): boolean {
+  if (code > 0x10ffff) return false;
+  const character = String.fromCodePoint(code);
+  return onlyXmlCharacters(character) === character;
+}
+
+/**
+ * Text or an attribute value with every `&` made right for XML. HTML's named
+ * characters, which JSX allows, become the character itself. An `&` that starts
+ * nothing XML knows is escaped, and a number XML forbids is left out.
+ *
+ * @param text - The text, as the markup has it.
+ * @param declared - The names the drawing's own document type declares.
+ */
+const withXmlEntities = (text: string, declared: ReadonlySet<string>) =>
+  text.replace(
+    AMPERSAND,
+    (
+      whole: string,
+      decimal: string | undefined,
+      hexadecimal: string | undefined,
+      name: string | undefined,
+    ) => {
+      if (decimal !== undefined || hexadecimal !== undefined) {
+        const code = Number(decimal ?? `0x${hexadecimal ?? ""}`);
+        return isAllowedInXml(code) ? whole : "";
+      }
+      if (name !== undefined && (XML_NAMES.has(name) || declared.has(name)))
+        return whole;
+      return NAMED_CHARACTERS.get(name ?? "") ?? `&amp;${whole.slice(1)}`;
+    },
+  );
+
+/**
+ * A tag's attributes with SVG names and values XML accepts, by their SVG name.
+ * One without a value means true, as in JSX. When two have the same name, which
+ * XML forbids, the last wins, also as in JSX; but the old `xlinkHref` never
+ * replaces an `href`, as SVG 2 says.
+ *
+ * @param source - What the tag has between its name and its end.
+ * @param declared - The names the drawing's own document type declares.
+ */
+function readAttributes(
+  source: string,
+  declared: ReadonlySet<string>,
+): Map<string, Attribute> {
+  const attributes = new Map<string, Attribute>();
+  let at = 0;
+  while (at < source.length) {
+    ATTRIBUTE.lastIndex = at;
+    const match = ATTRIBUTE.exec(source);
+    if (!match) {
+      // A stray mark, such as a quote with no name: it can't be kept in XML. The
+      // space before it goes too, or it would be read again for each of its characters.
+      STRAY_MARK.lastIndex = at;
+      STRAY_MARK.exec(source);
+      at = STRAY_MARK.lastIndex;
+      continue;
+    }
+    at = ATTRIBUTE.lastIndex;
+    const [, space = "", writtenAs = "", equals = "=", double, single, bare] =
+      match;
+    const quote = single === undefined ? '"' : "'";
+    // A `<` inside a quoted value is fine in JSX and HTML but not in XML.
+    const value = withXmlEntities(
+      double ?? single ?? bare ?? "true",
+      declared,
+    ).replace(/</g, "&lt;");
+
+    const name = svgAttributeName(writtenAs);
+    const earlier = attributes.get(name);
+    if (earlier && writtenAs === "xlinkHref") continue;
+    attributes.set(name, {
+      // One written right after another's value needs the space XML asks for.
+      space: earlier?.space ?? (space || " "),
+      name,
+      equals,
+      quoted: quote + value + quote,
+    });
+  }
+  return attributes;
+}
+
+/** Attributes as a tag's text. */
+const writeAttributes = (attributes: ReadonlyMap<string, Attribute>) =>
+  Array.from(
+    attributes.values(),
+    ({ space, name, equals, quoted }) => space + name + equals + quoted,
+  ).join("");
 
 /** How a drawing that stands on its own should look in place of the chat page. */
 export interface SvgOptions {
   /** What `currentColor` was on the page: the colour of its text. */
-  ink?: string;
+  ink?: string | undefined;
 
   /** The page's font, which a drawing on its own would not have. */
-  font?: string;
+  font?: string | undefined;
 }
 
 /** Dark grey for `currentColor`: readable on the white background the PNG gets. */
@@ -585,35 +748,106 @@ export const DEFAULT_FONT =
   "system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif";
 
 /**
- * JSX attribute names to SVG ones, any bare `&` escaped, and any `<` inside a quoted value; the root gets a
- * namespace (and the xlink one when `xlink:` is used), a colour and a font,
- * and loses its percent size. The colour and font are set on the root only
- * when the drawing did not set its own, so nothing it chose is changed.
+ * Makes markup an SVG file of its own, one that every XML reader accepts:
+ *
+ * - JSX attribute names become SVG ones, and each tag has a name only once.
+ * - HTML's named characters, such as `&deg;`, become the character itself. Any
+ *   other `&`, and a `<` inside a value, is escaped.
+ * - Characters XML forbids are left out.
+ * - The root, the first `<svg>`, gets a namespace (and the xlink one when an
+ *   attribute uses it), a color and a font, and loses a size in percent. The
+ *   color and font are set only when the drawing did not set its own, so
+ *   nothing it chose is changed.
+ *
+ * Comments, CDATA, processing instructions and a document type are kept as they
+ * are. Tags that don't match each other are not repaired.
  */
 export function toValidSvg(
   svg: string,
   { ink = DEFAULT_INK, font = DEFAULT_FONT }: SvgOptions = {},
 ): string {
-  const fixed = svg
-    .replace(BARE_AMPERSAND, "&amp;")
-    .replace(TAG, (_tag, name: string, attrs = "", close: string) => {
-      // A `<` inside a quoted value is fine in JSX and HTML but not in XML.
-      const renamed = (attrs as string).replace(
-        ATTRIBUTE_NAME,
-        (_m, sp: string, attr: string, value: string) =>
-          sp + svgAttributeName(attr) + value.replace(/</g, "&lt;"),
-      );
-      return `<${name}${renamed}${close}>`;
-    });
-  return fixed.replace(SVG_ROOT, (_m, attrs: string) => {
-    let a = attrs.replace(PERCENT_SIZE, "");
-    if (!/\sxmlns=/.test(a)) a += ' xmlns="http://www.w3.org/2000/svg"';
-    if (/\sxlink:/.test(fixed) && !/\sxmlns:xlink=/.test(a))
-      a += ' xmlns:xlink="http://www.w3.org/1999/xlink"';
-    if (!/\scolor=/.test(a)) a += ` color="${ink}"`;
-    if (!/\sfont-family=/.test(a)) a += ` font-family="${font}"`;
-    return `<svg${a}>`;
-  });
+  const source = onlyXmlCharacters(svg);
+  const afterRaw = rawSections(source);
+  const out: string[] = [];
+  const declared = new Set<string>();
+  let root:
+    | {
+        at: number;
+        name: string;
+        attributes: Map<string, Attribute>;
+        end: string;
+      }
+    | undefined;
+  let usesXlink = false;
+
+  let i = 0;
+  while (i < source.length) {
+    if (source[i] !== "<") {
+      const next = source.indexOf("<", i);
+      const end = next < 0 ? source.length : next;
+      out.push(withXmlEntities(source.slice(i, end), declared));
+      i = end;
+      continue;
+    }
+
+    const rawEnd = afterRaw(i);
+    if (rawEnd > i) {
+      const raw = source.slice(i, rawEnd);
+      if (raw.startsWith("<!DOCTYPE"))
+        for (const [, name = ""] of raw.matchAll(ENTITY_DECLARATION))
+          declared.add(name);
+      out.push(raw);
+      i = rawEnd;
+      continue;
+    }
+
+    TAG.lastIndex = i;
+    const tag = TAG.exec(source);
+    if (!tag) {
+      // A closing tag, or a `<` that starts no tag: kept as it is.
+      out.push("<");
+      i++;
+      continue;
+    }
+    i = TAG.lastIndex;
+    const [, name = "", inside = ""] = tag;
+    // The space and `/` at the end stay after whatever is added. They are not found
+    // with a pattern, which would try every space of a long run in turn.
+    const written = inside.replace(/\/$/, "").trimEnd();
+    const trailing = inside.slice(written.length);
+    const attributes = readAttributes(written, declared);
+    for (const attribute of attributes.keys())
+      usesXlink ||= attribute.startsWith("xlink:");
+
+    // The root is finished at the end, once every tag has been seen.
+    if (ROOT_NAME.test(name))
+      root ??= { at: out.length, name, attributes, end: trailing };
+    out.push(`<${name}${writeAttributes(attributes)}${trailing}>`);
+  }
+
+  if (root) {
+    const { at, name, attributes, end } = root;
+    for (const size of ["width", "height"])
+      if (PERCENT.test(attributes.get(size)?.quoted.slice(1, -1) ?? ""))
+        attributes.delete(size);
+
+    /** Gives the root an attribute that the drawing did not set itself. */
+    const complete = (attribute: string, value: string) => {
+      if (!attributes.has(attribute))
+        attributes.set(attribute, {
+          space: " ",
+          name: attribute,
+          equals: "=",
+          quoted: `"${escAttr(value)}"`,
+        });
+    };
+    complete("xmlns", "http://www.w3.org/2000/svg");
+    if (usesXlink) complete("xmlns:xlink", "http://www.w3.org/1999/xlink");
+    complete("color", ink);
+    complete("font-family", font);
+    out[at] = `<${name}${writeAttributes(attributes)}${end}>`;
+  }
+  return out.join("");
 }
 
 /**
