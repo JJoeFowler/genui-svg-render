@@ -43,3 +43,16 @@ updates:
       tools:
         patterns: ["*"]
         update-types: [minor, patch]
+
+  # The TypeScript package's locked development dependencies, in
+  # typescript/package-lock.json.
+  - package-ecosystem: npm
+    directory: /typescript
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: build
+    groups:
+      typescript:
+        patterns: ["*"]
+        update-types: [minor, patch]
