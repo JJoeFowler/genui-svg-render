@@ -210,17 +210,23 @@ function logicalSize(v: Value): number {
 /**
  * Charges converting `v` to a string or a number, before it happens: an array
  * becomes text by joining everything it holds, so it costs its logical size.
- * Other values convert in constant time.
+ * Other values convert in constant time. A function is refused: its text would
+ * be this library's own compiled source, which means nothing in a drawing.
  */
 function chargeCoercion(budget: Budget, v: Value): void {
+  if (typeof v === "function")
+    throw new ExprError("A function has no text or number", "bad-type");
   if (v !== null && typeof v === "object") spend(budget, logicalSize(v));
 }
 
-/** Spends one step and `size` items or characters; past the budget the drawing is refused. */
+/**
+ * Spends one step and `size` items or characters; past the budget the drawing
+ * is refused. So is one whose budget is not a number, which is never past 0.
+ */
 export function spend(budget: Budget, size = 0): void {
   budget.steps -= 1;
   budget.size -= size;
-  if (budget.steps < 0 || budget.size < 0)
+  if (!(budget.steps >= 0 && budget.size >= 0))
     throw new ExprError("The drawing needs too much work", "too-much-work");
 }
 
@@ -256,17 +262,20 @@ export function chargeNames(budget: Budget, names: number): void {
  * anything is allocated, so `Array.from({length: 1e9})` is refused at once.
  * The length is read once and that number is the one used: a `length` with its
  * own `valueOf` could otherwise be charged as 1 and allocated as a billion.
+ * An endless length is past any budget.
  */
 export function boundedFrom(budget: Budget) {
   return (value: Value, map?: Value): Value[] => {
     if (value === null || value === undefined)
       throw new ExprError("Array.from needs a value", "bad-type");
+    // JavaScript rounds a length down, and takes NaN or a negative one as 0.
     const length =
       typeof value === "string" || Array.isArray(value)
         ? value.length
-        : Number((value as { length?: unknown }).length ?? 0);
-    if (!Number.isSafeInteger(length) || length < 0)
-      throw new ExprError("Bad Array.from length", "bad-type");
+        : Math.max(
+            0,
+            Math.trunc(Number((value as { length?: unknown }).length)) || 0,
+          );
     spend(budget, length);
     // Only the items up to `length` are read: copying the object would cost all its other properties too.
     const items: Value[] =
@@ -484,13 +493,31 @@ const IDENTIFIER = /^[A-Za-z_$][\w$]*/;
  * backslash was found, for template literals; `ESCAPE` finds them all.
  */
 const ESCAPE_AT =
-  /\\(u\{[0-9a-fA-F]+\}|u[0-9a-fA-F]{4}|x[0-9a-fA-F]{2}|[\s\S])/y;
+  /\\(u\{[0-9a-fA-F]+\}|u[0-9a-fA-F]{4}|x[0-9a-fA-F]{2}|\r\n|[\s\S])/y;
 const ESCAPE = new RegExp(ESCAPE_AT.source, "g");
+
+/** What a single character after a backslash stands for, when that is not itself. */
+const SINGLE_ESCAPES = new Map([
+  ["n", "\n"],
+  ["t", "\t"],
+  ["r", "\r"],
+  ["b", "\b"],
+  ["f", "\f"],
+  ["v", "\v"],
+  ["0", "\0"],
+  // A backslash at the end of a line, in each way a line can end.
+  ["\n", ""],
+  ["\r", ""],
+  ["\r\n", ""],
+  ["\u2028", ""],
+  ["\u2029", ""],
+]);
 
 /**
  * The text an escape stands for, given what follows the backslash: a
  * character by its code for `\u` and `\x`, as in JavaScript, so `'\u03c0'`
- * is π; `\n`, `\t`, `\r` and `\0` as usual; any other character itself. A
+ * is π; `\n`, `\t` and the other single letters as usual; nothing for the end
+ * of a line, so a long text can go on in the next; any other character itself. A
  * `\u` or `\x` without its hexadecimal digits is an `ExprError`, so a drawing
  * whose labels cannot be read is kept as its source rather than drawn with
  * the wrong text.
@@ -508,9 +535,7 @@ function unescapeChar(escaped: string | undefined): string {
   }
   if (escaped === "u" || escaped === "x")
     throw new ExprError(`Bad \\${escaped} escape`, "bad-escape");
-  return (
-    { n: "\n", t: "\t", r: "\r", "0": "\0" }[escaped ?? ""] ?? escaped ?? ""
-  );
+  return SINGLE_ESCAPES.get(escaped ?? "") ?? escaped ?? "";
 }
 
 /**
@@ -1072,12 +1097,14 @@ function spreadable(v: Value, budget: Budget): Value[] {
  * `JSON.stringify` or `join` over a large value is refused before it starts,
  * not after. `join` is the one allowed method whose result can be far larger
  * than what it walks (every item gets the separator), so it is charged its
- * items times the separator's length as well. A text search is charged for the
+ * items times the separator's length as well. A method that only picks one item
+ * or a part (`PICKS`) is not charged for the rest. A text search is charged for the
  * worst case, comparing what it looks for at every position (`chargeScan`'s
  * rate): `lastIndexOf` really does that when the text nearly matches everywhere.
  */
 function callCost(fn: Value, self: Value, args: Value[]): number {
-  let size = logicalSize(self);
+  // Picking from a list walks none of it; what is picked is charged afterwards.
+  let size = PICKS.has(fn) ? 1 : logicalSize(self);
   for (const arg of args) size += logicalSize(arg);
   if (fn === Array.prototype.join && Array.isArray(self)) {
     const sep = args[0];
@@ -1098,6 +1125,16 @@ function callCost(fn: Value, self: Value, args: Value[]): number {
   }
   return size;
 }
+
+/** The methods that take one item or a part, at places they are given. */
+const PICKS = new Set<Value>([
+  ...["at", "slice"].map(
+    (name) => (Array.prototype as unknown as Record<string, Value>)[name],
+  ),
+  ...["at", "charAt", "charCodeAt", "slice", "substring"].map(
+    (name) => (String.prototype as unknown as Record<string, Value>)[name],
+  ),
+]);
 
 /** The string methods that look for one text inside another. */
 const TEXT_SEARCHES = new Set<Value>(
@@ -1163,6 +1200,7 @@ function callNative(
   if (typeof fn !== "function")
     throw new ExprError("Not a function", "bad-type");
   if (fn === Function) throw new ExprError("Blocked function", "blocked");
+  if (fn === String || fn === Number) chargeCoercion(budget, args[0]);
   spend(budget, callCost(fn, self, args));
   let result: Value;
   try {
@@ -1402,8 +1440,9 @@ function evaluate(node: Node, scope: Scope, budget: Budget): Value {
       /** How many names a call copies; the scope around the function no longer changes. */
       let names: number | undefined;
       return (...vals: Value[]) => {
-        if (++budget.depth > MAX_DEPTH)
+        if (budget.depth >= MAX_DEPTH)
           throw new ExprError("Calls nested too deeply", "too-deep");
+        budget.depth++;
         try {
           names ??= Object.keys(scope).length + node.params.length;
           chargeNames(budget, names);

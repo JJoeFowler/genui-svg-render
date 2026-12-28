@@ -162,6 +162,43 @@ describe("evalExpr", () => {
     expect(items).toEqual([undefined, undefined]);
     expect(reads).toBe(1);
   });
+
+  /**
+   * A caller may use one budget for several expressions. A refused call that
+   * still counted as running would use up the depth of all that follow.
+   */
+  it("evalExpr with calls nested too deeply leaves the budget's depth as it was", () => {
+    // Arrange: a budget of the caller's, and a function that calls itself for
+    // ever, so it's the depth that refuses it.
+    const budget = { steps: ENOUGH_STEPS, size: ENOUGH_STEPS, depth: 0 };
+
+    // Act: let it be refused.
+    expect(() => evalExpr("(f => f(f))(f => f(f))", {}, budget)).toThrow(
+      "nested too deeply",
+    );
+
+    // Assert: no call is still counted, so the next expression starts at zero.
+    expect(budget.depth).toBe(0);
+  });
+
+  /**
+   * A budget worked out by the caller can end up as NaN, which is never below
+   * zero: checked the simple way, it would allow any amount of work. A shared
+   * case can't hold such a budget, since JSON has no NaN.
+   */
+  it.each([
+    { name: "steps", budget: { steps: Number.NaN, size: 100, depth: 0 } },
+    { name: "size", budget: { steps: 100, size: Number.NaN, depth: 0 } },
+  ])("evalExpr with a budget whose $name is NaN refuses", ({ budget }) => {
+    // Arrange: a budget that's in order but for this row's part.
+
+    // Act: evaluate something that any real budget allows.
+    const run = () => evalExpr("1 + 1", {}, budget);
+
+    // Assert: refused, as with nothing left. Doing the work would mean the
+    // limit is off.
+    expect(run).toThrow("too much work");
+  });
 });
 
 /** A long word that must be read once; read again from every letter, it takes over a second. */

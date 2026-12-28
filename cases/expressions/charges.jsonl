@@ -19,6 +19,4 @@
 {"name":"copies-lists-and-text-with-array-from","guards":"Array.from takes something else than JavaScript does, or fails in another way","expr":"[Array.from('ab'), Array.from([1, 2], v => v * 2), Array.from({}), Array.from({length: 2, 0: 'a'}).length]","value":[["a","b"],[2,4],[],2]}
 {"name":"refuses-array-from-nothing","guards":"Array.from takes something else than JavaScript does, or fails in another way","expr":"Array.from(null)","refuses":"bad-type"}
 {"name":"refuses-array-from-undefined","guards":"Array.from takes something else than JavaScript does, or fails in another way","expr":"Array.from(undefined)","refuses":"bad-type"}
-{"name":"refuses-a-negative-array-length","guards":"Array.from takes something else than JavaScript does, or fails in another way","expr":"Array.from({length: -1})","refuses":"bad-type"}
-{"name":"refuses-a-fractional-array-length","guards":"Array.from takes something else than JavaScript does, or fails in another way","expr":"Array.from({length: 1.5})","refuses":"bad-type"}
 {"name":"refuses-array-from-with-a-value-for-a-function","guards":"Array.from takes something else than JavaScript does, or fails in another way","expr":"Array.from([1], 5)","refuses":"bad-type"}
