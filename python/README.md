@@ -59,3 +59,14 @@ uv run --locked pytest
 ```
 
 `LICENSE` and `THIRD_PARTY_NOTICES` here are copies of the files in the repository's root, because a Python package can only include files from its own folder. A test fails when a copy differs.
+
+## Compare with the TypeScript package
+
+The tests run the [shared cases](https://github.com/JJoeFowler/genui-svg-render/blob/main/cases/README.md), which both packages must pass. To look for differences nobody thought of, build the TypeScript package, then run random expressions and drawings through both:
+
+```bash
+npm ci && npm run build                                      # in typescript/
+uv run --locked python scripts/compare_with_typescript.py    # in python/
+```
+
+It compares each result or refusal, and how much of the work limit is left, and prints what differs. `--seed` picks other inputs and `--count` sets how many. It needs Node.js 22.18 or newer. When it finds a difference, fix it and add it to the shared cases.
