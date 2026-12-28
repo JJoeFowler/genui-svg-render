@@ -1,0 +1,3 @@
+{"name":"allows-markup-of-2000000-characters","guards":"the limit on the input is lower than it says","op":"expand","markup":{"$repeat":[["{/*",1],["x",1999994],["*/}",1]]},"svg":""}
+{"name":"refuses-markup-of-2000001-characters","guards":"the limit on the input is higher than it says","op":"expand","markup":{"$repeat":[["{/*",1],["x",1999995],["*/}",1]]},"refuses":"too-large"}
+{"name":"charges-each-property-of-a-style","guards":"a style with many properties, drawn often, costs almost nothing","op":"expand","markup":"{#each {length: 100} as _}<g style={{a:1,b:1,c:1,d:1,e:1,f:1,g:1,h:1,i:1,j:1}}/>{/each}","budget":{"steps":2305},"refuses":"too-much-work"}
