@@ -472,6 +472,9 @@ const PUNCT = [
  */
 const NUMBER = /^(?:0[xX][0-9a-fA-F]+|(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)/;
 
+/** A character that ends a line, as `.` in a pattern sees it. */
+export const LINE_BREAK = /[\n\r\u2028\u2029]/;
+
 /** An identifier as JavaScript allows it: a letter, `_` or `$`, then letters, digits, `_` or `$`. */
 const IDENTIFIER = /^[A-Za-z_$][\w$]*/;
 
@@ -523,30 +526,53 @@ function skipString(src: string, i: number, quote: string): number {
 }
 
 /**
+ * The index just after the comment that opens at `i`, or `i` itself when none
+ * does. A `//` comment ends with its line. One opened with `/*` that never
+ * closes is an `ExprError`.
+ */
+export function skipComment(src: string, i: number): number {
+  if (src.startsWith("//", i)) {
+    let end = i;
+    while (end < src.length && !LINE_BREAK.test(src.charAt(end))) end++;
+    return end;
+  }
+  if (!src.startsWith("/*", i)) return i;
+  const end = src.indexOf("*/", i + 2);
+  if (end < 0) throw new ExprError("Unterminated comment", "syntax");
+  return end + 2;
+}
+
+/**
  * The index of the backtick that closes the template literal opening at `i`.
  * Each `${…}` inside it is skipped whole, since it can hold backticks and
- * braces of its own.
+ * braces of its own. `nesting` is how many of those are around it already.
  */
-function skipTemplate(src: string, i: number): number {
+function skipTemplate(src: string, i: number, nesting: number): number {
   for (let j = i + 1; j < src.length; j++) {
     if (src[j] === "\\") j++;
     else if (src[j] === "`") return j;
-    else if (src[j] === "$" && src[j + 1] === "{") j = matchBrace(src, j + 1);
+    else if (src[j] === "$" && src[j + 1] === "{")
+      j = matchBrace(src, j + 1, nesting + 1);
   }
   throw new ExprError("Unterminated template literal", "syntax");
 }
 
 /**
- * Index of the `}` that closes the `{` at `open`, skipping strings and template
- * literals, so a brace inside `"…"` or `` `…` `` does not count. The template
- * code (svg.ts) uses it to find where each `{…}` of the markup ends.
+ * Index of the `}` that closes the `{` at `open`, skipping strings, template
+ * literals and comments, so a brace or a quote inside one does not count. The
+ * template code (svg.ts) uses it to find where each `{…}` of the markup ends.
+ * Template literals nested past `MAX_NESTING` are refused, since each level is
+ * a call inside the one before.
  */
-export function matchBrace(src: string, open: number): number {
+export function matchBrace(src: string, open: number, nesting = 0): number {
+  if (nesting > MAX_NESTING)
+    throw new ExprError("The expression is nested too deeply", "too-deep");
   let depth = 0;
   for (let i = open; i < src.length; i++) {
     const c = src[i];
     if (c === '"' || c === "'") i = skipString(src, i, c);
-    else if (c === "`") i = skipTemplate(src, i);
+    else if (c === "`") i = skipTemplate(src, i, nesting);
+    else if (c === "/") i = Math.max(i, skipComment(src, i) - 1);
     else if (c === "{") depth++;
     else if (c === "}" && --depth === 0) return i;
   }
@@ -555,7 +581,7 @@ export function matchBrace(src: string, open: number): number {
 
 /**
  * The expression's tokens, ending with an `eof` token so the parser can always
- * look one token ahead. Whitespace between tokens is dropped; a character that
+ * look one token ahead. Whitespace and comments are dropped; a character that
  * starts no token is an `ExprError`.
  */
 function tokenize(src: string): Token[] {
@@ -566,6 +592,11 @@ function tokenize(src: string): Token[] {
     const rest = src.slice(i);
     if (/\s/.test(c)) {
       i++;
+      continue;
+    }
+    const afterComment = skipComment(src, i);
+    if (afterComment > i) {
+      i = afterComment;
       continue;
     }
     // A dot starts a number only when a digit follows it (`.5`); otherwise it is member access.
