@@ -12,7 +12,13 @@ from dataclasses import dataclass
 
 from genui_svg_render._errors import ExprError, RefusalCode
 from genui_svg_render._raw_sections import RawSections
-from genui_svg_render._text import LINE_BREAK_CLASS, WHITESPACE, WHITESPACE_CLASS
+from genui_svg_render._text import (
+    LINE_BREAK_CLASS,
+    WHITESPACE,
+    WHITESPACE_CLASS,
+    XML_NAME_CLASS,
+    XML_NAME_PAIR,
+)
 from genui_svg_render._tokens import can_name_value, find_loop_as, match_brace
 
 # A drawing's markup, before or after it runs, past this many characters is refused.
@@ -45,7 +51,8 @@ _EACH_NAMES = re.compile(
 # start where a name does: tried from every letter of a long word, the search would take
 # the square of the word's length.
 _ATTRIBUTE_BEFORE = re.compile(
-    rf"[{WHITESPACE_CLASS}]?(?<![A-Za-z0-9_:-])([A-Za-z0-9_:-]++)"
+    rf"[{WHITESPACE_CLASS}]?(?<![{XML_NAME_CLASS}:])(?<!{XML_NAME_PAIR})"
+    rf"((?:[{XML_NAME_CLASS}:]++|{XML_NAME_PAIR})++)"
     rf"[{WHITESPACE_CLASS}]*+=[{WHITESPACE_CLASS}]*+\Z"
 )
 

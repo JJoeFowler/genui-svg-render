@@ -266,7 +266,9 @@ def _read_template(source: str, start: int) -> tuple[Template, int]:
     position = start + 1
     while position < len(source):
         if plain := _TEMPLATE_TEXT.match(source, position):
-            pieces.append(plain.group())
+            # JavaScript reads every line ending here as one line feed, whichever way
+            # the file was saved. An escaped `\r` stays.
+            pieces.append(plain.group().replace("\r\n", "\n").replace("\r", "\n"))
             position = plain.end()
         elif escape := _ESCAPE.match(source, position):
             pieces.append(_read_escape(escape))

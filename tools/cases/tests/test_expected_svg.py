@@ -28,9 +28,14 @@ ALL_EXPECTED = sorted(
 )
 SUITE_EXPECTED = sorted(EXPECTED.rglob("*.svg"))
 
-#: The one case whose input the library can't make good XML of: a comment that never
-#: closes.
-NOT_XML = {"reads-on-after-a-comment-that-never-closes"}
+#: The cases that Python's parser can't read. In the first, a comment never closes, and
+#: the library can't make good XML of that. The second is good XML, but its names have a
+#: letter that XML allows only since the edition of 2008, and this parser follows an
+#: older one.
+NOT_READ = {
+    "reads-on-after-a-comment-that-never-closes",
+    "keeps-a-name-past-the-basic-plane",
+}
 
 #: The finished SVG that is written in the case itself, by the case's name. An `expand`
 #: case is left out, since its result is a piece of a drawing and not yet an SVG file.
@@ -39,7 +44,7 @@ INLINE_EXPECTED = {
     for path in sorted(CASES.rglob("*.jsonl"))
     # Split at "\n" only: splitlines() would also break at characters inside a text.
     for case in map(json.loads, path.read_text(encoding="utf-8").strip().split("\n"))
-    if "svg" in case and case["op"] != "expand" and case["name"] not in NOT_XML
+    if "svg" in case and case["op"] != "expand" and case["name"] not in NOT_READ
 }
 
 

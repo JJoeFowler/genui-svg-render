@@ -13,6 +13,7 @@ from typing import Final
 
 from genui_svg_render import _math
 from genui_svg_render._budget import Budget, out_of_budget, spend
+from genui_svg_render._calls import charged_function
 from genui_svg_render._errors import ExprError, RefusalCode, native_error
 from genui_svg_render._json import stringify
 from genui_svg_render._methods import argument
@@ -466,9 +467,9 @@ def array_from(budget: Budget, value: Value, function: Value = UNDEFINED) -> JSA
         return items
     if not isinstance(function, JSFunction):
         raise ExprError("Array.from needs a function", RefusalCode.BAD_TYPE)
+    paying = charged_function(budget, function)
     return JSArray(
-        function.run(UNDEFINED, [item, float(index)])
-        for index, item in enumerate(items)
+        paying.run(UNDEFINED, [item, float(index)]) for index, item in enumerate(items)
     )
 
 

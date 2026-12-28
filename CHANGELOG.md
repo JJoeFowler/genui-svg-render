@@ -45,4 +45,6 @@ Compared with ai-chat-exporter 0.11.2, whose code the library started from:
 - A style without a value is left out. A list in a style, or of fonts, is joined with commas: `strokeDasharray: [4, 2]` used to become `42`. `msTransform` and `WebkitLineClamp` get the name and unit CSS expects.
 - `Math` has the functions of ES2024 in every JavaScript engine, and no newer ones.
 - A list of empty texts counts as work, and `toValidSvg` refuses more than 2,000,000 characters.
-- `evalExpr` copies its scope, and throws a `TypeError` for a value that isn't a simple value, an array or a plain object.
+- `evalExpr` copies its scope, and throws a `TypeError` for a value that isn't a simple value, an array or a plain object, or for a getter.
+- A line ending in a template literal is one line feed, as in JavaScript, also in a file saved on Windows.
+- A no-break space or a form feed between attributes no longer makes a file that XML readers refuse. Attribute and tag names may use the letters of any script.

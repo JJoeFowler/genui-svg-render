@@ -395,7 +395,7 @@ export function boundedFrom(budget: Budget) {
       throw new ExprError("Array.from needs a function", "bad-type");
     // `typeof` only shows that it is some Function; every one takes any values
     // here.
-    const mapItem = map as Callable;
+    const mapItem = chargedFunction(map as Callable, budget);
     return items.map((item, index) => mapItem(item, index));
   };
 }
@@ -1027,6 +1027,11 @@ function tokenize(src: string): Token[] {
           s = "";
           exprs.push(src.slice(j + 2, end));
           j = end + 1;
+        } else if (src[j] === "\r") {
+          // JavaScript reads every line ending in a template literal as one line
+          // feed, whichever way the file was saved. An escaped `\r` stays.
+          s += "\n";
+          j += src[j + 1] === "\n" ? 2 : 1;
         } else s += src.charAt(j++);
       }
       if (j >= src.length)
@@ -1770,44 +1775,57 @@ const CALLS_BACK = new Set<Value>([
 ]);
 
 /**
- * The arguments for `fn`, with a function it calls back made to pay for each
- * call. An arrow function already does, step by step, but a built-in does not:
+ * A function that a built-in calls once per item, made to pay for each call and
+ * to refuse what it would refuse when the drawing calls it itself. An arrow
+ * function already does both, step by step, but a built-in does not:
  * `items.map(Math.max)` also hands over `items` itself every time, and turns
- * the whole of it into a number once per item. `flatMap` also copies every
- * array it is given back, so those are charged as they come.
+ * the whole of it into a number once per item.
+ *
+ * @param callback - The function the drawing gave.
+ * @param budget - The drawing's budget.
+ * @returns The same function, or a wrapped one when it is a built-in. It takes
+ *   what the method hands over: an item, its place and perhaps the array.
+ */
+function chargedFunction(callback: Callable, budget: Budget): Callable {
+  if (!BUILT_INS.has(callback)) return callback;
+  return (...given) =>
+    callNative(
+      callback,
+      undefined,
+      VARIADIC.has(callback) ? given : given.slice(0, callback.length),
+      budget,
+    );
+}
+
+/**
+ * The arguments for `fn`, with a function it calls back made to pay for each
+ * call (`chargedFunction`). `flatMap` also copies every array it is given back,
+ * so those are charged as they come.
  *
  * @param fn - The method about to be called.
  * @param args - Its arguments, the callback first.
  * @param budget - The drawing's budget.
- * @returns The same arguments, or a copy with the callback wrapped when it does
- *   not pay for itself.
+ * @returns The same arguments, with the callback wrapped when it does not pay
+ *   for itself.
  */
 function chargedCallback(fn: Value, args: Value[], budget: Budget): Value[] {
   const [callback, ...others] = args;
   if (!CALLS_BACK.has(fn) || typeof callback !== "function") return args;
-  const isBuiltIn = BUILT_INS.has(callback);
-  const isFlatMap = fn === Array.prototype.flatMap;
-  if (!isBuiltIn && !isFlatMap) return args;
+  // Shown to be a function above, and every function takes any values here.
+  const paying = chargedFunction(callback as Callable, budget);
+  if (fn !== Array.prototype.flatMap) return [paying, ...others];
 
   /**
-   * Calls the drawing's callback for one item, and charges what the method
-   * around it would not.
+   * Calls the drawing's callback for one item, and charges the array it gives
+   * back.
    *
    * @param given - What the method hands over: an item, its place and the
    *   array.
    * @returns What the callback returned.
    */
   const charged = (...given: Value[]): Value => {
-    const result = isBuiltIn
-      ? callNative(
-          callback,
-          undefined,
-          VARIADIC.has(callback) ? given : given.slice(0, callback.length),
-          budget,
-        )
-      : // Shown to be a function above, and every function takes any values here.
-        (callback as Callable)(...given);
-    if (isFlatMap && Array.isArray(result)) spend(budget, result.length);
+    const result = paying(...given);
+    if (Array.isArray(result)) spend(budget, result.length);
     return result;
   };
   return [charged, ...others];
@@ -2220,15 +2238,36 @@ function isPlainObject(value: object): boolean {
 }
 
 /**
+ * A property's value, read without running any code of the caller's: neither a
+ * getter nor what the object inherits.
+ *
+ * @param source - An object or array of the caller's.
+ * @param key - The property's name.
+ * @returns The value; undefined when the object has no such property itself,
+ *   as for an array's hole.
+ * @throws {TypeError} When a getter would have to run to give the value.
+ */
+function ownData(source: object, key: string): Value {
+  const property = Object.getOwnPropertyDescriptor(source, key);
+  if (property && !Object.hasOwn(property, "value"))
+    throw new TypeError(`A drawing cannot use a getter, as ${key} is`);
+  return property?.value;
+}
+
+/**
  * A copy of the values a caller gave, holding only arrays, plain objects and
  * simple values. An expression then can't reach what the caller's objects
  * inherit, run their `toJSON`, or meet a value that changed after its size was
- * worked out. A value that appears twice stays one value, so `a === a` holds.
+ * worked out. Making the copy runs none of the caller's code either: no getter,
+ * and no iterator of an array's own. Only a `Proxy` can still run some, as
+ * JavaScript has no way to tell one from other objects. A value that appears
+ * twice stays one value, so `a === a` holds.
  *
  * @param scope - The caller's names and values, which are only read.
  * @returns The copy.
- * @throws {TypeError} For a function, a symbol or an instance of a class. That
- *   is the caller's mistake and not the drawing's, so it is no `ExprError`.
+ * @throws {TypeError} For a function, a symbol, an instance of a class or a
+ *   getter. That is the caller's mistake and not the drawing's, so it is no
+ *   `ExprError`.
  */
 function copyScope(scope: Scope): Scope {
   const copies = new Map<object, Value[] | Scope>();
@@ -2261,18 +2300,21 @@ function copyScope(scope: Scope): Scope {
 
   // As in `evaluate`: no names but its own, and a type that has to be said.
   const names = Object.create(null) as Scope;
-  for (const [name, value] of Object.entries(scope)) names[name] = copy(value);
+  for (const name of Object.keys(scope))
+    names[name] = copy(ownData(scope, name));
   for (let next = waiting.pop(); next; next = waiting.pop()) {
     const [source, target] = next;
     // The copy is an array exactly when the value was one.
-    if (Array.isArray(target))
-      for (const item of source as Value[]) target.push(copy(item));
-    else
-      for (const [key, value] of Object.entries(source))
+    if (Array.isArray(target)) {
+      const { length } = source as Value[];
+      for (let i = 0; i < length; i++)
+        target.push(copy(ownData(source, String(i))));
+    } else
+      for (const key of Object.keys(source))
         // Not `target[key] =`, which for `__proto__` would change what it
         // inherits.
         Object.defineProperty(target, key, {
-          value: copy(value),
+          value: copy(ownData(source, key)),
           configurable: true,
           enumerable: true,
           writable: true,
@@ -2286,14 +2328,15 @@ function copyScope(scope: Scope): Scope {
  *
  * @param src - The expression, such as `x * 2`.
  * @param scope - The names it can see, such as `{ x: 64 }`. The values may be
- *   simple ones, arrays and plain objects, and are copied first.
+ *   simple ones, arrays and plain objects, and are copied first without running
+ *   any code of theirs. Don't pass a `Proxy`: its code does run.
  * @param budget - How much work it may do; a fresh `drawingBudget()` when left
  *   out.
  * @returns The value, as JavaScript would give it.
  * @throws ExprError when the expression is not supported, may not do what it
  *   does, or costs too much.
  * @throws TypeError when the scope holds another kind of value, such as a
- *   function or a `Date`.
+ *   function or a `Date`, or a property with a getter.
  */
 export const evalExpr = (
   src: string,

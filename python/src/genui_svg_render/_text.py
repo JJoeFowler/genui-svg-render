@@ -27,6 +27,21 @@ WHITESPACE_CLASS = (
 # What JavaScript counts as the end of a line, for a pattern's character class.
 LINE_BREAK_CLASS = r"\n\r\u2028\u2029"
 
+# What can start a name in XML, and what it can go on with, for a pattern's character
+# class. The ranges are those of XML 1.0, without the ":" that sets a prefix apart, and
+# without the two characters that WHITESPACE has too, U+1680 and U+FEFF. They hold the
+# letters of every script.
+XML_NAME_START_CLASS = (
+    r"A-Za-z_\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u02ff\u0370-\u037d\u037f-\u167f"
+    r"\u1681-\u1fff\u200c-\u200d\u2070-\u218f\u2c00-\u2fef\u3001-\ud7ff\uf900-\ufdcf"
+    r"\ufdf0-\ufefe\uff00-\ufffd"
+)
+XML_NAME_CLASS = rf"\u0300-\u036f{XML_NAME_START_CLASS}0-9.\-\u00b7\u203f\u2040"
+
+# A character past U+FFFF that XML allows in a name, at its start too. It is two units,
+# so a character class can't hold it.
+XML_NAME_PAIR = r"[\ud800-\udb7f][\udc00-\udfff]"
+
 _ASTRAL = re.compile("[\U00010000-\U0010ffff]")
 _SURROGATE_PAIR = re.compile("[\ud800-\udbff][\udc00-\udfff]")
 _CODE_POINT = re.compile("[\ud800-\udbff][\udc00-\udfff]|[\\s\\S]")

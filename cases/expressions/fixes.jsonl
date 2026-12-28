@@ -67,3 +67,14 @@
 {"name":"refuses-the-length-of-a-function","guards":"a drawing reads 0 parameters where JavaScript counts them","expr":"((a, b) => a).length","refuses":"unsupported-property"}
 {"name":"refuses-the-name-of-a-function","guards":"a drawing reads an empty name where JavaScript gives one","expr":"({f: x => x}).f.name","refuses":"unsupported-property"}
 {"name":"refuses-a-list-from-a-function","guards":"a function gives an empty list where JavaScript gives one with its number of parameters","expr":"Array.from(x => x)","refuses":"bad-type"}
+{"name":"refuses-a-function-turned-into-text-by-from","guards":"Array.from writes this library's own code into a drawing","expr":"Array.from([x => x], String)","refuses":"bad-type"}
+{"name":"refuses-a-listed-function-turned-into-text-by-from","guards":"Array.from writes the code of a function inside a list","expr":"Array.from([[x => x]], String)","refuses":"bad-type"}
+{"name":"refuses-a-function-turned-into-a-number-by-from","guards":"Array.from gives NaN where Number itself refuses","expr":"Array.from([x => x], Number)","refuses":"bad-type"}
+{"name":"refuses-a-function-read-as-a-number-by-from","guards":"the packages differ: one gives NaN","expr":"Array.from([x => x], parseFloat)","refuses":"bad-type"}
+{"name":"hands-from-s-function-an-item-and-its-place","guards":"Array.from gives its function other arguments than JavaScript does","expr":"[Array.from([2, 3], (x, i) => x + i), Array.from(['7', '8'], parseInt), Array.from([5, 1], Math.max)]","value":[[2,4],[7,{"$number":"NaN"}],[5,1]]}
+{"name":"reads-a-windows-line-ending-in-a-template-literal-as-one","guards":"a file saved on Windows gives a longer text","expr":"`a\r\nb`","value":"a\nb"}
+{"name":"reads-an-old-mac-line-ending-in-a-template-literal","guards":"a lone carriage return stays, where JavaScript gives a line feed","expr":"`a\rb`","value":"a\nb"}
+{"name":"counts-mixed-line-endings-in-a-template-literal","guards":"two line endings in a row become one, or three","expr":"`\r\n\r\r\n\n`.length","value":4}
+{"name":"keeps-an-escaped-carriage-return","guards":"an escape written on purpose becomes a line feed too","expr":"`a\\r\nb`","value":"a\r\nb"}
+{"name":"reads-line-endings-around-an-expression-in-a-template-literal","guards":"only the first piece of the text is corrected","expr":"`a\r\n${`b\r\nc`}\r\nd`","value":"a\nb\nc\nd"}
+{"name":"charges-what-from-hands-to-a-built-in","guards":"Array.from lets a built-in read the same long list again for each item, for free","expr":"Array.from([items, items, items, items], Math.max).length","scope":{"items":{"$fill":[0,300]}},"budget":{"steps":1000000,"size":3000},"refuses":"too-much-work"}
