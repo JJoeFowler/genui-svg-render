@@ -1,6 +1,8 @@
 """The one error a drawing can cause, and the codes for its reasons."""
 
+from collections.abc import Callable
 from enum import StrEnum
+from functools import wraps
 
 
 class RefusalCode(StrEnum):
@@ -68,6 +70,34 @@ class ExprError(Exception):
 
         """
         return type(self), (str(self), self.code)
+
+
+def refuses_deep_recursion[**P, R](function: Callable[P, R]) -> Callable[P, R]:
+    """Make a public function refuse a drawing when Python's own stack runs out.
+
+    The limits on nesting fit in Python's stack several times over. A caller that has
+    used most of it already must still get the one error it expects.
+
+    Args:
+        function: The function.
+
+    Returns:
+        The same function, with ``RecursionError`` turned into ``ExprError``.
+
+    """
+
+    @wraps(function)
+    def run(*args: P.args, **kwargs: P.kwargs) -> R:
+        """Call the function."""
+        try:
+            return function(*args, **kwargs)
+        except RecursionError as error:
+            raise ExprError(
+                "The drawing is nested too deeply for what is left of the stack",
+                RefusalCode.TOO_DEEP,
+            ) from error
+
+    return run
 
 
 def native_error(message: str) -> ExprError:

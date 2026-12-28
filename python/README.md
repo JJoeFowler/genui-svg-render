@@ -2,7 +2,7 @@
 
 Turns a ChatGPT generative-UI drawing template, an `<svg>` written in JSX with Svelte-style blocks and expressions, into plain SVG. It is the Python counterpart of the [TypeScript package](https://github.com/JJoeFowler/genui-svg-render/tree/main/typescript), and both must give the same result for the same drawing.
 
-**Not published yet, and not finished.** No version of this package is on PyPI, and so far it holds only the package's setup.
+**Not published yet, and not finished.** No version of this package is on PyPI, and so far it evaluates a drawing's expressions but cannot draw yet.
 
 ## Develop
 
