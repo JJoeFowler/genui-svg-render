@@ -21,11 +21,42 @@
  */
 
 /**
+ * Why a drawing was refused, for a program to act on: a message's wording may
+ * change in any version, and these never do. `cases/README.md` says what each
+ * one means.
+ */
+export type RefusalCode =
+  | "too-much-work"
+  | "too-large"
+  | "too-deep"
+  | "unknown-name"
+  | "blocked"
+  | "unsupported-property"
+  | "syntax"
+  | "bad-escape"
+  | "bad-type"
+  | "bad-template"
+  | "native-error";
+
+/**
  * Thrown for an expression this evaluator does not support or refuses to run.
  * Callers catch it to keep the drawing unchanged; any other error is a bug.
  */
 export class ExprError extends Error {
   override name = "ExprError";
+
+  /**
+   * Makes the error for one refusal.
+   *
+   * @param message - What was refused, for a person.
+   * @param code - Why, for a program.
+   */
+  constructor(
+    message: string,
+    readonly code: RefusalCode,
+  ) {
+    super(message);
+  }
 }
 
 /** Any value an expression can produce: whatever JavaScript would give. */
@@ -190,7 +221,7 @@ export function spend(budget: Budget, size = 0): void {
   budget.steps -= 1;
   budget.size -= size;
   if (budget.steps < 0 || budget.size < 0)
-    throw new ExprError("The drawing needs too much work");
+    throw new ExprError("The drawing needs too much work", "too-much-work");
 }
 
 /**
@@ -229,13 +260,13 @@ export function chargeNames(budget: Budget, names: number): void {
 export function boundedFrom(budget: Budget) {
   return (value: Value, map?: Value): Value[] => {
     if (value === null || value === undefined)
-      throw new ExprError("Array.from needs a value");
+      throw new ExprError("Array.from needs a value", "bad-type");
     const length =
       typeof value === "string" || Array.isArray(value)
         ? value.length
         : Number((value as { length?: unknown }).length ?? 0);
     if (!Number.isSafeInteger(length) || length < 0)
-      throw new ExprError("Bad Array.from length");
+      throw new ExprError("Bad Array.from length", "bad-type");
     spend(budget, length);
     // Only the items up to `length` are read: copying the object would cost all its other properties too.
     const items: Value[] =
@@ -244,7 +275,7 @@ export function boundedFrom(budget: Budget) {
         : Array.from({ length }, (_, i) => (value as Record<number, Value>)[i]);
     if (map === undefined) return items;
     if (typeof map !== "function")
-      throw new ExprError("Array.from needs a function");
+      throw new ExprError("Array.from needs a function", "bad-type");
     return items.map((item, index) =>
       (map as (v: Value, i: number) => Value)(item, index),
     );
@@ -468,11 +499,12 @@ function unescapeChar(escaped: string | undefined): string {
     );
   if (code) {
     const point = Number.parseInt(code[1] ?? code[2] ?? code[3] ?? "", 16);
-    if (point > 0x10ffff) throw new ExprError("Bad Unicode escape");
+    if (point > 0x10ffff)
+      throw new ExprError("Bad Unicode escape", "bad-escape");
     return String.fromCodePoint(point);
   }
   if (escaped === "u" || escaped === "x")
-    throw new ExprError(`Bad \\${escaped} escape`);
+    throw new ExprError(`Bad \\${escaped} escape`, "bad-escape");
   return (
     { n: "\n", t: "\t", r: "\r", "0": "\0" }[escaped ?? ""] ?? escaped ?? ""
   );
@@ -487,7 +519,7 @@ function skipString(src: string, i: number, quote: string): number {
     if (src[j] === "\\") j++;
     else if (src[j] === quote) return j;
   }
-  throw new ExprError("Unterminated string");
+  throw new ExprError("Unterminated string", "syntax");
 }
 
 /**
@@ -501,7 +533,7 @@ function skipTemplate(src: string, i: number): number {
     else if (src[j] === "`") return j;
     else if (src[j] === "$" && src[j + 1] === "{") j = matchBrace(src, j + 1);
   }
-  throw new ExprError("Unterminated template literal");
+  throw new ExprError("Unterminated template literal", "syntax");
 }
 
 /**
@@ -518,7 +550,7 @@ export function matchBrace(src: string, open: number): number {
     else if (c === "{") depth++;
     else if (c === "}" && --depth === 0) return i;
   }
-  throw new ExprError("Unbalanced braces");
+  throw new ExprError("Unbalanced braces", "syntax");
 }
 
 /**
@@ -580,7 +612,8 @@ function tokenize(src: string): Token[] {
           j = end + 1;
         } else s += src.charAt(j++);
       }
-      if (j >= src.length) throw new ExprError("Unterminated template literal");
+      if (j >= src.length)
+        throw new ExprError("Unterminated template literal", "syntax");
       quasis.push(s);
       out.push({ t: "tpl", quasis, exprs });
       i = j + 1;
@@ -591,7 +624,7 @@ function tokenize(src: string): Token[] {
       (op) =>
         src.startsWith(op, i) && !(op === "?." && /\d/.test(src[i + 2] ?? "")),
     );
-    if (!p) throw new ExprError(`Unexpected character ${c}`);
+    if (!p) throw new ExprError(`Unexpected character ${c}`, "syntax");
     out.push({ t: "p", v: p });
     i += p.length;
   }
@@ -661,7 +694,7 @@ export function parseExpr(src: string, budget: Budget): Node {
   spend(budget, src.length);
   if (++nesting > MAX_NESTING) {
     nesting--;
-    throw new ExprError("The expression is nested too deeply");
+    throw new ExprError("The expression is nested too deeply", "too-deep");
   }
   try {
     return parseTokens(tokenize(src), budget);
@@ -681,7 +714,7 @@ let nesting = 0;
 function deeper<T>(read: () => T): T {
   if (++nesting > MAX_NESTING) {
     nesting--;
-    throw new ExprError("The expression is nested too deeply");
+    throw new ExprError("The expression is nested too deeply", "too-deep");
   }
   try {
     return read();
@@ -709,7 +742,7 @@ function parseTokens(toks: Token[], budget: Budget): Node {
 
   /** Reads the punctuation `v`, or throws when something else comes next. */
   const expect = (v: string) => {
-    if (!isP(v)) throw new ExprError(`Expected ${v}`);
+    if (!isP(v)) throw new ExprError(`Expected ${v}`, "syntax");
     next();
   };
 
@@ -813,7 +846,8 @@ function parseTokens(toks: Token[], budget: Budget): Node {
         items.push({ type: "spread", arg: expression() });
       } else items.push(expression());
       if (isP(",")) next();
-      else if (!isP(close)) throw new ExprError(`Expected , or ${close}`);
+      else if (!isP(close))
+        throw new ExprError(`Expected , or ${close}`, "syntax");
     }
     next();
     return items;
@@ -842,7 +876,8 @@ function parseTokens(toks: Token[], budget: Budget): Node {
           continue;
         }
         const name = next();
-        if (name.t !== "id") throw new ExprError("Expected a property name");
+        if (name.t !== "id")
+          throw new ExprError("Expected a property name", "syntax");
         node = {
           type: "member",
           obj: node,
@@ -895,27 +930,28 @@ function parseTokens(toks: Token[], budget: Budget): Node {
           while (!isP("}")) {
             const key = next();
             if (key.t !== "id" && key.t !== "str" && key.t !== "num")
-              throw new ExprError("Bad object key");
+              throw new ExprError("Bad object key", "syntax");
             const name = String(key.v);
             if (isP(":")) {
               next();
               props.push([name, expression()]);
             } else props.push([name, { type: "id", name }]);
             if (isP(",")) next();
-            else if (!isP("}")) throw new ExprError("Expected , or }");
+            else if (!isP("}"))
+              throw new ExprError("Expected , or }", "syntax");
           }
           next();
           return { type: "object", props };
         }
-        throw new ExprError(`Unexpected ${tok.v}`);
+        throw new ExprError(`Unexpected ${tok.v}`, "syntax");
       default:
-        throw new ExprError("Unexpected end of expression");
+        throw new ExprError("Unexpected end of expression", "syntax");
     }
   }
 
   const ast = expression();
   if (peek().t !== "eof")
-    throw new ExprError("Unexpected text after the expression");
+    throw new ExprError("Unexpected text after the expression", "syntax");
   return ast;
 }
 
@@ -931,7 +967,7 @@ function lookup(name: string, scope: Scope, budget: Budget): Value {
   if (Object.prototype.hasOwnProperty.call(scope, name)) return scope[name];
   const globals = globalsFor(budget);
   if (Object.prototype.hasOwnProperty.call(globals, name)) return globals[name];
-  throw new ExprError(`Unknown name ${name}`);
+  throw new ExprError(`Unknown name ${name}`, "unknown-name");
 }
 
 /** Whether `name` is in the scope or the safe globals, for `typeof name`. */
@@ -959,10 +995,13 @@ const known = (name: string, scope: Scope) =>
  */
 function getProp(obj: Value, key: Value, toCall = false): Value {
   if (obj === null || obj === undefined)
-    throw new ExprError(`Cannot read ${String(key)} of ${String(obj)}`);
+    throw new ExprError(
+      `Cannot read ${String(key)} of ${String(obj)}`,
+      "bad-type",
+    );
   const name = String(key);
   if (BLOCKED.has(name) || (obj === String && name === "raw"))
-    throw new ExprError(`Blocked property ${name}`);
+    throw new ExprError(`Blocked property ${name}`, "blocked");
   if (Object.prototype.hasOwnProperty.call(obj, name))
     return (obj as Record<string, Value>)[name];
   const allowed = Array.isArray(obj)
@@ -973,11 +1012,13 @@ function getProp(obj: Value, key: Value, toCall = false): Value {
         ? METHODS.number
         : null;
   if (allowed?.has(name)) {
-    if (!toCall) throw new ExprError(`The method ${name} can only be called`);
+    if (!toCall)
+      throw new ExprError(`The method ${name} can only be called`, "blocked");
     return (obj as Record<string, Value>)[name];
   }
   // An inherited property that is not on the list is refused; one that does not exist is undefined, as in JavaScript.
-  if (name in Object(obj)) throw new ExprError(`Unsupported property ${name}`);
+  if (name in Object(obj))
+    throw new ExprError(`Unsupported property ${name}`, "unsupported-property");
   return undefined;
 }
 
@@ -991,7 +1032,7 @@ function spreadable(v: Value, budget: Budget): Value[] {
     // Array.from cuts a string into the same whole characters as spreading it.
     return typeof v === "string" ? Array.from(v) : [...(v as Value[])];
   }
-  throw new ExprError("Only arrays and strings can be spread");
+  throw new ExprError("Only arrays and strings can be spread", "bad-type");
 }
 
 /**
@@ -1088,8 +1129,9 @@ function callNative(
   args: Value[],
   budget: Budget,
 ): Value {
-  if (typeof fn !== "function") throw new ExprError("Not a function");
-  if (fn === Function) throw new ExprError("Blocked function");
+  if (typeof fn !== "function")
+    throw new ExprError("Not a function", "bad-type");
+  if (fn === Function) throw new ExprError("Blocked function", "blocked");
   spend(budget, callCost(fn, self, args));
   let result: Value;
   try {
@@ -1101,6 +1143,7 @@ function callNative(
     if (error instanceof ExprError) throw error;
     throw new ExprError(
       error instanceof Error ? error.message : "A function failed",
+      "native-error",
     );
   }
   if (typeof result === "string") spend(budget, result.length);
@@ -1170,7 +1213,7 @@ function binaryOp(op: string, a: Value, b: Value): Value {
     case "!==":
       return a !== b;
   }
-  throw new ExprError(`Unsupported operator ${op}`);
+  throw new ExprError(`Unsupported operator ${op}`, "syntax");
 }
 
 /** Ends an optional chain (`a?.b.c` with `a` null): the rest is skipped and the chain is undefined. */
@@ -1259,17 +1302,18 @@ function evaluate(node: Node, scope: Scope, budget: Budget): Value {
     case "object": {
       const o: Scope = {};
       for (const [key, v] of node.props) {
-        if (BLOCKED.has(key)) throw new ExprError(`Blocked key ${key}`);
+        if (BLOCKED.has(key))
+          throw new ExprError(`Blocked key ${key}`, "blocked");
         const value = evaluate(v, scope, budget);
         if (CONVERSIONS.has(key) && typeof value === "function")
-          throw new ExprError(`Blocked key ${key}`);
+          throw new ExprError(`Blocked key ${key}`, "blocked");
         o[key] = value;
       }
       spend(budget, logicalSize(o));
       return o;
     }
     case "spread":
-      throw new ExprError("Spread outside a list");
+      throw new ExprError("Spread outside a list", "syntax");
     case "un": {
       if (
         node.op === "typeof" &&
@@ -1328,7 +1372,7 @@ function evaluate(node: Node, scope: Scope, budget: Budget): Value {
       let names: number | undefined;
       return (...vals: Value[]) => {
         if (++budget.depth > MAX_DEPTH)
-          throw new ExprError("Calls nested too deeply");
+          throw new ExprError("Calls nested too deeply", "too-deep");
         try {
           names ??= Object.keys(scope).length + node.params.length;
           chargeNames(budget, names);
@@ -1378,6 +1422,9 @@ export function evalExpr(
     return evaluate(parsedOnce(src, budget), scope, budget);
   } catch (error) {
     if (error instanceof ExprError) throw error;
-    throw new ExprError(error instanceof Error ? error.message : String(error));
+    throw new ExprError(
+      error instanceof Error ? error.message : String(error),
+      "native-error",
+    );
   }
 }

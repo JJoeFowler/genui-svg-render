@@ -40,7 +40,7 @@ describe("index", () => {
     const source = "window";
 
     // Act: evaluate it through the public interface and keep what is thrown,
-    // because three things about it are checked.
+    // because four things about it are checked.
     let thrown: unknown;
     try {
       publicInterface.evalExpr(source);
@@ -49,9 +49,11 @@ describe("index", () => {
     }
 
     // Assert: it's the class callers look for, it's an ordinary Error for code
-    // that knows nothing about this package, and its name reads well in a log.
+    // that knows nothing about this package, its name reads well in a log, and
+    // its code says why, so a program never has to read the message.
     expect(thrown).toBeInstanceOf(publicInterface.ExprError);
     expect(thrown).toBeInstanceOf(Error);
     expect((thrown as Error).name).toBe("ExprError");
+    expect((thrown as publicInterface.ExprError).code).toBe("unknown-name");
   });
 });

@@ -12,15 +12,16 @@ import { genuiSvgToSvg } from "genui-svg-render";
 const svg = genuiSvgToSvg('<svg viewBox="0 0 30 10">{#each [5, 15, 25] as x}<circle cx={x} cy="5" r="4"/>{/each}</svg>');
 ```
 
-| Export                              | What it does                                                         |
-| ----------------------------------- | -------------------------------------------------------------------- |
-| `genuiSvgToSvg(markup, options?)`   | Runs the template, then makes the result standalone SVG.             |
-| `expandTemplate(markup, budget?)`   | Runs the blocks and expressions only.                                |
-| `toValidSvg(svg, options?)`         | Renames JSX attributes and completes the root of literal SVG.        |
-| `evalExpr(source, scope?, budget?)` | Evaluates one expression.                                            |
-| `ExprError`                         | Thrown for a drawing that is broken, unsupported or over the limits. |
-| `Budget`, `drawingBudget()`         | The limit on the work one drawing may do.                            |
-| `SvgOptions`                        | The color (`ink`) and `font` for the root element.                   |
+| Export                              | What it does                                                                                |
+| ----------------------------------- | ------------------------------------------------------------------------------------------- |
+| `genuiSvgToSvg(markup, options?)`   | Runs the template, then makes the result standalone SVG.                                    |
+| `expandTemplate(markup, budget?)`   | Runs the blocks and expressions only.                                                       |
+| `toValidSvg(svg, options?)`         | Renames JSX attributes and completes the root of literal SVG.                               |
+| `evalExpr(source, scope?, budget?)` | Evaluates one expression.                                                                   |
+| `ExprError`                         | Thrown for a drawing that is broken, unsupported or over the limits; its `code` says which. |
+| `RefusalCode`                       | The codes, listed in the shared cases' README.                                              |
+| `Budget`, `drawingBudget()`         | The limit on the work one drawing may do.                                                   |
+| `SvgOptions`                        | The color (`ink`) and `font` for the root element.                                          |
 
 ## Treat drawings as untrusted
 

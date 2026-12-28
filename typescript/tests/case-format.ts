@@ -1,12 +1,13 @@
 /**
  * Reading the shared cases in `cases/`, as `cases/README.md` describes them:
  * loading and checking the files, decoding the values JSON cannot hold, and
- * naming the reason of a refusal. It imports nothing from the library, so the
- * runner and `scripts/upstream-cases.js` can both use it; it keeps to syntax
- * Node can strip, so that script can import it directly.
+ * running a case. It takes only a type from the library, so the runner and
+ * `scripts/upstream-cases.js` can both use it; it keeps to syntax Node can
+ * strip, so that script can import it directly.
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
+import type { RefusalCode } from "../src/index.js";
 
 /** A case file that breaks the format; its message names the file and line. */
 export class CaseFormatError extends Error {
@@ -31,7 +32,7 @@ const TEMPLATE_FIELDS = [
 ];
 
 /** The refusal codes of `cases/README.md`. */
-export const REFUSAL_CODES = [
+export const REFUSAL_CODES: readonly RefusalCode[] = [
   "too-much-work",
   "too-large",
   "too-deep",
@@ -43,48 +44,7 @@ export const REFUSAL_CODES = [
   "bad-type",
   "bad-template",
   "native-error",
-] as const;
-
-/** One refusal code. */
-export type RefusalCode = (typeof REFUSAL_CODES)[number];
-
-/**
- * How this library's messages map to codes, tried in order, since some codes'
- * patterns are narrower than others' (`Unexpected {` before `Unexpected`).
- */
-const REFUSAL_MESSAGES: readonly (readonly [RegExp, RefusalCode])[] = [
-  [/needs too much work/, "too-much-work"],
-  [/drawing is too large/, "too-large"],
-  [/nested too deeply/, "too-deep"],
-  [/^Unknown name /, "unknown-name"],
-  [/^(Blocked |The method \w+ can only be called$)/, "blocked"],
-  [/^Unsupported property /, "unsupported-property"],
-  [/^Bad (Unicode|\\[ux]) escape/, "bad-escape"],
-  [
-    /^(Unclosed|A branch after|Bad #each|Unexpected \{|\{#each\})/,
-    "bad-template",
-  ],
-  [
-    /^(Unexpected|Expected|Unterminated|Unbalanced|Bad object key|Spread outside|Unsupported operator)/,
-    "syntax",
-  ],
-  [
-    /^(Cannot read|Not a function|Array\.from needs|Bad Array\.from|Only arrays and strings|An object cannot)/,
-    "bad-type",
-  ],
 ];
-
-/**
- * The code for a refusal's message. A message the library did not write itself
- * comes from a built-in method the expression called, so it is
- * `native-error`.
- *
- * @param message - The message of the `ExprError` that refused the input.
- * @returns The reason's code.
- */
-export const refusalCode = (message: string): RefusalCode =>
-  REFUSAL_MESSAGES.find(([pattern]) => pattern.test(message))?.[1] ??
-  "native-error";
 
 /** A JSON object, before any of its fields is checked. */
 type JsonObject = Readonly<Record<string, unknown>>;
@@ -370,7 +330,10 @@ export interface Implementation {
     markup: string,
     options: { ink?: string; font?: string },
   ) => string;
-  readonly ExprError: new (message: string) => Error;
+  readonly ExprError: new (
+    message: string,
+    code: RefusalCode,
+  ) => Error & { readonly code: RefusalCode };
 }
 
 /** What running a case gave: a value or SVG, or a refusal. */
@@ -430,7 +393,7 @@ export function runCase(
     return { refused: false, output };
   } catch (error) {
     if (!(error instanceof library.ExprError)) throw error;
-    return { refused: true, code: refusalCode(error.message) };
+    return { refused: true, code: error.code };
   }
 }
 
