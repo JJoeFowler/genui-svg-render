@@ -32,3 +32,17 @@ Compared with ai-chat-exporter 0.11.2, whose code the library started from:
 - Twelve older SVG attributes keep their capitals, such as `preserveAlpha`, and JSX names such as `xmlSpace` and `xlinkShow` get their right SVG name. Attributes with a prefix, such as an editor's own, are left alone.
 - The root is completed correctly when it closes itself, uses single quotes, or follows an `<svg>` in a comment.
 - The `ink` and `font` options are escaped.
+- An apostrophe in a value between apostrophes, such as `aria-label='{name}'`, is escaped. A space before an attribute's `=` no longer breaks its value.
+- A custom property such as `--myScale` keeps its name and gets no `px`. Neither do `scale`, `zoom` and 18 more styles that take a plain number.
+- `tabIndex`, `crossOrigin` and 23 more names are written as one lowercase word, and `panose1` becomes `panose-1`.
+- The key of an `{#each}` may hold any text and take several lines. A pattern in place of the item's name is refused.
+- Text that isn't JavaScript is refused in more cases: `++i`, `-2 ** 2`, `a ?? b || c` and `'abc'.[0]`. So is reading on after `(a?.b)` when it found nothing.
+- A function's body in braces is refused; `x => {x}` used to give an object. So are a number with an extra zero in front, an octal escape, a text that runs on to the next line, a word such as `class` as a name, and `{'a'}` in place of an object.
+- A function in a list no longer writes this library's own code into the drawing. It is refused as text, and so are its `length` and `name`.
+- A value in a tag without a name, such as `<circle {cx}/>`, is refused. It used to write an attribute named after the value. Two attributes with a left-out one between them no longer run together.
+- `<` and `]]>` in text, dashes in a comment, an empty line before `<?xml`, and attributes with a name or prefix XML can't read no longer make a file that XML readers refuse.
+- `onClick` is written `onclick` instead of `on-click`, and an attribute whose value is a function is left out.
+- A style without a value is left out. A list in a style, or of fonts, is joined with commas: `strokeDasharray: [4, 2]` used to become `42`. `msTransform` and `WebkitLineClamp` get the name and unit CSS expects.
+- `Math` has the functions of ES2024 in every JavaScript engine, and no newer ones.
+- A list of empty texts counts as work, and `toValidSvg` refuses more than 2,000,000 characters.
+- `evalExpr` copies its scope, and throws a `TypeError` for a value that isn't a simple value, an array or a plain object.

@@ -7,8 +7,9 @@ import re
 from dataclasses import dataclass, field
 
 from genui_svg_render._budget import Budget, charge_names, spend
-from genui_svg_render._errors import native_error
+from genui_svg_render._errors import ExprError, RefusalCode, native_error
 from genui_svg_render._numbers import number_to_text
+from genui_svg_render._properties import BLOCKED_NAMES
 from genui_svg_render._values import (
     UNDEFINED,
     JSArray,
@@ -39,9 +40,8 @@ _SHORT_ESCAPES = {
     "\t": "\\t",
 }
 
-# The object every JavaScript object inherits from, as far as JSON sees it: a list of
-# keys with ``__proto__`` in it finds it.
-_OBJECT_PROTOTYPE = JSObject({"__proto__": None})
+# The most characters one constant of Math takes with its name, a colon and a comma.
+_MATH_ITEM_LENGTH = 32
 
 
 def stringify(budget: Budget, value: Value, replacer: Value, space: Value) -> Value:
@@ -64,7 +64,8 @@ def stringify(budget: Budget, value: Value, replacer: Value, space: Value) -> Va
         The JSON text; undefined for undefined and for a function.
 
     Raises:
-        ExprError: If the budget runs out, or a value holds itself.
+        ExprError: If the budget runs out, a value holds itself, or the list of keys has
+            one that an expression may never read.
 
     """
     if isinstance(space, float):
@@ -77,9 +78,13 @@ def stringify(budget: Budget, value: Value, replacer: Value, space: Value) -> Va
         indent = (space[:_MAX_INDENT] or None) if isinstance(space, str) else None
 
     if isinstance(replacer, JSArray):
+        names = _listed_names(replacer)
+        for name in names:
+            if name in BLOCKED_NAMES:
+                raise ExprError(f"Blocked property {name}", RefusalCode.BLOCKED)
         # Leaving keys out only makes the text shorter than the one charged first.
         _Writer(indent, budget=budget, listed_keys=len(replacer)).text(value)
-        text = _Writer(indent, keys=_listed_names(replacer)).text(value)
+        text = _Writer(indent, keys=names).text(value)
     elif isinstance(replacer, JSFunction):
         text = _Writer(indent, budget=budget, replacer=replacer).text(value)
     else:
@@ -218,6 +223,9 @@ class _Writer:
         spend(budget, key_length + text_length + indent_length)
         if isinstance(value, JSArray | JSObject | JSNamespace):
             charge_names(budget, self.listed_keys)
+        if isinstance(value, JSNamespace) and value.name == "Math" and self.listed_keys:
+            # Its constants are written only when they are listed.
+            spend(budget, _MATH_ITEM_LENGTH * self.listed_keys)
 
     def _properties(self, value: JSObject | JSNamespace) -> list[tuple[str, Value]]:
         """List the properties of an object that are to be written.
@@ -233,9 +241,7 @@ class _Writer:
         if self.keys is None:
             # The properties of Math are there to be read but not listed.
             return value.listed_items() if isinstance(value, JSObject) else []
-        # Every object also has __proto__, and JavaScript writes it when it is listed.
-        available = {"__proto__": _OBJECT_PROTOTYPE, **properties}
-        return [(name, available[name]) for name in self.keys if name in available]
+        return [(name, properties[name]) for name in self.keys if name in properties]
 
 
 def _scalar(value: Value) -> str | None:

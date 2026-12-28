@@ -86,8 +86,11 @@ type Token = Number | Text | Name | Template | Mark | End
 MAX_NESTING = 200
 
 # Matched where the last token ended. A dot starts a number only when a digit follows
-# it. Among the operators longer ones come first, because the first one that fits is
-# taken; "?." before a digit is a ternary and a number (`a ? .5 : 1`).
+# it, and none starts with a zero and another digit: `010` is 8 in old JavaScript and an
+# error in the modules a drawing is written for, so reading it as 10 would be a guess.
+# A text in quotes goes on to the next line only with a backslash; without one its last
+# quote is missing. Among the operators longer ones come first, because the first
+# one that fits is taken; "?." before a digit is a ternary and a number (`a ? .5 : 1`).
 _TOKEN = re.compile(
     rf"""
     (?P<space>
@@ -97,12 +100,12 @@ _TOKEN = re.compile(
     )
     |(?P<number>
         0[xX][0-9a-fA-F]+
-        |(?:[0-9]+\.?[0-9]*|\.[0-9]+)(?:[eE][+-]?[0-9]+)?
+        |(?!0[0-9])(?:[0-9]+\.?[0-9]*|\.[0-9]+)(?:[eE][+-]?[0-9]+)?
     )
     |(?P<name>[A-Za-z_$][A-Za-z0-9_$]*+)
-    |(?P<text>"(?:[^"\\]|\\[\s\S])*+"|'(?:[^'\\]|\\[\s\S])*+')
+    |(?P<text>"(?:[^"\\\n\r]|\\(?:\r\n|[\s\S]))*+"|'(?:[^'\\\n\r]|\\(?:\r\n|[\s\S]))*+')
     |(?P<mark>
-        ===|!==|\.\.\.|\*\*|==|!=|<=|>=|&&|\|\||\?\?|\?\.(?![0-9])|=>
+        ===|!==|\.\.\.|\+\+|--|\*\*|==|!=|<=|>=|&&|\|\||\?\?|\?\.(?![0-9])|=>
         |/(?!\*)|[-+*%<>!?:.,()\[\]{{}}]
     )
     """,
@@ -110,9 +113,10 @@ _TOKEN = re.compile(
 )
 
 # A backslash and what it escapes: a Unicode escape (\u03c0, \u{1F600}), a hexadecimal
-# one (\x41), or any one character.
+# one (\x41), a zero with a digit after it (\01, which _read_escape refuses), or any one
+# character.
 _ESCAPE = re.compile(
-    r"\\(?:u\{([0-9a-fA-F]+)\}|u([0-9a-fA-F]{4})|x([0-9a-fA-F]{2})|(\r\n|[\s\S]))"
+    r"\\(?:u\{([0-9a-fA-F]+)\}|u([0-9a-fA-F]{4})|x([0-9a-fA-F]{2})|(0[0-9]|\r\n|[\s\S]))"
 )
 # What one character after the backslash stands for, when that is not itself.
 _SINGLE_ESCAPES = {
@@ -132,6 +136,17 @@ _SINGLE_ESCAPES = {
 }
 _LAST_CODE_POINT = 0x10FFFF
 
+# The words JavaScript keeps for itself, so that none of them can name a value. They are
+# fine as the name of a property ({ class: 1 }). The parser reads true, false, null and
+# typeof before it asks for this list.
+_RESERVED = frozenset(
+    (
+        "break case catch class const continue debugger default delete do else enum "
+        "export extends false finally for function if import in instanceof new null "
+        "return super switch this throw true try typeof var void while with"
+    ).split()
+)
+
 # Inside a template literal, everything up to something that is not plain text.
 _TEMPLATE_TEXT = re.compile(r"(?:[^\\`$]|\$(?!\{))++")
 
@@ -140,6 +155,10 @@ _CODE_STOP = re.compile(r"[\"'`{}]|/[/*]")
 _TEMPLATE_STOP = re.compile(r"\\[\s\S]?|`|\$\{")
 # A comment of either kind; one with /* must have its end.
 _COMMENT = re.compile(rf"//[^{LINE_BREAK_CLASS}]*+|/\*(?:[^*]++|\*(?!/))*+\*/")
+# What can hide the "as" of an {#each}, or be it.
+_LOOP_STOP = re.compile(
+    rf"[{WHITESPACE_CLASS}](?=as[{WHITESPACE_CLASS}])|[\"'`()\[\]{{}}]|/[/*]"
+)
 _QUOTED = re.compile(r""""(?:[^"\\]|\\[\s\S])*+"|'(?:[^'\\]|\\[\s\S])*+'""")
 
 
@@ -154,6 +173,22 @@ def _syntax_error(message: str) -> ExprError:
 
     """
     return ExprError(message, RefusalCode.SYNTAX)
+
+
+def can_name_value(name: str) -> bool:
+    """Say whether a drawing may give a value this name.
+
+    The parser asks it for names and parameters, and the template reader for the
+    variables of an ``{#each}``.
+
+    Args:
+        name: An identifier.
+
+    Returns:
+        Whether it is not one of JavaScript's reserved words.
+
+    """
+    return name not in _RESERVED
 
 
 def tokenize(source: str) -> list[Token]:
@@ -184,6 +219,8 @@ def tokenize(source: str) -> list[Token]:
                 raise _syntax_error("Unterminated string")
             if character == "/":
                 raise _syntax_error("Unterminated comment")
+            if character == "0":
+                raise _syntax_error("A number starts with a zero")
             raise _syntax_error(f"Unexpected character {character}")
         position = match.end()
         written = match.group()
@@ -200,6 +237,9 @@ def tokenize(source: str) -> list[Token]:
                 tokens.append(
                     Text(sys.intern(_ESCAPE.sub(_read_escape, written[1:-1])))
                 )
+            case "mark" if written in ("++", "--"):
+                # Read as two signs, `++i` would quietly give `i`.
+                raise _syntax_error(f"Unsupported operator {written}")
             case "mark":
                 tokens.append(Mark(written))
     tokens.append(End())
@@ -257,8 +297,9 @@ def _read_escape(match: re.Match[str]) -> str:
         text can go on in the next, and any other character itself.
 
     Raises:
-        ExprError: If ``\u`` or ``\x`` has no hexadecimal digits, or there is no such
-            character. A label that cannot be read is refused, not drawn wrong.
+        ExprError: If ``\u`` or ``\x`` has no hexadecimal digits, there is no such
+            character, or it is a code in octal (``\101``), which JavaScript no longer
+            allows. A label that cannot be read is refused, not drawn wrong.
 
     """
     in_braces, four_digits, two_digits, character = match.groups()
@@ -268,7 +309,8 @@ def _read_escape(match: re.Match[str]) -> str:
         if code > _LAST_CODE_POINT:
             raise ExprError("Bad Unicode escape", RefusalCode.BAD_ESCAPE)
         return to_units(chr(code))
-    if character in ("u", "x"):
+    # A digit here starts a code in octal; only a zero on its own stands for something.
+    if character in ("u", "x") or (character[0] in "0123456789" and character != "0"):
         raise ExprError(f"Bad \\{character} escape", RefusalCode.BAD_ESCAPE)
     return _SINGLE_ESCAPES.get(character, character)
 
@@ -290,10 +332,100 @@ def match_brace(source: str, opening: int) -> int:
         ExprError: If the source ends first, or template literals are nested too deeply.
 
     """
-    # How many braces are open in each piece of code being read, a template literal's
-    # ${…} inside the code around it. None stands for the template literal itself.
-    levels: list[int | None] = [0]
-    position = opening
+    return _find_end(source, opening, [0])
+
+
+def find_loop_as(head: str) -> int:
+    """Find the ``as`` that ends the list of an ``{#each}``.
+
+    One inside a text, a comment or brackets belongs to the list itself.
+
+    Args:
+        head: What follows ``#each``.
+
+    Returns:
+        Where the space before it is, or -1 without one.
+
+    Raises:
+        ExprError: If a text, comment or template literal before it does not end.
+
+    """
+    depth = position = 0
+    while (stop := _LOOP_STOP.search(head, position)) is not None:
+        found = stop.group()
+        position = stop.end()
+        if found in ("//", "/*"):
+            position = _end_of_comment(head, stop.start())
+        elif found in "\"'":
+            position = _end_of_text(head, stop.start())
+        elif found == "`":
+            position = _find_end(head, position, [None]) + 1
+        elif found in "([{":
+            depth += 1
+        elif found in ")]}":
+            depth -= 1
+        elif depth == 0:
+            return stop.start()
+    return -1
+
+
+def _end_of_comment(source: str, start: int) -> int:
+    """Find the position after a comment.
+
+    Args:
+        source: The source.
+        start: Where the comment starts.
+
+    Returns:
+        The position.
+
+    Raises:
+        ExprError: If it does not end.
+
+    """
+    comment = _COMMENT.match(source, start)
+    if comment is None:
+        raise _syntax_error("Unterminated comment")
+    return comment.end()
+
+
+def _end_of_text(source: str, start: int) -> int:
+    """Find the position after a text in quotes.
+
+    Args:
+        source: The source.
+        start: Where its first quote is.
+
+    Returns:
+        The position.
+
+    Raises:
+        ExprError: If it does not end.
+
+    """
+    quoted = _QUOTED.match(source, start)
+    if quoted is None:
+        raise _syntax_error("Unterminated string")
+    return quoted.end()
+
+
+def _find_end(source: str, position: int, levels: list[int | None]) -> int:
+    """Find the mark that closes the first of some levels.
+
+    Args:
+        source: An expression or a whole template.
+        position: Where to start reading.
+        levels: How many braces are open in each piece of code being read, a template
+            literal's ``${…}`` inside the code around it. None stands for the template
+            literal itself. This changes it.
+
+    Returns:
+        Where the closing ``}`` or backtick is.
+
+    Raises:
+        ExprError: If the source ends first, or template literals are nested too deeply.
+
+    """
     while True:
         level = levels[-1]
         stop = (_TEMPLATE_STOP if level is None else _CODE_STOP).search(
@@ -308,6 +440,8 @@ def match_brace(source: str, opening: int) -> int:
         if level is None:
             if found == "`":
                 levels.pop()
+                if not levels:
+                    return stop.start()
             elif found == "${":
                 levels.append(1)
                 # Two levels for each literal: the text of it and the code in it.
@@ -326,12 +460,6 @@ def match_brace(source: str, opening: int) -> int:
                 if not levels:
                     return stop.start()
         elif found in ("//", "/*"):
-            comment = _COMMENT.match(source, stop.start())
-            if comment is None:
-                raise _syntax_error("Unterminated comment")
-            position = comment.end()
+            position = _end_of_comment(source, stop.start())
         else:
-            quoted = _QUOTED.match(source, stop.start())
-            if quoted is None:
-                raise _syntax_error("Unterminated string")
-            position = quoted.end()
+            position = _end_of_text(source, stop.start())

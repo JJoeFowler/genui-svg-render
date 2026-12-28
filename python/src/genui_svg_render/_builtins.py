@@ -386,11 +386,12 @@ def array_from(budget: Budget, value: Value, function: Value = UNDEFINED) -> JSA
 
     Raises:
         ExprError: If the budget runs out, as an endless length always does, ``value``
-            is null or undefined, or ``function`` is not one.
+            is null, undefined or a function, or ``function`` is not one.
 
     """
-    if value is None or value is UNDEFINED:
-        raise ExprError("Array.from needs a value", RefusalCode.BAD_TYPE)
+    # A function has a length, but one that says nothing about the drawing's own.
+    if value is None or value is UNDEFINED or isinstance(value, JSFunction):
+        raise ExprError("Array.from needs a list", RefusalCode.BAD_TYPE)
     # JavaScript rounds a length down, and takes NaN or a negative one as 0.
     length = max(0.0, to_integer(_length_of(value)))
     if math.isinf(length):

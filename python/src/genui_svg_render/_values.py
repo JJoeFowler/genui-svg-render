@@ -83,10 +83,12 @@ class JSArray(list["Value"]):
 
     Attributes:
         known_size: What ``logical_size`` found, or None before it was asked.
+        holds_function: Whether ``logical_size`` found a function in it or in an array
+            inside it. Its text would then hold the source of that function.
 
     """
 
-    __slots__ = ("known_size",)
+    __slots__ = ("holds_function", "known_size")
 
     def __init__(self, items: Iterable[Value] = ()) -> None:
         """Make an array.
@@ -97,6 +99,7 @@ class JSArray(list["Value"]):
         """
         super().__init__(items)
         self.known_size: int | None = None
+        self.holds_function = False
 
 
 class JSObject(dict[str, "Value"]):
@@ -274,6 +277,8 @@ def logical_size(value: Value) -> int:
         waiting.pop()
         if container.known_size is None:
             container.known_size = 1 + sum(map(_size_of_item, items))
+            if isinstance(container, JSArray):
+                container.holds_function = any(map(is_text_of_function, container))
     size = value.known_size
     if size is None:  # pragma: no cover - the loop always reaches the first container
         raise AssertionError
@@ -298,8 +303,26 @@ def _size_of_item(item: Value) -> int:
             raise ExprError("A value holds itself", RefusalCode.TOO_DEEP)
         return item.known_size
     if isinstance(item, str):
-        return len(item)
+        # An empty text takes a place too.
+        return max(1, len(item))
     return _FUNCTION_SIZE if isinstance(item, JSFunction) else 1
+
+
+def is_text_of_function(value: Value) -> bool:
+    """Say whether turning a value into text would write a function's source.
+
+    Args:
+        value: Any value. An array must have been through ``logical_size``, which looks
+            for functions in it.
+
+    Returns:
+        Whether it is a function, or an array that holds one. An object is always
+        ``[object Object]``, whatever it holds.
+
+    """
+    return isinstance(value, JSFunction) or (
+        isinstance(value, JSArray) and value.holds_function
+    )
 
 
 # ---------- conversions ----------
@@ -355,7 +378,7 @@ def to_text(value: Value) -> str:
 
     Raises:
         ExprError: If it is an object with data named ``toString``, which JavaScript
-            cannot convert.
+            cannot convert, or a function, whose source means nothing in a drawing.
 
     """
     if isinstance(value, str):
@@ -371,7 +394,7 @@ def to_text(value: Value) -> str:
     if isinstance(value, JSArray):
         return join_items(value, ",")
     if isinstance(value, JSFunction):
-        return f"function {value.properties['name']}() {{ [native code] }}"
+        raise ExprError("A function has no text or number", RefusalCode.BAD_TYPE)
     if isinstance(value, JSNamespace):
         return f"[object {value.name}]"
     # JavaScript calls toString, then valueOf. A drawing's object can hold only data
@@ -426,7 +449,7 @@ def to_number(value: Value) -> float:
 
     Returns:
         The number: an array's or object's text read as one, so ``[]`` is 0 and ``[5]``
-        is 5; NaN when there is none.
+        is 5; NaN when there is none, as for a function or an array that holds one.
 
     Raises:
         ExprError: As ``to_text`` does.
@@ -438,7 +461,7 @@ def to_number(value: Value) -> float:
         return 1.0 if value else 0.0
     if value is None:
         return 0.0
-    if value is UNDEFINED:
+    if value is UNDEFINED or is_text_of_function(value):
         return math.nan
     return text_to_number(to_text(value))
 

@@ -9,8 +9,10 @@ from collections.abc import Iterable, Set
 from dataclasses import dataclass
 
 from genui_svg_render._entities import NAMED_CHARACTERS
-from genui_svg_render._raw_sections import RawSections
+from genui_svg_render._errors import ExprError, RefusalCode
+from genui_svg_render._raw_sections import RawSections, read_doctype
 from genui_svg_render._renderer import ATTRIBUTE_ESCAPES, kebab_case
+from genui_svg_render._template import MAX_MARKUP, STARTS_TAG
 from genui_svg_render._text import WHITESPACE
 from genui_svg_render._text import WHITESPACE_CLASS as SPACE
 
@@ -89,6 +91,8 @@ _ATTRIBUTES_WITH_CAPITALS = frozenset(
 _RENAMED = {
     "className": "class",
     "htmlFor": "for",
+    "onDoubleClick": "ondblclick",
+    "panose1": "panose-1",
     "xlinkActuate": "xlink:actuate",
     "xlinkArcrole": "xlink:arcrole",
     "xlinkHref": "href",
@@ -101,6 +105,42 @@ _RENAMED = {
     "xmlSpace": "xml:space",
     "xmlnsXlink": "xmlns:xlink",
 }
+
+# JSX names that HTML writes as one lowercase word, with no dash. SVG's elements share
+# the first few; the others are for HTML in a <foreignObject>.
+_ONE_WORD = frozenset(
+    {
+        "autoFocus",
+        "crossOrigin",
+        "fetchPriority",
+        "hrefLang",
+        "referrerPolicy",
+        "tabIndex",
+        "accessKey",
+        "autoComplete",
+        "autoPlay",
+        "cellPadding",
+        "cellSpacing",
+        "colSpan",
+        "contentEditable",
+        "dateTime",
+        "inputMode",
+        "maxLength",
+        "minLength",
+        "noValidate",
+        "playsInline",
+        "readOnly",
+        "rowSpan",
+        "spellCheck",
+        "srcDoc",
+        "srcSet",
+        "useMap",
+    }
+)
+
+# The start of an event's name in JSX, such as onClick, which HTML and SVG write in
+# small letters.
+_EVENT_NAME = re.compile("on[A-Z]")
 
 # A small letter followed by a capital, the sign of a JSX name.
 _HAS_CAPITALS = re.compile("[a-z][A-Z]")
@@ -121,6 +161,26 @@ _ATTRIBUTE = re.compile(
     rf"(?:([{SPACE}]*+=[{SPACE}]*+)"
     rf"""(?:"([^"]*+)"|'([^']*+)'|([^{SPACE}=/"'<>]++)))?"""
 )
+
+# A name XML allows for an attribute, with the prefix before its ":" when it has one.
+_XML_NAME = re.compile(
+    "(?:([A-Za-z_][A-Za-z0-9_.-]*+):)?[A-Za-z_][A-Za-z0-9_.-]*+",
+)
+
+# Where markup says what a prefix stands for, as in xmlns:inkscape="…".
+_PREFIX_DECLARATION = re.compile(
+    rf"[{SPACE}]xmlns:([A-Za-z0-9_.-]++)[{SPACE}]*+=",
+)
+
+# The prefixes that need no declaration in the markup: XML's own, and the one that
+# make_standalone adds.
+_KNOWN_PREFIXES = frozenset({"xml", "xmlns", "xlink"})
+
+# XML allows nothing before its declaration, not even an empty line.
+_SPACE_BEFORE_DECLARATION = re.compile(rf"\A[{SPACE}]++(?=<\?xml[{SPACE}])")
+
+# In a comment, a dash that another one or the comment's end follows.
+_CROWDED_DASH = re.compile(r"-(?=-|\Z)")
 
 # What can't start an attribute, with the space before it.
 _STRAY_MARK = re.compile(rf"[{SPACE}]*+[\s\S]")
@@ -146,9 +206,6 @@ _AMPERSAND = re.compile(
 
 # The names every XML reader knows, which stay as they are.
 _XML_NAMES = frozenset({"amp", "lt", "gt", "quot", "apos"})
-
-# A name that a document type gives a meaning of its own.
-_ENTITY_DECLARATION = re.compile(rf"<!ENTITY[{SPACE}]++([^{SPACE}%\"']++)")
 
 # The name of a root, which may have a prefix, as in <svg:svg>.
 _ROOT_NAME = re.compile(r"(?:.*:)?svg")
@@ -224,8 +281,9 @@ class _Tag:
 def make_standalone(svg: str, ink: str, font: str) -> str:
     """Turn literal markup into SVG that needs nothing around it.
 
-    Comments, CDATA, processing instructions and a document type are kept as they are.
-    Tags that don't match each other are not repaired.
+    CDATA, processing instructions and a document type are kept as they are, and a
+    comment too, but for a space between two dashes. Tags that don't match each other,
+    or whose names have a prefix nothing declares, are not repaired.
 
     Args:
         svg: The markup.
@@ -234,15 +292,24 @@ def make_standalone(svg: str, ink: str, font: str) -> str:
 
     Returns:
         SVG that every XML reader accepts. JSX's names are SVG's, and each tag has a
-        name only once. HTML's named characters are the character itself, any other
-        ``&`` and a ``<`` inside a value are escaped, and characters XML forbids are
-        gone. The root, the first ``<svg>``, has a namespace, a color, a font and no
-        size in percent. A color or font the drawing chose itself stays.
+        name only once. HTML's named characters are the character itself. Any other
+        ``&``, a ``<`` that starts no tag, and a ``]]>`` in text are escaped. Characters
+        XML forbids, attributes whose name it cannot read, and space before an XML
+        declaration are gone. The root, the first ``<svg>``, has a namespace, a color, a
+        font and no size in percent. A color or font the drawing chose itself stays. It
+        can be a few times longer than the markup, since an ``&`` alone becomes five
+        characters.
+
+    Raises:
+        ExprError: If the markup is too large.
 
     """
-    source = _only_xml_characters(svg)
+    if len(svg) > MAX_MARKUP:
+        raise ExprError("The drawing is too large", RefusalCode.TOO_LARGE)
+    source = _SPACE_BEFORE_DECLARATION.sub("", _only_xml_characters(svg))
     raw_sections = RawSections(source)
     declared: set[str] = set()
+    prefixes = _KNOWN_PREFIXES.union(_PREFIX_DECLARATION.findall(source))
     pieces: list[str] = []
     # The root is finished at the end, once every tag has been seen.
     root: _Tag | None = None
@@ -254,7 +321,8 @@ def make_standalone(svg: str, ink: str, font: str) -> str:
         if source[position] != "<":
             found = source.find("<", position)
             end = len(source) if found < 0 else found
-            pieces.append(_with_xml_entities(source[position:end], declared))
+            text = _with_xml_entities(source[position:end], declared)
+            pieces.append(text.replace("]]>", "]]&gt;"))
             position = end
             continue
 
@@ -262,22 +330,24 @@ def make_standalone(svg: str, ink: str, font: str) -> str:
         if end > position:
             raw = source[position:end]
             if raw.startswith("<!DOCTYPE"):
-                declared.update(_ENTITY_DECLARATION.findall(raw))
-            pieces.append(raw)
+                declared.update(read_doctype(raw, 0).entities)
+            pieces.append(_xml_comment(raw) if raw.startswith("<!--") else raw)
             position = end
             continue
 
         match = _TAG.match(source, position)
         if match is None:
-            # A closing tag, or a "<" that starts no tag: kept as it is.
-            pieces.append("<")
+            # A closing tag, or one that never ends, is kept as it is. Any other "<" is
+            # text.
+            pieces.append("<" if STARTS_TAG.match(source, position) else "&lt;")
             position += 1
             continue
         position = match.end()
         name, inside = match.groups()
         # The space and "/" at the end stay after whatever is added.
         written = inside.removesuffix("/").rstrip(WHITESPACE)
-        tag = _Tag(name, _read_attributes(written, declared), inside[len(written) :])
+        attributes = _read_attributes(written, declared, prefixes)
+        tag = _Tag(name, attributes, inside[len(written) :])
         uses_xlink = uses_xlink or _uses_xlink(tag.attributes)
         if root is None and _ROOT_NAME.fullmatch(name):
             root, root_index = tag, len(pieces)
@@ -287,6 +357,21 @@ def make_standalone(svg: str, ink: str, font: str) -> str:
         _complete_root(root.attributes, ink, font, uses_xlink=uses_xlink)
         pieces[root_index] = root.written()
     return "".join(pieces)
+
+
+def _xml_comment(comment: str) -> str:
+    """Write a comment as XML allows it.
+
+    Args:
+        comment: The whole comment. HTML and JSX allow dashes anywhere in it, so a
+            heading such as ``<!-- ---- axes ---- -->`` is common.
+
+    Returns:
+        It with a space between two dashes, and after one at its end.
+
+    """
+    inside = comment.removeprefix("<!--").removesuffix("-->")
+    return f"<!--{_CROWDED_DASH.sub('- ', inside)}-->"
 
 
 def _uses_xlink(names: Iterable[str]) -> bool:
@@ -392,17 +477,23 @@ def _with_xml_entities(text: str, declared: Set[str]) -> str:
     return _AMPERSAND.sub(replace, text)
 
 
-def _read_attributes(source: str, declared: Set[str]) -> dict[str, _Attribute]:
+def _read_attributes(
+    source: str, declared: Set[str], prefixes: Set[str]
+) -> dict[str, _Attribute]:
     """Read a tag's attributes, with SVG names and values XML accepts.
 
     Args:
         source: What the tag has between its name and its end.
         declared: The names the drawing's own document type declares.
+        prefixes: The prefixes an attribute may have.
 
     Returns:
         The attributes by their SVG name. One without a value means true, as in JSX.
         When two have the same name, which XML forbids, the last wins, also as in JSX;
-        but the old ``xlinkHref`` never replaces an ``href``, as SVG 2 says.
+        but the old ``xlinkHref`` never replaces an ``href``, as SVG 2 says. One whose
+        name XML cannot read is left out: a single ``5="a"``, ``@click`` or prefix that
+        nothing declares would keep every reader from opening the whole file, and none
+        of them means anything in SVG.
 
     """
     attributes: dict[str, _Attribute] = {}
@@ -417,8 +508,11 @@ def _read_attributes(source: str, declared: Set[str]) -> dict[str, _Attribute]:
             continue
         position = match.end()
         space, written_as, equals, double, single, bare = match.groups()
-        value = next((v for v in (double, single, bare) if v is not None), "true")
         name = _svg_name(written_as)
+        xml_name = _XML_NAME.fullmatch(name)
+        if xml_name is None or (xml_name[1] or "xml") not in prefixes:
+            continue
+        value = next((v for v in (double, single, bare) if v is not None), "true")
         earlier = attributes.get(name)
         if earlier is not None and written_as == "xlinkHref":
             continue
@@ -447,5 +541,7 @@ def _svg_name(name: str) -> str:
     """
     if name in _RENAMED:
         return _RENAMED[name]
+    if name in _ONE_WORD or _EVENT_NAME.match(name):
+        return name.lower()
     is_svg = name in _ATTRIBUTES_WITH_CAPITALS or ":" in name
     return name if is_svg or not _HAS_CAPITALS.search(name) else kebab_case(name)

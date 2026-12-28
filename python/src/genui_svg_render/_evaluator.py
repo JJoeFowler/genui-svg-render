@@ -27,6 +27,7 @@ from genui_svg_render._parser import (
     Binary,
     Call,
     Conditional,
+    Group,
     Identifier,
     Literal,
     Member,
@@ -210,6 +211,8 @@ class _Compiler:
                 yield from self._conditional(node)
             case Member() | Call():
                 yield from self._chain(node)
+            case Group(chain):
+                yield from self._chain(chain)
             case Arrow(parameters, body):
                 inner = _Compiler(self._drawing)
                 yield inner._node(body)
@@ -260,7 +263,7 @@ class _Compiler:
                 self._emit(_instructions.refuse_key(key))
                 return
             yield self._node(value)
-            self._emit(_instructions.set_key(key))
+            self._emit(_instructions.set_key(key, self._budget))
         self._emit(_instructions.charge_size(self._budget))
 
     def _unary(self, node: Unary) -> Walk[None, None]:
@@ -328,7 +331,9 @@ class _Compiler:
         yield self._node(node.if_false)
         self._fill(to_end, _instructions.jump)
 
-    def _chain(self, node: Member | Call) -> Walk[None, None]:
+    def _chain(
+        self, node: Member | Call, *, is_called: bool = False
+    ) -> Walk[None, None]:
         """Add a chain of property reads and calls, such as ``a.b(c)?.d``.
 
         A ``?.`` that meets null or undefined ends the whole chain, which is then
@@ -336,6 +341,8 @@ class _Compiler:
 
         Args:
             node: The last link.
+            is_called: Whether it is a property read in parentheses that is called next,
+                as in ``(a?.b)()``. It then leaves its owner below the function.
 
         """
         links: list[Member | Call] = []
@@ -344,7 +351,16 @@ class _Compiler:
             links.append(first)
             first = first.owner if isinstance(first, Member) else first.function
         links.reverse()
-        yield self._node(first)
+        has_owner = (
+            isinstance(first, Group)
+            and isinstance(first.chain, Member)
+            and isinstance(links[0], Call)
+        )
+        if isinstance(first, Group) and has_owner:
+            self._steps += 1
+            yield self._chain(first.chain, is_called=True)
+        else:
+            yield self._node(first)
 
         # Where to leave the chain, each with how many values the stack then has on it.
         exits: list[tuple[int, int]] = []
@@ -353,24 +369,32 @@ class _Compiler:
                 if link.is_optional:
                     exits.append((self._reserve(), 1))
                 following = links[index + 1] if index + 1 < len(links) else None
-                is_called = isinstance(following, Call)
+                is_read_to_call = isinstance(following, Call) or (
+                    is_called and following is None
+                )
                 if isinstance(link.key, Literal) and isinstance(link.key.value, str):
                     self._steps += 1
                     self._emit(
-                        _instructions.read_named(link.key.value, is_called=is_called)
+                        _instructions.read_named(
+                            link.key.value, self._budget, is_called=is_read_to_call
+                        )
                     )
                 else:
                     yield self._node(link.key)
                     self._emit(
-                        _instructions.read_computed(self._budget, is_called=is_called)
+                        _instructions.read_computed(
+                            self._budget, is_called=is_read_to_call
+                        )
                     )
             else:
                 # A property read that is called leaves its owner below the function.
-                if index == 0 or isinstance(links[index - 1], Call):
+                if (index == 0 and not has_owner) or (
+                    index > 0 and isinstance(links[index - 1], Call)
+                ):
                     self._emit(_instructions.add_no_owner)
                 if link.is_optional:
                     exits.append((self._reserve(), 2))
                 yield from self._items(link.arguments)
                 self._emit(_instructions.call(self._budget))
         for position, count in exits:
-            self._fill(position, _instructions.leave_chain(count))
+            self._fill(position, _instructions.leave_chain(count, is_called=is_called))

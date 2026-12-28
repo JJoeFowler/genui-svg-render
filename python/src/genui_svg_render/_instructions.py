@@ -277,16 +277,19 @@ def jump_if_false(target: int) -> Instruction:
     return lambda stack, _scope: None if is_true(stack.pop()) else target
 
 
-def leave_chain(count: int) -> Callable[[int], Instruction]:
+def leave_chain(count: int, *, is_called: bool) -> Callable[[int], Instruction]:
     """Make the jump of a ``?.`` that met null or undefined.
 
     Args:
         count: How many values the chain has on the stack here.
+        is_called: Whether the chain is in parentheses and called, as in ``(a?.b)()``;
+            then it leaves an owner as well.
 
     Returns:
         What makes the instruction, given where the chain ends.
 
     """
+    left: list[Value] = [UNDEFINED] * (2 if is_called else 1)
 
     def make(target: int) -> Instruction:
         """Make the instruction for a target."""
@@ -295,7 +298,7 @@ def leave_chain(count: int) -> Callable[[int], Instruction]:
             """Leave undefined as the chain's value and jump, or go on."""
             if stack[-1] is not None and stack[-1] is not UNDEFINED:
                 return None
-            stack[-count:] = [UNDEFINED]
+            stack[-count:] = left
             return target
 
         return run
@@ -341,9 +344,9 @@ def join_template(texts: list[str], budget: Budget) -> Instruction:
         first = len(stack) - gaps
         for value, text in zip(stack[first:], texts[1:], strict=True):
             pieces += (cast(str, value), text)
-        joined = "".join(pieces)
-        spend(budget, len(joined))
-        stack[first:] = [joined]
+        # Charged before they are joined: one long text can be in it many times.
+        spend(budget, sum(map(len, pieces)))
+        stack[first:] = ["".join(pieces)]
 
     return run
 
@@ -419,11 +422,12 @@ def refuse_key(key: str) -> Instruction:
     return run
 
 
-def set_key(key: str) -> Instruction:
+def set_key(key: str, budget: Budget) -> Instruction:
     """Make the instruction that puts a value in the object below it.
 
     Args:
         key: The key to put it under.
+        budget: The drawing's budget: a long key may be compared with an equal one.
 
     Returns:
         The instruction. It refuses a function under a name JavaScript converts with.
@@ -435,16 +439,18 @@ def set_key(key: str) -> Instruction:
         value = stack.pop()
         if key in _CONVERSIONS and isinstance(value, JSFunction):
             raise ExprError(f"Blocked key {key}", RefusalCode.BLOCKED)
+        charge_scan(budget, len(key))
         cast(JSObject, stack[-1])[key] = value
 
     return run
 
 
-def read_named(name: str, *, is_called: bool) -> Instruction:
+def read_named(name: str, budget: Budget, *, is_called: bool) -> Instruction:
     """Make the instruction for ``a.name``.
 
     Args:
         name: The property.
+        budget: The drawing's budget: a long name may be compared with an equal one.
         is_called: Whether it is called next; then its owner stays, for ``this``.
 
     Returns:
@@ -454,6 +460,7 @@ def read_named(name: str, *, is_called: bool) -> Instruction:
 
     def run(stack: list[Value], _scope: Scope) -> None:
         """Read the property of the last value."""
+        charge_scan(budget, len(name))
         value = read_property(stack[-1], name, is_called=is_called)
         if is_called:
             stack.append(value)
@@ -467,7 +474,8 @@ def read_computed(budget: Budget, *, is_called: bool) -> Instruction:
     """Make the instruction for ``a[key]``.
 
     Args:
-        budget: The drawing's budget: an array as a key becomes text.
+        budget: The drawing's budget: an array as a key becomes text, and a long text
+            may be compared with an equal one.
         is_called: Whether it is called next; then its owner stays, for ``this``.
 
     Returns:
@@ -479,6 +487,8 @@ def read_computed(budget: Budget, *, is_called: bool) -> Instruction:
         """Take the key and read that property of the value below it."""
         key = stack.pop()
         charge_conversion(budget, key)
+        if isinstance(key, str):
+            charge_scan(budget, len(key))
         value = read_property(stack[-1], key, is_called=is_called)
         if is_called:
             stack.append(value)

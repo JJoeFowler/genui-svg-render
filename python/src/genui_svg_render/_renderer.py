@@ -20,6 +20,7 @@ from genui_svg_render._template import (
 from genui_svg_render._values import (
     UNDEFINED,
     JSArray,
+    JSFunction,
     JSNamespace,
     JSObject,
     Value,
@@ -48,11 +49,43 @@ _UNITLESS = frozenset(
         "stroke-miterlimit",
         "stroke-dashoffset",
         "stroke-dasharray",
+        "animation-iteration-count",
+        "aspect-ratio",
+        "border-image-outset",
+        "border-image-slice",
+        "border-image-width",
+        "column-count",
+        "columns",
+        "grid-area",
+        "grid-column",
+        "grid-column-end",
+        "grid-column-start",
+        "grid-row",
+        "grid-row-end",
+        "grid-row-start",
+        "line-clamp",
+        "orphans",
+        "scale",
+        "tab-size",
+        "widows",
+        "zoom",
     }
 )
 
+# What a browser puts before the name of a property that is only its own.
+_BROWSER_PREFIX = re.compile("-(?:webkit|moz|ms|o)-")
+
+# The attributes whose list needs commas, since a font's name can hold spaces.
+_FONT_ATTRIBUTES = frozenset({"fontFamily", "font-family"})
+
 _TEXT_ESCAPES = {ord("&"): "&amp;", ord("<"): "&lt;", ord(">"): "&gt;"}
 ATTRIBUTE_ESCAPES = {**_TEXT_ESCAPES, ord('"'): "&quot;"}
+# For an expression inside a quoted value, by the quotes around it.
+_ESCAPES_IN_QUOTES = {
+    None: _TEXT_ESCAPES,
+    '"': ATTRIBUTE_ESCAPES,
+    "'": {**ATTRIBUTE_ESCAPES, ord("'"): "&apos;"},
+}
 
 # What to put for each character that is not safe where a value goes.
 type _Escapes = dict[int, str]
@@ -132,8 +165,8 @@ class _Writer:
             value: The value. An array shows its items one after another; null,
                 undefined, false and functions show nothing.
             escapes: What to put for characters that are not safe there.
-            separator: What goes between the items of an array: a space in an
-                attribute's value, as for a list of classes.
+            separator: What goes between the items of an array: nothing in text, and in
+                an attribute's value a space, as for a list of classes, or a comma.
 
         Raises:
             ExprError: If it holds an object, which has no text in a drawing, or the
@@ -265,24 +298,27 @@ def _show(node: Expression, value: Value, budget: Budget, writer: _Writer) -> No
     Args:
         node: The expression: in text, inside a quoted value, or a whole attribute's
             value. Such an attribute gets its quotes here, or is left out with its name
-            when the value is empty.
+            when the value is null, undefined, false or a function, such as an
+            ``onClick``.
         value: Its value.
         budget: The drawing's budget.
         writer: Where the markup goes.
 
     """
     if node.attribute is None:
-        escapes = ATTRIBUTE_ESCAPES if node.is_quoted else _TEXT_ESCAPES
-        writer.add_value(value, escapes)
+        writer.add_value(value, _ESCAPES_IN_QUOTES[node.quote])
         return
     if value is None or value is UNDEFINED or value is False:
+        return
+    if isinstance(value, JSFunction):
         return
     writer.add(f'{node.attribute.text}"')
     if node.attribute.name == "style" and isinstance(value, JSObject | JSNamespace):
         style = _style(value, budget) if isinstance(value, JSObject) else ""
         writer.add(style.translate(ATTRIBUTE_ESCAPES))
     else:
-        writer.add_value(value, ATTRIBUTE_ESCAPES, separator=" ")
+        separator = "," if node.attribute.name in _FONT_ATTRIBUTES else " "
+        writer.add_value(value, ATTRIBUTE_ESCAPES, separator)
     writer.add('"')
 
 
@@ -295,18 +331,27 @@ def _style(style: JSObject, budget: Budget) -> str:
 
     Returns:
         The declarations. A number other than 0 gets ``px`` unless its property has no
-        unit.
+        unit. A custom property, such as ``--myScale``, keeps its capitals and has none.
+        An array's items are joined with commas. A property whose value means "not set"
+        is left out: null, undefined, true, false, a function, or an empty text.
 
     """
     declarations: list[str] = []
     for name, value in style.listed_items():
         spend(budget)
-        name_in_css = kebab_case(name)
-        if isinstance(value, float) and value != 0 and name_in_css not in _UNITLESS:
+        is_custom = name.startswith("--")
+        name_in_css = name if is_custom else kebab_case(name)
+        # The one browser prefix that JSX writes without a capital lacks its first dash.
+        if name_in_css.startswith("ms-"):
+            name_in_css = f"-{name_in_css}"
+        plain_name = _BROWSER_PREFIX.sub("", name_in_css, count=1)
+        has_unit = not is_custom and plain_name not in _UNITLESS
+        if isinstance(value, float) and value != 0 and has_unit:
             text = f"{number_to_text(value)}px"
         else:
             writer = _Writer(budget)
-            writer.add_value(value, {})
+            writer.add_value(None if value is True else value, {}, ",")
             text = writer.written()
-        declarations.append(f"{name_in_css}:{text}")
+        if text:
+            declarations.append(f"{name_in_css}:{text}")
     return ";".join(declarations)

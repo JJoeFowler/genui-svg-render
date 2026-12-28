@@ -77,6 +77,9 @@ def to_valid_svg(svg: str, options: SvgOptions | None = None) -> str:
     Returns:
         The SVG. It is not sanitized.
 
+    Raises:
+        ExprError: If the markup is longer than 2,000,000 characters.
+
     """
     options = options or SvgOptions()
     return from_units(

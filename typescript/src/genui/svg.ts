@@ -19,18 +19,19 @@
  */
 import {
   boundedFrom,
+  canNameValue,
   chargeNames,
   drawingBudget,
   ExprError,
-  evalExpr,
-  LINE_BREAK,
+  evalInDrawing,
+  loopAs,
   matchBrace,
   skipComment,
   spend,
   type Budget,
 } from "./expr.js";
 import { NAMED_CHARACTERS } from "./entities.js";
-import { rawSections } from "./raw-sections.js";
+import { rawSections, readDoctype } from "./raw-sections.js";
 
 /** The names an expression can see: the variables of the `#each` blocks around it. */
 type Scope = Record<string, unknown>;
@@ -45,14 +46,22 @@ interface OpenAttribute {
   text: string;
 }
 
+/** The marks an attribute's value can stand between. */
+type Quote = '"' | "'";
+
 /**
- * One piece of the markup: plain text, an `{expression}` (with the attribute
- * it is the value of, when it is one), or one of the block tags
- * `{#each …}`, `{#if …}`, `{:else if …}`, `{:else}`, `{/each}`, `{/if}`.
+ * One piece of the markup: plain text, an `{expression}` (with the attribute it
+ * is the value of, or the quotes it stands between, when there are any), or one
+ * of the block tags `{#each …}`, `{#if …}`, `{:else if …}`, `{:else}`, `{/each}`, `{/if}`.
  */
 type TemplateToken =
   | { t: "text"; s: string }
-  | { t: "expr"; src: string; attribute: OpenAttribute | null; quoted: boolean }
+  | {
+      t: "expr";
+      src: string;
+      attribute: OpenAttribute | null;
+      quote: Quote | null;
+    }
   | { t: "each"; src: string; item: string; index: string | null }
   | { t: "if"; src: string }
   | { t: "elseif"; src: string }
@@ -71,7 +80,7 @@ type TemplateNode =
       type: "expr";
       src: string;
       attribute: OpenAttribute | null;
-      quoted: boolean;
+      quote: Quote | null;
     }
   | {
       type: "each";
@@ -88,18 +97,23 @@ const BLOCK_TAG = /^([#:/])(\w+)\s*([\s\S]*)$/;
 /** The `if …` after `:else`, which makes it an `{:else if …}`; `if(…)` needs no space. */
 const ELSE_IF = /^if\b\s*([\s\S]+)$/;
 
-/** An `#each` head: the list, then the last `as` with any space around it, then the names. */
-const EACH_HEAD = /^([\s\S]*)\sas\s([\s\S]*)$/;
+/**
+ * What follows the `as` of an `#each`: the item's name, the index's name when
+ * there is one, and a key in parentheses. Nothing after the comma means no
+ * index, the same as no comma.
+ */
+const EACH_NAMES =
+  /^\s*([A-Za-z_$][\w$]*)\s*(?:,\s*(?:([A-Za-z_$][\w$]*)\s*)?)?(?:\([\s\S]*\)\s*)?$/;
 
 /**
  * The attribute at the end of the text before an expression, as in ` cx=`
- * before `{x}`, with one space before it when there is one. A match may only
- * start where a name does: tried from every letter of a long word, the search
- * takes the square of the word's length.
+ * before `{x}`, with one space before it when there is one and any around the
+ * `=`. A match may only start where a name does: tried from every letter of a
+ * long word, the search takes the square of the word's length.
  */
-const ATTRIBUTE_BEFORE = /\s?(?<![\w:-])([\w:-]+)=\s*$/;
+const ATTRIBUTE_BEFORE = /\s?(?<![\w:-])([\w:-]+)\s*=\s*$/;
 
-/** A drawing's markup past this many characters is refused rather than built. */
+/** Markup past this many characters is refused: a drawing's, what it runs into, and what `toValidSvg` is given. */
 const MAX_MARKUP = 2_000_000;
 
 /** `{#each}` and `{#if}` blocks nested deeper than this are refused; real drawings nest two or three. */
@@ -112,58 +126,46 @@ const MAX_BLOCKS = 64;
  */
 interface TagState {
   inTag: boolean;
-  quote: '"' | "'" | null;
+  quote: Quote | null;
 }
 
-/** Moves `state` past one character of plain markup text. */
-function stepTag(state: TagState, ch: string): void {
+/**
+ * What makes the `<` before it start a tag, a comment or the like. Any other `<`
+ * is text, as in `a < b`. A brace counts, so that `<{name}>` is refused as a tag
+ * without a name and not shown as text.
+ */
+const STARTS_TAG = /[A-Za-z/!?{]/;
+
+/** What can follow an attribute's value in a tag, so that no space has to be added. */
+const AFTER_VALUE = /[\s/>]/;
+
+/** Moves `state` past `ch`, one character of plain markup text with `next` after it. */
+function stepTag(state: TagState, ch: string, next: string): void {
   if (state.quote) {
     if (ch === state.quote) state.quote = null;
   } else if (state.inTag && (ch === '"' || ch === "'")) state.quote = ch;
-  else if (ch === "<") state.inTag = true;
+  else if (ch === "<") state.inTag ||= STARTS_TAG.test(next);
   else if (ch === ">") state.inTag = false;
 }
 
 /**
- * An `#each` head's names without the key in parentheses at the end,
- * `(item.id)`, which only matters for re-rendering. The key starts at the first
- * `(` of the last line. Found by looking once from each end, not with a
- * pattern, which tries every `(` in turn and takes the square of the length.
- */
-function withoutKey(names: string): string {
-  const trimmed = names.trimEnd();
-  if (!trimmed.endsWith(")")) return names;
-  let lineStart = trimmed.length;
-  while (lineStart > 0 && !LINE_BREAK.test(trimmed[lineStart - 1] ?? ""))
-    lineStart--;
-  const open = trimmed.indexOf("(", lineStart);
-  return open < 0 ? names : names.slice(0, open);
-}
-
-/**
- * The parts of an `#each` head, `EXPR as item, index`: the list's expression,
- * the item's name and the index's name (null when there is none). The last
- * `as` is the separator, since the expression itself could contain one in a
- * string.
+ * The parts of an `#each` head, `EXPR as item, index (key)`: the list's
+ * expression, the item's name and the index's name (null when there is none).
+ * The key only matters for re-rendering, so it is left out unread. Without an
+ * `as`, or with a name no expression could use, such as `if`, it is an
+ * `ExprError`.
  */
 function eachHead(head: string): {
   src: string;
   item: string;
   index: string | null;
 } {
-  const [, src, names] = EACH_HEAD.exec(head) ?? [];
-  if (src === undefined || names === undefined)
+  const as = loopAs(head);
+  const [, item, index] =
+    (as < 0 ? null : EACH_NAMES.exec(head.slice(as + 4))) ?? [];
+  if (!item || !canNameValue(item) || !canNameValue(index ?? ""))
     throw new ExprError(`Bad #each: ${head}`, "bad-template");
-  const [item, index] = withoutKey(names)
-    .split(",")
-    .map((s) => s.trim());
-  if (!item) throw new ExprError(`Bad #each: ${head}`, "bad-template");
-  return {
-    src,
-    item,
-    // Nothing after the comma means no index, the same as no comma.
-    index: index === undefined || index === "" ? null : index,
-  };
+  return { src: head.slice(0, as), item, index: index ?? null };
 }
 
 /** Whether the inside of a `{…}` is only comments and space, which show nothing. */
@@ -218,7 +220,9 @@ function blockToken(tag: string, word: string, rest: string): TemplateToken {
  * The tag state is followed through the plain text, so an expression knows
  * whether it is an attribute value: unquoted after `name=` inside a tag
  * (`cx={x}`, JSX), or inside a quoted value (`class="a {b}"`, Svelte, where
- * it is part of the text of the value).
+ * it is part of the text of the value). Any other place in a tag is an
+ * `ExprError`: the value would become a name, as `{cx}` would write `5` for
+ * Svelte's `cx={cx}`.
  */
 function tokenizeTemplate(src: string): TemplateToken[] {
   if (src.length > MAX_MARKUP)
@@ -237,7 +241,7 @@ function tokenizeTemplate(src: string): TemplateToken[] {
       continue;
     }
     if (ch !== "{") {
-      stepTag(state, ch);
+      stepTag(state, ch, src.charAt(i + 1));
       text += ch;
       i++;
       continue;
@@ -247,12 +251,17 @@ function tokenizeTemplate(src: string): TemplateToken[] {
     i = end + 1;
 
     // An attribute this is the value of takes its name from the text before.
-    const quoted = state.inTag && state.quote !== null;
-    const opened = state.inTag && !quoted ? ATTRIBUTE_BEFORE.exec(text) : null;
+    const quote = state.inTag ? state.quote : null;
+    const opened = state.inTag && !quote ? ATTRIBUTE_BEFORE.exec(text) : null;
 
     // Between tags a comment shows nothing. As a value it is refused below, as an
     // empty expression: the attribute would be left without one.
-    if (!opened && isOnlyComments(inner)) continue;
+    if (!opened && isOnlyComments(inner)) {
+      // The text before it is done, or every further comment would search it again.
+      if (text) out.push({ t: "text", s: text });
+      text = "";
+      continue;
+    }
     const [, sigil, word, rest = ""] = BLOCK_TAG.exec(inner) ?? [];
     if (sigil !== undefined && word !== undefined) {
       if (text) out.push({ t: "text", s: text });
@@ -261,6 +270,9 @@ function tokenizeTemplate(src: string): TemplateToken[] {
       continue;
     }
 
+    if (state.inTag && !opened && !quote)
+      throw new ExprError(`A value without a name: {${inner}}`, "bad-template");
+
     if (opened) text = text.slice(0, opened.index);
     if (text) out.push({ t: "text", s: text });
     text = "";
@@ -268,8 +280,12 @@ function tokenizeTemplate(src: string): TemplateToken[] {
       t: "expr",
       src: inner,
       attribute: opened ? { name: opened[1] ?? "", text: opened[0] } : null,
-      quoted,
+      quote,
     });
+    // JSX needs no space after a value in braces. If this attribute is left out, the
+    // space before it goes too, and the next name would run into the one before.
+    if (opened && !AFTER_VALUE.test(src.charAt(i)))
+      out.push({ t: "text", s: " " });
   }
   if (text) out.push({ t: "text", s: text });
   return out;
@@ -303,7 +319,7 @@ function buildTree(tokens: TemplateToken[]): TemplateNode[] {
             type: "expr",
             src: tok.src,
             attribute: tok.attribute,
-            quoted: tok.quoted,
+            quote: tok.quote,
           });
           break;
         case "each": {
@@ -356,10 +372,20 @@ const escText = (s: string) =>
 /** Text made safe inside a double-quoted attribute value: as for an element, plus `"`. */
 const escAttr = (s: string) => escText(s).replace(/"/g, "&quot;");
 
-/** `strokeWidth` → `stroke-width`: a dash and the lowercase letter before each capital. */
+/** How to make a value safe where it stands: inside the quotes given, or in text. */
+const ESCAPES = {
+  '"': escAttr,
+  "'": (s: string) => escAttr(s).replace(/'/g, "&apos;"),
+};
+
+/** `strokeWidth` → `stroke-width`: a dash and the lowercase letter for each capital. */
 const kebab = (s: string) => s.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
 
-/** CSS properties whose plain numbers have no unit, as React leaves them; others get `px`. */
+/**
+ * CSS properties whose plain numbers have no unit, as React leaves them; others
+ * get `px`. A custom property of the drawing's own, such as `--scale`, has none
+ * either.
+ */
 const UNITLESS = new Set([
   "opacity",
   "fill-opacity",
@@ -377,7 +403,40 @@ const UNITLESS = new Set([
   "stroke-miterlimit",
   "stroke-dashoffset",
   "stroke-dasharray",
+  "animation-iteration-count",
+  "aspect-ratio",
+  "border-image-outset",
+  "border-image-slice",
+  "border-image-width",
+  "column-count",
+  "columns",
+  "grid-area",
+  "grid-column",
+  "grid-column-end",
+  "grid-column-start",
+  "grid-row",
+  "grid-row-end",
+  "grid-row-start",
+  "line-clamp",
+  "orphans",
+  "scale",
+  "tab-size",
+  "widows",
+  "zoom",
 ]);
+
+/** What a browser puts before the name of a property that is only its own. */
+const BROWSER_PREFIX = /^-(?:webkit|moz|ms|o)-/;
+
+/**
+ * A style's name in CSS. `ms` is the one browser prefix that JSX writes without a
+ * capital, so `kebab` alone would leave out its first dash.
+ */
+const cssName = (name: string) =>
+  isCustomProperty(name) ? name : kebab(name).replace(/^ms-/, "-ms-");
+
+/** A custom property's name keeps its capitals, and its number has no unit. */
+const isCustomProperty = (name: string) => name.startsWith("--");
 
 /**
  * The markup a drawing builds, written piece by piece. Each piece is checked
@@ -431,20 +490,39 @@ class Writer {
   }
 }
 
-/** A `style` object's value as CSS: a nonzero number gets `px` unless the property is unitless, as in React. */
+/**
+ * A `style` object's value as CSS, as in React: a nonzero number gets `px` unless
+ * the property is unitless, and an array's items are joined with commas. The
+ * result is empty for a value that means "not set": null, undefined, true, false
+ * or a function.
+ */
 function cssValue(prop: string, v: unknown, budget: Budget): string {
-  if (typeof v === "number" && v !== 0 && !UNITLESS.has(prop))
+  if (
+    typeof v === "number" &&
+    v !== 0 &&
+    !UNITLESS.has(prop.replace(BROWSER_PREFIX, "")) &&
+    !isCustomProperty(prop)
+  )
     return `${String(v)}px`;
   const out = new Writer(budget);
-  out.value(v, (s) => s);
+  out.value(v === true ? null : v, (s) => s, ",");
   return out.toString();
 }
 
 /**
+ * What goes between the items of an array that is an attribute's value: a comma in
+ * a list of fonts, whose names can hold spaces, and a space in any other list, such
+ * as one of classes or points.
+ */
+const listSeparator = (attribute: string) =>
+  attribute === "fontFamily" || attribute === "font-family" ? "," : " ";
+
+/**
  * The tree run into plain markup, written to `out`. An expression in text is
  * escaped; inside a quoted attribute value it is escaped for the quotes too;
- * as an unquoted attribute value it is quoted and escaped, a `style` object
- * becomes CSS, and an attribute with an empty value is left out. An `#each` renders its body once per item of an array,
+ * as an unquoted attribute value it is quoted and escaped, and a `style` object
+ * becomes CSS without the properties that are not set. An attribute whose value is
+ * null, undefined, false or a function, such as an `onClick`, is left out. An `#each` renders its body once per item of an array,
  * a string or anything with a `length` (Svelte's `{#each {length: 5} as _, i}`),
  * with the item and its index added to a fresh scope; null or undefined
  * render nothing, as in Svelte. An `#if` renders its first branch whose
@@ -459,27 +537,35 @@ function render(
   for (const n of nodes) {
     if (n.type === "text") out.add(n.s);
     else if (n.type === "expr") {
-      const v = evalExpr(n.src, scope, budget);
+      const v = evalInDrawing(n.src, scope, budget);
       if (!n.attribute) {
-        out.value(v, n.quoted ? escAttr : escText);
+        out.value(v, n.quote ? ESCAPES[n.quote] : escText);
         continue;
       }
-      if (v === null || v === undefined || v === false) continue;
+      if (
+        v === null ||
+        v === undefined ||
+        v === false ||
+        typeof v === "function"
+      )
+        continue;
       out.add(`${n.attribute.text}"`);
       if (
         n.attribute.name === "style" &&
         typeof v === "object" &&
         !Array.isArray(v)
       ) {
-        const css = Object.entries(v as Scope).map(([k, val]) => {
+        const css = Object.entries(v as Scope).flatMap(([k, val]) => {
           spend(budget);
-          return `${kebab(k)}:${cssValue(kebab(k), val, budget)}`;
+          const prop = cssName(k);
+          const value = cssValue(prop, val, budget);
+          return value === "" ? [] : [`${prop}:${value}`];
         });
         out.add(escAttr(css.join(";")));
-      } else out.value(v, escAttr, " ");
+      } else out.value(v, escAttr, listSeparator(n.attribute.name));
       out.add('"');
     } else if (n.type === "each") {
-      const list = evalExpr(n.src, scope, budget);
+      const list = evalInDrawing(n.src, scope, budget);
       if (list === null || list === undefined) continue;
       const listLike =
         typeof list === "string" ||
@@ -506,7 +592,7 @@ function render(
       }
     } else {
       const branch = n.branches.find(
-        (b) => b.src === null || evalExpr(b.src, scope, budget),
+        (b) => b.src === null || evalInDrawing(b.src, scope, budget),
       );
       if (branch) render(branch.body, scope, budget, out);
     }
@@ -603,6 +689,8 @@ const SVG_CAMEL = new Set([
 const RENAMED = new Map([
   ["className", "class"],
   ["htmlFor", "for"],
+  ["onDoubleClick", "ondblclick"],
+  ["panose1", "panose-1"],
   ["xlinkActuate", "xlink:actuate"],
   ["xlinkArcrole", "xlink:arcrole"],
   ["xlinkHref", "href"],
@@ -616,16 +704,53 @@ const RENAMED = new Map([
   ["xmlnsXlink", "xmlns:xlink"],
 ]);
 
+/**
+ * JSX names that HTML writes as one lowercase word, with no dash. SVG's elements
+ * share the first few; the others are for HTML in a `<foreignObject>`.
+ */
+const ONE_WORD = new Set([
+  "autoFocus",
+  "crossOrigin",
+  "fetchPriority",
+  "hrefLang",
+  "referrerPolicy",
+  "tabIndex",
+  "accessKey",
+  "autoComplete",
+  "autoPlay",
+  "cellPadding",
+  "cellSpacing",
+  "colSpan",
+  "contentEditable",
+  "dateTime",
+  "inputMode",
+  "maxLength",
+  "minLength",
+  "noValidate",
+  "playsInline",
+  "readOnly",
+  "rowSpan",
+  "spellCheck",
+  "srcDoc",
+  "srcSet",
+  "useMap",
+]);
+
+/** The start of an event's name in JSX, such as `onClick`, which HTML and SVG write in lowercase. */
+const EVENT_NAME = /^on[A-Z]/;
+
 /** A lowercase letter followed by a capital: the sign of a camelCase name. */
 const CAMEL_CASE = /[a-z][A-Z]/;
 
 /**
  * The SVG name for an attribute the markup wrote in JSX: renamed, left as it
- * is, or made kebab-case. A name with a prefix, such as an editor's
- * `inkscape:connectorCurvature`, is another format's and always left as it is.
+ * is, or made one lowercase word or kebab-case. A name with a prefix, such as an
+ * editor's `inkscape:connectorCurvature`, is another format's and always left as
+ * it is.
  */
 const svgAttributeName = (name: string) =>
   RENAMED.get(name) ??
+  (ONE_WORD.has(name) || EVENT_NAME.test(name) ? name.toLowerCase() : null) ??
   (SVG_CAMEL.has(name) || name.includes(":") || !CAMEL_CASE.test(name)
     ? name
     : kebab(name));
@@ -646,6 +771,15 @@ const TAG = /<([a-zA-Z][\w:-]*)(?![\w:-])((?:[^<>"']|"[^"]*"|'[^']*')*)>/y;
  */
 const ATTRIBUTE =
   /(\s*)([^\s=/"'<>]+)(?:(\s*=\s*)(?:"([^"]*)"|'([^']*)'|([^\s=/"'<>]+)))?/y;
+
+/** A name XML allows for an attribute, with the prefix before its `:` when it has one. */
+const XML_NAME = /^(?:([A-Za-z_][\w.-]*):)?[A-Za-z_][\w.-]*$/;
+
+/** Where markup says what a prefix stands for, as in `xmlns:inkscape="…"`. */
+const PREFIX_DECLARATION = /\sxmlns:([\w.-]+)\s*=/g;
+
+/** The prefixes that need no declaration in the markup: XML's own, and the one `toValidSvg` adds. */
+const KNOWN_PREFIXES = ["xml", "xmlns", "xlink"];
 
 /** What can't start an attribute, with the space before it. */
 const STRAY_MARK = /\s*[\s\S]/y;
@@ -684,9 +818,6 @@ const AMPERSAND = /&(?:#(\d+);|#x([0-9a-fA-F]+);|([A-Za-z_][\w.:-]*);)?/g;
 
 /** The names every XML reader knows, which stay as they are. */
 const XML_NAMES = new Set(["amp", "lt", "gt", "quot", "apos"]);
-
-/** A name that a document type gives a meaning of its own. */
-const ENTITY_DECLARATION = /<!ENTITY\s+([^\s%"']+)/g;
 
 /** The name of a root, which may have a prefix, as in `<svg:svg>`. */
 const ROOT_NAME = /^(?:.*:)?svg$/;
@@ -732,14 +863,18 @@ const withXmlEntities = (text: string, declared: ReadonlySet<string>) =>
  * A tag's attributes with SVG names and values XML accepts, by their SVG name.
  * One without a value means true, as in JSX. When two have the same name, which
  * XML forbids, the last wins, also as in JSX; but the old `xlinkHref` never
- * replaces an `href`, as SVG 2 says.
+ * replaces an `href`, as SVG 2 says. One whose name XML cannot read is left out:
+ * a single `5="a"`, `@click` or prefix that nothing declares would keep every
+ * reader from opening the whole file, and none of them means anything in SVG.
  *
  * @param source - What the tag has between its name and its end.
  * @param declared - The names the drawing's own document type declares.
+ * @param prefixes - The prefixes an attribute may have.
  */
 function readAttributes(
   source: string,
   declared: ReadonlySet<string>,
+  prefixes: ReadonlySet<string>,
 ): Map<string, Attribute> {
   const attributes = new Map<string, Attribute>();
   let at = 0;
@@ -757,6 +892,10 @@ function readAttributes(
     at = ATTRIBUTE.lastIndex;
     const [, space = "", writtenAs = "", equals = "=", double, single, bare] =
       match;
+    const name = svgAttributeName(writtenAs);
+    const [isName, prefix = "xml"] = XML_NAME.exec(name) ?? [];
+    if (isName === undefined || !prefixes.has(prefix)) continue;
+
     const quote = single === undefined ? '"' : "'";
     // A `<` inside a quoted value is fine in JSX and HTML but not in XML.
     const value = withXmlEntities(
@@ -764,7 +903,6 @@ function readAttributes(
       declared,
     ).replace(/</g, "&lt;");
 
-    const name = svgAttributeName(writtenAs);
     const earlier = attributes.get(name);
     if (earlier && writtenAs === "xlinkHref") continue;
     attributes.set(name, {
@@ -785,6 +923,14 @@ const writeAttributes = (attributes: ReadonlyMap<string, Attribute>) =>
     ({ space, name, equals, quoted }) => space + name + equals + quoted,
   ).join("");
 
+/**
+ * A comment as XML allows it: no two dashes together in it, and none at its end.
+ * HTML and JSX don't mind them, so a heading such as `<!-- ---- axes ---- -->` is
+ * common.
+ */
+const xmlComment = (comment: string) =>
+  `<!--${comment.slice("<!--".length, -"-->".length).replace(/-(?=-|$)/g, "- ")}-->`;
+
 /** How a drawing that stands on its own should look in place of the chat page. */
 export interface SvgOptions {
   /** What `currentColor` was on the page: the colour of its text. */
@@ -804,26 +950,37 @@ export const DEFAULT_FONT =
 /**
  * Makes markup an SVG file of its own, one that every XML reader accepts:
  *
- * - JSX attribute names become SVG ones, and each tag has a name only once.
+ * - JSX attribute names become SVG ones, and each tag has a name only once. An
+ *   attribute whose name XML cannot read is left out.
  * - HTML's named characters, such as `&deg;`, become the character itself. Any
- *   other `&`, and a `<` inside a value, is escaped.
+ *   other `&`, a `<` that starts no tag, and a `]]>` in text are escaped.
  * - Characters XML forbids are left out.
  * - The root, the first `<svg>`, gets a namespace (and the xlink one when an
  *   attribute uses it), a color and a font, and loses a size in percent. The
  *   color and font are set only when the drawing did not set its own, so
  *   nothing it chose is changed.
  *
- * Comments, CDATA, processing instructions and a document type are kept as they
- * are. Tags that don't match each other are not repaired.
+ * CDATA, processing instructions and a document type are kept as they are, and a
+ * comment too, but for a space between two dashes. Space before an XML declaration
+ * is taken away. Tags that don't match each other, or whose names have a prefix
+ * nothing declares, are not repaired. Throws `ExprError`
+ * for more than `MAX_MARKUP` characters; the result can be a few times longer
+ * than the markup, since an `&` alone becomes five characters.
  */
 export function toValidSvg(
   svg: string,
   { ink = DEFAULT_INK, font = DEFAULT_FONT }: SvgOptions = {},
 ): string {
-  const source = onlyXmlCharacters(svg);
+  if (svg.length > MAX_MARKUP)
+    throw new ExprError("The drawing is too large", "too-large");
+  // XML allows nothing before its declaration, not even an empty line.
+  const source = onlyXmlCharacters(svg).replace(/^\s+(?=<\?xml\s)/, "");
   const afterRaw = rawSections(source);
   const out: string[] = [];
   const declared = new Set<string>();
+  const prefixes = new Set(KNOWN_PREFIXES);
+  for (const [, prefix = ""] of source.matchAll(PREFIX_DECLARATION))
+    prefixes.add(prefix);
   let root:
     | {
         at: number;
@@ -839,7 +996,8 @@ export function toValidSvg(
     if (source[i] !== "<") {
       const next = source.indexOf("<", i);
       const end = next < 0 ? source.length : next;
-      out.push(withXmlEntities(source.slice(i, end), declared));
+      const text = withXmlEntities(source.slice(i, end), declared);
+      out.push(text.replace(/]]>/g, "]]&gt;"));
       i = end;
       continue;
     }
@@ -848,9 +1006,8 @@ export function toValidSvg(
     if (rawEnd > i) {
       const raw = source.slice(i, rawEnd);
       if (raw.startsWith("<!DOCTYPE"))
-        for (const [, name = ""] of raw.matchAll(ENTITY_DECLARATION))
-          declared.add(name);
-      out.push(raw);
+        for (const name of readDoctype(raw, 0).entities) declared.add(name);
+      out.push(raw.startsWith("<!--") ? xmlComment(raw) : raw);
       i = rawEnd;
       continue;
     }
@@ -858,8 +1015,8 @@ export function toValidSvg(
     TAG.lastIndex = i;
     const tag = TAG.exec(source);
     if (!tag) {
-      // A closing tag, or a `<` that starts no tag: kept as it is.
-      out.push("<");
+      // A closing tag, or one that never ends, is kept as it is. Any other `<` is text.
+      out.push(STARTS_TAG.test(source.charAt(i + 1)) ? "<" : "&lt;");
       i++;
       continue;
     }
@@ -869,7 +1026,7 @@ export function toValidSvg(
     // with a pattern, which would try every space of a long run in turn.
     const written = inside.replace(/\/$/, "").trimEnd();
     const trailing = inside.slice(written.length);
-    const attributes = readAttributes(written, declared);
+    const attributes = readAttributes(written, declared, prefixes);
     for (const attribute of attributes.keys())
       usesXlink ||= attribute.startsWith("xlink:");
 

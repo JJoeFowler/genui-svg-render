@@ -183,7 +183,8 @@ const MAX_NESTING = 200;
 /**
  * How many values an array or object stands for: one for itself plus the size
  * of everything it holds, counted once per place it appears, so `[a, a, a]`
- * stands for three times `a`. Cached per object, so working out the size of a
+ * stands for three times `a`. An item counts for at least one, because an empty
+ * text takes a place too. Cached per object, so working out the size of a
  * new array costs only its own items. Charging this when an array or object is
  * made keeps every value an expression holds within the budget, which bounds
  * the work of a native call that walks it (`JSON.stringify`, `flat`, `join`):
@@ -191,6 +192,13 @@ const MAX_NESTING = 200;
  * was paid for.
  */
 const SIZES = new WeakMap<object, number>();
+
+/**
+ * The arrays among those in `SIZES` that hold a function, themselves or in an
+ * array inside them. Their text would hold that function's source, which here is
+ * this library's own compiled code and not what the drawing wrote.
+ */
+const HOLDS_FUNCTION = new WeakSet<object>();
 
 /** What a function held in an array or object counts for: as text it is its source, hundreds of characters. */
 const FUNCTION_SIZE = 32;
@@ -202,21 +210,43 @@ function logicalSize(v: Value): number {
   if (known !== undefined) return known;
   let size = 1;
   for (const item of Array.isArray(v) ? (v as Value[]) : Object.values(v))
-    size += typeof item === "function" ? FUNCTION_SIZE : logicalSize(item);
+    size +=
+      typeof item === "function"
+        ? FUNCTION_SIZE
+        : Math.max(1, logicalSize(item));
   SIZES.set(v, size);
+  if (Array.isArray(v) && v.some(isTextOfFunction)) HOLDS_FUNCTION.add(v);
   return size;
+}
+
+/**
+ * Whether turning a value into text would write a function's source. An array
+ * must have been through `logicalSize`, which looks for functions in it. An
+ * object is always `[object Object]`, whatever it holds.
+ */
+const isTextOfFunction = (v: Value): boolean =>
+  typeof v === "function" ||
+  (typeof v === "object" && v !== null && HOLDS_FUNCTION.has(v));
+
+/**
+ * Refuses a value whose text would hold a function's source, with a `bad-type`
+ * `ExprError`. The same precondition as `isTextOfFunction`.
+ */
+function refuseTextOfFunction(v: Value): void {
+  if (isTextOfFunction(v))
+    throw new ExprError("A function has no text or number", "bad-type");
 }
 
 /**
  * Charges converting `v` to a string or a number, before it happens: an array
  * becomes text by joining everything it holds, so it costs its logical size.
- * Other values convert in constant time. A function is refused: its text would
- * be this library's own compiled source, which means nothing in a drawing.
+ * Other values convert in constant time. A function is refused, and so is an
+ * array that holds one: its text would be this library's own compiled source,
+ * which means nothing in a drawing.
  */
 function chargeCoercion(budget: Budget, v: Value): void {
-  if (typeof v === "function")
-    throw new ExprError("A function has no text or number", "bad-type");
   if (v !== null && typeof v === "object") spend(budget, logicalSize(v));
+  refuseTextOfFunction(v);
 }
 
 /**
@@ -266,8 +296,9 @@ export function chargeNames(budget: Budget, names: number): void {
  */
 export function boundedFrom(budget: Budget) {
   return (value: Value, map?: Value): Value[] => {
-    if (value === null || value === undefined)
-      throw new ExprError("Array.from needs a value", "bad-type");
+    // A function has a length, but one that says nothing about the drawing's own.
+    if (value === null || value === undefined || typeof value === "function")
+      throw new ExprError("Array.from needs a list", "bad-type");
     // JavaScript rounds a length down, and takes NaN or a negative one as 0.
     const length =
       typeof value === "string" || Array.isArray(value)
@@ -290,6 +321,9 @@ export function boundedFrom(budget: Budget) {
     );
   };
 }
+
+/** The most characters one constant of `Math` takes with its name, a colon and a comma. */
+const MATH_ITEM_LENGTH = 32;
 
 /** The most spaces or characters `JSON.stringify` indents by, whatever it is asked for. */
 const MAX_INDENT = 10;
@@ -337,8 +371,17 @@ export function boundedStringify(budget: Budget) {
         typeof written === "object"
       )
         chargeNames(budget, replacer.length);
+      // The constants of Math are written only when they are listed.
+      if (Array.isArray(replacer) && written === DRAWING_MATH)
+        spend(budget, MATH_ITEM_LENGTH * replacer.length);
       return written;
     }
+    // JavaScript would look each listed name up in what the object inherits too.
+    if (Array.isArray(replacer))
+      for (const name of replacer as Value[])
+        if (typeof name === "string" && BLOCKED.has(name))
+          throw new ExprError(`Blocked property ${name}`, "blocked");
+
     const indentWith = space as string | number | undefined;
     const text = JSON.stringify(value, charge, indentWith);
     // A list of keys only leaves some out, so its text is never longer than the one just charged.
@@ -348,16 +391,81 @@ export function boundedStringify(budget: Budget) {
   };
 }
 
+/** What a drawing's `Math` has: everything in ES2024, and nothing an engine added later. */
+const MATH_NAMES = [
+  "E",
+  "LN10",
+  "LN2",
+  "LOG10E",
+  "LOG2E",
+  "PI",
+  "SQRT1_2",
+  "SQRT2",
+  "abs",
+  "acos",
+  "acosh",
+  "asin",
+  "asinh",
+  "atan",
+  "atan2",
+  "atanh",
+  "cbrt",
+  "ceil",
+  "clz32",
+  "cos",
+  "cosh",
+  "exp",
+  "expm1",
+  "floor",
+  "fround",
+  "hypot",
+  "imul",
+  "log",
+  "log10",
+  "log1p",
+  "log2",
+  "max",
+  "min",
+  "pow",
+  "random",
+  "round",
+  "sign",
+  "sin",
+  "sinh",
+  "sqrt",
+  "tan",
+  "tanh",
+  "trunc",
+  Symbol.toStringTag,
+] as const;
+
+/**
+ * The `Math` a drawing sees. With the engine's own, a newer function such as
+ * `f16round` would work in one browser and be refused in another. Its
+ * properties are copied as they are, so they still can't be listed.
+ */
+const DRAWING_MATH: object = Object.freeze(
+  Object.defineProperties(
+    {},
+    Object.fromEntries(
+      MATH_NAMES.map((name) => [
+        name,
+        Object.getOwnPropertyDescriptor(Math, name) ?? {},
+      ]),
+    ),
+  ),
+);
+
 /**
  * The globals an expression can name. `Array`, `Object` and `JSON` are cut
  * down to the harmless functions the drawings use; `window`, `document`,
  * `fetch` and the rest are simply absent, so naming them is an `ExprError`.
- * `Math`, `Number` and `String` are the real ones: with `call`, `apply` and
- * `bind` blocked, all an expression can do with them is read their own
- * constants and call their own functions.
+ * `Number` and `String` are the real ones: with `call`, `apply` and `bind`
+ * blocked, all an expression can do with them is read their own constants and
+ * call their own functions.
  */
 const SAFE_GLOBALS: Scope = Object.freeze({
-  Math,
+  Math: DRAWING_MATH,
   Number,
   String,
   Boolean,
@@ -392,7 +500,7 @@ const VARIADIC = new Set<Value>([
 const BUILT_INS = new Set<Value>(
   [
     SAFE_GLOBALS,
-    Math,
+    DRAWING_MATH,
     Number,
     String,
     SAFE_GLOBALS["Object"] as object,
@@ -444,6 +552,8 @@ const PUNCT = [
   "===",
   "!==",
   "...",
+  "++",
+  "--",
   "**",
   "==",
   "!=",
@@ -481,19 +591,48 @@ const PUNCT = [
  */
 const NUMBER = /^(?:0[xX][0-9a-fA-F]+|(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)/;
 
+/**
+ * A zero with a digit after it, at the start of a number. `010` is 8 in old
+ * JavaScript and an error in the modules a drawing is written for, so reading it
+ * as 10 would be a guess.
+ */
+const LEADING_ZERO = /^0\d/;
+
+/**
+ * The words JavaScript keeps for itself, so that none of them can name a value.
+ * They are fine as the name of a property (`{ class: 1 }`). `true`, `false`,
+ * `null` and `typeof` are read before this list is asked.
+ */
+const RESERVED = new Set(
+  (
+    "break case catch class const continue debugger default delete do else " +
+    "enum export extends false finally for function if import in instanceof " +
+    "new null return super switch this throw true try typeof var void while with"
+  ).split(" "),
+);
+
+/**
+ * Whether a drawing may give a value this name. The template code (svg.ts) asks
+ * it for the variables of an `#each`.
+ *
+ * @param name - An identifier, as `IDENTIFIER` matches it.
+ */
+export const canNameValue = (name: string) => !RESERVED.has(name);
+
 /** A character that ends a line, as `.` in a pattern sees it. */
 export const LINE_BREAK = /[\n\r\u2028\u2029]/;
 
 /** An identifier as JavaScript allows it: a letter, `_` or `$`, then letters, digits, `_` or `$`. */
-const IDENTIFIER = /^[A-Za-z_$][\w$]*/;
+export const IDENTIFIER = /^[A-Za-z_$][\w$]*/;
 
 /**
  * A backslash and what it escapes: a Unicode escape (`\u03c0`, `\u{1F600}`),
- * a hexadecimal one (`\x41`), or any single character. Anchored where a
+ * a hexadecimal one (`\x41`), a zero with a digit after it (`\01`, which
+ * `unescapeChar` refuses), or any single character. Anchored where a
  * backslash was found, for template literals; `ESCAPE` finds them all.
  */
 const ESCAPE_AT =
-  /\\(u\{[0-9a-fA-F]+\}|u[0-9a-fA-F]{4}|x[0-9a-fA-F]{2}|\r\n|[\s\S])/y;
+  /\\(u\{[0-9a-fA-F]+\}|u[0-9a-fA-F]{4}|x[0-9a-fA-F]{2}|0\d|\r\n|[\s\S])/y;
 const ESCAPE = new RegExp(ESCAPE_AT.source, "g");
 
 /** What a single character after a backslash stands for, when that is not itself. */
@@ -518,9 +657,9 @@ const SINGLE_ESCAPES = new Map([
  * character by its code for `\u` and `\x`, as in JavaScript, so `'\u03c0'`
  * is π; `\n`, `\t` and the other single letters as usual; nothing for the end
  * of a line, so a long text can go on in the next; any other character itself. A
- * `\u` or `\x` without its hexadecimal digits is an `ExprError`, so a drawing
- * whose labels cannot be read is kept as its source rather than drawn with
- * the wrong text.
+ * `\u` or `\x` without its hexadecimal digits is an `ExprError`, and so is a code
+ * in octal (`\101`), which JavaScript no longer allows. A drawing whose labels
+ * cannot be read is kept as its source rather than drawn with the wrong text.
  */
 function unescapeChar(escaped: string | undefined): string {
   const code =
@@ -533,8 +672,12 @@ function unescapeChar(escaped: string | undefined): string {
       throw new ExprError("Bad Unicode escape", "bad-escape");
     return String.fromCodePoint(point);
   }
-  if (escaped === "u" || escaped === "x")
-    throw new ExprError(`Bad \\${escaped} escape`, "bad-escape");
+  if (
+    escaped === "u" ||
+    escaped === "x" ||
+    /^(?:0\d|[1-9])$/.test(escaped ?? "")
+  )
+    throw new ExprError(`Bad \\${escaped ?? ""} escape`, "bad-escape");
   return SINGLE_ESCAPES.get(escaped ?? "") ?? escaped ?? "";
 }
 
@@ -604,6 +747,28 @@ export function matchBrace(src: string, open: number, nesting = 0): number {
   throw new ExprError("Unbalanced braces", "syntax");
 }
 
+/** An `as` as a word of its own, with space on both sides. */
+const LOOP_AS = /\sas\s/y;
+
+/**
+ * Index of the space before the `as` that ends an `#each` tag's list, or -1.
+ * One inside a string, a comment or brackets belongs to the list itself.
+ */
+export function loopAs(head: string): number {
+  let depth = 0;
+  for (let i = 0; i < head.length; i++) {
+    const c = head.charAt(i);
+    LOOP_AS.lastIndex = i;
+    if (depth === 0 && LOOP_AS.test(head)) return i;
+    if (c === '"' || c === "'") i = skipString(head, i, c);
+    else if (c === "`") i = skipTemplate(head, i, 0);
+    else if (c === "/") i = Math.max(i, skipComment(head, i) - 1);
+    else if ("([{".includes(c)) depth++;
+    else if (")]}".includes(c)) depth--;
+  }
+  return -1;
+}
+
 /**
  * The expression's tokens, ending with an `eof` token so the parser can always
  * look one token ahead. Whitespace and comments are dropped; a character that
@@ -627,6 +792,8 @@ function tokenize(src: string): Token[] {
     // A dot starts a number only when a digit follows it (`.5`); otherwise it is member access.
     const num = NUMBER.exec(rest);
     if (num && /[0-9.]/.test(c)) {
+      if (LEADING_ZERO.test(num[0]))
+        throw new ExprError("A number starts with a zero", "syntax");
       out.push({ t: "num", v: Number(num[0]) });
       i += num[0].length;
       continue;
@@ -639,11 +806,13 @@ function tokenize(src: string): Token[] {
     }
     if (c === '"' || c === "'") {
       const end = skipString(src, i, c);
+      const written = src.slice(i + 1, end);
+      // Only a backslash carries a text on to the next line. Without one a quote is missing.
+      if (/[\n\r]/.test(written.replace(ESCAPE, "")))
+        throw new ExprError("Unterminated string", "syntax");
       out.push({
         t: "str",
-        v: src
-          .slice(i + 1, end)
-          .replace(ESCAPE, (_m, ch: string) => unescapeChar(ch)),
+        v: written.replace(ESCAPE, (_m, ch: string) => unescapeChar(ch)),
       });
       i = end + 1;
       continue;
@@ -681,6 +850,9 @@ function tokenize(src: string): Token[] {
         src.startsWith(op, i) && !(op === "?." && /\d/.test(src[i + 2] ?? "")),
     );
     if (!p) throw new ExprError(`Unexpected character ${c}`, "syntax");
+    // Read as two signs, `++i` would quietly give `i`.
+    if (p === "++" || p === "--")
+      throw new ExprError(`Unsupported operator ${p}`, "syntax");
     out.push({ t: "p", v: p });
     i += p.length;
   }
@@ -694,7 +866,8 @@ function tokenize(src: string): Token[] {
  * A node of the syntax tree: a literal, a name, a template literal, an array or
  * object literal, a spread (`...x`, only inside an array or a call), a unary or
  * binary operation, a ternary (`cond ? a : b`), member access (`a.b`, `a[b]`,
- * `a?.b`), a call, or an arrow function.
+ * `a?.b`), a call, an arrow function, or an optional chain in parentheses.
+ * Those matter only there: `(a?.b).c` reads `c` even when `a` is null.
  */
 type Node =
   | { type: "lit"; v: Value }
@@ -708,7 +881,20 @@ type Node =
   | { type: "cond"; cond: Node; a: Node; b: Node }
   | { type: "member"; obj: Node; prop: Node; optional: boolean }
   | { type: "call"; callee: Node; args: Node[]; optional: boolean }
-  | { type: "arrow"; params: string[]; body: Node };
+  | { type: "arrow"; params: string[]; body: Node }
+  | { type: "group"; chain: Node & { type: "member" | "call" } };
+
+/** Whether a node is a chain of member accesses and calls with a `?.` in it. */
+function isOptionalChain(
+  node: Node,
+): node is Node & { type: "member" | "call" } {
+  let link = node;
+  while (link.type === "member" || link.type === "call") {
+    if (link.optional) return true;
+    link = link.type === "member" ? link.obj : link.callee;
+  }
+  return false;
+}
 
 /**
  * Binary operators by precedence, as in JavaScript: a higher number binds
@@ -808,7 +994,8 @@ function parseTokens(toks: Token[], budget: Budget): Node {
   /**
    * An arrow function, `x => …` or `(a, b) => …`, or null with nothing read
    * when the tokens are not one. `(a, b)` alone is not an arrow function, so
-   * this reads ahead to the `=>` and rewinds when it is missing.
+   * this reads ahead to the `=>` and rewinds when it is missing. The names are
+   * checked only once it is there, as `(true)` is a value in parentheses.
    */
   function tryArrow(): Node | null {
     const save = k;
@@ -816,7 +1003,7 @@ function parseTokens(toks: Token[], budget: Budget): Node {
     if (first.t === "id" && isP("=>", 1)) {
       next();
       next();
-      return { type: "arrow", params: [first.v], body: expression() };
+      return arrow([first.v]);
     }
     if (!isP("(")) return null;
     next();
@@ -840,6 +1027,22 @@ function parseTokens(toks: Token[], budget: Budget): Node {
       return null;
     }
     next();
+    return arrow(params);
+  }
+
+  /**
+   * The rest of an arrow function, after its `=>`. A body in braces is refused: it
+   * holds statements, and read as an object, `x => {x}` would give one where
+   * JavaScript gives undefined.
+   */
+  function arrow(params: string[]): Node {
+    if (!params.every(canNameValue))
+      throw new ExprError("A parameter has a reserved name", "syntax");
+    if (isP("{"))
+      throw new ExprError(
+        "A function body in braces is not supported",
+        "syntax",
+      );
     return { type: "arrow", params, body: expression() };
   }
 
@@ -859,17 +1062,39 @@ function parseTokens(toks: Token[], budget: Budget): Node {
    * left for a caller further out.
    */
   function binary(minPrec: number): Node {
+    const startsWithSign = isUnaryOperator(peek());
     let left = unary();
     for (;;) {
       const tok = peek();
       const prec = tok.t === "p" ? BINARY[tok.v] : undefined;
       if (tok.t !== "p" || prec === undefined || prec < minPrec) return left;
+      // JavaScript wants `(-a) ** b` or `-(a ** b)`, as it can't tell which is meant.
+      if (tok.v === "**" && startsWithSign && left.type === "un")
+        throw new ExprError("A sign before ** needs parentheses", "syntax");
       next();
       // ** is right-associative, the rest left-associative
       const right = binary(tok.v === "**" ? prec : prec + 1);
+      // The same goes for `??` beside `&&` or `||`.
+      if (tok.v === "??" && (isBareLogic(left) || isBareLogic(right)))
+        throw new ExprError("?? with && or || needs parentheses", "syntax");
       left = { type: "bin", op: tok.v, left, right };
     }
   }
+
+  /** The operations written in parentheses. */
+  const inParentheses = new Set<Node>();
+
+  /** Whether a node is an `&&` or `||` with no parentheses around it. */
+  const isBareLogic = (node: Node) =>
+    node.type === "bin" &&
+    (node.op === "&&" || node.op === "||") &&
+    !inParentheses.has(node);
+
+  /** Whether a token is an operator that stands before its one operand. */
+  const isUnaryOperator = (tok: Token) =>
+    tok.t === "p"
+      ? tok.v === "-" || tok.v === "+" || tok.v === "!"
+      : tok.t === "id" && tok.v === "typeof";
 
   /** A prefix operator (`-x`, `+x`, `!x`, `typeof x`) or, without one, a postfix expression. */
   function unary(): Node {
@@ -879,13 +1104,9 @@ function parseTokens(toks: Token[], budget: Budget): Node {
   /** `unary` at the current nesting level. */
   function unaryAt(): Node {
     const tok = peek();
-    if (tok.t === "p" && (tok.v === "-" || tok.v === "+" || tok.v === "!")) {
+    if ((tok.t === "p" || tok.t === "id") && isUnaryOperator(tok)) {
       next();
       return { type: "un", op: tok.v, arg: unary() };
-    }
-    if (tok.t === "id" && tok.v === "typeof") {
-      next();
-      return { type: "un", op: "typeof", arg: unary() };
     }
     return postfix(primary());
   }
@@ -919,6 +1140,8 @@ function parseTokens(toks: Token[], budget: Budget): Node {
     for (;;) {
       if (isP(".") || isP("?.")) {
         const optional = (next() as { v: string }).v === "?.";
+        if (!optional && (isP("(") || isP("[")))
+          throw new ExprError("Expected a property name", "syntax");
         if (isP("(")) {
           next();
           node = { type: "call", callee: node, args: list(")"), optional };
@@ -955,7 +1178,8 @@ function parseTokens(toks: Token[], budget: Budget): Node {
   /**
    * The smallest whole expression: a literal, a name, a template literal, a
    * parenthesised expression, or an array or object literal. An object key
-   * without a value (`{length}`) is shorthand for `{length: length}`.
+   * without a value (`{length}`) is shorthand for `{length: length}`, so it must
+   * be a name that can have a value.
    */
   function primary(): Node {
     const tok = next();
@@ -973,12 +1197,15 @@ function parseTokens(toks: Token[], budget: Budget): Node {
         if (tok.v === "true") return { type: "lit", v: true };
         if (tok.v === "false") return { type: "lit", v: false };
         if (tok.v === "null") return { type: "lit", v: null };
+        if (!canNameValue(tok.v))
+          throw new ExprError(`Unexpected word ${tok.v}`, "syntax");
         return { type: "id", name: tok.v };
       case "p":
         if (tok.v === "(") {
           const e = expression();
           expect(")");
-          return e;
+          if (e.type === "bin") inParentheses.add(e);
+          return isOptionalChain(e) ? { type: "group", chain: e } : e;
         }
         if (tok.v === "[") return { type: "array", items: list("]") };
         if (tok.v === "{") {
@@ -991,7 +1218,9 @@ function parseTokens(toks: Token[], budget: Budget): Node {
             if (isP(":")) {
               next();
               props.push([name, expression()]);
-            } else props.push([name, { type: "id", name }]);
+            } else if (key.t === "id" && canNameValue(name))
+              props.push([name, { type: "id", name }]);
+            else throw new ExprError("Expected :", "syntax");
             if (isP(",")) next();
             else if (!isP("}"))
               throw new ExprError("Expected , or }", "syntax");
@@ -1039,7 +1268,8 @@ const known = (name: string, scope: Scope) =>
  * property that does not exist at all is undefined, as in JavaScript. Any
  * other inherited property, a blocked name, or a property of null or
  * undefined (unless the access was optional, which `chainLink` handles) is an
- * `ExprError`.
+ * `ExprError`. So are the `length` and `name` of a function: those of an arrow
+ * function would describe this library's code, not the drawing's.
  *
  * One of the `METHODS` is given only to be called on the spot (`toCall`), never
  * as a value. The built-in methods work on any object that has a `length`, so
@@ -1058,6 +1288,8 @@ function getProp(obj: Value, key: Value, toCall = false): Value {
   const name = String(key);
   if (BLOCKED.has(name) || (obj === String && name === "raw"))
     throw new ExprError(`Blocked property ${name}`, "blocked");
+  if (typeof obj === "function" && (name === "length" || name === "name"))
+    throw new ExprError(`Unsupported property ${name}`, "unsupported-property");
   if (Object.prototype.hasOwnProperty.call(obj, name))
     return (obj as Record<string, Value>)[name];
   const allowed = Array.isArray(obj)
@@ -1143,6 +1375,27 @@ const TEXT_SEARCHES = new Set<Value>(
   ),
 );
 
+/** The built-in functions that turn their first argument into text. */
+const READS_TEXT = new Set<Value>([
+  parseInt,
+  parseFloat,
+  Array.prototype.join,
+  ...[
+    "endsWith",
+    "includes",
+    "indexOf",
+    "lastIndexOf",
+    "split",
+    "startsWith",
+  ].map((name) => (String.prototype as unknown as Record<string, Value>)[name]),
+]);
+
+/** The array methods that turn the array itself into text. */
+const WRITES_ITEMS = new Set<Value>([
+  Array.prototype.join,
+  Array.prototype.toString,
+]);
+
 /** The array methods that call a function they are given, once per item. */
 const CALLS_BACK = new Set<Value>([
   Array.prototype.every,
@@ -1185,7 +1438,8 @@ function chargedCallback(fn: Value, args: Value[], budget: Budget): Value[] {
 
 /**
  * Calls a function an expression reached: an allowed method, a safe global or
- * an arrow function. What it may walk is charged first (`callCost`). An error
+ * an arrow function. What it may walk is charged first (`callCost`), and one that
+ * would write a function's source as text is refused. An error
  * it raises (a RangeError from `(5).toFixed(200)`, a TypeError from
  * `[].reduce(f)`) becomes an `ExprError`, so it costs only this drawing; a
  * string it returns is charged by its length and an array or object by
@@ -1202,6 +1456,8 @@ function callNative(
   if (fn === Function) throw new ExprError("Blocked function", "blocked");
   if (fn === String || fn === Number) chargeCoercion(budget, args[0]);
   spend(budget, callCost(fn, self, args));
+  if (READS_TEXT.has(fn)) refuseTextOfFunction(args[0]);
+  if (WRITES_ITEMS.has(fn)) refuseTextOfFunction(self);
   let result: Value;
   try {
     result = (fn as (...a: Value[]) => Value).apply(
@@ -1291,10 +1547,14 @@ const SKIP = Symbol("skip");
 /** Whether a value is null or undefined, where `?.` stops a chain. */
 const isNullish = (v: Value) => v === null || v === undefined;
 
-/** The key of a member access, with turning it into a property's name charged: an array becomes text. */
+/**
+ * The key of a member access, charged before it's used: an array becomes text, and
+ * a long text may be compared with the property's name to its end.
+ */
 function propertyKey(prop: Node, scope: Scope, budget: Budget): Value {
   const key = evaluate(prop, scope, budget);
   chargeCoercion(budget, key);
+  if (typeof key === "string") chargeScan(budget, key.length);
   return key;
 }
 
@@ -1302,7 +1562,8 @@ function propertyKey(prop: Node, scope: Scope, budget: Budget): Value {
  * One link of a member/call chain, or `SKIP` when an earlier `?.` met null or
  * undefined: `a?.b.c`, `a?.b()`, `f?.()` and `o.missing?.()` are all undefined
  * then, as in JavaScript. A call's `this` is the object the method was read
- * from, so `[1, 2].join(",")` works.
+ * from, so `[1, 2].join(",")` works, and so does `(a?.join)(",")`. Parentheses
+ * end the chain inside them: what comes after them is not skipped.
  */
 function chainLink(node: Node, scope: Scope, budget: Budget): Value {
   if (node.type === "member") {
@@ -1313,11 +1574,17 @@ function chainLink(node: Node, scope: Scope, budget: Budget): Value {
   if (node.type === "call") {
     let self: Value;
     let fn: Value;
-    if (node.callee.type === "member") {
-      self = chainLink(node.callee.obj, scope, budget);
-      if (self === SKIP || (node.callee.optional && isNullish(self)))
-        return SKIP;
-      fn = getProp(self, propertyKey(node.callee.prop, scope, budget), true);
+    const isGroup = node.callee.type === "group";
+    const callee =
+      node.callee.type === "group" ? node.callee.chain : node.callee;
+    if (callee.type === "member") {
+      if (isGroup) spend(budget);
+      self = chainLink(callee.obj, scope, budget);
+      if (self === SKIP || (callee.optional && isNullish(self))) {
+        if (!isGroup) return SKIP;
+        // The parentheses gave undefined, which is called all the same.
+        self = fn = undefined;
+      } else fn = getProp(self, propertyKey(callee.prop, scope, budget), true);
     } else {
       fn = chainLink(node.callee, scope, budget);
       if (fn === SKIP) return SKIP;
@@ -1349,15 +1616,19 @@ function evaluate(node: Node, scope: Scope, budget: Budget): Value {
     case "id":
       return lookup(node.name, scope, budget);
     case "tpl": {
-      const text = node.quasis.reduce((s, q, i) => {
+      const pieces = node.quasis.flatMap((quasi, i) => {
         const e = node.exprs[i];
-        if (!e) return s + q;
+        if (!e) return [quasi];
         const v = evaluate(e, scope, budget);
         chargeCoercion(budget, v);
-        return s + q + String(v);
-      }, "");
-      spend(budget, text.length);
-      return text;
+        return [quasi, String(v)];
+      });
+      // Charged before the pieces are joined: one long text can be in it many times.
+      spend(
+        budget,
+        pieces.reduce((length, piece) => length + piece.length, 0),
+      );
+      return pieces.join("");
     }
     case "array": {
       const items = node.items.flatMap((it) =>
@@ -1376,6 +1647,7 @@ function evaluate(node: Node, scope: Scope, budget: Budget): Value {
         const value = evaluate(v, scope, budget);
         if (CONVERSIONS.has(key) && typeof value === "function")
           throw new ExprError(`Blocked key ${key}`, "blocked");
+        chargeScan(budget, key.length);
         o[key] = value;
       }
       spend(budget, logicalSize(o));
@@ -1431,9 +1703,11 @@ function evaluate(node: Node, scope: Scope, budget: Budget): Value {
       return evaluate(node.cond, scope, budget)
         ? evaluate(node.a, scope, budget)
         : evaluate(node.b, scope, budget);
+    case "group":
     case "member":
     case "call": {
-      const v = chainLink(node, scope, budget);
+      const chain = node.type === "group" ? node.chain : node;
+      const v = chainLink(chain, scope, budget);
       return v === SKIP ? undefined : v;
     }
     case "arrow": {
@@ -1475,18 +1749,90 @@ function parsedOnce(src: string, budget: Budget): Node {
   return tree;
 }
 
+/** Whether an object is a plain one, as `{…}`, `JSON.parse` and `Object.create(null)` make. */
+function isPlainObject(value: object): boolean {
+  const prototype: unknown = Object.getPrototypeOf(value);
+  // Another window's `Object.prototype` is not this one's, but inherits nothing either.
+  return prototype === null || Object.getPrototypeOf(prototype) === null;
+}
+
 /**
- * The value of one expression's source, with `scope` holding the names the
- * template gave it, such as `{ x: 64, i: 0 }` inside `{#each [64, …] as x, i}`,
- * and `budget` the drawing's shared budget (a fresh one when the expression
- * stands alone). Throws `ExprError` for anything it does not support, refuses
- * to run or cannot afford; a native error the expression caused is turned
- * into one too, so a drawing never fails the export it is part of.
+ * A copy of the values a caller gave, holding only arrays, plain objects and
+ * simple values. An expression then can't reach what the caller's objects
+ * inherit, run their `toJSON`, or meet a value that changed after its size was
+ * worked out. A value that appears twice stays one value, so `a === a` holds.
  */
-export function evalExpr(
+function copyScope(scope: Scope): Scope {
+  const copies = new Map<object, Value[] | Scope>();
+  /** Containers copied but not yet filled: one after another works at any depth. */
+  const waiting: [object, Value[] | Scope][] = [];
+
+  /** The copy of one value, leaving a container to be filled later. */
+  const copy = (value: Value): Value => {
+    if (typeof value === "function" || typeof value === "symbol")
+      throw new TypeError(`A drawing cannot use a ${typeof value}`);
+    if (value === null || typeof value !== "object") return value;
+    let made = copies.get(value);
+    if (!made) {
+      if (!Array.isArray(value) && !isPlainObject(value))
+        throw new TypeError("A drawing can only use arrays and plain objects");
+      made = Array.isArray(value) ? [] : {};
+      copies.set(value, made);
+      waiting.push([value, made]);
+    }
+    return made;
+  };
+
+  const names = Object.create(null) as Scope;
+  for (const [name, value] of Object.entries(scope)) names[name] = copy(value);
+  for (let next = waiting.pop(); next; next = waiting.pop()) {
+    const [source, target] = next;
+    if (Array.isArray(target))
+      for (const item of source as Value[]) target.push(copy(item));
+    else
+      for (const [key, value] of Object.entries(source))
+        // Not `target[key] =`, which for `__proto__` would change what it inherits.
+        Object.defineProperty(target, key, {
+          value: copy(value),
+          configurable: true,
+          enumerable: true,
+          writable: true,
+        });
+  }
+  return names;
+}
+
+/**
+ * The value of one expression that stands alone.
+ *
+ * @param src - The expression, such as `x * 2`.
+ * @param scope - The names it can see, such as `{ x: 64 }`. The values may be
+ *   simple ones, arrays and plain objects, and are copied first.
+ * @param budget - How much work it may do; a fresh `drawingBudget()` when left out.
+ * @returns The value, as JavaScript would give it.
+ * @throws ExprError when the expression is not supported, may not do what it
+ *   does, or costs too much.
+ * @throws TypeError when the scope holds another kind of value, such as a
+ *   function or a `Date`.
+ */
+export const evalExpr = (
   src: string,
   scope: Scope = {},
   budget: Budget = drawingBudget(),
+): Value => evalInDrawing(src, copyScope(scope), budget);
+
+/**
+ * The value of one of a drawing's expressions, with `scope` holding the names
+ * the template gave it, such as `{ x: 64, i: 0 }` inside
+ * `{#each [64, …] as x, i}`, and `budget` the drawing's shared budget. Throws
+ * `ExprError` for anything it does not support, refuses to run or cannot
+ * afford; a native error the expression caused is turned into one too, so a
+ * drawing never fails the export it is part of.
+ */
+export function evalInDrawing(
+  src: string,
+  scope: Scope,
+  budget: Budget,
 ): Value {
   try {
     return evaluate(parsedOnce(src, budget), scope, budget);

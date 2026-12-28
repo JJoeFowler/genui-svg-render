@@ -25,13 +25,20 @@ const answered = loadCases(CASES_FOLDER).filter(
 );
 
 /**
- * The expressions with a value. One is left out: it asks for the type of `Array`,
- * which is a function in JavaScript and here an object that holds only the safe
- * functions.
+ * The cases where this library differs from JavaScript on purpose. The first asks
+ * for the type of `Array`, which is a function in JavaScript and here an object
+ * that holds only the safe functions. The second asks for functions of `Math` that
+ * only newer engines have, and that no drawing gets.
  */
+const DIFFERENT_ON_PURPOSE = [
+  "names-the-type-of-each-known-name",
+  "has-only-the-math-of-es2024",
+];
+
+/** The expressions with a value. */
 const expressions = answered.filter(
   ({ raw }) =>
-    "expr" in raw && raw["name"] !== "names-the-type-of-each-known-name",
+    "expr" in raw && !DIFFERENT_ON_PURPOSE.includes(String(raw["name"])),
 );
 
 /** The whole drawings kept in files. */

@@ -44,7 +44,6 @@ Both give the same output for the same drawing, with these exceptions:
 
 - A power such as `x ** 2.4` can have another last digit, in about one value in ten thousand. JavaScript leaves that digit to the computer's own C library, so two computers can also differ.
 - `sin`, `cos` and `tan` have the digits Node.js gives. A browser may round the last one differently.
-- A function inside a list that is written out as text gives `function () { [native code] }`. In JavaScript it is the library's own compiled code, which changes with each build.
 - An expression with tens of thousands of operators in a row, or a call with more than a hundred thousand arguments, can fill JavaScript's call stack, which refuses it. Python evaluates it.
 - Python is slower, and one expression of nearly 2,000,000 characters can use more than 1 GB of memory while it is read.
 
