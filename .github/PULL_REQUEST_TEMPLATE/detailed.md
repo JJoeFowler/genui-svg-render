@@ -3,6 +3,8 @@ This is the detailed template, for substantial changes and for every pull reques
 
 The description is a handoff to someone who hasn't seen your work: a reviewer now, or an AI assistant months from now. From it alone, they should understand what changed, why, how it works, and what still needs checking.
 
+Before writing, read the whole branch: `git log -p --reverse origin/main..HEAD` and `git diff origin/main...HEAD`, after `git fetch origin` (`upstream` in a fork). The commit message guide's "Gather the evidence for a pull request" says more.
+
 These rules apply to every section:
 - Write each paragraph as one long line, never wrapped. Lists, code blocks, and tables keep their structure.
 - Fill in every section. If one doesn't apply, write "Not applicable" and why in a few words; that's normal for sections a change doesn't touch. If something is still open, write "TBD", what's missing, and who will resolve it.
@@ -50,10 +52,18 @@ Example: Fixes how the Python package rounds a number exactly halfway between tw
 - **Output:**
   - [ ] This changes what the project outputs for some input. If ticked, say what now comes out differently under Additional Notes.
 
+## 📜 Background
+
+<!--
+How things stood before this change, for someone who has never seen the project, or who has forgotten it. Say what each repository, tool, or earlier decision mentioned below is, and how they're related. When you compare two things, say how they differ, and whether one is based on the other. The problem itself belongs in Why.
+
+Example: This library draws charts from a template, and has two packages, one in Python and one in TypeScript. Neither is built on the other, but both must draw the same chart from the same template, and both run the shared cases in cases/. toFixed is JavaScript's function for writing a number with a set number of digits. The TypeScript package calls it; the Python package has its own version, to_fixed.
+-->
+
 ## ❓ Why
 
 <!--
-The problem or need behind the change, with the context a reader needs to understand it. For a bug fix, the root cause: what went wrong, under what conditions, and why. For a new feature, who needs it and what they can't do without it. Don't describe the code yet; the next two sections do that.
+The problem or need behind the change. For a bug fix, the root cause: what went wrong, under what conditions, and why. For a new feature, who needs it and what they can't do without it. Don't describe the code yet; the next two sections do that.
 
 Example: A pie chart with slices of 12.5% and 87.5% was labeled "12%" and "88%" by the Python package but "13%" and "88%" by the TypeScript package. (Each label is rounded on its own, so the TypeScript labels add up to 101%; that's expected.) The cause: the Python code used round(), which sends a value exactly halfway to the even neighbor, while JavaScript's toFixed, which the TypeScript package calls, rounds it away from zero. The two packages are meant to draw identical charts.
 -->
