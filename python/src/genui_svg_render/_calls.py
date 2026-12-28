@@ -121,14 +121,49 @@ def call_function(
     return result
 
 
+def charged_function(budget: Budget, function: JSFunction) -> JSFunction:
+    """Make a function that a built-in calls for each item pay for each call.
+
+    An arrow function already pays, step by step, and refuses what it must. A built-in
+    does not: ``items.map(Math.max)`` also hands over ``items`` itself every time.
+
+    Args:
+        budget: The drawing's budget.
+        function: The function the drawing gave.
+
+    Returns:
+        The same function, or one around it when it is a built-in.
+
+    """
+    if not function.is_built_in:
+        return function
+    # A built-in that is not variadic ignores what is past its own parameters.
+    length = to_number(function.properties["length"])
+    used = None if function.is_variadic else int(length)
+
+    def run(_this: Value, given: list[Value]) -> Value:
+        """Call the function as the drawing itself would.
+
+        Args:
+            _this: What the method calls the function on, which a built-in here never
+                gets.
+            given: What the method hands over: an item, its place and perhaps the array.
+
+        Returns:
+            What the function returned.
+
+        """
+        return call_function(budget, function, UNDEFINED, given[:used])
+
+    return JSFunction(run)
+
+
 def _with_charged_callback(
     budget: Budget, method: JSFunction, arguments: list[Value]
 ) -> list[Value]:
     """Make the function that a method calls for each item pay for each call.
 
-    An arrow function already pays, step by step. A built-in does not:
-    ``items.map(Math.max)`` also hands over ``items`` itself every time. And ``flatMap``
-    copies every array it is given back.
+    ``flatMap`` also copies every array it is given back, which is charged here.
 
     Args:
         budget: The drawing's budget.
@@ -140,17 +175,14 @@ def _with_charged_callback(
 
     """
     callback = arguments[0] if arguments else UNDEFINED
-    is_flat_map = method is _FLAT_MAP
     if not isinstance(callback, JSFunction):
         return arguments
-    if not callback.is_built_in and not is_flat_map:
-        return arguments
-    # A built-in that is not variadic ignores what is past its own parameters.
-    length = to_number(callback.properties["length"])
-    used = None if callback.is_variadic else int(length)
+    paying = charged_function(budget, callback)
+    if method is not _FLAT_MAP:
+        return [paying, *arguments[1:]]
 
     def run(this: Value, given: list[Value]) -> Value:
-        """Call the function and charge for it.
+        """Call the function and charge for the array it gives back.
 
         Args:
             this: What the method calls the function on.
@@ -160,11 +192,8 @@ def _with_charged_callback(
             What the function returned.
 
         """
-        if callback.is_built_in:
-            result = call_function(budget, callback, UNDEFINED, given[:used])
-        else:
-            result = callback.run(this, given)
-        if is_flat_map and isinstance(result, JSArray):
+        result = paying.run(this, given)
+        if isinstance(result, JSArray):
             spend(budget, len(result))
         return result
 

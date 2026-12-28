@@ -15,6 +15,9 @@ from genui_svg_render._renderer import ATTRIBUTE_ESCAPES, kebab_case
 from genui_svg_render._template import MAX_MARKUP, STARTS_TAG
 from genui_svg_render._text import WHITESPACE
 from genui_svg_render._text import WHITESPACE_CLASS as SPACE
+from genui_svg_render._text import XML_NAME_CLASS as NAME
+from genui_svg_render._text import XML_NAME_PAIR as PAIR
+from genui_svg_render._text import XML_NAME_START_CLASS as NAME_START
 
 # SVG attributes that really have capitals; any other such name is JSX's.
 _ATTRIBUTES_WITH_CAPITALS = frozenset(
@@ -149,9 +152,19 @@ _HAS_CAPITALS = re.compile("[a-z][A-Z]")
 # so that a ">" inside one does not end the tag. A closing tag has no attributes and
 # does not match.
 _TAG = re.compile(
-    r"<([a-zA-Z][A-Za-z0-9_:-]*+)"
+    rf"<((?:[{NAME_START}]|{PAIR})(?:[{NAME}:]++|{PAIR})*+)"
     r"""((?:[^<>"']++|"[^"]*+"|'[^']*+')*+)>"""
 )
+
+# A closing tag: its name, and the space after it.
+_CLOSING_TAG = re.compile(
+    rf"</((?:[{NAME_START}]|{PAIR})(?:[{NAME}:]++|{PAIR})*+)([{SPACE}]*+)>"
+)
+
+# What JavaScript, and so JSX, takes for space in a tag and XML does not, such as the
+# no-break space that some keyboards and web pages put in by accident. The table is for
+# str.translate() on the space in a tag, never on a value.
+_XML_SPACE = dict.fromkeys(map(ord, set(WHITESPACE) - set("\t\n\r ")), " ")
 
 # One attribute: the space before it, its name, and its value when it has one, in either
 # quotes or none. Taking the value too means that nothing inside one is ever taken for
@@ -164,12 +177,13 @@ _ATTRIBUTE = re.compile(
 
 # A name XML allows for an attribute, with the prefix before its ":" when it has one.
 _XML_NAME = re.compile(
-    "(?:([A-Za-z_][A-Za-z0-9_.-]*+):)?[A-Za-z_][A-Za-z0-9_.-]*+",
+    rf"(?:((?:[{NAME_START}]|{PAIR})(?:[{NAME}]++|{PAIR})*+):)?"
+    rf"(?:[{NAME_START}]|{PAIR})(?:[{NAME}]++|{PAIR})*+"
 )
 
 # Where markup says what a prefix stands for, as in xmlns:inkscape="…".
 _PREFIX_DECLARATION = re.compile(
-    rf"[{SPACE}]xmlns:([A-Za-z0-9_.-]++)[{SPACE}]*+=",
+    rf"[{SPACE}]xmlns:((?:[{NAME}]++|{PAIR})++)[{SPACE}]*+="
 )
 
 # The prefixes that need no declaration in the markup: XML's own, and the one that
@@ -187,9 +201,11 @@ _STRAY_MARK = re.compile(rf"[{SPACE}]*+[\s\S]")
 
 # What XML allows nowhere, not even as a "&#…;".
 # The table is for str.translate(), which leaves out a character that stands for None.
-_FORBIDDEN_IN_XML = dict.fromkeys(
-    (*range(0x09), 0x0B, 0x0C, *range(0x0E, 0x20), 0xFFFE, 0xFFFF)
-)
+_FORBIDDEN_IN_XML = dict.fromkeys((*range(0x09), *range(0x0E, 0x20), 0xFFFE, 0xFFFF))
+
+# A vertical tab and a form feed. XML allows neither, but both are space, so they stay
+# until a tag's parts are known: taken out before, two attributes would run together.
+_OLD_LINE_BREAKS = dict.fromkeys((0x0B, 0x0C))
 
 # One half of a surrogate pair without the other.
 _HALF_CHARACTER = re.compile(
@@ -201,7 +217,8 @@ _REPLACEMENT_CHARACTER = "\ufffd"
 
 # An "&", with the rest of the "&#176;", "&#xb0;" or "&deg;" it starts, if it does.
 _AMPERSAND = re.compile(
-    r"&(?:#([0-9]++);|#x([0-9a-fA-F]++);|([A-Za-z_][A-Za-z0-9_.:-]*+);)?"
+    r"&(?:#([0-9]++);|#x([0-9a-fA-F]++);"
+    rf"|((?:[{NAME_START}]|{PAIR})(?:[{NAME}:]++|{PAIR})*+);)?"
 )
 
 # The names every XML reader knows, which stay as they are.
@@ -300,10 +317,10 @@ def make_standalone(svg: str, ink: str, font: str) -> str:
         name only once. HTML's named characters are the character itself. Any other
         ``&``, a ``<`` that starts no tag, and a ``]]>`` in text are escaped. Characters
         XML forbids, attributes whose name it cannot read, and space before an XML
-        declaration are gone. The root, the first ``<svg>``, has a namespace, a color, a
-        font and no size in percent. A color or font the drawing chose itself stays. It
-        can be a few times longer than the markup, since an ``&`` alone becomes five
-        characters.
+        declaration are gone, and space in a tag is what XML takes for space. The root,
+        the first ``<svg>``, has a namespace, a color, a font and no size in percent. A
+        color or font the drawing chose itself stays. It can be a few times longer than
+        the markup, since an ``&`` alone becomes five characters.
 
     Raises:
         ExprError: If the markup is too large.
@@ -311,7 +328,7 @@ def make_standalone(svg: str, ink: str, font: str) -> str:
     """
     if len(svg) > MAX_MARKUP:
         raise ExprError("The drawing is too large", RefusalCode.TOO_LARGE)
-    source = _SPACE_BEFORE_DECLARATION.sub("", _only_xml_characters(svg))
+    source = _SPACE_BEFORE_DECLARATION.sub("", _nearly_xml_characters(svg))
     raw_sections = RawSections(source)
     declared: set[str] = set()
     prefixes = _KNOWN_PREFIXES.union(_PREFIX_DECLARATION.findall(source))
@@ -333,7 +350,7 @@ def make_standalone(svg: str, ink: str, font: str) -> str:
 
         end = raw_sections.end_of(position)
         if end > position:
-            raw = source[position:end]
+            raw = source[position:end].translate(_OLD_LINE_BREAKS)
             if raw.startswith("<!DOCTYPE"):
                 declared.update(read_doctype(raw, 0).entities)
             pieces.append(_xml_comment(raw) if raw.startswith("<!--") else raw)
@@ -341,9 +358,13 @@ def make_standalone(svg: str, ink: str, font: str) -> str:
             continue
 
         match = _TAG.match(source, position)
+        if match is None and (closing := _CLOSING_TAG.match(source, position)):
+            name, space = closing.groups()
+            pieces.append(f"</{name}{space.translate(_XML_SPACE)}>")
+            position = closing.end()
+            continue
         if match is None:
-            # A closing tag, or one that never ends, is kept as it is. Any other "<" is
-            # text.
+            # A tag that never ends is kept as it is. Any other "<" is text.
             pieces.append("<" if STARTS_TAG.match(source, position) else "&lt;")
             position += 1
             continue
@@ -352,7 +373,8 @@ def make_standalone(svg: str, ink: str, font: str) -> str:
         # The space and "/" at the end stay after whatever is added.
         written = inside.removesuffix("/").rstrip(WHITESPACE)
         attributes = _read_attributes(written, declared, prefixes)
-        tag = _Tag(name, attributes, inside[len(written) :])
+        ending = inside[len(written) :].translate(_XML_SPACE)
+        tag = _Tag(name, attributes, ending)
         uses_xlink = uses_xlink or _uses_xlink(tag.attributes)
         if root is None and _ROOT_NAME.fullmatch(name):
             root, root_index = tag, len(pieces)
@@ -417,14 +439,15 @@ def _complete_root(
         attributes.setdefault(name, _Attribute(" ", name, "=", '"', value))
 
 
-def _only_xml_characters(text: str) -> str:
-    """Take out the characters XML forbids, and replace half characters.
+def _nearly_xml_characters(text: str) -> str:
+    """Take out what XML forbids but old line breaks, and replace half characters.
 
     Args:
         text: Any text, as UTF-16 units.
 
     Returns:
-        Text that XML accepts, and that can be written as UTF-8.
+        Text that can be written as UTF-8, and that XML accepts once its old line breaks
+        are gone too.
 
     """
     if text.isprintable():
@@ -449,7 +472,9 @@ def _is_allowed_in_xml(digits: str, radix: int) -> bool:
     if len(significant) > len(str(_LAST_CODE_POINT)):
         return False
     code = int(significant, radix)
-    return code <= _LAST_CODE_POINT and _only_xml_characters(chr(code)) == chr(code)
+    if code > _LAST_CODE_POINT or code in _OLD_LINE_BREAKS:
+        return False
+    return _nearly_xml_characters(chr(code)) == chr(code)
 
 
 def _with_xml_entities(text: str, declared: Set[str]) -> str:
@@ -462,7 +487,7 @@ def _with_xml_entities(text: str, declared: Set[str]) -> str:
     Returns:
         The text. HTML's named characters, which JSX allows, are the character itself.
         An ``&`` that starts nothing XML knows is escaped, and a number XML forbids is
-        left out.
+        left out, as is an old line break.
 
     """
 
@@ -487,7 +512,7 @@ def _with_xml_entities(text: str, declared: Set[str]) -> str:
             return whole
         return NAMED_CHARACTERS.get(name) or f"&amp;{whole[1:]}"
 
-    return _AMPERSAND.sub(replace, text)
+    return _AMPERSAND.sub(replace, text.translate(_OLD_LINE_BREAKS))
 
 
 def _read_attributes(
@@ -531,9 +556,9 @@ def _read_attributes(
             continue
         attributes[name] = _Attribute(
             # One written right after another's value needs the space XML asks for.
-            earlier.space if earlier else space or " ",
+            earlier.space if earlier else space.translate(_XML_SPACE) or " ",
             name,
-            equals or "=",
+            (equals or "=").translate(_XML_SPACE),
             '"' if single is None else "'",
             # A "<" in a quoted value is fine in JSX and HTML but not in XML.
             _with_xml_entities(value, declared).replace("<", "&lt;"),
@@ -552,9 +577,12 @@ def _svg_name(name: str) -> str:
         ``inkscape:connectorCurvature``, belongs to another format and stays.
 
     """
+    # First of all, as a prefix may look like an event: ``onFoo:keepMe``.
+    if ":" in name:
+        return name
     if name in _RENAMED:
         return _RENAMED[name]
     if name in _ONE_WORD or _EVENT_NAME.match(name):
         return name.lower()
-    is_svg = name in _ATTRIBUTES_WITH_CAPITALS or ":" in name
-    return name if is_svg or not _HAS_CAPITALS.search(name) else kebab_case(name)
+    is_svg = name in _ATTRIBUTES_WITH_CAPITALS or not _HAS_CAPITALS.search(name)
+    return name if is_svg else kebab_case(name)

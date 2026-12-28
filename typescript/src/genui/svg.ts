@@ -119,12 +119,26 @@ const EACH_NAMES =
   /^\s*([A-Za-z_$][\w$]*)\s*(?:,\s*(?:([A-Za-z_$][\w$]*)\s*)?)?(?:\([\s\S]*\)\s*)?$/;
 
 /**
+ * What can start a name in XML, for a pattern's character class. The ranges are
+ * those of XML 1.0, without the `:` that sets a prefix apart, and without the
+ * two characters that are space in JSX, U+1680 and U+FEFF. They hold the
+ * letters of every script, so a pattern that uses them needs the `u` flag.
+ */
+const NAME_START_CLASS = String.raw`A-Za-z_\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u02ff\u0370-\u037d\u037f-\u167f\u1681-\u1fff\u200c-\u200d\u2070-\u218f\u2c00-\u2fef\u3001-\ud7ff\uf900-\ufdcf\ufdf0-\ufefe\uff00-\ufffd\u{10000}-\u{effff}`;
+
+/** What else a name in XML can go on with, for a pattern's character class. */
+const NAME_CLASS = String.raw`\u0300-\u036f${NAME_START_CLASS}0-9.\-\u00b7\u203f\u2040`;
+
+/**
  * The attribute at the end of the text before an expression, as in ` cx=`
  * before `{x}`, with one space before it when there is one and any around the
  * `=`. A match may only start where a name does: tried from every letter of a
  * long word, the search takes the square of the word's length.
  */
-const ATTRIBUTE_BEFORE = /\s?(?<![\w:-])([\w:-]+)\s*=\s*$/;
+const ATTRIBUTE_BEFORE = new RegExp(
+  `\\s?(?<![${NAME_CLASS}:])([${NAME_CLASS}:]+)\\s*=\\s*$`,
+  "u",
+);
 
 /**
  * Markup past this many characters is refused: a drawing's, what it runs into,
@@ -909,12 +923,14 @@ const CAMEL_CASE = /[a-z][A-Z]/;
  * @param name - The name as the markup has it.
  * @returns The name to write.
  */
-const svgAttributeName = (name: string) =>
-  RENAMED.get(name) ??
-  (ONE_WORD.has(name) || EVENT_NAME.test(name) ? name.toLowerCase() : null) ??
-  (SVG_CAMEL.has(name) || name.includes(":") || !CAMEL_CASE.test(name)
-    ? name
-    : kebab(name));
+function svgAttributeName(name: string): string {
+  // First of all, as a prefix may look like an event: `onFoo:keepMe`.
+  if (name.includes(":")) return name;
+  const renamed = RENAMED.get(name);
+  if (renamed !== undefined) return renamed;
+  if (ONE_WORD.has(name) || EVENT_NAME.test(name)) return name.toLowerCase();
+  return SVG_CAMEL.has(name) || !CAMEL_CASE.test(name) ? name : kebab(name);
+}
 
 /**
  * An opening or self-closing tag at one position: its name, then everything up
@@ -922,7 +938,33 @@ const svgAttributeName = (name: string) =>
  * "a > b") does not end the tag. Closing tags (`</g>`) do not match, as they
  * have no attributes.
  */
-const TAG = /<([a-zA-Z][\w:-]*)(?![\w:-])((?:[^<>"']|"[^"]*"|'[^']*')*)>/y;
+const TAG = new RegExp(
+  `<([${NAME_START_CLASS}][${NAME_CLASS}:]*)(?![${NAME_CLASS}:])` +
+    `((?:[^<>"']|"[^"]*"|'[^']*')*)>`,
+  "uy",
+);
+
+/** A closing tag at one position: its name, and the space after it. */
+const CLOSING_TAG = new RegExp(
+  `</([${NAME_START_CLASS}][${NAME_CLASS}:]*)(\\s*)>`,
+  "uy",
+);
+
+/**
+ * What JavaScript, and so JSX, takes for space in a tag and XML does not, such
+ * as the no-break space that some keyboards and web pages put in by accident.
+ */
+const SPACE_XML_LACKS = /[^\S\t\n\r ]/g;
+
+/**
+ * The space in a tag as XML allows it.
+ *
+ * @param space - Space from between the parts of a tag, perhaps with an `=` or
+ *   a `/`. Never a value, where such a character is part of what it says.
+ * @returns It with an ordinary space for each character XML doesn't take for
+ *   one.
+ */
+const xmlSpace = (space: string) => space.replace(SPACE_XML_LACKS, " ");
 
 /**
  * One attribute at one position: the space before it, its name, and its value
@@ -937,10 +979,14 @@ const ATTRIBUTE =
  * A name XML allows for an attribute, with the prefix before its `:` when it
  * has one.
  */
-const XML_NAME = /^(?:([A-Za-z_][\w.-]*):)?[A-Za-z_][\w.-]*$/;
+const XML_NAME = new RegExp(
+  `^(?:([${NAME_START_CLASS}][${NAME_CLASS}]*):)?` +
+    `[${NAME_START_CLASS}][${NAME_CLASS}]*$`,
+  "u",
+);
 
 /** Where markup says what a prefix stands for, as in `xmlns:inkscape="…"`. */
-const PREFIX_DECLARATION = /\sxmlns:([\w.-]+)\s*=/g;
+const PREFIX_DECLARATION = new RegExp(`\\sxmlns:([${NAME_CLASS}]+)\\s*=`, "gu");
 
 /**
  * The prefixes that need no declaration in the markup: XML's own, and the one
@@ -963,10 +1009,17 @@ interface Attribute {
   quoted: string;
 }
 
-/** A character that XML allows nowhere, not even as a `&#…;`. */
+/**
+ * A form feed or vertical tab. XML allows neither, but both are space, so they
+ * stay until a tag's parts are known: taken out before, two attributes would
+ * run together.
+ */
+const OLD_LINE_BREAK = /[\f\v]/g;
+
+/** Any other character that XML allows nowhere, not even as a `&#…;`. */
 const FORBIDDEN_IN_XML =
   // eslint-disable-next-line no-control-regex -- control characters are the point
-  /[\0-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]/g;
+  /[\0-\x08\x0e-\x1f\ufffe\uffff]/g;
 
 /**
  * Half of a character that takes two code units, such as one half of an emoji.
@@ -977,12 +1030,14 @@ const HALF_CHARACTER = /\p{Surrogate}/gu;
 const REPLACEMENT_CHARACTER = "\ufffd";
 
 /**
- * Text without the characters XML forbids, and with half characters replaced.
+ * Text without the characters XML forbids, but for form feeds and vertical
+ * tabs, and with half characters replaced.
  *
  * @param text - Any text.
- * @returns A text that XML accepts and that can be written as UTF-8.
+ * @returns A text that can be written as UTF-8, and that XML accepts once its
+ *   `OLD_LINE_BREAK`s are gone too.
  */
-const onlyXmlCharacters = (text: string) =>
+const nearlyXmlCharacters = (text: string) =>
   text
     .replace(FORBIDDEN_IN_XML, "")
     .replace(HALF_CHARACTER, REPLACEMENT_CHARACTER);
@@ -991,7 +1046,10 @@ const onlyXmlCharacters = (text: string) =>
  * An `&`, with the rest of the `&#176;`, `&#xb0;` or `&deg;` it starts, if it
  * does.
  */
-const AMPERSAND = /&(?:#(\d+);|#x([0-9a-fA-F]+);|([A-Za-z_][\w.:-]*);)?/g;
+const AMPERSAND = new RegExp(
+  `&(?:#(\\d+);|#x([0-9a-fA-F]+);|([${NAME_START_CLASS}][${NAME_CLASS}:]*);)?`,
+  "gu",
+);
 
 /** The names every XML reader knows, which stay as they are. */
 const XML_NAMES = new Set(["amp", "lt", "gt", "quot", "apos"]);
@@ -1015,13 +1073,16 @@ const PERCENT = /^\s*[\d.]*%\s*$/;
 function isAllowedInXml(code: number): boolean {
   if (code > 0x10ffff) return false;
   const character = String.fromCodePoint(code);
-  return onlyXmlCharacters(character) === character;
+  return (
+    nearlyXmlCharacters(character).replace(OLD_LINE_BREAK, "") === character
+  );
 }
 
 /**
  * Text or an attribute value with every `&` made right for XML. HTML's named
  * characters, which JSX allows, become the character itself. An `&` that starts
- * nothing XML knows is escaped, and a number XML forbids is left out.
+ * nothing XML knows is escaped, and a number XML forbids is left out, as is an
+ * `OLD_LINE_BREAK`.
  *
  * @param text - The text, as the markup has it.
  * @param declared - The names the drawing's own document type declares.
@@ -1029,23 +1090,25 @@ function isAllowedInXml(code: number): boolean {
  *   value than in text.
  */
 const withXmlEntities = (text: string, declared: ReadonlySet<string>) =>
-  text.replace(
-    AMPERSAND,
-    (
-      whole: string,
-      decimal: string | undefined,
-      hexadecimal: string | undefined,
-      name: string | undefined,
-    ) => {
-      if (decimal !== undefined || hexadecimal !== undefined) {
-        const code = Number(decimal ?? `0x${hexadecimal ?? ""}`);
-        return isAllowedInXml(code) ? whole : "";
-      }
-      if (name !== undefined && (XML_NAMES.has(name) || declared.has(name)))
-        return whole;
-      return NAMED_CHARACTERS.get(name ?? "") ?? `&amp;${whole.slice(1)}`;
-    },
-  );
+  text
+    .replace(OLD_LINE_BREAK, "")
+    .replace(
+      AMPERSAND,
+      (
+        whole: string,
+        decimal: string | undefined,
+        hexadecimal: string | undefined,
+        name: string | undefined,
+      ) => {
+        if (decimal !== undefined || hexadecimal !== undefined) {
+          const code = Number(decimal ?? `0x${hexadecimal ?? ""}`);
+          return isAllowedInXml(code) ? whole : "";
+        }
+        if (name !== undefined && (XML_NAMES.has(name) || declared.has(name)))
+          return whole;
+        return NAMED_CHARACTERS.get(name ?? "") ?? `&amp;${whole.slice(1)}`;
+      },
+    );
 
 /**
  * A tag's attributes with SVG names and values XML accepts, by their SVG name.
@@ -1098,9 +1161,9 @@ function readAttributes(
     if (earlier && writtenAs === "xlinkHref") continue;
     attributes.set(name, {
       // One written right after another's value needs the space XML asks for.
-      space: earlier?.space ?? (space || " "),
+      space: earlier?.space ?? (xmlSpace(space) || " "),
       name,
-      equals,
+      equals: xmlSpace(equals),
       quoted: quote + value + quote,
     });
   }
@@ -1161,7 +1224,8 @@ export const DEFAULT_FONT =
  *   attribute whose name XML cannot read is left out.
  * - HTML's named characters, such as `&deg;`, become the character itself. Any
  *   other `&`, a `<` that starts no tag, and a `]]>` in text are escaped.
- * - Characters XML forbids are left out.
+ * - Characters XML forbids are left out. Space in a tag that XML doesn't take
+ *   for space, such as a no-break space, becomes an ordinary one.
  * - The root, the first `<svg>`, gets a namespace (and the xlink one when an
  *   attribute uses it), a color and a font, and loses a size in percent. The
  *   color and font are set only when the drawing did not set its own, so
@@ -1186,7 +1250,7 @@ export function toValidSvg(
   if (svg.length > MAX_MARKUP)
     throw new ExprError("The drawing is too large", "too-large");
   // XML allows nothing before its declaration, not even an empty line.
-  const source = onlyXmlCharacters(svg).replace(/^\s+(?=<\?xml\s)/, "");
+  const source = nearlyXmlCharacters(svg).replace(/^\s+(?=<\?xml\s)/, "");
   const afterRaw = rawSections(source);
   const out: string[] = [];
   const declared = new Set<string>();
@@ -1216,7 +1280,7 @@ export function toValidSvg(
 
     const rawEnd = afterRaw(i);
     if (rawEnd > i) {
-      const raw = source.slice(i, rawEnd);
+      const raw = source.slice(i, rawEnd).replace(OLD_LINE_BREAK, "");
       if (raw.startsWith("<!DOCTYPE"))
         for (const name of readDoctype(raw, 0).entities) declared.add(name);
       out.push(raw.startsWith("<!--") ? xmlComment(raw) : raw);
@@ -1227,8 +1291,16 @@ export function toValidSvg(
     TAG.lastIndex = i;
     const tag = TAG.exec(source);
     if (!tag) {
-      // A closing tag, or one that never ends, is kept as it is. Any other `<`
-      // is text.
+      CLOSING_TAG.lastIndex = i;
+      const closing = CLOSING_TAG.exec(source);
+      if (closing) {
+        const [, name = "", space = ""] = closing;
+        out.push(`</${name}${xmlSpace(space)}>`);
+        i = CLOSING_TAG.lastIndex;
+        continue;
+      }
+
+      // A tag that never ends is kept as it is. Any other `<` is text.
       out.push(STARTS_TAG.test(source.charAt(i + 1)) ? "<" : "&lt;");
       i++;
       continue;
@@ -1238,7 +1310,7 @@ export function toValidSvg(
     // The space and `/` at the end stay after whatever is added. They are not
     // found with a pattern, which would try every space of a long run in turn.
     const written = inside.replace(/\/$/, "").trimEnd();
-    const trailing = inside.slice(written.length);
+    const trailing = xmlSpace(inside.slice(written.length));
     const attributes = readAttributes(written, declared, prefixes);
     for (const attribute of attributes.keys())
       usesXlink ||= attribute.startsWith("xlink:");

@@ -75,7 +75,8 @@ The last step turns the markup into an SVG file of its own:
 - HTML's named characters, such as `&deg;`, become the character itself, and what XML doesn't allow is escaped or left out.
 - An event's name is written in lowercase, as SVG has it: `onClick` becomes `onclick`.
 - A `<` that opens no tag, as in `a < b`, is text. The dashes in a comment are spaced out where XML forbids them.
-- An attribute is left out when XML can't read its name, or when its prefix is declared nowhere in the file. `xlink`, `xml`, and a few more are known without a declaration.
+- An attribute is left out when XML can't read its name, or when its prefix is declared nowhere in the file. `xlink`, `xml`, and a few more are known without a declaration. Names may use the letters of any script, as in `data-étiquette`. Some XML readers, such as Python's and .NET's, follow an older edition of XML and refuse a name with an emoji or a letter of some rare scripts.
+- Space in a tag becomes an ordinary space where XML doesn't take it for space, such as a no-break space. In text and in values it stays.
 - An attribute given twice is kept once, with the last value. One without a value gets `"true"`.
 - The root `<svg>` gets a namespace, a color, and a font if it has none, and loses a width or height in percent.
 

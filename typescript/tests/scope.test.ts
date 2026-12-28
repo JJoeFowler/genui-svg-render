@@ -96,4 +96,79 @@ describe("evalExpr", () => {
     // Assert: it's one key among the others, and nothing is inherited from it.
     expect(value).toEqual([["__proto__", "a"], undefined]);
   });
+
+  /**
+   * An array's hole falls through to what the array inherits, and `for…of` asks
+   * the array itself how to walk it. Both can be the caller's code, which only
+   * copying a scope must never run.
+   */
+  it("evalExpr with a hole in a list runs no code of the list's own", () => {
+    // Arrange: a list of one hole, whose place and iterator are both getters
+    // that count how often they run.
+    let runs = 0;
+    const list: unknown[] = Array(1);
+    const inherited: unknown = Object.create(Array.prototype, {
+      0: {
+        get: () => {
+          runs += 1;
+          return "outside";
+        },
+      },
+    });
+    Object.setPrototypeOf(list, inherited as object);
+    Object.defineProperty(list, Symbol.iterator, {
+      get: () => {
+        runs += 1;
+        return Array.prototype[Symbol.iterator];
+      },
+    });
+
+    // Act: read the hole in the two ways an expression can.
+    const value = evalExpr("[Array.from(list)[0], list[0], list.length]", {
+      list,
+    });
+
+    // Assert: it's empty, as a hole is, and nothing ran.
+    expect(value).toEqual([undefined, undefined, 1]);
+    expect(runs).toBe(0);
+  });
+
+  /**
+   * A getter is the caller's code. Running it for every drawing could share a
+   * value the caller never meant to, or change something, even when the drawing
+   * doesn't use the name.
+   */
+  it.each([
+    { name: "the scope itself", wrap: (owner: object) => owner },
+    { name: "an object in it", wrap: (owner: object) => ({ owner }) },
+    {
+      name: "a list in it",
+      wrap: (owner: object) => ({
+        list: Object.defineProperties([0], {
+          0: Object.getOwnPropertyDescriptor(owner, "note") ?? {},
+        }) as unknown,
+      }),
+    },
+  ])(
+    "evalExpr with a getter in $name throws without running it",
+    ({ wrap }) => {
+      // Arrange: a getter that counts how often it runs, placed where this row
+      // says.
+      let runs = 0;
+      const owner = {
+        get note() {
+          runs += 1;
+          return "private";
+        },
+      };
+      const scope = wrap(owner) as Record<string, unknown>;
+
+      // Act: evaluate an expression that uses none of it.
+      const run = () => evalExpr("1", scope);
+
+      // Assert: refused as the caller's mistake, and the getter never ran.
+      expect(run).toThrow(TypeError);
+      expect(runs).toBe(0);
+    },
+  );
 });
