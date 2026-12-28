@@ -247,7 +247,8 @@ export function caseFilePath(
  * Every case in `folder`, checked. Nothing is skipped silently: an unknown
  * field, a repeated name, a `.jsonl` file without cases, a `.genui` or `.svg`
  * file that no case names, a named file that is missing and any other kind of
- * file each throw. The top `README.md` is not read.
+ * file each throw. The top `README.md` and the `LICENSE-*` files under `suites/`
+ * are not read.
  *
  * @param folder - The cases folder.
  * @param requireExpectation - Whether each case must have its expected result;
@@ -271,6 +272,7 @@ export function loadCases(
   );
   for (const file of files) {
     if (file === "README.md" || /\.(genui|svg)$/.test(file)) continue;
+    if (/^suites\/.*\/LICENSE-[\w-]+$/.test(file)) continue;
     if (!file.endsWith(".jsonl"))
       throw new CaseFormatError(`${file}: not a kind of file cases may hold`);
     const lines = readFileSync(join(folder, file), "utf8").split("\n");

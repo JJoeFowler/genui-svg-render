@@ -6,7 +6,7 @@ The behavior every implementation of this library must have, as plain data: an i
 
 Each `*.jsonl` file holds one case per line, as a JSON object, with no blank lines. A case's markup or expected SVG can instead be in a `*.genui` or `*.svg` file beside it. Those two kinds of file are stored byte for byte.
 
-A runner reads every file in this folder except this one. It must fail, and not skip, on an unknown field, a repeated name, a `*.jsonl` file with no cases, a `*.genui` or `*.svg` file no case names, and any other kind of file.
+A runner reads every file in this folder except this one and the `LICENSE-*` files under `suites/`. It must fail, and not skip, on an unknown field, a repeated name, a `*.jsonl` file with no cases, a `*.genui` or `*.svg` file no case names, and any other kind of file.
 
 ## Expression cases
 
@@ -70,8 +70,16 @@ A refusal is named by its reason, never by its message.
 - A refusal must come within 3 seconds.
 - The cases must leave the language's built-in objects unchanged.
 
+## SVG files from other projects
+
+`suites/resvg/` holds 119 SVG files from the tests of [resvg](https://github.com/linebender/resvg), unchanged, at commit `d08bae066591076d8a77abf5b834ad19b91ea9c2`. Each shows one feature of SVG, and its path is the one it has under `crates/resvg/tests/tests/` there. They are used under the MIT License. Its two notices are beside them, because resvg took many of the files from [resvg-test-suite](https://github.com/linebender/resvg-test-suite). None of this is in the published package.
+
+Each file is used twice: as it is, and rewritten as a drawing with JSX names, expressions, and blocks, in `suites/resvg-drawings/`. Both must give the same result, in `suites/resvg-expected/`. Four files have CSS rules in braces, which a drawing cannot have outside CDATA, so they must be refused.
+
+`typescript/scripts/suite-cases.js` writes these cases from the original files. A separate test, `tools/cases/tests/test_expected_svg.py`, reads every expected SVG with another XML parser and checks that it means the same as the original.
+
 ## Where the expected results come from
 
 Files named `fixes.jsonl` hold what this library changed on purpose after it was copied. The old source gives another result for most of them, so theirs come from this library and are read by a person or an AI model before they are added.
 
-All other results are produced by running the source this library was copied from, the [ai-chat-exporter](https://github.com/nikolaylosev/ai-chat-exporter) evaluator and renderer of version 0.11.2, commit `3fd3e0cf055cf4c31b3b1ef7bec38fe9b31864a7`, never written by hand. `typescript/scripts/upstream-cases.js` checks them against that source or writes them; [the TypeScript README](../typescript/README.md#shared-cases) says how to run it.
+The cases in `suites/` are described above. All other results are produced by running the source this library was copied from, the [ai-chat-exporter](https://github.com/nikolaylosev/ai-chat-exporter) evaluator and renderer of version 0.11.2, commit `3fd3e0cf055cf4c31b3b1ef7bec38fe9b31864a7`, never written by hand. `typescript/scripts/upstream-cases.js` checks them against that source or writes them; [the TypeScript README](../typescript/README.md#shared-cases) says how to run it.

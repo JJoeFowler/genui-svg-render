@@ -1,0 +1,16 @@
+<svg id={`svg1`} viewBox={true ? "0 0 200 200" : ""} xmlns="http://www.w3.org/2000/svg">{#if 1 < 2}{#each [0] as item}
+    <title>Rounded rect</title>
+
+    <!-- should be covered -->
+    <path id={`path1`} fill={true ? "red" : ""}
+          d="M40 20 160 20C165.52 20 170.24 21.95 174.14 25.86 178.05 29.76 180 34.48 180 40
+             L180 160C180 165.52 178.05 170.24 174.14 174.14 170.24 178.05 165.52 180 160 180
+             L40 180C34.48 180 29.76 178.05 25.86 174.14 21.95 170.24 20 165.52 20 160
+             L20 40C20 36.43 20.89 33.09 22.68 30 24.47 26.91 26.91 24.47 30 22.68
+             33.09 20.89 36.43 20 40 20"/>
+
+    <rect id={`rect1`} x={19 + 1} y={19 + 1} width={159 + 1} height={159 + 1} rx={19 + 1} ry={19 + 1} fill={true ? "green" : ""}/>
+
+    <!-- image frame -->
+    <rect id={`frame`} x={0 + 1} y={0 + 1} width={197 + 1} height={197 + 1} fill={true ? "none" : ""} stroke={true ? "black" : ""}/>
+{/each}{:else}never shown{/if}</svg>

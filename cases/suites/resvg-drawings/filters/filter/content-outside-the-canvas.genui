@@ -1,0 +1,14 @@
+<svg id={`svg1`} viewBox={true ? "0 0 200 200" : ""} xmlns="http://www.w3.org/2000/svg">{#if 1 < 2}{#each [0] as item}
+    <title>Content outside the canvas</title>
+
+    <filter id={`filter1`}>
+        <feGaussianBlur stdDeviation={1 + 1}/>
+    </filter>
+    <g id={`g1`} filter={true ? "url(#filter1)" : ""}>
+        <rect id={`rect1`} x={99 + 1} y={49 + 1} width={199 + 1} height={199 + 1} fill={true ? "green" : ""}
+              transform={true ? "matrix(0.5 0 0 0.5 0 25)" : ""}/>
+    </g>
+
+    <!-- image frame -->
+    <rect id={`frame`} x={0 + 1} y={0 + 1} width={197 + 1} height={197 + 1} fill={true ? "none" : ""} stroke={true ? "black" : ""}/>
+{/each}{:else}never shown{/if}</svg>

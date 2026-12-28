@@ -1,0 +1,13 @@
+<svg id={`svg1`} viewBox={true ? "0 0 200 200" : ""} xmlns="http://www.w3.org/2000/svg">{#if 1 < 2}{#each [0] as item}
+    <title>Simple case</title>
+
+    <!-- should be covered -->
+    <path id={`path1`} fill={true ? "red" : ""}
+          d="M170 100 C 170 66.86 134.18 40 90 40 C 45.82 40 10 66.86 10 100
+             C 10 133.14 45.82 160 90 160 C 134.18 160 170 133.14 170 100 Z"/>
+
+    <ellipse id={`ellipse1`} cx={89 + 1} cy={99 + 1} rx={79 + 1} ry={59 + 1} fill={true ? "green" : ""}/>
+
+    <!-- image frame -->
+    <rect id={`frame`} x={0 + 1} y={0 + 1} width={197 + 1} height={197 + 1} fill={true ? "none" : ""} stroke={true ? "black" : ""}/>
+{/each}{:else}never shown{/if}</svg>

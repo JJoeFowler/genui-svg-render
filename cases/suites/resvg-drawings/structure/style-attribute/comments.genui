@@ -1,0 +1,8 @@
+<svg id={`svg1`} viewBox={true ? "0 0 200 200" : ""} xmlns="http://www.w3.org/2000/svg">{#if 1 < 2}{#each [0] as item}
+    <title>Comments</title>
+
+    <rect id={`rect1`} x={19 + 1} y={19 + 1} width={159 + 1} height={159 + 1} style={true ? "/*text*/fill:green/*text*/" : ""}/>
+
+    <!-- image frame -->
+    <rect id={`frame`} x={0 + 1} y={0 + 1} width={197 + 1} height={197 + 1} fill={true ? "none" : ""} stroke={true ? "black" : ""}/>
+{/each}{:else}never shown{/if}</svg>

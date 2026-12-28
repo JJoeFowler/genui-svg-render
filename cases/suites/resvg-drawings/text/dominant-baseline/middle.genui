@@ -1,0 +1,9 @@
+<svg id={`svg1`} viewBox={true ? "0 0 200 200" : ""} xmlns="http://www.w3.org/2000/svg">{#if 1 < 2}{#each [0] as item}
+    <title>`middle`</title>
+
+    <path id={`crosshair`} d={true ? "M 20 100 L 180 100 M 100 20 L 100 180" : ""}
+          stroke={true ? "gray" : ""} strokeWidth={0.5}/>
+
+    <text id={`text1`} x={99 + 1} y={99 + 1} textAnchor={true ? "middle" : ""} fontFamily={true ? "Noto Sans" : ""} fontSize={35 + 1}
+          dominantBaseline={true ? "middle" : ""}>Text</text>
+{/each}{:else}never shown{/if}</svg>

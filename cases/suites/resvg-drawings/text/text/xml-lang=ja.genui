@@ -1,0 +1,18 @@
+<svg id={`svg1`} viewBox={true ? "0 0 200 200" : ""} xmlns="http://www.w3.org/2000/svg"
+     fontFamily={true ? "Noto Sans" : ""} fontSize={25 + 1}>{#if 1 < 2}{#each [0] as item}
+    <title>xml:lang=ja</title>
+    <desc>https://heistak.github.io/your-code-displays-japanese-wrong/</desc>
+
+    <path id={`crosshair`} d={true ? "M 20 100 L 180 100 M 100 20 L 100 180" : ""}
+          stroke={true ? "gray" : ""} strokeWidth={0.5}/>
+
+    <!-- Default (will usually fallback to Chinese) -->
+    <text id={`text1`} x={99 + 1} y={47 + 1} textAnchor={true ? "middle" : ""}>刃直海角骨入</text>
+    <!-- Japanese -->
+    <text id={`text2`} x={99 + 1} y={97 + 1} textAnchor={true ? "middle" : ""} xml:lang={true ? "ja" : ""}>刃直海角骨入</text>
+    <!-- Traditional Chinese -->
+    <text id={`text3`} x={99 + 1} y={147 + 1} textAnchor={true ? "middle" : ""} xml:lang={true ? "zh-HANT" : ""}>刃直海角骨入</text>
+
+    <!-- image frame -->
+    <rect id={`frame`} x={0 + 1} y={0 + 1} width={197 + 1} height={197 + 1} fill={true ? "none" : ""} stroke={true ? "black" : ""}/>
+{/each}{:else}never shown{/if}</svg>

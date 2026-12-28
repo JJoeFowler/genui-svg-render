@@ -1,0 +1,10 @@
+<svg id={`svg1`} viewBox={true ? "0 0 200 200" : ""} xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink">{#if 1 < 2}{#each [0] as item}
+    <title>xlink to an external file</title>
+
+    <use id={`use1`} xlink:href={true ? "../../../resources/simple-text.svg#text1" : ""} fill={true ? "green" : ""}
+         fontFamily={true ? "Noto Sans" : ""} fontSize={63 + 1}/>
+
+    <!-- image frame -->
+    <rect id={`frame`} x={0 + 1} y={0 + 1} width={197 + 1} height={197 + 1} fill={true ? "none" : ""} stroke={true ? "black" : ""}/>
+{/each}{:else}never shown{/if}</svg>

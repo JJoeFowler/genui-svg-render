@@ -4,9 +4,9 @@
  * format must stop the run. These are tests of the runner, so they cannot be
  * shared cases themselves.
  */
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   CaseFormatError,
@@ -27,8 +27,10 @@ const folders: string[] = [];
 const casesFolder = (files: Record<string, string>): string => {
   const folder = mkdtempSync(join(tmpdir(), "genui-cases-"));
   folders.push(folder);
-  for (const [name, text] of Object.entries(files))
+  for (const [name, text] of Object.entries(files)) {
+    mkdirSync(dirname(join(folder, name)), { recursive: true });
     writeFileSync(join(folder, name), text);
+  }
   return folder;
 };
 
@@ -90,6 +92,11 @@ describe("loadCases", () => {
     {
       name: "a file of another kind",
       files: { "a.jsonl": lines(GOOD), "b.json": "[]" },
+      message: "not a kind of file",
+    },
+    {
+      name: "a license outside suites",
+      files: { "a.jsonl": lines(GOOD), "LICENSE-MIT": "text" },
       message: "not a kind of file",
     },
     {
@@ -182,6 +189,25 @@ const onlyCase = (files: Record<string, string>) => {
   if (!loaded) throw new Error("The test's folder holds no case");
   return { folder, loaded };
 };
+
+describe("loadCases with files from another project", () => {
+  /** Their license has to stay beside them, and is not a case. */
+  it("loadCases with a license under suites reads the cases and not the license", () => {
+    // Arrange: a suite with one case and, in the suite's own folder, its
+    // license. A license anywhere else is refused, which a row above checks.
+    const folder = casesFolder({
+      "suites/s.jsonl": lines(GOOD),
+      "suites/s/LICENSE-MIT": "text",
+    });
+
+    // Act: load the folder, which refuses every kind of file it doesn't know.
+    const cases = loadCases(folder);
+
+    // Assert: the one case, and no error. Reading the license as a case, or
+    // refusing it, would each stop the run.
+    expect(cases.map(({ file }) => file)).toEqual(["suites/s.jsonl"]);
+  });
+});
 
 describe("runCase", () => {
   /** A case's scope or budget silently dropped would change what it tests. */
