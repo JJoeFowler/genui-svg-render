@@ -535,6 +535,8 @@ def _read_attributes(
 
     """
     attributes: dict[str, _Attribute] = {}
+    # An xlinkHref is stored as href too, so what is stored can't tell them apart.
+    has_modern_href = False
     position = 0
     while position < len(source):
         match = _ATTRIBUTE.match(source, position)
@@ -551,9 +553,10 @@ def _read_attributes(
         if xml_name is None or (xml_name[1] or "xml") not in prefixes:
             continue
         value = next((v for v in (double, single, bare) if v is not None), "true")
-        earlier = attributes.get(name)
-        if earlier is not None and written_as == "xlinkHref":
+        if has_modern_href and written_as == "xlinkHref":
             continue
+        has_modern_href = has_modern_href or written_as == "href"
+        earlier = attributes.get(name)
         attributes[name] = _Attribute(
             # One written right after another's value needs the space XML asks for.
             earlier.space if earlier else space.translate(_XML_SPACE) or " ",

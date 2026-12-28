@@ -1130,6 +1130,9 @@ function readAttributes(
   prefixes: ReadonlySet<string>,
 ): Map<string, Attribute> {
   const attributes = new Map<string, Attribute>();
+  // An `xlinkHref` is stored as `href` too, so what is stored can't tell them
+  // apart.
+  let hasModernHref = false;
   let at = 0;
   while (at < source.length) {
     ATTRIBUTE.lastIndex = at;
@@ -1157,8 +1160,9 @@ function readAttributes(
       declared,
     ).replace(/</g, "&lt;");
 
+    if (hasModernHref && writtenAs === "xlinkHref") continue;
+    hasModernHref ||= writtenAs === "href";
     const earlier = attributes.get(name);
-    if (earlier && writtenAs === "xlinkHref") continue;
     attributes.set(name, {
       // One written right after another's value needs the space XML asks for.
       space: earlier?.space ?? (xmlSpace(space) || " "),
