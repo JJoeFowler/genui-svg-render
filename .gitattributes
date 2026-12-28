@@ -29,8 +29,3 @@ cases/**/*.svg -text
 *.nupkg binary
 *.snk binary
 *.tgz binary
-
-# Exact copies of ai-chat-exporter's two source files, checked byte for byte.
-# Temporary, until a change first edits them.
-typescript/src/genui/expr.ts -text
-typescript/src/genui/svg.ts -text

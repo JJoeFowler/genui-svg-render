@@ -2,15 +2,15 @@
  * A small evaluator for the JavaScript expressions ChatGPT writes inside its
  * generative-UI markup: `{x}`, `{i===0 ? 5 : 3}`, ``{`M${x-20} 65`}``,
  * `{["a","b"][i]}`, `{Array.from({length:3})}`, `{Math.pow(j-3,2)*1.1}`,
- * `{arr.map((v,i) => v*i)}` (seen 2026-12-15).
+ * `{arr.map((v,i) => v*i)}`.
  *
- * It never calls `eval` or `new Function`, which the extension's content
- * security policy forbids. What an expression can reach is an allowlist: the
+ * It never calls `eval` or `new Function`, which a browser extension's
+ * content security policy forbids. What an expression can reach is an allowlist: the
  * template's scope, a few frozen globals and their own properties, and a
  * listed set of methods on arrays, strings and numbers that only read their
  * value and make a new one. One budget per drawing (`Budget`) bounds the work,
  * the memory and the call depth, so a runaway template is refused instead of
- * stalling the chat page.
+ * stalling the program that draws it.
  *
  * It works in three steps, each in its own section below: `tokenize` cuts the
  * source into tokens, `parseExpr` builds a syntax tree from them, and
@@ -25,11 +25,12 @@
  * Callers catch it to keep the drawing unchanged; any other error is a bug.
  */
 export class ExprError extends Error {
-  override name = 'ExprError';
+  override name = "ExprError";
 }
 
 /** Any value an expression can produce: whatever JavaScript would give. */
 type Value = unknown;
+
 /** The names an expression can see: the template's loop variables, by name. */
 type Scope = Record<string, Value>;
 
@@ -39,18 +40,18 @@ type Scope = Record<string, Value>;
  * at another object (`[].push.call(Math, 1)` would change `Math`).
  */
 const BLOCKED = new Set([
-  'constructor',
-  '__proto__',
-  'prototype',
-  '__defineGetter__',
-  '__defineSetter__',
-  '__lookupGetter__',
-  '__lookupSetter__',
-  'call',
-  'apply',
-  'bind',
-  'caller',
-  'arguments',
+  "constructor",
+  "__proto__",
+  "prototype",
+  "__defineGetter__",
+  "__defineSetter__",
+  "__lookupGetter__",
+  "__lookupSetter__",
+  "call",
+  "apply",
+  "bind",
+  "caller",
+  "arguments",
 ]);
 
 /**
@@ -59,7 +60,7 @@ const BLOCKED = new Set([
  * a template literal or `JSON.stringify` would call it once per item, and one
  * long text returned a thousand times is built before it can be charged.
  */
-const CONVERSIONS = new Set(['toString', 'valueOf', 'toJSON']);
+const CONVERSIONS = new Set(["toString", "valueOf", "toJSON"]);
 
 /**
  * The inherited methods an expression may call on an array, a string or a
@@ -71,44 +72,44 @@ const CONVERSIONS = new Set(['toString', 'valueOf', 'toJSON']);
  */
 const METHODS = {
   array: new Set([
-    'at',
-    'concat',
-    'every',
-    'filter',
-    'find',
-    'findIndex',
-    'flat',
-    'flatMap',
-    'includes',
-    'indexOf',
-    'join',
-    'lastIndexOf',
-    'map',
-    'reduce',
-    'slice',
-    'some',
-    'toString',
+    "at",
+    "concat",
+    "every",
+    "filter",
+    "find",
+    "findIndex",
+    "flat",
+    "flatMap",
+    "includes",
+    "indexOf",
+    "join",
+    "lastIndexOf",
+    "map",
+    "reduce",
+    "slice",
+    "some",
+    "toString",
   ]),
   string: new Set([
-    'at',
-    'charAt',
-    'charCodeAt',
-    'endsWith',
-    'includes',
-    'indexOf',
-    'lastIndexOf',
-    'slice',
-    'split',
-    'startsWith',
-    'substring',
-    'toLowerCase',
-    'toString',
-    'toUpperCase',
-    'trim',
-    'trimEnd',
-    'trimStart',
+    "at",
+    "charAt",
+    "charCodeAt",
+    "endsWith",
+    "includes",
+    "indexOf",
+    "lastIndexOf",
+    "slice",
+    "split",
+    "startsWith",
+    "substring",
+    "toLowerCase",
+    "toString",
+    "toUpperCase",
+    "trim",
+    "trimEnd",
+    "trimStart",
   ]),
-  number: new Set(['toFixed', 'toPrecision', 'toString']),
+  number: new Set(["toFixed", "toPrecision", "toString"]),
 };
 
 /**
@@ -119,8 +120,10 @@ const METHODS = {
 export interface Budget {
   /** Syntax-tree nodes and loop rounds still allowed. */
   steps: number;
+
   /** Array items and string characters still allowed to be made. */
   size: number;
+
   /** How deeply arrow functions are calling each other right now. */
   depth: number;
 }
@@ -130,7 +133,11 @@ export interface Budget {
  * spirograph of 4,000 computed points, used about a tenth of it), far below
  * what stalls a tab.
  */
-export const drawingBudget = (): Budget => ({ steps: 2_000_000, size: 2_000_000, depth: 0 });
+export const drawingBudget = (): Budget => ({
+  steps: 2_000_000,
+  size: 2_000_000,
+  depth: 0,
+});
 
 /** Arrow functions nested deeper than this are refused, long before the call stack runs out. */
 const MAX_DEPTH = 64;
@@ -158,13 +165,13 @@ const SIZES = new WeakMap<object, number>();
 const FUNCTION_SIZE = 32;
 
 function logicalSize(v: Value): number {
-  if (typeof v === 'string') return v.length;
-  if (v === null || typeof v !== 'object') return 1;
+  if (typeof v === "string") return v.length;
+  if (v === null || typeof v !== "object") return 1;
   const known = SIZES.get(v);
   if (known !== undefined) return known;
   let size = 1;
   for (const item of Array.isArray(v) ? (v as Value[]) : Object.values(v))
-    size += typeof item === 'function' ? FUNCTION_SIZE : logicalSize(item);
+    size += typeof item === "function" ? FUNCTION_SIZE : logicalSize(item);
   SIZES.set(v, size);
   return size;
 }
@@ -175,14 +182,15 @@ function logicalSize(v: Value): number {
  * Other values convert in constant time.
  */
 function chargeCoercion(budget: Budget, v: Value): void {
-  if (v !== null && typeof v === 'object') spend(budget, logicalSize(v));
+  if (v !== null && typeof v === "object") spend(budget, logicalSize(v));
 }
 
 /** Spends one step and `size` items or characters; past the budget the drawing is refused. */
 export function spend(budget: Budget, size = 0): void {
   budget.steps -= 1;
   budget.size -= size;
-  if (budget.steps < 0 || budget.size < 0) throw new ExprError('The drawing needs too much work');
+  if (budget.steps < 0 || budget.size < 0)
+    throw new ExprError("The drawing needs too much work");
 }
 
 /**
@@ -195,7 +203,8 @@ const CHARS_PER_UNIT = 64;
 
 /** Charges looking at `chars` characters without making any, before it happens. */
 function chargeScan(budget: Budget, chars: number): void {
-  if (chars >= CHARS_PER_UNIT) spend(budget, Math.floor(chars / CHARS_PER_UNIT));
+  if (chars >= CHARS_PER_UNIT)
+    spend(budget, Math.floor(chars / CHARS_PER_UNIT));
 }
 
 /** How many names may be copied into a new scope for one unit of `size`; real drawings have a few. */
@@ -207,7 +216,8 @@ const NAMES_PER_UNIT = 8;
  * parameters, and then every call copies them all.
  */
 export function chargeNames(budget: Budget, names: number): void {
-  if (names >= NAMES_PER_UNIT) spend(budget, Math.floor(names / NAMES_PER_UNIT));
+  if (names >= NAMES_PER_UNIT)
+    spend(budget, Math.floor(names / NAMES_PER_UNIT));
 }
 
 /**
@@ -218,21 +228,26 @@ export function chargeNames(budget: Budget, names: number): void {
  */
 export function boundedFrom(budget: Budget) {
   return (value: Value, map?: Value): Value[] => {
-    if (value === null || value === undefined) throw new ExprError('Array.from needs a value');
+    if (value === null || value === undefined)
+      throw new ExprError("Array.from needs a value");
     const length =
-      typeof value === 'string' || Array.isArray(value)
+      typeof value === "string" || Array.isArray(value)
         ? value.length
         : Number((value as { length?: unknown }).length ?? 0);
-    if (!Number.isSafeInteger(length) || length < 0) throw new ExprError('Bad Array.from length');
+    if (!Number.isSafeInteger(length) || length < 0)
+      throw new ExprError("Bad Array.from length");
     spend(budget, length);
     // Only the items up to `length` are read: copying the object would cost all its other properties too.
     const items: Value[] =
-      typeof value === 'string' || Array.isArray(value)
+      typeof value === "string" || Array.isArray(value)
         ? Array.from(value as ArrayLike<Value>)
         : Array.from({ length }, (_, i) => (value as Record<number, Value>)[i]);
     if (map === undefined) return items;
-    if (typeof map !== 'function') throw new ExprError('Array.from needs a function');
-    return items.map((item, index) => (map as (v: Value, i: number) => Value)(item, index));
+    if (typeof map !== "function")
+      throw new ExprError("Array.from needs a function");
+    return items.map((item, index) =>
+      (map as (v: Value, i: number) => Value)(item, index),
+    );
   };
 }
 
@@ -247,36 +262,49 @@ const MAX_INDENT = 10;
  * depth, and a long list of keys, each looked up in every object. The text is what `JSON.stringify` itself gives for the same arguments.
  */
 export function boundedStringify(budget: Budget) {
-  return (value: Value, replacer?: Value, space?: Value): string | undefined => {
+  return (
+    value: Value,
+    replacer?: Value,
+    space?: Value,
+  ): string | undefined => {
     const indent =
-      typeof space === 'number'
+      typeof space === "number"
         ? Math.min(MAX_INDENT, Math.max(0, Math.trunc(space) || 0))
-        : typeof space === 'string'
+        : typeof space === "string"
           ? Math.min(MAX_INDENT, space.length)
           : 0;
+
     /** How deep each array or object being written is; `JSON.stringify` visits a holder before its items. */
     const depths = new WeakMap<object, number>();
+
     /** Charges one value, after giving it to the drawing's own replacer when that is a function. */
     function charge(this: object, key: string, item: Value): Value {
       const written =
-        typeof replacer === 'function'
+        typeof replacer === "function"
           ? (replacer as (k: string, v: Value) => Value)(key, item)
           : item;
       const depth = (depths.get(this) ?? -1) + 1;
-      if (written !== null && typeof written === 'object') depths.set(written, depth);
+      if (written !== null && typeof written === "object")
+        depths.set(written, depth);
       const keyLength = Array.isArray(this) ? 0 : key.length;
-      const textLength = typeof written === 'string' ? written.length : 0;
+      const textLength = typeof written === "string" ? written.length : 0;
       // An array or object is indented twice: where it opens and where it closes.
       spend(budget, keyLength + textLength + 2 * indent * depth);
       // Every key in a list is looked up in every object, whether the object has it or not.
-      if (Array.isArray(replacer) && written !== null && typeof written === 'object')
+      if (
+        Array.isArray(replacer) &&
+        written !== null &&
+        typeof written === "object"
+      )
         chargeNames(budget, replacer.length);
       return written;
     }
     const indentWith = space as string | number | undefined;
     const text = JSON.stringify(value, charge, indentWith);
     // A list of keys only leaves some out, so its text is never longer than the one just charged.
-    return Array.isArray(replacer) ? JSON.stringify(value, replacer as string[], indentWith) : text;
+    return Array.isArray(replacer)
+      ? JSON.stringify(value, replacer as string[], indentWith)
+      : text;
   };
 }
 
@@ -300,7 +328,11 @@ const SAFE_GLOBALS: Scope = Object.freeze({
   Infinity,
   NaN,
   undefined,
-  Object: Object.freeze({ keys: Object.keys, values: Object.values, entries: Object.entries }),
+  Object: Object.freeze({
+    keys: Object.keys,
+    values: Object.values,
+    entries: Object.entries,
+  }),
 });
 
 /** The functions of `Array` that need no charge of their own; `from` is made per drawing. */
@@ -318,10 +350,17 @@ const VARIADIC = new Set<Value>([
 
 /** Every built-in function an expression can name and so hand to a method such as `map`. */
 const BUILT_INS = new Set<Value>(
-  [SAFE_GLOBALS, Math, Number, String, SAFE_GLOBALS['Object'] as object, ARRAY_FUNCTIONS]
+  [
+    SAFE_GLOBALS,
+    Math,
+    Number,
+    String,
+    SAFE_GLOBALS["Object"] as object,
+    ARRAY_FUNCTIONS,
+  ]
     .flatMap((owner) => Object.values(Object.getOwnPropertyDescriptors(owner)))
     .map((property) => property.value as Value)
-    .filter((value) => typeof value === 'function'),
+    .filter((value) => typeof value === "function"),
 );
 
 /** Each drawing's globals, made once per budget rather than at every name an expression reads. */
@@ -349,12 +388,12 @@ function globalsFor(budget: Budget): Scope {
  * parsed later), a piece of punctuation, or the end of the input.
  */
 type Token =
-  | { t: 'num'; v: number }
-  | { t: 'str'; v: string }
-  | { t: 'id'; v: string }
-  | { t: 'tpl'; quasis: string[]; exprs: string[] }
-  | { t: 'p'; v: string }
-  | { t: 'eof' };
+  | { t: "num"; v: number }
+  | { t: "str"; v: string }
+  | { t: "id"; v: string }
+  | { t: "tpl"; quasis: string[]; exprs: string[] }
+  | { t: "p"; v: string }
+  | { t: "eof" };
 
 /**
  * Every operator and bracket the parser knows. Longer ones come first, because
@@ -362,37 +401,37 @@ type Token =
  * before `==` and `=`, `...` before `.`, `?.` before `?`.
  */
 const PUNCT = [
-  '===',
-  '!==',
-  '...',
-  '**',
-  '==',
-  '!=',
-  '<=',
-  '>=',
-  '&&',
-  '||',
-  '??',
-  '?.',
-  '=>',
-  '+',
-  '-',
-  '*',
-  '/',
-  '%',
-  '<',
-  '>',
-  '!',
-  '?',
-  ':',
-  '.',
-  ',',
-  '(',
-  ')',
-  '[',
-  ']',
-  '{',
-  '}',
+  "===",
+  "!==",
+  "...",
+  "**",
+  "==",
+  "!=",
+  "<=",
+  ">=",
+  "&&",
+  "||",
+  "??",
+  "?.",
+  "=>",
+  "+",
+  "-",
+  "*",
+  "/",
+  "%",
+  "<",
+  ">",
+  "!",
+  "?",
+  ":",
+  ".",
+  ",",
+  "(",
+  ")",
+  "[",
+  "]",
+  "{",
+  "}",
 ];
 
 /**
@@ -410,8 +449,9 @@ const IDENTIFIER = /^[A-Za-z_$][\w$]*/;
  * a hexadecimal one (`\x41`), or any single character. Anchored where a
  * backslash was found, for template literals; `ESCAPE` finds them all.
  */
-const ESCAPE_AT = /\\(u\{[0-9a-fA-F]+\}|u[0-9a-fA-F]{4}|x[0-9a-fA-F]{2}|[\s\S])/y;
-const ESCAPE = new RegExp(ESCAPE_AT.source, 'g');
+const ESCAPE_AT =
+  /\\(u\{[0-9a-fA-F]+\}|u[0-9a-fA-F]{4}|x[0-9a-fA-F]{2}|[\s\S])/y;
+const ESCAPE = new RegExp(ESCAPE_AT.source, "g");
 
 /**
  * The text an escape stands for, given what follows the backslash: a
@@ -422,14 +462,20 @@ const ESCAPE = new RegExp(ESCAPE_AT.source, 'g');
  * the wrong text.
  */
 function unescapeChar(escaped: string | undefined): string {
-  const code = /^u\{([0-9a-fA-F]+)\}$|^u([0-9a-fA-F]{4})$|^x([0-9a-fA-F]{2})$/.exec(escaped ?? '');
+  const code =
+    /^u\{([0-9a-fA-F]+)\}$|^u([0-9a-fA-F]{4})$|^x([0-9a-fA-F]{2})$/.exec(
+      escaped ?? "",
+    );
   if (code) {
-    const point = Number.parseInt(code[1] ?? code[2] ?? code[3] ?? '', 16);
-    if (point > 0x10ffff) throw new ExprError('Bad Unicode escape');
+    const point = Number.parseInt(code[1] ?? code[2] ?? code[3] ?? "", 16);
+    if (point > 0x10ffff) throw new ExprError("Bad Unicode escape");
     return String.fromCodePoint(point);
   }
-  if (escaped === 'u' || escaped === 'x') throw new ExprError(`Bad \\${escaped} escape`);
-  return { n: '\n', t: '\t', r: '\r', '0': '\0' }[escaped ?? ''] ?? escaped ?? '';
+  if (escaped === "u" || escaped === "x")
+    throw new ExprError(`Bad \\${escaped} escape`);
+  return (
+    { n: "\n", t: "\t", r: "\r", "0": "\0" }[escaped ?? ""] ?? escaped ?? ""
+  );
 }
 
 /**
@@ -438,10 +484,10 @@ function unescapeChar(escaped: string | undefined): string {
  */
 function skipString(src: string, i: number, quote: string): number {
   for (let j = i + 1; j < src.length; j++) {
-    if (src[j] === '\\') j++;
+    if (src[j] === "\\") j++;
     else if (src[j] === quote) return j;
   }
-  throw new ExprError('Unterminated string');
+  throw new ExprError("Unterminated string");
 }
 
 /**
@@ -451,11 +497,11 @@ function skipString(src: string, i: number, quote: string): number {
  */
 function skipTemplate(src: string, i: number): number {
   for (let j = i + 1; j < src.length; j++) {
-    if (src[j] === '\\') j++;
-    else if (src[j] === '`') return j;
-    else if (src[j] === '$' && src[j + 1] === '{') j = matchBrace(src, j + 1);
+    if (src[j] === "\\") j++;
+    else if (src[j] === "`") return j;
+    else if (src[j] === "$" && src[j + 1] === "{") j = matchBrace(src, j + 1);
   }
-  throw new ExprError('Unterminated template literal');
+  throw new ExprError("Unterminated template literal");
 }
 
 /**
@@ -468,11 +514,11 @@ export function matchBrace(src: string, open: number): number {
   for (let i = open; i < src.length; i++) {
     const c = src[i];
     if (c === '"' || c === "'") i = skipString(src, i, c);
-    else if (c === '`') i = skipTemplate(src, i);
-    else if (c === '{') depth++;
-    else if (c === '}' && --depth === 0) return i;
+    else if (c === "`") i = skipTemplate(src, i);
+    else if (c === "{") depth++;
+    else if (c === "}" && --depth === 0) return i;
   }
-  throw new ExprError('Unbalanced braces');
+  throw new ExprError("Unbalanced braces");
 }
 
 /**
@@ -484,7 +530,7 @@ function tokenize(src: string): Token[] {
   const out: Token[] = [];
   let i = 0;
   while (i < src.length) {
-    const c = src[i] as string;
+    const c = src.charAt(i);
     const rest = src.slice(i);
     if (/\s/.test(c)) {
       i++;
@@ -493,60 +539,63 @@ function tokenize(src: string): Token[] {
     // A dot starts a number only when a digit follows it (`.5`); otherwise it is member access.
     const num = NUMBER.exec(rest);
     if (num && /[0-9.]/.test(c)) {
-      out.push({ t: 'num', v: Number(num[0]) });
+      out.push({ t: "num", v: Number(num[0]) });
       i += num[0].length;
       continue;
     }
     const id = IDENTIFIER.exec(rest);
     if (id) {
-      out.push({ t: 'id', v: id[0] });
+      out.push({ t: "id", v: id[0] });
       i += id[0].length;
       continue;
     }
     if (c === '"' || c === "'") {
       const end = skipString(src, i, c);
       out.push({
-        t: 'str',
-        v: src.slice(i + 1, end).replace(ESCAPE, (_m, ch: string) => unescapeChar(ch)),
+        t: "str",
+        v: src
+          .slice(i + 1, end)
+          .replace(ESCAPE, (_m, ch: string) => unescapeChar(ch)),
       });
       i = end + 1;
       continue;
     }
-    if (c === '`') {
+    if (c === "`") {
       // Split the template into its fixed text and the source of each ${…}.
       const quasis: string[] = [];
       const exprs: string[] = [];
       let j = i + 1;
-      let s = '';
-      while (j < src.length && src[j] !== '`') {
-        if (src[j] === '\\') {
+      let s = "";
+      while (j < src.length && src[j] !== "`") {
+        if (src[j] === "\\") {
           ESCAPE_AT.lastIndex = j;
           const escape = ESCAPE_AT.exec(src);
           s += unescapeChar(escape?.[1]);
           j += escape?.[0].length ?? 2;
-        } else if (src[j] === '$' && src[j + 1] === '{') {
+        } else if (src[j] === "$" && src[j + 1] === "{") {
           const end = matchBrace(src, j + 1);
           quasis.push(s);
-          s = '';
+          s = "";
           exprs.push(src.slice(j + 2, end));
           j = end + 1;
-        } else s += src[j++];
+        } else s += src.charAt(j++);
       }
-      if (j >= src.length) throw new ExprError('Unterminated template literal');
+      if (j >= src.length) throw new ExprError("Unterminated template literal");
       quasis.push(s);
-      out.push({ t: 'tpl', quasis, exprs });
+      out.push({ t: "tpl", quasis, exprs });
       i = j + 1;
       continue;
     }
     // `?.` before a digit is a ternary and a number (`a ? .5 : 1`), as in JavaScript.
     const p = PUNCT.find(
-      (op) => src.startsWith(op, i) && !(op === '?.' && /\d/.test(src[i + 2] ?? '')),
+      (op) =>
+        src.startsWith(op, i) && !(op === "?." && /\d/.test(src[i + 2] ?? "")),
     );
     if (!p) throw new ExprError(`Unexpected character ${c}`);
-    out.push({ t: 'p', v: p });
+    out.push({ t: "p", v: p });
     i += p.length;
   }
-  out.push({ t: 'eof' });
+  out.push({ t: "eof" });
   return out;
 }
 
@@ -559,18 +608,18 @@ function tokenize(src: string): Token[] {
  * `a?.b`), a call, or an arrow function.
  */
 type Node =
-  | { type: 'lit'; v: Value }
-  | { type: 'id'; name: string }
-  | { type: 'tpl'; quasis: string[]; exprs: Node[] }
-  | { type: 'array'; items: Node[] }
-  | { type: 'object'; props: [string, Node][] }
-  | { type: 'spread'; arg: Node }
-  | { type: 'un'; op: string; arg: Node }
-  | { type: 'bin'; op: string; left: Node; right: Node }
-  | { type: 'cond'; cond: Node; a: Node; b: Node }
-  | { type: 'member'; obj: Node; prop: Node; optional: boolean }
-  | { type: 'call'; callee: Node; args: Node[]; optional: boolean }
-  | { type: 'arrow'; params: string[]; body: Node };
+  | { type: "lit"; v: Value }
+  | { type: "id"; name: string }
+  | { type: "tpl"; quasis: string[]; exprs: Node[] }
+  | { type: "array"; items: Node[] }
+  | { type: "object"; props: [string, Node][] }
+  | { type: "spread"; arg: Node }
+  | { type: "un"; op: string; arg: Node }
+  | { type: "bin"; op: string; left: Node; right: Node }
+  | { type: "cond"; cond: Node; a: Node; b: Node }
+  | { type: "member"; obj: Node; prop: Node; optional: boolean }
+  | { type: "call"; callee: Node; args: Node[]; optional: boolean }
+  | { type: "arrow"; params: string[]; body: Node };
 
 /**
  * Binary operators by precedence, as in JavaScript: a higher number binds
@@ -578,23 +627,23 @@ type Node =
  * JavaScript has (bitwise operators) that the drawings do not use.
  */
 const BINARY: Record<string, number> = {
-  '??': 1,
-  '||': 2,
-  '&&': 3,
-  '==': 6,
-  '!=': 6,
-  '===': 6,
-  '!==': 6,
-  '<': 7,
-  '>': 7,
-  '<=': 7,
-  '>=': 7,
-  '+': 9,
-  '-': 9,
-  '*': 10,
-  '/': 10,
-  '%': 10,
-  '**': 11,
+  "??": 1,
+  "||": 2,
+  "&&": 3,
+  "==": 6,
+  "!=": 6,
+  "===": 6,
+  "!==": 6,
+  "<": 7,
+  ">": 7,
+  "<=": 7,
+  ">=": 7,
+  "+": 9,
+  "-": 9,
+  "*": 10,
+  "/": 10,
+  "%": 10,
+  "**": 11,
 };
 
 /**
@@ -612,7 +661,7 @@ export function parseExpr(src: string, budget: Budget): Node {
   spend(budget, src.length);
   if (++nesting > MAX_NESTING) {
     nesting--;
-    throw new ExprError('The expression is nested too deeply');
+    throw new ExprError("The expression is nested too deeply");
   }
   try {
     return parseTokens(tokenize(src), budget);
@@ -632,7 +681,7 @@ let nesting = 0;
 function deeper<T>(read: () => T): T {
   if (++nesting > MAX_NESTING) {
     nesting--;
-    throw new ExprError('The expression is nested too deeply');
+    throw new ExprError("The expression is nested too deeply");
   }
   try {
     return read();
@@ -645,15 +694,19 @@ function deeper<T>(read: () => T): T {
 function parseTokens(toks: Token[], budget: Budget): Node {
   /** Index of the next token to read. */
   let k = 0;
+
   /** The token `offset` places ahead, without reading it. */
-  const peek = (offset = 0): Token => toks[k + offset] ?? { t: 'eof' };
+  const peek = (offset = 0): Token => toks[k + offset] ?? { t: "eof" };
+
   /** Reads the next token. */
-  const next = (): Token => toks[k++] ?? { t: 'eof' };
+  const next = (): Token => toks[k++] ?? { t: "eof" };
+
   /** Whether the token `offset` places ahead is the punctuation `v`. */
   const isP = (v: string, offset = 0) => {
     const tok = peek(offset);
-    return tok.t === 'p' && tok.v === v;
+    return tok.t === "p" && tok.v === v;
   };
+
   /** Reads the punctuation `v`, or throws when something else comes next. */
   const expect = (v: string) => {
     if (!isP(v)) throw new ExprError(`Expected ${v}`);
@@ -671,44 +724,44 @@ function parseTokens(toks: Token[], budget: Budget): Node {
   function tryArrow(): Node | null {
     const save = k;
     const first = peek();
-    if (first.t === 'id' && isP('=>', 1)) {
+    if (first.t === "id" && isP("=>", 1)) {
       next();
       next();
-      return { type: 'arrow', params: [first.v], body: expression() };
+      return { type: "arrow", params: [first.v], body: expression() };
     }
-    if (!isP('(')) return null;
+    if (!isP("(")) return null;
     next();
     const params: string[] = [];
-    while (!isP(')')) {
+    while (!isP(")")) {
       const tok = next();
-      if (tok.t !== 'id') {
+      if (tok.t !== "id") {
         k = save;
         return null;
       }
       params.push(tok.v);
-      if (isP(',')) next();
-      else if (!isP(')')) {
+      if (isP(",")) next();
+      else if (!isP(")")) {
         k = save;
         return null;
       }
     }
     next();
-    if (!isP('=>')) {
+    if (!isP("=>")) {
       k = save;
       return null;
     }
     next();
-    return { type: 'arrow', params, body: expression() };
+    return { type: "arrow", params, body: expression() };
   }
 
   /** `cond ? a : b`, where each branch can be any expression, nested ternaries included. */
   function ternary(): Node {
     const cond = binary(0);
-    if (!isP('?')) return cond;
+    if (!isP("?")) return cond;
     next();
     const a = expression();
-    expect(':');
-    return { type: 'cond', cond, a, b: expression() };
+    expect(":");
+    return { type: "cond", cond, a, b: expression() };
   }
 
   /**
@@ -720,12 +773,12 @@ function parseTokens(toks: Token[], budget: Budget): Node {
     let left = unary();
     for (;;) {
       const tok = peek();
-      const prec = tok.t === 'p' ? BINARY[tok.v] : undefined;
-      if (tok.t !== 'p' || prec === undefined || prec < minPrec) return left;
+      const prec = tok.t === "p" ? BINARY[tok.v] : undefined;
+      if (tok.t !== "p" || prec === undefined || prec < minPrec) return left;
       next();
       // ** is right-associative, the rest left-associative
-      const right = binary(tok.v === '**' ? prec : prec + 1);
-      left = { type: 'bin', op: tok.v, left, right };
+      const right = binary(tok.v === "**" ? prec : prec + 1);
+      left = { type: "bin", op: tok.v, left, right };
     }
   }
 
@@ -737,13 +790,13 @@ function parseTokens(toks: Token[], budget: Budget): Node {
   /** `unary` at the current nesting level. */
   function unaryAt(): Node {
     const tok = peek();
-    if (tok.t === 'p' && (tok.v === '-' || tok.v === '+' || tok.v === '!')) {
+    if (tok.t === "p" && (tok.v === "-" || tok.v === "+" || tok.v === "!")) {
       next();
-      return { type: 'un', op: tok.v, arg: unary() };
+      return { type: "un", op: tok.v, arg: unary() };
     }
-    if (tok.t === 'id' && tok.v === 'typeof') {
+    if (tok.t === "id" && tok.v === "typeof") {
       next();
-      return { type: 'un', op: 'typeof', arg: unary() };
+      return { type: "un", op: "typeof", arg: unary() };
     }
     return postfix(primary());
   }
@@ -755,11 +808,11 @@ function parseTokens(toks: Token[], budget: Budget): Node {
   function list(close: string): Node[] {
     const items: Node[] = [];
     while (!isP(close)) {
-      if (isP('...')) {
+      if (isP("...")) {
         next();
-        items.push({ type: 'spread', arg: expression() });
+        items.push({ type: "spread", arg: expression() });
       } else items.push(expression());
-      if (isP(',')) next();
+      if (isP(",")) next();
       else if (!isP(close)) throw new ExprError(`Expected , or ${close}`);
     }
     next();
@@ -774,31 +827,36 @@ function parseTokens(toks: Token[], budget: Budget): Node {
   function postfix(start: Node): Node {
     let node = start;
     for (;;) {
-      if (isP('.') || isP('?.')) {
-        const optional = (next() as { v: string }).v === '?.';
-        if (isP('(')) {
+      if (isP(".") || isP("?.")) {
+        const optional = (next() as { v: string }).v === "?.";
+        if (isP("(")) {
           next();
-          node = { type: 'call', callee: node, args: list(')'), optional };
+          node = { type: "call", callee: node, args: list(")"), optional };
           continue;
         }
-        if (isP('[')) {
+        if (isP("[")) {
           next();
           const prop = expression();
-          expect(']');
-          node = { type: 'member', obj: node, prop, optional };
+          expect("]");
+          node = { type: "member", obj: node, prop, optional };
           continue;
         }
         const name = next();
-        if (name.t !== 'id') throw new ExprError('Expected a property name');
-        node = { type: 'member', obj: node, prop: { type: 'lit', v: name.v }, optional };
-      } else if (isP('[')) {
+        if (name.t !== "id") throw new ExprError("Expected a property name");
+        node = {
+          type: "member",
+          obj: node,
+          prop: { type: "lit", v: name.v },
+          optional,
+        };
+      } else if (isP("[")) {
         next();
         const prop = expression();
-        expect(']');
-        node = { type: 'member', obj: node, prop, optional: false };
-      } else if (isP('(')) {
+        expect("]");
+        node = { type: "member", obj: node, prop, optional: false };
+      } else if (isP("(")) {
         next();
-        node = { type: 'call', callee: node, args: list(')'), optional: false };
+        node = { type: "call", callee: node, args: list(")"), optional: false };
       } else return node;
     }
   }
@@ -811,52 +869,53 @@ function parseTokens(toks: Token[], budget: Budget): Node {
   function primary(): Node {
     const tok = next();
     switch (tok.t) {
-      case 'num':
-      case 'str':
-        return { type: 'lit', v: tok.v };
-      case 'tpl':
+      case "num":
+      case "str":
+        return { type: "lit", v: tok.v };
+      case "tpl":
         return {
-          type: 'tpl',
+          type: "tpl",
           quasis: tok.quasis,
           exprs: tok.exprs.map((expr) => parseExpr(expr, budget)),
         };
-      case 'id':
-        if (tok.v === 'true') return { type: 'lit', v: true };
-        if (tok.v === 'false') return { type: 'lit', v: false };
-        if (tok.v === 'null') return { type: 'lit', v: null };
-        return { type: 'id', name: tok.v };
-      case 'p':
-        if (tok.v === '(') {
+      case "id":
+        if (tok.v === "true") return { type: "lit", v: true };
+        if (tok.v === "false") return { type: "lit", v: false };
+        if (tok.v === "null") return { type: "lit", v: null };
+        return { type: "id", name: tok.v };
+      case "p":
+        if (tok.v === "(") {
           const e = expression();
-          expect(')');
+          expect(")");
           return e;
         }
-        if (tok.v === '[') return { type: 'array', items: list(']') };
-        if (tok.v === '{') {
+        if (tok.v === "[") return { type: "array", items: list("]") };
+        if (tok.v === "{") {
           const props: [string, Node][] = [];
-          while (!isP('}')) {
+          while (!isP("}")) {
             const key = next();
-            if (key.t !== 'id' && key.t !== 'str' && key.t !== 'num')
-              throw new ExprError('Bad object key');
+            if (key.t !== "id" && key.t !== "str" && key.t !== "num")
+              throw new ExprError("Bad object key");
             const name = String(key.v);
-            if (isP(':')) {
+            if (isP(":")) {
               next();
               props.push([name, expression()]);
-            } else props.push([name, { type: 'id', name }]);
-            if (isP(',')) next();
-            else if (!isP('}')) throw new ExprError('Expected , or }');
+            } else props.push([name, { type: "id", name }]);
+            if (isP(",")) next();
+            else if (!isP("}")) throw new ExprError("Expected , or }");
           }
           next();
-          return { type: 'object', props };
+          return { type: "object", props };
         }
         throw new ExprError(`Unexpected ${tok.v}`);
       default:
-        throw new ExprError('Unexpected end of expression');
+        throw new ExprError("Unexpected end of expression");
     }
   }
 
   const ast = expression();
-  if (peek().t !== 'eof') throw new ExprError('Unexpected text after the expression');
+  if (peek().t !== "eof")
+    throw new ExprError("Unexpected text after the expression");
   return ast;
 }
 
@@ -879,8 +938,8 @@ function lookup(name: string, scope: Scope, budget: Budget): Value {
 const known = (name: string, scope: Scope) =>
   Object.prototype.hasOwnProperty.call(scope, name) ||
   Object.prototype.hasOwnProperty.call(SAFE_GLOBALS, name) ||
-  name === 'Array' ||
-  name === 'JSON';
+  name === "Array" ||
+  name === "JSON";
 
 /**
  * `obj[key]`, from the allowlist: an own property (an item, a `length`,
@@ -902,14 +961,15 @@ function getProp(obj: Value, key: Value, toCall = false): Value {
   if (obj === null || obj === undefined)
     throw new ExprError(`Cannot read ${String(key)} of ${String(obj)}`);
   const name = String(key);
-  if (BLOCKED.has(name) || (obj === String && name === 'raw'))
+  if (BLOCKED.has(name) || (obj === String && name === "raw"))
     throw new ExprError(`Blocked property ${name}`);
-  if (Object.prototype.hasOwnProperty.call(obj, name)) return (obj as Record<string, Value>)[name];
+  if (Object.prototype.hasOwnProperty.call(obj, name))
+    return (obj as Record<string, Value>)[name];
   const allowed = Array.isArray(obj)
     ? METHODS.array
-    : typeof obj === 'string'
+    : typeof obj === "string"
       ? METHODS.string
-      : typeof obj === 'number'
+      : typeof obj === "number"
         ? METHODS.number
         : null;
   if (allowed?.has(name)) {
@@ -926,11 +986,12 @@ function getProp(obj: Value, key: Value, toCall = false): Value {
  * uses; spreading anything else would mean running its own iterator code.
  */
 function spreadable(v: Value, budget: Budget): Value[] {
-  if (typeof v === 'string' || Array.isArray(v)) {
+  if (typeof v === "string" || Array.isArray(v)) {
     spend(budget, v.length);
-    return [...v];
+    // Array.from cuts a string into the same whole characters as spreading it.
+    return typeof v === "string" ? Array.from(v) : [...(v as Value[])];
   }
-  throw new ExprError('Only arrays and strings can be spread');
+  throw new ExprError("Only arrays and strings can be spread");
 }
 
 /**
@@ -950,12 +1011,17 @@ function callCost(fn: Value, self: Value, args: Value[]): number {
     const sep = args[0];
     // A separator that is not a string becomes one; a number is at most 24 characters.
     const sepLength =
-      sep === undefined ? 1 : typeof sep === 'string' ? sep.length : 24 * logicalSize(sep);
+      sep === undefined
+        ? 1
+        : typeof sep === "string"
+          ? sep.length
+          : 24 * logicalSize(sep);
     size += self.length * sepLength;
   }
-  if (typeof self === 'string' && TEXT_SEARCHES.has(fn)) {
+  if (typeof self === "string" && TEXT_SEARCHES.has(fn)) {
     const wanted = args[0];
-    const wantedLength = typeof wanted === 'string' ? wanted.length : 24 * logicalSize(wanted);
+    const wantedLength =
+      typeof wanted === "string" ? wanted.length : 24 * logicalSize(wanted);
     size += Math.floor((self.length * wantedLength) / CHARS_PER_UNIT);
   }
   return size;
@@ -963,7 +1029,7 @@ function callCost(fn: Value, self: Value, args: Value[]): number {
 
 /** The string methods that look for one text inside another. */
 const TEXT_SEARCHES = new Set<Value>(
-  ['includes', 'indexOf', 'lastIndexOf', 'split'].map(
+  ["includes", "indexOf", "lastIndexOf", "split"].map(
     (name) => (String.prototype as unknown as Record<string, Value>)[name],
   ),
 );
@@ -989,7 +1055,7 @@ const CALLS_BACK = new Set<Value>([
  */
 function chargedCallback(fn: Value, args: Value[], budget: Budget): Value[] {
   const [callback, ...others] = args;
-  if (!CALLS_BACK.has(fn) || typeof callback !== 'function') return args;
+  if (!CALLS_BACK.has(fn) || typeof callback !== "function") return args;
   const isBuiltIn = BUILT_INS.has(callback);
   const isFlatMap = fn === Array.prototype.flatMap;
   if (!isBuiltIn && !isFlatMap) return args;
@@ -1016,19 +1082,30 @@ function chargedCallback(fn: Value, args: Value[], budget: Budget): Value[] {
  * string it returns is charged by its length and an array or object by
  * everything it stands for (`logicalSize`).
  */
-function callNative(fn: Value, self: Value, args: Value[], budget: Budget): Value {
-  if (typeof fn !== 'function') throw new ExprError('Not a function');
-  if (fn === Function) throw new ExprError('Blocked function');
+function callNative(
+  fn: Value,
+  self: Value,
+  args: Value[],
+  budget: Budget,
+): Value {
+  if (typeof fn !== "function") throw new ExprError("Not a function");
+  if (fn === Function) throw new ExprError("Blocked function");
   spend(budget, callCost(fn, self, args));
   let result: Value;
   try {
-    result = (fn as (...a: Value[]) => Value).apply(self, chargedCallback(fn, args, budget));
+    result = (fn as (...a: Value[]) => Value).apply(
+      self,
+      chargedCallback(fn, args, budget),
+    );
   } catch (error) {
     if (error instanceof ExprError) throw error;
-    throw new ExprError(error instanceof Error ? error.message : 'A function failed');
+    throw new ExprError(
+      error instanceof Error ? error.message : "A function failed",
+    );
   }
-  if (typeof result === 'string') spend(budget, result.length);
-  else if (result !== null && typeof result === 'object') spend(budget, logicalSize(result));
+  if (typeof result === "string") spend(budget, result.length);
+  else if (result !== null && typeof result === "object")
+    spend(budget, logicalSize(result));
   return result;
 }
 
@@ -1042,62 +1119,62 @@ const toNum = (v: Value) => v as number;
  * length, and `===` never converts anything.
  */
 function chargeOperands(op: string, a: Value, b: Value, budget: Budget): void {
-  if (op !== '===' && op !== '!==') {
+  if (op !== "===" && op !== "!==") {
     chargeCoercion(budget, a);
     chargeCoercion(budget, b);
   }
-  if (op === '+') return;
-  if (typeof a === 'string' && typeof b === 'string' && COMPARISONS.has(op))
+  if (op === "+") return;
+  if (typeof a === "string" && typeof b === "string" && COMPARISONS.has(op))
     chargeScan(budget, Math.min(a.length, b.length));
   else {
-    if (typeof a === 'string') chargeScan(budget, a.length);
-    if (typeof b === 'string') chargeScan(budget, b.length);
+    if (typeof a === "string") chargeScan(budget, a.length);
+    if (typeof b === "string") chargeScan(budget, b.length);
   }
 }
 
 /** The operators that compare two texts as text, up to the end of the shorter one. */
-const COMPARISONS = new Set(['===', '!==', '==', '!=', '<', '>', '<=', '>=']);
+const COMPARISONS = new Set(["===", "!==", "==", "!=", "<", ">", "<=", ">="]);
 
 /** A binary operator applied to two values already evaluated (not `&&`, `||`, `??`, which short-circuit). */
 function binaryOp(op: string, a: Value, b: Value): Value {
   switch (op) {
-    case '+':
-      return typeof a === 'string' || typeof b === 'string'
+    case "+":
+      return typeof a === "string" || typeof b === "string"
         ? String(a) + String(b)
         : toNum(a) + toNum(b);
-    case '-':
+    case "-":
       return toNum(a) - toNum(b);
-    case '*':
+    case "*":
       return toNum(a) * toNum(b);
-    case '/':
+    case "/":
       return toNum(a) / toNum(b);
-    case '%':
+    case "%":
       return toNum(a) % toNum(b);
-    case '**':
+    case "**":
       return toNum(a) ** toNum(b);
-    case '<':
+    case "<":
       return toNum(a) < toNum(b);
-    case '>':
+    case ">":
       return toNum(a) > toNum(b);
-    case '<=':
+    case "<=":
       return toNum(a) <= toNum(b);
-    case '>=':
+    case ">=":
       return toNum(a) >= toNum(b);
     // Loose equality on purpose: the drawings are written as JavaScript and may use it.
-    case '==':
+    case "==":
       return a == b;
-    case '!=':
+    case "!=":
       return a != b;
-    case '===':
+    case "===":
       return a === b;
-    case '!==':
+    case "!==":
       return a !== b;
   }
   throw new ExprError(`Unsupported operator ${op}`);
 }
 
 /** Ends an optional chain (`a?.b.c` with `a` null): the rest is skipped and the chain is undefined. */
-const SKIP = Symbol('skip');
+const SKIP = Symbol("skip");
 
 /** Whether a value is null or undefined, where `?.` stops a chain. */
 const isNullish = (v: Value) => v === null || v === undefined;
@@ -1116,17 +1193,18 @@ function propertyKey(prop: Node, scope: Scope, budget: Budget): Value {
  * from, so `[1, 2].join(",")` works.
  */
 function chainLink(node: Node, scope: Scope, budget: Budget): Value {
-  if (node.type === 'member') {
+  if (node.type === "member") {
     const obj = chainLink(node.obj, scope, budget);
     if (obj === SKIP || (node.optional && isNullish(obj))) return SKIP;
     return getProp(obj, propertyKey(node.prop, scope, budget));
   }
-  if (node.type === 'call') {
+  if (node.type === "call") {
     let self: Value;
     let fn: Value;
-    if (node.callee.type === 'member') {
+    if (node.callee.type === "member") {
       self = chainLink(node.callee.obj, scope, budget);
-      if (self === SKIP || (node.callee.optional && isNullish(self))) return SKIP;
+      if (self === SKIP || (node.callee.optional && isNullish(self)))
+        return SKIP;
       fn = getProp(self, propertyKey(node.callee.prop, scope, budget), true);
     } else {
       fn = chainLink(node.callee, scope, budget);
@@ -1134,7 +1212,7 @@ function chainLink(node: Node, scope: Scope, budget: Budget): Value {
     }
     if (node.optional && isNullish(fn)) return SKIP;
     const args = node.args.flatMap((a) =>
-      a.type === 'spread'
+      a.type === "spread"
         ? spreadable(evaluate(a.arg, scope, budget), budget)
         : [evaluate(a, scope, budget)],
     );
@@ -1154,89 +1232,110 @@ function chainLink(node: Node, scope: Scope, budget: Budget): Value {
 function evaluate(node: Node, scope: Scope, budget: Budget): Value {
   spend(budget);
   switch (node.type) {
-    case 'lit':
+    case "lit":
       return node.v;
-    case 'id':
+    case "id":
       return lookup(node.name, scope, budget);
-    case 'tpl': {
+    case "tpl": {
       const text = node.quasis.reduce((s, q, i) => {
         const e = node.exprs[i];
         if (!e) return s + q;
         const v = evaluate(e, scope, budget);
         chargeCoercion(budget, v);
         return s + q + String(v);
-      }, '');
+      }, "");
       spend(budget, text.length);
       return text;
     }
-    case 'array': {
+    case "array": {
       const items = node.items.flatMap((it) =>
-        it.type === 'spread'
+        it.type === "spread"
           ? spreadable(evaluate(it.arg, scope, budget), budget)
           : [evaluate(it, scope, budget)],
       );
       spend(budget, logicalSize(items));
       return items;
     }
-    case 'object': {
+    case "object": {
       const o: Scope = {};
       for (const [key, v] of node.props) {
         if (BLOCKED.has(key)) throw new ExprError(`Blocked key ${key}`);
         const value = evaluate(v, scope, budget);
-        if (CONVERSIONS.has(key) && typeof value === 'function')
+        if (CONVERSIONS.has(key) && typeof value === "function")
           throw new ExprError(`Blocked key ${key}`);
         o[key] = value;
       }
       spend(budget, logicalSize(o));
       return o;
     }
-    case 'spread':
-      throw new ExprError('Spread outside a list');
-    case 'un': {
-      if (node.op === 'typeof' && node.arg.type === 'id' && !known(node.arg.name, scope))
-        return 'undefined';
+    case "spread":
+      throw new ExprError("Spread outside a list");
+    case "un": {
+      if (
+        node.op === "typeof" &&
+        node.arg.type === "id" &&
+        !known(node.arg.name, scope)
+      )
+        return "undefined";
       const v = evaluate(node.arg, scope, budget);
-      if (node.op === '-' || node.op === '+') {
+      if (node.op === "-" || node.op === "+") {
         chargeCoercion(budget, v);
-        if (typeof v === 'string') chargeScan(budget, v.length);
+        if (typeof v === "string") chargeScan(budget, v.length);
       }
-      if (node.op === '-') return -toNum(v);
-      if (node.op === '+') return +toNum(v);
-      if (node.op === '!') return !v;
+      if (node.op === "-") return -toNum(v);
+      // toNum only tells the compiler it's a number; this + makes it one.
+      // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-conversion
+      if (node.op === "+") return +toNum(v);
+      if (node.op === "!") return !v;
       return typeof v;
     }
-    case 'bin': {
-      if (node.op === '&&')
-        return evaluate(node.left, scope, budget) && evaluate(node.right, scope, budget);
-      if (node.op === '||')
-        return evaluate(node.left, scope, budget) || evaluate(node.right, scope, budget);
-      if (node.op === '??')
-        return evaluate(node.left, scope, budget) ?? evaluate(node.right, scope, budget);
+    case "bin": {
+      if (node.op === "&&")
+        return (
+          evaluate(node.left, scope, budget) &&
+          evaluate(node.right, scope, budget)
+        );
+      if (node.op === "||")
+        return (
+          // The drawing's own `||`, which must also skip 0, "" and false.
+          // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing
+          evaluate(node.left, scope, budget) ||
+          evaluate(node.right, scope, budget)
+        );
+      if (node.op === "??")
+        return (
+          evaluate(node.left, scope, budget) ??
+          evaluate(node.right, scope, budget)
+        );
       const left = evaluate(node.left, scope, budget);
       const right = evaluate(node.right, scope, budget);
       chargeOperands(node.op, left, right, budget);
       const v = binaryOp(node.op, left, right);
-      if (typeof v === 'string') spend(budget, v.length);
+      if (typeof v === "string") spend(budget, v.length);
       return v;
     }
-    case 'cond':
+    case "cond":
       return evaluate(node.cond, scope, budget)
         ? evaluate(node.a, scope, budget)
         : evaluate(node.b, scope, budget);
-    case 'member':
-    case 'call': {
+    case "member":
+    case "call": {
       const v = chainLink(node, scope, budget);
       return v === SKIP ? undefined : v;
     }
-    case 'arrow': {
+    case "arrow": {
       /** How many names a call copies; the scope around the function no longer changes. */
       let names: number | undefined;
       return (...vals: Value[]) => {
-        if (++budget.depth > MAX_DEPTH) throw new ExprError('Calls nested too deeply');
+        if (++budget.depth > MAX_DEPTH)
+          throw new ExprError("Calls nested too deeply");
         try {
           names ??= Object.keys(scope).length + node.params.length;
           chargeNames(budget, names);
-          const inner: Scope = Object.assign(Object.create(null) as Scope, scope);
+          const inner: Scope = Object.assign(
+            Object.create(null) as Scope,
+            scope,
+          );
           node.params.forEach((p, i) => (inner[p] = vals[i]));
           return evaluate(node.body, inner, budget);
         } finally {
@@ -1270,7 +1369,11 @@ function parsedOnce(src: string, budget: Budget): Node {
  * to run or cannot afford; a native error the expression caused is turned
  * into one too, so a drawing never fails the export it is part of.
  */
-export function evalExpr(src: string, scope: Scope = {}, budget: Budget = drawingBudget()): Value {
+export function evalExpr(
+  src: string,
+  scope: Scope = {},
+  budget: Budget = drawingBudget(),
+): Value {
   try {
     return evaluate(parsedOnce(src, budget), scope, budget);
   } catch (error) {
