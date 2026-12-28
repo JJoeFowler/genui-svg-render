@@ -1,0 +1,15 @@
+<svg viewBox="0 0 520 170">
+  <line x1="20" y1="80" x2="500" y2="80" stroke="#94a3b8" strokeWidth="3"/>
+  {#each [{y:1969,t:"Moon landing",k:"space"},{y:1989,t:"World Wide Web",k:"tech"},{y:1998,t:"R&D <early>",k:"other"},{y:2007,t:"iPhone",k:"tech"},{y:2015,t:"Paris agreement",k:"other"}] as e,i}
+    {#if e.k==="space"}
+      <circle cx={20+(e.y-1965)*9} cy="80" r="8" fill="#1d4ed8"/>
+    {:else if e.k==="tech"&&e.y<2000}
+      <rect x={12+(e.y-1965)*9} y="72" width="16" height="16" fill="#15803d"/>
+    {:else if e.k==="tech"}
+      <rect x={12+(e.y-1965)*9} y="72" width="16" height="16" rx="8" fill="#22c55e"/>
+    {:else}
+      <polygon points={[[0,-10],[9,6],[-9,6]].map(p=>`${20+(e.y-1965)*9+p[0]},${80+p[1]}`).join(" ")} fill="#b91c1c"/>
+    {/if}
+    <text x={20+(e.y-1965)*9} y={i%2?122:48} textAnchor="middle" fontSize="11"><tspan fontWeight="bold">{e.y}</tspan><tspan x={20+(e.y-1965)*9} dy="14">{e.t}</tspan></text>
+  {/each}
+</svg>

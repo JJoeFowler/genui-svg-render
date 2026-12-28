@@ -1,0 +1,39 @@
+<svg viewBox="0 0 320 150" font-family="monospace" xmlns="http://www.w3.org/2000/svg" color="#1f2937">
+  
+    
+      <text x="20" y="24" font-weight="bold">Name</text>
+    
+      <text x="120" y="24" font-weight="bold">Score</text>
+    
+      <text x="220" y="24" font-weight="bold">Ok</text>
+    
+    
+      <rect x="10" y="32" width="300" height="30" fill="#f8fafc"/>
+      
+        <text x="20" y="52">Ada</text>
+      
+        <text x="120" y="52">91.3</text>
+      
+        <text x="220" y="52">yes</text>
+      
+    
+      <rect x="10" y="66" width="300" height="30" fill="none"/>
+      
+        <text x="20" y="86">Bo</text>
+      
+        <text x="120" y="86">7.0</text>
+      
+        <text x="220" y="86">no</text>
+      
+    
+      <rect x="10" y="100" width="300" height="30" fill="#f8fafc"/>
+      
+        <text x="20" y="120">Çelik</text>
+      
+        <text x="120" y="120">–</text>
+      
+        <text x="220" y="120">unknown</text>
+      
+    
+  
+</svg>

@@ -1,0 +1,12 @@
+<svg viewBox="0 0 400 220">
+  <g transform="translate(200 110)">
+    {#each [-3,-2,-1,1,2,3] as t}
+      <line x1={t*60} x2={t*60} y1="-4" y2="4" stroke="#64748b"/>
+      <text x={t*60} y="18" fontSize="10" textAnchor="middle">{Math.abs(t)===1?(t<0?"−π":"π"):`${t<0?"−":""}${Math.abs(t)}π`}</text>
+    {/each}
+    <path d="M-200 0H200M0 -100V100" stroke="#64748b" fill="none"/>
+    {#each [{f:x=>Math.sin(x),c:"#2563eb"},{f:x=>Math.exp(-x*x/18)*Math.cos(2*x),c:"#db2777"}] as curve}
+      <polyline points={Array.from({length:121},(_,i)=>(i-60)*Math.PI/20).filter(x=>Math.abs(x)<=9.5).map(x=>`${(x/Math.PI*60).toFixed(1)},${(-curve.f(x)*80).toFixed(1)}`).join(" ")} fill="none" stroke={curve.c} strokeWidth="2"/>
+    {/each}
+  </g>
+</svg>

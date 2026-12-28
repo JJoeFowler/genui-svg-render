@@ -1,0 +1,10 @@
+<svg viewBox="0 0 400 210">
+  {#each [[3,5,4,8,6,9,12,10]] as data}
+    <path d={`M30,180 L${data.map((v,i)=>[30+i*50,180-v*12].join(",")).join(" L")} L${30+(data.length-1)*50},180 Z`} fill="#7c3aed" fillOpacity={.15}/>
+    <path d={"M"+data.map((v,i)=>`${30+i*50},${(180-v*12).toFixed(1)}`).join(" L")} fill="none" stroke="#7c3aed" strokeWidth={2.5} strokeLinejoin="round"/>
+    {#each data as v,i}
+      <circle cx={30+i*50} cy={180-v*12} r={v===Math.max(...data)?6:3} fill={i>0&&v<data[i-1]?"#dc2626":"#16a34a"}><title>{`Day ${i+1}: ${v}${i>0?` (${v-data[i-1]>=0?"+":""}${v-data[i-1]})`:""}`}</title></circle>
+    {/each}
+    <text x="200" y="202" textAnchor="middle">Mean {(data.reduce((a,b)=>a+b,0)/data.length).toFixed(2)}</text>
+  {/each}
+</svg>

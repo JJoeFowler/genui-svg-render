@@ -1,0 +1,26 @@
+<svg viewBox="-110 -110 220 260" role="img" aria-label="Share of traffic: search > direct > social" xmlns="http://www.w3.org/2000/svg" color="#1f2937" font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+  
+    
+      
+        <path d="M0,0 L0.00,-100.00 A100,100 0 0 1 30.90,95.11 Z" fill="hsl(200,70%,45%)" stroke="white" stroke-width="2"/>
+        <text x="61.2" y="-9.7" text-anchor="middle" dominant-baseline="middle" fill="white" font-size="14">45%</text>
+      
+    
+      
+        <path d="M0,0 L30.90,95.11 A100,100 0 0 1 -95.11,30.90 Z" fill="hsl(240,70%,52%)" stroke="white" stroke-width="2"/>
+        <text x="-28.1" y="55.2" text-anchor="middle" dominant-baseline="middle" fill="white" font-size="14">25%</text>
+      
+    
+      
+        <path d="M0,0 L-95.11,30.90 A100,100 0 0 1 -68.45,-72.90 Z" fill="hsl(280,70%,59%)" stroke="white" stroke-width="2"/>
+        <text x="-60.1" y="-15.4" text-anchor="middle" dominant-baseline="middle" fill="white" font-size="14">18%</text>
+      
+    
+      
+        <path d="M0,0 L-68.45,-72.90 A100,100 0 0 1 -0.00,-100.00 Z" fill="hsl(320,70%,66%)" stroke="white" stroke-width="2"/>
+        <text x="-22.8" y="-57.6" text-anchor="middle" dominant-baseline="middle" fill="white" font-size="10">12%</text>
+      
+    
+  
+  <text y="130" text-anchor="middle" font-size="13">Traffic by source</text>
+</svg>

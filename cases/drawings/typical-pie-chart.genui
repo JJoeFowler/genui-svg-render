@@ -1,0 +1,11 @@
+<svg viewBox="-110 -110 220 260" role="img" aria-label="Share of traffic: search > direct > social">
+  {#each [[45,25,18,12]] as parts}
+    {#each parts as part,i}
+      {#each [parts.slice(0,i).reduce((a,b)=>a+b,0)/50*Math.PI] as from}
+        <path d={`M0,0 L${(100*Math.sin(from)).toFixed(2)},${(-100*Math.cos(from)).toFixed(2)} A100,100 0 ${part>50?1:0} 1 ${(100*Math.sin(from+part/50*Math.PI)).toFixed(2)},${(-100*Math.cos(from+part/50*Math.PI)).toFixed(2)} Z`} fill={`hsl(${200+i*40},70%,${45+i*7}%)`} stroke="white" strokeWidth="2"/>
+        <text x={(62*Math.sin(from+part/100*Math.PI)).toFixed(1)} y={(-62*Math.cos(from+part/100*Math.PI)).toFixed(1)} textAnchor="middle" dominantBaseline="middle" fill="white" fontSize={part<15?10:14}>{part}%</text>
+      {/each}
+    {/each}
+  {/each}
+  <text y="130" textAnchor="middle" fontSize="13">Traffic by source</text>
+</svg>

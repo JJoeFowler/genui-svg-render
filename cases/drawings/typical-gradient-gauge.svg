@@ -1,0 +1,33 @@
+<svg viewBox="0 0 240 150" xmlns="http://www.w3.org/2000/svg" color="#1f2937" font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="g" gradientUnits="userSpaceOnUse" x1="20" x2="220">
+      <stop offset="0%" stop-color="#22c55e"/><stop offset="50%" stop-color="#eab308"/><stop offset="100%" stop-color="#ef4444"/>
+    </linearGradient>
+  </defs>
+  <path d="M20 120A100 100 0 0 1 220 120" fill="none" stroke="url(#g)" stroke-width="18" stroke-linecap="round"/>
+  
+    <line x1="36" y1="119.99999999999999" x2="48" y2="119.99999999999999" stroke="currentColor" stroke-width="2.5"/>
+  
+    <line x1="40.11125263120711" y1="94.04257247250442" x2="45.81759172897803" y2="95.89667443875409" stroke="currentColor" stroke-width="1"/>
+  
+    <line x1="52.04257247250442" y1="70.62603880743225" x2="56.896674438754104" y2="74.15275032118709" stroke="currentColor" stroke-width="1"/>
+  
+    <line x1="70.62603880743227" y1="52.04257247250442" x2="74.15275032118711" y2="56.8966744387541" stroke="currentColor" stroke-width="1"/>
+  
+    <line x1="94.04257247250442" y1="40.111252631207094" x2="95.8966744387541" y2="45.817591728978016" stroke="currentColor" stroke-width="1"/>
+  
+    <line x1="120" y1="36" x2="120" y2="48" stroke="currentColor" stroke-width="2.5"/>
+  
+    <line x1="145.95742752749558" y1="40.11125263120711" x2="144.1033255612459" y2="45.81759172897803" stroke="currentColor" stroke-width="1"/>
+  
+    <line x1="169.37396119256772" y1="52.04257247250442" x2="165.8472496788129" y2="56.8966744387541" stroke="currentColor" stroke-width="1"/>
+  
+    <line x1="187.95742752749558" y1="70.62603880743227" x2="183.1033255612459" y2="74.15275032118711" stroke="currentColor" stroke-width="1"/>
+  
+    <line x1="199.8887473687929" y1="94.04257247250442" x2="194.18240827102198" y2="95.8966744387541" stroke="currentColor" stroke-width="1"/>
+  
+    <line x1="204" y1="120" x2="192" y2="120" stroke="currentColor" stroke-width="2.5"/>
+  
+  <line x1="120" y1="120" x2="157.50787564852976" y2="60.897045214858956" stroke="#0f172a" stroke-width="4"/>
+  <text x="120" y="145" text-anchor="middle">68 km/h</text>
+</svg>

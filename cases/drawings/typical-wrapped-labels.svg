@@ -1,0 +1,22 @@
+<svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg" color="#1f2937" font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+  
+    <rect x="10" y="40" width="92" height="70" rx="8" fill="#eef2ff" stroke="#6366f1"/>
+    <text y="66" font-size="12" aria-label="Collect &amp; clean">
+      <tspan x="56" dy="0" text-anchor="middle">Collect</tspan><tspan x="56" dy="14" text-anchor="middle">&amp;</tspan><tspan x="56" dy="14" text-anchor="middle">clean</tspan>
+    </text>
+    <path d="M102,75 h12" stroke="#6366f1" marker-end="url(#tip)"/>
+  
+    <rect x="114" y="40" width="92" height="70" rx="8" fill="#eef2ff" stroke="#6366f1"/>
+    <text y="66" font-size="12" aria-label="Train (x &lt; 10 epochs)">
+      <tspan x="160" dy="0" text-anchor="middle">Train</tspan><tspan x="160" dy="14" text-anchor="middle">(x</tspan><tspan x="160" dy="14" text-anchor="middle">&lt;</tspan><tspan x="160" dy="14" text-anchor="middle">10</tspan><tspan x="160" dy="14" text-anchor="middle">epochs)</tspan>
+    </text>
+    <path d="M206,75 h12" stroke="#6366f1" marker-end="url(#tip)"/>
+  
+    <rect x="218" y="40" width="92" height="70" rx="8" fill="#eef2ff" stroke="#6366f1"/>
+    <text y="66" font-size="12" aria-label="Say &quot;done&quot;">
+      <tspan x="264" dy="0" text-anchor="middle">Say</tspan><tspan x="264" dy="14" text-anchor="middle">"done"</tspan>
+    </text>
+    
+  
+  <defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6366f1"/></marker></defs>
+</svg>

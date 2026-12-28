@@ -1,0 +1,13 @@
+<svg viewBox="0 0 300 220">
+  {#each [[{id:"web",x:40,y:110},{id:"api",x:140,y:50},{id:"jobs",x:140,y:170},{id:"db",x:250,y:110}]] as nodes}
+    {#each [["web","api"],["api","db"],["jobs","db"],["api","jobs"]] as link}
+      <line x1={nodes.find(n=>n.id===link[0]).x} y1={nodes.find(n=>n.id===link[0]).y} x2={nodes.find(n=>n.id===link[1])?.x} y2={nodes.find(n=>n.id===link[1])?.y} stroke="#475569" strokeWidth="2" strokeDasharray={link.includes("jobs")?"5 4":null}/>
+    {/each}
+    {#each nodes as n}
+      <g transform={`translate(${n.x} ${n.y})`} className="node" aria-hidden={false}>
+        <circle r="24" fill="#e0f2fe" stroke="#0284c7"/>
+        <text textAnchor="middle" dy=".35em" style={{fontSize:12,fontWeight:600}}>{n.id.toUpperCase()}</text>
+      </g>
+    {/each}
+  {/each}
+</svg>

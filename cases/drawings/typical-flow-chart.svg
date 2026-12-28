@@ -1,0 +1,29 @@
+<svg viewBox="0 0 260 330" xmlns="http://www.w3.org/2000/svg" color="#1f2937" font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+  <!-- Boxes first, then the arrows, so the arrows' tips are on top -->
+  
+    
+      <rect x="55" y="10" width="150" height="40" rx="20" fill="#dcfce7" stroke="#334155"/>
+    
+    <text x="130" y="35" text-anchor="middle" font-size="13">Order received</text>
+    
+  
+    
+      <polygon points="130,78 215,110 130,142 45,110" fill="#fef9c3" stroke="#a16207"/>
+    
+    <text x="130" y="115" text-anchor="middle" font-size="13">In stock?</text>
+    <path d="M130 50V78" stroke="#334155" stroke-width="1.5"/>
+  
+    
+      <rect x="55" y="180" width="150" height="40" rx="4" fill="#dbeafe" stroke="#334155"/>
+    
+    <text x="130" y="205" text-anchor="middle" font-size="13">Ship today</text>
+    <path d="M130 142V180" stroke="#334155" stroke-width="1.5"/>
+  
+    
+      <rect x="55" y="260" width="150" height="40" rx="20" fill="#dcfce7" stroke="#334155"/>
+    
+    <text x="130" y="285" text-anchor="middle" font-size="13">Done</text>
+    <path d="M130 220V260" stroke="#334155" stroke-width="1.5"/>
+  
+  <text x="138" y="165" font-size="11" font-style="italic">yes → ship  ·  24 h</text>
+</svg>
