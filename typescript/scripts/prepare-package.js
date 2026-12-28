@@ -1,12 +1,12 @@
 /**
  * Runs before `npm pack` and `npm publish` (the `prepack` script): builds the
- * library from a clean `dist/`, and copies the repository's `LICENSE` into this
- * folder.
+ * library from a clean `dist/`, and copies the repository's `LICENSE` and
+ * `THIRD_PARTY_NOTICES` into this folder.
  *
- * The copy is needed because npm packs only files inside the package's own
- * folder, while the license lives at the repository's root. The copy is
- * ignored by Git. A missing file fails the packing, so the package can't be
- * published without its license.
+ * The copies are needed because npm packs only files inside the package's own
+ * folder, while both files live at the repository's root, where the Python
+ * package will read them too. The copies are ignored by Git. A missing file
+ * fails the packing, so the package can't be published without its notices.
  */
 import { execSync } from "node:child_process";
 import { copyFileSync, rmSync } from "node:fs";
@@ -17,7 +17,9 @@ execSync("npm run build", {
   cwd: new URL("..", import.meta.url),
   stdio: "inherit",
 });
-copyFileSync(
-  new URL("../../LICENSE", import.meta.url),
-  new URL("../LICENSE", import.meta.url),
-);
+for (const fileName of ["LICENSE", "THIRD_PARTY_NOTICES"]) {
+  copyFileSync(
+    new URL(`../../${fileName}`, import.meta.url),
+    new URL(`../${fileName}`, import.meta.url),
+  );
+}

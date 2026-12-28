@@ -1,0 +1,11 @@
+{"name":"refuses-array-from-past-a-small-budget","guards":"a length is allocated before it is charged","expr":"Array.from({length: 100}).length","budget":{"steps":50,"size":50},"refuses":"too-much-work"}
+{"name":"refuses-an-absurd-array-length","guards":"a billion items are allocated","expr":"Array.from({length: 1e9}).length","refuses":"too-much-work"}
+{"name":"allows-an-ordinary-array-length","guards":"the budget refuses ordinary work","expr":"Array.from({length: 10}, (_, i) => i * i)[9]","value":81}
+{"name":"charges-nested-shared-arrays-before-stringify","guards":"shared arrays stand for far more than was paid for","expr":"JSON.stringify((f => f(f(f(f(f(f([1])))))))(a => [a,a,a,a,a,a,a,a,a,a]))","budget":{"steps":1000000,"size":1000},"refuses":"too-much-work"}
+{"name":"charges-nested-shared-arrays-before-flat","guards":"shared arrays stand for far more than was paid for","expr":"(f => f(f(f(f(f(f([1])))))))(a => [a,a,a,a,a,a,a,a,a,a]).flat(Infinity).length","budget":{"steps":1000000,"size":1000},"refuses":"too-much-work"}
+{"name":"allows-a-small-nested-stringify","guards":"the charge for nested arrays refuses ordinary data","expr":"JSON.stringify([[1, 2], [3]])","budget":{"steps":1000000,"size":1000},"value":"[[1,2],[3]]"}
+{"name":"charges-join-for-its-separator","guards":"a long separator builds far more than was paid for","expr":"items.join(sep)","scope":{"items":{"$fill":[0,1000]},"sep":{"$repeat":[["x",1000]]}},"budget":{"steps":1000000,"size":100000},"refuses":"too-much-work"}
+{"name":"charges-an-array-in-a-template-literal","guards":"turning an array into text costs nothing","expr":"`${big}`","scope":{"big":{"$fill":[1,50000]}},"budget":{"steps":1000000,"size":10000},"refuses":"too-much-work"}
+{"name":"charges-an-array-added-to-text","guards":"turning an array into text costs nothing","expr":"big + \"\"","scope":{"big":{"$fill":[1,50000]}},"budget":{"steps":1000000,"size":10000},"refuses":"too-much-work"}
+{"name":"compares-a-large-array-by-identity-for-free","guards":"=== is charged as if it converted the array","expr":"big === big","scope":{"big":{"$fill":[1,50000]}},"budget":{"steps":1000000,"size":10000},"value":true}
+{"name":"charges-array-from-to-a-small-size","guards":"Array.from is not charged to the drawing's size","expr":"Array.from({length: 50})","budget":{"steps":1000,"size":10},"refuses":"too-much-work"}

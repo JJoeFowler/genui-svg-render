@@ -1,0 +1,38 @@
+{"name":"adds-decimals-with-binary-rounding","guards":"another implementation computes this differently from JavaScript","expr":"`${0.1+0.2}`","value":"0.30000000000000004"}
+{"name":"divides-integers-into-a-fraction","guards":"another implementation computes this differently from JavaScript","expr":"`${5/2}`","value":"2.5"}
+{"name":"writes-a-whole-result-without-a-point","guards":"another implementation computes this differently from JavaScript","expr":"`${6/2}`","value":"3"}
+{"name":"writes-a-huge-number-with-an-exponent","guards":"another implementation computes this differently from JavaScript","expr":"`${1e21}`","value":"1e+21"}
+{"name":"writes-a-tiny-number-with-an-exponent","guards":"another implementation computes this differently from JavaScript","expr":"`${1e-7}`","value":"1e-7"}
+{"name":"writes-negative-zero-as-zero","guards":"another implementation computes this differently from JavaScript","expr":"`${-0}`","value":"0"}
+{"name":"gives-negative-zero","guards":"another implementation computes this differently from JavaScript","expr":"-0","value":{"$number":"-0"}}
+{"name":"gives-infinity-dividing-by-zero","guards":"another implementation computes this differently from JavaScript","expr":"1/0","value":{"$number":"Infinity"}}
+{"name":"gives-negative-infinity","guards":"another implementation computes this differently from JavaScript","expr":"-1/0","value":{"$number":"-Infinity"}}
+{"name":"gives-not-a-number","guards":"another implementation computes this differently from JavaScript","expr":"0/0","value":{"$number":"NaN"}}
+{"name":"takes-the-remainder-sign-from-the-left","guards":"another implementation computes this differently from JavaScript","expr":"-7 % 3","value":-1}
+{"name":"rounds-halves-up","guards":"another implementation computes this differently from JavaScript","expr":"[Math.round(2.5), Math.round(-2.5), Math.round(0.5)]","value":[3,-2,1]}
+{"name":"fixes-decimals-by-the-stored-value","guards":"another implementation computes this differently from JavaScript","expr":"[(1.005).toFixed(2), (2.5).toFixed(0), (-1.5).toFixed(0)]","value":["1.00","3","-2"]}
+{"name":"sets-precision","guards":"another implementation computes this differently from JavaScript","expr":"(123.456).toPrecision(4)","value":"123.5"}
+{"name":"reads-hex-and-exponent-literals","guards":"another implementation computes this differently from JavaScript","expr":"[0x1F, 3e-2, .5]","value":[31,0.03,0.5]}
+{"name":"counts-an-emoji-as-two","guards":"another implementation computes this differently from JavaScript","expr":"'😀'.length","value":2}
+{"name":"indexes-half-an-emoji","guards":"another implementation computes this differently from JavaScript","expr":"'😀'[0]","value":"\ud83d"}
+{"name":"treats-an-empty-array-as-true","guards":"another implementation computes this differently from JavaScript","expr":"[] ? 'yes' : 'no'","value":"yes"}
+{"name":"treats-an-empty-object-as-true","guards":"another implementation computes this differently from JavaScript","expr":"({}) ? 'yes' : 'no'","value":"yes"}
+{"name":"treats-an-empty-string-as-false","guards":"another implementation computes this differently from JavaScript","expr":"'' || 'empty'","value":"empty"}
+{"name":"keeps-zero-with-nullish","guards":"another implementation computes this differently from JavaScript","expr":"[0 ?? 4, 0 || 4]","value":[0,4]}
+{"name":"joins-null-and-undefined-to-text","guards":"another implementation computes this differently from JavaScript","expr":"'' + null + ' ' + undefined + ' ' + true","value":"null undefined true"}
+{"name":"joins-an-array-to-text","guards":"another implementation computes this differently from JavaScript","expr":"'' + [1, [2, 3], null]","value":"1,2,3,"}
+{"name":"orders-arithmetic-by-precedence","guards":"another implementation computes this differently from JavaScript","expr":"1 + 2 * 3 - 4 / 2","value":5}
+{"name":"compares-numbers","guards":"another implementation computes this differently from JavaScript","expr":"[1 < 2, 2 <= 2, 3 > 4, 4 >= 4]","value":[true,true,false,true]}
+{"name":"compares-loosely-and-strictly","guards":"another implementation computes this differently from JavaScript","expr":"[1 == '1', 1 === '1', 1 != '1', 1 !== '1', null == undefined]","value":[true,false,false,true,true]}
+{"name":"negates-and-converts","guards":"another implementation computes this differently from JavaScript","expr":"[!0, !'a', +'3', -'3']","value":[true,false,3,-3]}
+{"name":"names-each-type","guards":"another implementation computes this differently from JavaScript","expr":"[typeof 1, typeof 'a', typeof true, typeof null, typeof [], typeof undefined]","value":["number","string","boolean","object","object","undefined"]}
+{"name":"spreads-arrays-and-strings","guards":"another implementation computes this differently from JavaScript","expr":"[...[1, 2], ...'ab']","value":[1,2,"a","b"]}
+{"name":"reads-object-shorthand","guards":"another implementation computes this differently from JavaScript","expr":"({x, y: 2})","scope":{"x":1},"value":{"x":1,"y":2}}
+{"name":"lists-object-keys-values-and-entries","guards":"another implementation computes this differently from JavaScript","expr":"[Object.keys({a: 1, b: 2}), Object.values({a: 1, b: 2}), Object.entries({a: 1})]","value":[["a","b"],[1,2],[["a",1]]]}
+{"name":"parses-numbers-from-text","guards":"another implementation computes this differently from JavaScript","expr":"[parseInt('12px'), parseFloat('1.5em'), isNaN(parseInt('px')), isFinite(1/0), Number('7')]","value":[12,1.5,true,false,7]}
+{"name":"takes-the-limits-of-no-numbers","guards":"another implementation computes this differently from JavaScript","expr":"[Math.max(), Math.min()]","value":[{"$number":"-Infinity"},{"$number":"Infinity"}]}
+{"name":"uses-string-methods","guards":"another implementation computes this differently from JavaScript","expr":"[' Ab '.trim().toUpperCase(), 'a,b'.split(','), 'abc'.slice(-2), 'abc'.at(-1), 'abc'.indexOf('c')]","value":["AB",["a","b"],"bc","c",2]}
+{"name":"uses-array-methods","guards":"another implementation computes this differently from JavaScript","expr":"[[1,2,3].filter(v => v > 1), [1,2,3].reduce((s, v) => s + v, 0), [1,2,3].find(v => v > 1), [1,2,3].at(-1), [[1],[2]].flat(), [1,2].flatMap(v => [v, v])]","value":[[2,3],6,2,3,[1,2],[1,1,2,2]]}
+{"name":"shadows-a-scope-name-in-an-arrow","guards":"another implementation computes this differently from JavaScript","expr":"[1, 2].map(x => x * 10)","scope":{"x":99},"value":[10,20]}
+{"name":"writes-numbers-in-json","guards":"another implementation computes this differently from JavaScript","expr":"JSON.stringify({a: 0.1+0.2, b: -0, c: 1/0, d: undefined})","value":"{\"a\":0.30000000000000004,\"b\":0,\"c\":null}"}
+{"name":"reads-a-missing-property-as-undefined","guards":"another implementation computes this differently from JavaScript","expr":"[1].missing","value":{"$undefined":true}}

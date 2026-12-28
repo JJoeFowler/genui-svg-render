@@ -1,0 +1,20 @@
+{"name":"calls-array-concat","guards":"a method drawings may call is refused, or gives another result than JavaScript","expr":"[1, 2].concat([3], 4)","value":[1,2,3,4]}
+{"name":"calls-array-every","guards":"a method drawings may call is refused, or gives another result than JavaScript","expr":"[[1, 2].every(v => v > 0), [1, 2].every(v => v > 1), [].every(v => false)]","value":[true,false,true]}
+{"name":"calls-array-find-index","guards":"a method drawings may call is refused, or gives another result than JavaScript","expr":"[[5, 6].findIndex(v => v === 6), [5].findIndex(v => v === 7)]","value":[1,-1]}
+{"name":"calls-array-includes","guards":"a method drawings may call is refused, or gives another result than JavaScript","expr":"[[1, 0/0].includes(0/0), [1].includes('1')]","value":[true,false]}
+{"name":"calls-array-index-of","guards":"a method drawings may call is refused, or gives another result than JavaScript","expr":"[[1, 2, 1].indexOf(1), [1].indexOf(2), [0/0].indexOf(0/0)]","value":[0,-1,-1]}
+{"name":"calls-array-last-index-of","guards":"a method drawings may call is refused, or gives another result than JavaScript","expr":"[1, 2, 1].lastIndexOf(1)","value":2}
+{"name":"calls-array-some","guards":"a method drawings may call is refused, or gives another result than JavaScript","expr":"[[1, 2].some(v => v > 1), [].some(v => true)]","value":[true,false]}
+{"name":"calls-array-to-string","guards":"a method drawings may call is refused, or gives another result than JavaScript","expr":"[1, [2, 3], null].toString()","value":"1,2,3,"}
+{"name":"calls-string-char-at","guards":"a method drawings may call is refused, or gives another result than JavaScript","expr":"['abc'.charAt(1), 'abc'.charAt(9)]","value":["b",""]}
+{"name":"calls-string-char-code-at","guards":"a method drawings may call is refused, or gives another result than JavaScript","expr":"['A'.charCodeAt(0), '😀'.charCodeAt(1)]","value":[65,56832]}
+{"name":"calls-string-ends-with","guards":"a method drawings may call is refused, or gives another result than JavaScript","expr":"['abc'.endsWith('bc'), 'abc'.endsWith('b', 2)]","value":[true,true]}
+{"name":"calls-string-includes","guards":"a method drawings may call is refused, or gives another result than JavaScript","expr":"['abc'.includes('b'), 'abc'.includes('')]","value":[true,true]}
+{"name":"calls-string-last-index-of","guards":"a method drawings may call is refused, or gives another result than JavaScript","expr":"'abab'.lastIndexOf('ab')","value":2}
+{"name":"calls-string-starts-with","guards":"a method drawings may call is refused, or gives another result than JavaScript","expr":"['abc'.startsWith('ab'), 'abc'.startsWith('b', 1)]","value":[true,true]}
+{"name":"calls-string-substring","guards":"a method drawings may call is refused, or gives another result than JavaScript","expr":"['abcd'.substring(3, 1), 'abcd'.substring(-5, 2)]","value":["bc","ab"]}
+{"name":"calls-string-to-lower-case","guards":"a method drawings may call is refused, or gives another result than JavaScript","expr":"'ÀB'.toLowerCase()","value":"àb"}
+{"name":"calls-string-to-string","guards":"a method drawings may call is refused, or gives another result than JavaScript","expr":"'ab'.toString()","value":"ab"}
+{"name":"calls-string-trim-end","guards":"a method drawings may call is refused, or gives another result than JavaScript","expr":"' a '.trimEnd()","value":" a"}
+{"name":"calls-string-trim-start","guards":"a method drawings may call is refused, or gives another result than JavaScript","expr":"' a '.trimStart()","value":"a "}
+{"name":"calls-number-to-string","guards":"a method drawings may call is refused, or gives another result than JavaScript","expr":"[(255).toString(16), (0.5).toString(2), (1e21).toString()]","value":["ff","0.1","1e+21"]}

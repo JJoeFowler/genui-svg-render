@@ -1,0 +1,35 @@
+{"name":"decodes-the-short-escapes","guards":"an escape comes out as other text than in JavaScript","expr":"['\\t', '\\r', '\\0', '\\n', '\\q', '\\\\', '\\'']","value":["\t","\r","\u0000","\n","q","\\","'"]}
+{"name":"decodes-the-short-escapes-in-a-template","guards":"an escape comes out as other text than in JavaScript","expr":"`a\\tb\\`c\\\\d\\$e`","value":"a\tb`c\\d$e"}
+{"name":"ends-an-escape-after-its-digits","guards":"an escape comes out as other text than in JavaScript","expr":"['\\u00411', '\\x411', '\\u{41}1']","value":["A1","A1","A1"]}
+{"name":"decodes-the-last-code-point","guards":"an escape comes out as other text than in JavaScript","expr":"'\\u{10FFFF}'.length","value":2}
+{"name":"refuses-a-code-point-past-the-last","guards":"an escape comes out as other text than in JavaScript","expr":"'\\u{110000}'","refuses":"bad-escape"}
+{"name":"refuses-a-malformed-hex-escape","guards":"an escape comes out as other text than in JavaScript","expr":"'\\xZ1'","refuses":"bad-escape"}
+{"name":"keeps-dollars-and-braces-in-a-template","guards":"fixed text in a template literal is taken for an expression, or the reverse","expr":"`$5 {x} $ }`","scope":{"x":1},"value":"$5 {x} $ }"}
+{"name":"reads-a-template-inside-a-template","guards":"fixed text in a template literal is taken for an expression, or the reverse","expr":"`a${`b${x}}` + '}'}c`","scope":{"x":1},"value":"ab1}}c"}
+{"name":"reads-every-form-of-number","guards":"a number literal is read as another number","expr":"[1., 1.5e+3, 2E3, 0XfF, 1.5.toFixed(1)]","value":[1,1500,2000,255,"1.5"]}
+{"name":"compares-before-testing-equality","guards":"operators group in another order than in JavaScript","expr":"[0 == 1 < 2, 1 != 1 < 2, 0 === 1 > 2, 5 !== 1 >= 2, 0 == 1 <= 2]","value":[false,false,false,true,false]}
+{"name":"groups-and-before-or","guards":"operators group in another order than in JavaScript","expr":"[1 || 0 && 0, 0 && 0 || 1]","value":[1,1]}
+{"name":"groups-powers-before-products","guards":"operators group in another order than in JavaScript","expr":"[2 * 3 ** 2, 7 % 4 * 2, 8 - 3 - 2, 16 / 4 / 2]","value":[18,6,3,2]}
+{"name":"adds-text-and-numbers","guards":"+ joins or adds where JavaScript does the other","expr":"[1 + '2', '1' + 2, [1, 2] + [3], true + 1, null + 1]","value":["12","12","1,23",2,1]}
+{"name":"allows-trailing-commas","guards":"a form of list, object or function that JavaScript accepts is refused","expr":"[[1, 2,], ({a: 1,}), Math.max(1, 2,)]","value":[[1,2],{"a":1},2]}
+{"name":"reads-text-and-number-object-keys","guards":"a form of list, object or function that JavaScript accepts is refused","expr":"({'a-b': 1, 3: 2})","value":{"3":2,"a-b":1}}
+{"name":"reads-arrows-of-any-number-of-names","guards":"a form of list, object or function that JavaScript accepts is refused","expr":"[(() => 1)(), ((a, b) => a + b)(1, 2), (a) + 1, (a => b => a - b)(5)(2)]","scope":{"a":7},"value":[1,3,8,3]}
+{"name":"refuses-a-missing-comma-in-a-list","guards":"a broken expression is read as something else","expr":"[1 2]","scope":{"x":{"a":1}},"refuses":"syntax"}
+{"name":"refuses-a-missing-comma-in-a-call","guards":"a broken expression is read as something else","expr":"Math.max(1 2)","scope":{"x":{"a":1}},"refuses":"syntax"}
+{"name":"refuses-a-missing-comma-in-an-object","guards":"a broken expression is read as something else","expr":"({a: 1 b: 2})","scope":{"x":{"a":1}},"refuses":"syntax"}
+{"name":"refuses-a-computed-object-key","guards":"a broken expression is read as something else","expr":"({[1]: 2})","scope":{"x":{"a":1}},"refuses":"syntax"}
+{"name":"refuses-a-dot-with-no-name","guards":"a broken expression is read as something else","expr":"x.'a'","scope":{"x":{"a":1}},"refuses":"syntax"}
+{"name":"refuses-an-unclosed-parenthesis","guards":"a broken expression is read as something else","expr":"(1","scope":{"x":{"a":1}},"refuses":"syntax"}
+{"name":"refuses-an-unclosed-index","guards":"a broken expression is read as something else","expr":"x[0","scope":{"x":{"a":1}},"refuses":"syntax"}
+{"name":"refuses-a-ternary-with-one-branch","guards":"a broken expression is read as something else","expr":"x ? 1","scope":{"x":{"a":1}},"refuses":"syntax"}
+{"name":"refuses-a-closing-bracket-alone","guards":"a broken expression is read as something else","expr":")","scope":{"x":{"a":1}},"refuses":"syntax"}
+{"name":"refuses-a-sequence-in-parentheses","guards":"a broken expression is read as something else","expr":"(x, x)","scope":{"x":{"a":1}},"refuses":"syntax"}
+{"name":"refuses-a-missing-comma-between-names","guards":"a broken expression is read as something else","expr":"(x y) => 1","scope":{"x":{"a":1}},"refuses":"syntax"}
+{"name":"refuses-nothing-at-all","guards":"a broken expression is read as something else","expr":"","scope":{"x":{"a":1}},"refuses":"syntax"}
+{"name":"refuses-a-spread-outside-a-list","guards":"a broken expression is read as something else","expr":"...x","scope":{"x":{"a":1}},"refuses":"syntax"}
+{"name":"refuses-a-bitwise-operator","guards":"a broken expression is read as something else","expr":"1 & 2","scope":{"x":{"a":1}},"refuses":"syntax"}
+{"name":"allows-eighty-nested-brackets","guards":"the nesting limit moves, or counts what is not nested","expr":{"$repeat":[["(",80],["1",1],[")",80]]},"value":1}
+{"name":"refuses-a-hundred-and-twenty-nested-brackets","guards":"the nesting limit moves, or counts what is not nested","expr":{"$repeat":[["(",120],["1",1],[")",120]]},"refuses":"too-deep"}
+{"name":"allows-many-brackets-side-by-side","guards":"the nesting limit moves, or counts what is not nested","expr":{"$repeat":[["(1)+",300],["1",1]]},"value":301}
+{"name":"allows-fifty-nested-calls","guards":"the call limit moves","expr":"(f => f(f, 50))((f, n) => n ? f(f, n - 1) : 'done')","value":"done"}
+{"name":"refuses-eighty-nested-calls","guards":"the call limit moves","expr":"(f => f(f, 80))((f, n) => n ? f(f, n - 1) : 'done')","refuses":"too-deep"}
