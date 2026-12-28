@@ -44,6 +44,18 @@ updates:
         patterns: ["*"]
         update-types: [minor, patch]
 
+  # The Python package's locked development dependencies, in python/uv.lock.
+  - package-ecosystem: uv
+    directory: /python
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: build
+    groups:
+      python:
+        patterns: ["*"]
+        update-types: [minor, patch]
+
   # The TypeScript package's locked development dependencies, in
   # typescript/package-lock.json.
   - package-ecosystem: npm
