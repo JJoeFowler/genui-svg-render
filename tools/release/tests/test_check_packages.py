@@ -156,7 +156,14 @@ def test_package_problems_with_the_right_packages_finds_none(packages: Path) -> 
     assert check_packages.package_problems(packages, "v1.2.3") == []
 
 
-@pytest.mark.parametrize("name", [NPM_PACKAGE, WHEEL, SOURCE])
+@pytest.mark.parametrize(
+    "name",
+    [
+        pytest.param(NPM_PACKAGE, id="the-npm-package"),
+        pytest.param(WHEEL, id="the-wheel"),
+        pytest.param(SOURCE, id="the-source-distribution"),
+    ],
+)
 def test_package_problems_with_a_missing_package_names_it(
     packages: Path, name: str
 ) -> None:
@@ -170,7 +177,12 @@ def test_package_problems_with_a_missing_package_names_it(
 
 
 @pytest.mark.parametrize(
-    "name", ["npm/other-1.2.3.tgz", "pypi/genui_svg_render-1.2.2.tar.gz", "note.txt"]
+    "name",
+    [
+        pytest.param("npm/other-1.2.3.tgz", id="another-npm-package"),
+        pytest.param("pypi/genui_svg_render-1.2.2.tar.gz", id="an-older-version"),
+        pytest.param("note.txt", id="a-file-that-is-no-package"),
+    ],
 )
 def test_package_problems_with_an_extra_file_names_it(
     packages: Path, name: str
@@ -187,12 +199,22 @@ def test_package_problems_with_an_extra_file_names_it(
 @pytest.mark.parametrize(
     "change",
     [
-        {"name": "another-name"},
-        {"version": "1.2.4"},
-        {"publishConfig": {"registry": "https://example.com/"}},
-        {"publishConfig": {}},
-        {"repository": None},
-        {"repository": {"url": "git+https://github.com/jjoefowler/genui-svg-render"}},
+        pytest.param({"name": "another-name"}, id="another-name"),
+        pytest.param({"version": "1.2.4"}, id="another-version"),
+        pytest.param(
+            {"publishConfig": {"registry": "https://example.com/"}},
+            id="another-registry",
+        ),
+        pytest.param({"publishConfig": {}}, id="empty-upload-settings"),
+        pytest.param({"repository": None}, id="no-repository"),
+        pytest.param(
+            {
+                "repository": {
+                    "url": "git+https://github.com/jjoefowler/genui-svg-render"
+                }
+            },
+            id="another-spelling-of-the-repository",
+        ),
     ],
 )
 def test_package_problems_with_a_wrong_npm_manifest_finds_it(
@@ -212,10 +234,12 @@ def test_package_problems_with_a_wrong_npm_manifest_finds_it(
 @pytest.mark.parametrize(
     "names",
     [
-        ("genui_svg_render-1.2.3/setup.py",),
-        (SOURCE_METADATA, SOURCE_METADATA),
-        (SOURCE_METADATA, "other/PKG-INFO"),
-        (SOURCE_METADATA, "genui_svg_render-1.2.3/./PKG-INFO"),
+        pytest.param(("genui_svg_render-1.2.3/setup.py",), id="no-metadata"),
+        pytest.param((SOURCE_METADATA, SOURCE_METADATA), id="twice"),
+        pytest.param((SOURCE_METADATA, "other/PKG-INFO"), id="in-another-folder"),
+        pytest.param(
+            (SOURCE_METADATA, "genui_svg_render-1.2.3/./PKG-INFO"), id="with-a-dot"
+        ),
     ],
 )
 def test_package_problems_with_unclear_python_metadata_refuses_it(
@@ -390,7 +414,12 @@ def test_package_problems_with_a_usual_npm_package_finds_none(packages: Path) ->
 
 
 @pytest.mark.parametrize(
-    "after", [b"more", bytes(16), gzip.compress(CODE + bytes(1024))]
+    "after",
+    [
+        pytest.param(b"more", id="text"),
+        pytest.param(bytes(16), id="zeros"),
+        pytest.param(gzip.compress(CODE + bytes(1024)), id="another-archive"),
+    ],
 )
 def test_package_problems_with_more_after_the_compression_refuses_it(
     packages: Path, after: bytes
@@ -448,7 +477,14 @@ def test_package_problems_with_wrong_python_metadata_finds_it(
     assert problems[0].startswith(name)
 
 
-@pytest.mark.parametrize("name", [NPM_PACKAGE, WHEEL, SOURCE])
+@pytest.mark.parametrize(
+    "name",
+    [
+        pytest.param(NPM_PACKAGE, id="the-npm-package"),
+        pytest.param(WHEEL, id="the-wheel"),
+        pytest.param(SOURCE, id="the-source-distribution"),
+    ],
+)
 def test_package_problems_with_a_damaged_package_refuses_it(
     packages: Path, name: str
 ) -> None:

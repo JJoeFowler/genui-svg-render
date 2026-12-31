@@ -89,7 +89,15 @@ def test_release_problems_with_empty_headings_under_unreleased_finds_none(
 
 @pytest.mark.parametrize(
     "tag",
-    ["1.2.3", "v1.2", "v1.2.3.4", "v01.2.3", "v1.2.3-rc.1", "v1.2.3\n", "v\uff11.2.3"],
+    [
+        pytest.param("1.2.3", id="without-v"),
+        pytest.param("v1.2", id="two-numbers"),
+        pytest.param("v1.2.3.4", id="four-numbers"),
+        pytest.param("v01.2.3", id="a-leading-zero"),
+        pytest.param("v1.2.3-rc.1", id="a-pre-release"),
+        pytest.param("v1.2.3\n", id="a-line-end"),
+        pytest.param("v\uff11.2.3", id="a-full-width-digit"),
+    ],
 )
 def test_release_problems_with_a_tag_that_is_no_version_refuses_it(
     repository: Path, tag: str
@@ -103,33 +111,112 @@ def test_release_problems_with_a_tag_that_is_no_version_refuses_it(
 @pytest.mark.parametrize(
     ("path", "before", "after"),
     [
-        ("typescript/package.json", "1.2.3", "1.2.4"),
-        ("typescript/package-lock.json", '1.2.3", "packages', '1.2.4", "packages'),
-        (
+        pytest.param("typescript/package.json", "1.2.3", "1.2.4", id="npm-version"),
+        pytest.param(
+            "typescript/package-lock.json",
+            '1.2.3", "packages',
+            '1.2.4", "packages',
+            id="npm-lock-version",
+        ),
+        pytest.param(
             "typescript/package-lock.json",
             '{"": {"version": "1.2.3"',
             '{"": {"version": "1.2.4"',
+            id="npm-lock-inner-version",
         ),
-        ("python/pyproject.toml", "1.2.3", "1.2.4"),
-        ("python/uv.lock", "1.2.3", "1.2.4"),
-        ("CHANGELOG.md", "## [1.2.3] - 2026-12-28", "## [1.2.3]"),
-        ("CHANGELOG.md", "2026-12-28", "2026-99-99"),
-        ("CHANGELOG.md", "2026-12-28", "20261228"),
-        ("CHANGELOG.md", "## [Unreleased]\n\n", ""),
-        ("CHANGELOG.md", "## [Unreleased]", "## [1.2.4] - 2026-12-29\n\n- Newer."),
-        ("CHANGELOG.md", "## [Unreleased]", "## [Unreleased]\n\n## [Unreleased]"),
-        ("CHANGELOG.md", "- A thing.", "- A thing.\n\n## [1.2.3] - 2026-12-01\n\n- B."),
-        ("CHANGELOG.md", "- A thing.", "- A thing.\n\n## v1.2.3 (2026-12-01)\n\n- B."),
-        ("CHANGELOG.md", "## [Unreleased]\n", "## [Unreleased]\n\n## [1.3.0]\n"),
-        ("CHANGELOG.md", "- A thing.", ""),
-        ("CHANGELOG.md", "- A thing.", "- A thing. Not published yet."),
-        ("CHANGELOG.md", "## [Unreleased]", "## [Unreleased]\n\n- A late thing."),
-        ("CHANGELOG.md", "## [Unreleased]", "## [Unreleased]\n\n* A late thing."),
-        ("CHANGELOG.md", "## [Unreleased]", "## [Unreleased]\n\nA late thing."),
-        ("README.md", "Install it.", "**Not published yet.**"),
-        ("typescript/README.md", "Install it.", "Not published yet."),
-        ("python/README.md", "Install it.", "Not published yet."),
-        ("SECURITY.md", "Report it.", "No version has been published yet."),
+        pytest.param("python/pyproject.toml", "1.2.3", "1.2.4", id="pypi-version"),
+        pytest.param("python/uv.lock", "1.2.3", "1.2.4", id="pypi-lock-version"),
+        pytest.param(
+            "CHANGELOG.md", "## [1.2.3] - 2026-12-28", "## [1.2.3]", id="no-date"
+        ),
+        pytest.param(
+            "CHANGELOG.md", "2026-12-28", "2026-99-99", id="an-impossible-date"
+        ),
+        pytest.param(
+            "CHANGELOG.md", "2026-12-28", "20261228", id="a-date-without-dashes"
+        ),
+        pytest.param(
+            "CHANGELOG.md", "## [Unreleased]\n\n", "", id="no-unreleased-section"
+        ),
+        pytest.param(
+            "CHANGELOG.md",
+            "## [Unreleased]",
+            "## [1.2.4] - 2026-12-29\n\n- Newer.",
+            id="another-version-first",
+        ),
+        pytest.param(
+            "CHANGELOG.md",
+            "## [Unreleased]",
+            "## [Unreleased]\n\n## [Unreleased]",
+            id="unreleased-twice",
+        ),
+        pytest.param(
+            "CHANGELOG.md",
+            "- A thing.",
+            "- A thing.\n\n## [1.2.3] - 2026-12-01\n\n- B.",
+            id="the-version-twice",
+        ),
+        pytest.param(
+            "CHANGELOG.md",
+            "- A thing.",
+            "- A thing.\n\n## v1.2.3 (2026-12-01)\n\n- B.",
+            id="the-version-twice-written-otherwise",
+        ),
+        pytest.param(
+            "CHANGELOG.md",
+            "## [Unreleased]\n",
+            "## [Unreleased]\n\n## [1.3.0]\n",
+            id="a-version-above-without-a-date",
+        ),
+        pytest.param("CHANGELOG.md", "- A thing.", "", id="nothing-listed"),
+        pytest.param(
+            "CHANGELOG.md",
+            "- A thing.",
+            "- A thing. Not published yet.",
+            id="marked-as-unpublished",
+        ),
+        pytest.param(
+            "CHANGELOG.md",
+            "## [Unreleased]",
+            "## [Unreleased]\n\n- A late thing.",
+            id="an-unreleased-item",
+        ),
+        pytest.param(
+            "CHANGELOG.md",
+            "## [Unreleased]",
+            "## [Unreleased]\n\n* A late thing.",
+            id="an-unreleased-item-with-a-star",
+        ),
+        pytest.param(
+            "CHANGELOG.md",
+            "## [Unreleased]",
+            "## [Unreleased]\n\nA late thing.",
+            id="an-unreleased-sentence",
+        ),
+        pytest.param(
+            "README.md",
+            "Install it.",
+            "**Not published yet.**",
+            id="readme-says-unpublished",
+        ),
+        pytest.param(
+            "typescript/README.md",
+            "Install it.",
+            "Not published yet.",
+            id="npm-readme-says-unpublished",
+        ),
+        pytest.param(
+            "python/README.md",
+            "Install it.",
+            "Not published yet.",
+            id="pypi-readme-says-unpublished",
+        ),
+        pytest.param(
+            "SECURITY.md",
+            "Report it.",
+            "No version has been published yet.",
+            id="security-policy-says-unpublished",
+        ),
     ],
 )
 def test_release_problems_with_one_file_out_of_step_names_it(
@@ -151,7 +238,11 @@ def test_release_problems_with_one_file_out_of_step_names_it(
 
 
 @pytest.mark.parametrize(
-    ("tag", "status"), [("v1.2.3", 0), ("v1.2.4", check_release.EXIT_PROBLEMS_FOUND)]
+    ("tag", "status"),
+    [
+        pytest.param("v1.2.3", 0, id="the-right-tag"),
+        pytest.param("v1.2.4", check_release.EXIT_PROBLEMS_FOUND, id="another-version"),
+    ],
 )
 def test_main_exits_with_what_it_found(repository: Path, tag: str, status: int) -> None:
     """The workflow goes by the exit status alone."""
