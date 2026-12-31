@@ -9,6 +9,11 @@ It checks that:
 - the folder holds one npm package, one wheel and one source distribution, all named
   for this version, and nothing else;
 - the name and the version inside each of them are right;
+- the npm package names this repository. npm compares that with where the workflow runs,
+  and would refuse the package only after PyPI has published its own;
+- the npm package is an archive just as npm writes them. npm reads one with other code
+  than Python does, and in an unusual one the two can find different files under the
+  same name;
 - the npm package has no ``publishConfig``. npm would take settings from it while it
   publishes, such as another registry or a proxy for the connection.
 
@@ -25,9 +30,11 @@ Usage, from the repository root::
 
 import argparse
 import json
+import re
 import sys
 import tarfile
 import zipfile
+import zlib
 from collections.abc import Sequence
 from email.parser import BytesParser
 from pathlib import Path
@@ -37,6 +44,31 @@ NPM_NAME: Final = "genui-svg-render"
 PYTHON_NAME: Final = "genui-svg-render"
 # Python's packaging rules write a name this way in the name of a file.
 PYTHON_FILE_NAME: Final = "genui_svg_render"
+
+# npm compares it with the repository that publishes, capitals included.
+REPOSITORY_URL: Final = "git+https://github.com/JJoeFowler/genui-svg-render.git"
+
+# How a tar archive is laid out: blocks of this many bytes, a header for each file.
+TAR_BLOCK: Final = 512
+# The one form of header that ``npm pack`` writes, field by field. The whole header
+# has to match, because programs differ in what they make of odd values in most fields.
+# A name here has no part that ends with a dot, so it can't lead to another folder.
+NPM_HEADER: Final = re.compile(
+    rb"(?P<name>package(?:/[A-Za-z0-9_.@+-]*[A-Za-z0-9_@+-])+)\x00*+"  # 100 bytes.
+    rb"000(?:644|755) \x00"  # Who may read and run it.
+    rb"\x00{16}"  # The owner, left out.
+    rb"(?P<size>[0-7]{10}) \x00"
+    rb"[0-7]{10} \x00"  # The time.
+    rb"(?P<checksum>[0-7]{6}) \x00"
+    rb"0\x00{100}"  # An ordinary file, and no link.
+    rb"ustar\x0000\x00{64}"  # The format, and the owner's name, left out.
+    rb"000000 \x00000000 \x00"  # Only for devices.
+    rb"\x00{167}"  # The rest of a longer path, and what is never used.
+)
+# What an archive ends with.
+TAR_END: Final = bytes(2 * TAR_BLOCK)
+# Tells zlib to expect gzip's header and checksum around the data.
+GZIP_FORMAT: Final = 31
 
 EXIT_PROBLEMS_FOUND: Final = 1
 EXIT_CANNOT_RUN: Final = 2
@@ -56,6 +88,101 @@ class UnclearPackageError(ValueError):
             f"it must hold {name} exactly once, as a regular file, and a tar archive "
             "nothing outside that folder"
         )
+
+
+class UnusualArchiveError(ValueError):
+    """An npm package that npm and Python could read differently."""
+
+    def __init__(self, reason: str) -> None:
+        """Say what is unusual.
+
+        Args:
+            reason: What isn't as npm writes it.
+
+        """
+        super().__init__(
+            f"it isn't written the way npm does it: {reason}, so npm could read other "
+            "files from it than this check does"
+        )
+
+
+def check_npm_tar(archive: Path) -> None:
+    """Check that a tar archive is written exactly as ``npm pack`` does it.
+
+    The format has extensions, such as a header that renames the next file, and
+    programs disagree about damaged or unusual values. So instead of following what
+    each program does with them, this accepts the one form that npm writes, and nothing
+    else.
+
+    Args:
+        archive: The archive, a ``.tgz`` file.
+
+    Raises:
+        OSError: The archive can't be read.
+        UnusualArchiveError: Something in it isn't as npm writes it.
+
+    """
+    unpacker = zlib.decompressobj(GZIP_FORMAT)
+    try:
+        content = unpacker.decompress(archive.read_bytes())
+    except zlib.error as error:
+        reason = "its compression is damaged"
+        raise UnusualArchiveError(reason) from error
+    # Behind the first compressed part, Python would look for another one. npm wouldn't.
+    if not unpacker.eof or unpacker.unused_data:
+        reason = "its compression ends too early, or something comes after it"
+        raise UnusualArchiveError(reason)
+
+    names: set[str] = set()
+    position = 0
+    while any(block := content[position : position + TAR_BLOCK]):
+        header = NPM_HEADER.fullmatch(block)
+        if header is None:
+            reason = f"the header of {block[:100].rstrip(bytes(1))!r} is unusual"
+            raise UnusualArchiveError(reason)
+
+        # The sum of the header's bytes, with its own eight counted as spaces.
+        start, end = header.start("checksum"), header.end("checksum") + 2
+        total = sum(block[:start] + b" " * 8 + block[end:])
+        if int(header["checksum"], 8) != total:
+            reason = f"the header of {header['name']!r} has a wrong checksum"
+            raise UnusualArchiveError(reason)
+
+        # Windows and macOS don't tell capitals apart, so one could replace another.
+        name = header["name"].decode("ascii").lower()
+        if name in names:
+            reason = f"{name!r} is there twice"
+            raise UnusualArchiveError(reason)
+        names.add(name)
+
+        blocks = (int(header["size"], 8) + TAR_BLOCK - 1) // TAR_BLOCK
+        position += TAR_BLOCK * (1 + blocks)
+
+    if content[position:] != TAR_END:
+        reason = "it doesn't end with exactly two empty blocks"
+        raise UnusualArchiveError(reason)
+
+
+def read_from_npm(archive: Path, name: str) -> bytes:
+    """Read one file of the npm package, if npm would read the same one.
+
+    Args:
+        archive: The npm package.
+        name: The file's full path in the archive.
+
+    Returns:
+        What the file holds.
+
+    Raises:
+        OSError: The archive can't be read.
+        tarfile.TarError: The archive is damaged.
+        UnclearPackageError: The file isn't there exactly once, or something lies
+            outside its folder.
+        UnusualArchiveError: npm could read something else from the archive.
+
+    """
+    check_npm_tar(archive)
+    return read_from_tar(archive, name)
 
 
 def read_from_tar(archive: Path, name: str) -> bytes:
@@ -136,6 +263,10 @@ def npm_problems(manifest_text: bytes, version: str) -> list[str]:
     ]
     if "publishConfig" in manifest:
         problems.append("its package.json has a publishConfig")
+    repository = manifest.get("repository")
+    url = repository.get("url") if isinstance(repository, dict) else repository
+    if url != REPOSITORY_URL:
+        problems.append(f"its repository is {url!r}, not {REPOSITORY_URL!r}")
     return problems
 
 
@@ -191,7 +322,7 @@ def package_problems(folder: Path, tag: str) -> list[str]:
 
     # npm unpacks everything into a folder it calls "package".
     checks = (
-        (npm_package, read_from_tar, "package/package.json", npm_problems),
+        (npm_package, read_from_npm, "package/package.json", npm_problems),
         (wheel, read_from_zip, f"{python_root}.dist-info/METADATA", python_problems),
         (source, read_from_tar, f"{python_root}/PKG-INFO", python_problems),
     )

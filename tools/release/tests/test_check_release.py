@@ -118,6 +118,8 @@ def test_release_problems_with_a_tag_that_is_no_version_refuses_it(
         ("CHANGELOG.md", "## [Unreleased]\n\n", ""),
         ("CHANGELOG.md", "## [Unreleased]", "## [1.2.4] - 2026-12-29\n\n- Newer."),
         ("CHANGELOG.md", "## [Unreleased]", "## [Unreleased]\n\n## [Unreleased]"),
+        ("CHANGELOG.md", "- A thing.", "- A thing.\n\n## [1.2.3] - 2026-12-01\n\n- B."),
+        ("CHANGELOG.md", "- A thing.", "- A thing.\n\n## v1.2.3 (2026-12-01)\n\n- B."),
         ("CHANGELOG.md", "## [Unreleased]\n", "## [Unreleased]\n\n## [1.3.0]\n"),
         ("CHANGELOG.md", "- A thing.", ""),
         ("CHANGELOG.md", "- A thing.", "- A thing. Not published yet."),
