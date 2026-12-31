@@ -64,7 +64,7 @@ Every repository made from the maintainer's template has the same top-level fold
 | `python/` | The Python project, with its `pyproject.toml` and `uv.lock`. |
 | `typescript/` | The TypeScript project, with its `package.json` and `package-lock.json`. |
 | `cases/` | The shared cases that the tests of both languages run. |
-| `tools/` | The repository's own development tools: the Markdown check, the check of the cases' SVG files, the script that applies the GitHub settings, the check that runs before a release, and the script that decides which CI jobs run. |
+| `tools/` | The repository's own development tools: the Markdown check, the check of the cases' SVG files, the script that applies the GitHub settings, the checks that run before a release is published, and the script that decides which CI jobs run. |
 
 The governance files, such as this one, the README, and the commit message guide, stay at the root, where GitHub looks for them.
 
