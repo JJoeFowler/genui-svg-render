@@ -172,6 +172,18 @@ jobs:
         with:
           enable-cache: false
 
+      # Without a number, the next step would get whatever is stored in this run instead of
+      # stopping. GitHub can leave a job's output empty without a failure, so every job
+      # that gets the packages checks it for itself.
+      - name: Stop without the number of the packages
+        env:
+          ARTIFACT_ID: ${{ needs.build.outputs.artifact-id }}
+        run: |
+          if [[ ! "$ARTIFACT_ID" =~ ^[1-9][0-9]*$ ]]; then
+            echo "::error::The number of the checked packages is missing or wrong."
+            exit 1
+          fi
+
       - name: Get the packages
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -195,6 +207,15 @@ jobs:
       # The short-lived identity PyPI checks. Nothing else is allowed.
       id-token: write
     steps:
+      - name: Stop without the number of the packages
+        env:
+          ARTIFACT_ID: ${{ needs.packages.outputs.artifact-id }}
+        run: |
+          if [[ ! "$ARTIFACT_ID" =~ ^[1-9][0-9]*$ ]]; then
+            echo "::error::The number of the checked packages is missing or wrong."
+            exit 1
+          fi
+
       - name: Get the packages
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -220,6 +241,15 @@ jobs:
       # The short-lived identity npm checks. Nothing else is allowed.
       id-token: write
     steps:
+      - name: Stop without the number of the packages
+        env:
+          ARTIFACT_ID: ${{ needs.packages.outputs.artifact-id }}
+        run: |
+          if [[ ! "$ARTIFACT_ID" =~ ^[1-9][0-9]*$ ]]; then
+            echo "::error::The number of the checked packages is missing or wrong."
+            exit 1
+          fi
+
       - name: Get the packages
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
