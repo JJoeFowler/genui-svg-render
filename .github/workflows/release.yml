@@ -1,5 +1,5 @@
 # The release workflow: publishes the TypeScript package on npm and the Python package
-# on PyPI. The commit message guide's "Releasing" section describes a whole release.
+# on PyPI. docs/maintaining/releasing.md describes a whole release.
 #
 # It starts when a version tag such as v1.0.0 is pushed, which only the maintainer can
 # do. Publishing can't be undone: neither registry accepts the same version twice.
