@@ -37,7 +37,7 @@ dev = [
 
 [build-system]
 # uv's own backend, which uv already brings; MIT or Apache-2.0, and used only to build.
-requires = ["uv_build>=0.9,<0.14"]
+requires = ["uv_build>=0.9,<0.15"]
 build-backend = "uv_build"
 
 [tool.ruff.lint]
