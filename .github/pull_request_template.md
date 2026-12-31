@@ -27,7 +27,7 @@ Example: Fixes a typo in the error message to_fixed gives for a negative number 
 ## Testing
 
 <!--
-What you ran, and what happened: the checks CONTRIBUTING.md lists for the parts you changed, and anything you tried by hand. Say what you couldn't run, and why. Never list a test that didn't happen.
+What you ran, and what happened: the checks for the parts you changed (CONTRIBUTING_AI.md has the commands), and anything you tried by hand. Say what you couldn't run, and why. Never list a test that didn't happen.
 
 Example: Ran the Python checks in python/: all pass. Added a test that checks the new message. Or, for a typo in the documentation: Edited on GitHub and read the rendered page; nothing run locally, CI pending.
 -->

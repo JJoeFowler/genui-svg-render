@@ -1,6 +1,6 @@
 # AGENTS.md
 
-This file tells AI coding assistants, such as Claude Code and Codex, how to work in this repository; people will find the same rules, explained more fully, in [CONTRIBUTING.md](CONTRIBUTING.md).
+This file tells AI coding assistants, such as Claude Code and Codex, how to work in this repository; [CONTRIBUTING_AI.md](CONTRIBUTING_AI.md) explains the same rules more fully. People start with [CONTRIBUTING.md](CONTRIBUTING.md), which is short.
 
 If you're working on behalf of the maintainer, also follow [AGENTS_MAINTAINER.md](AGENTS_MAINTAINER.md). If you're working for anyone else, you can skip it.
 
@@ -18,20 +18,20 @@ Read [README.md](README.md) first, and the README of the part you're working on 
 
 The repository follows the template's layout, with each kind of content in its own top-level folder:
 
-- `docs/`: the repository's own documentation, and the shared style guides in `docs/style/`.
-- `python/`, `typescript/`: the code in each language. Put new code in its language's folder; CI starts checking a language once its project is in place there. A project's build, package metadata, and tests read only its own folder and shared files outside the language folders that aren't Markdown: never another language's folder, and never Markdown outside its own folder, such as the root README: [CONTRIBUTING.md](CONTRIBUTING.md#what-a-project-may-read) explains why.
-- Only the languages this repository uses have folders, guides, and CI jobs. Adding another one is a template update, not a new folder made by hand: [CONTRIBUTING.md](CONTRIBUTING.md#adding-a-language) says how, and it needs the maintainer's approval. Never remove a language from `.copier-answers.yml`, or change the kind or the license there, and never add a `content/` folder: CI fails on each.
+- `docs/`: the repository's own documentation, the shared style guides in `docs/style/`, and the guides to approval, branches, merging, releasing, and the repository itself in `docs/maintaining/`.
+- `python/`, `typescript/`: the code in each language. Put new code in its language's folder; CI starts checking a language once its project is in place there. A project's build, package metadata, and tests read only its own folder and shared files outside the language folders that aren't Markdown: never another language's folder, and never Markdown outside its own folder, such as the root README: [CONTRIBUTING_AI.md](CONTRIBUTING_AI.md#what-a-project-may-read) explains why.
+- Only the languages this repository uses have folders, guides, and CI jobs. Adding another one is a template update, not a new folder made by hand: [Adding a language](docs/maintaining/repository.md#adding-a-language) says how, and it needs the maintainer's approval. Never remove a language from `.copier-answers.yml`, or change the kind or the license there, and never add a `content/` folder: CI fails on each.
 - `cases/`: the shared cases, which the tests of both languages run.
 - `tools/`: the repository's own development tools.
 - The governance files, such as this one, stay at the root.
 
 ## Setup and checks
 
-Run the checks for every part your change touches before proposing a commit; [CONTRIBUTING.md](CONTRIBUTING.md#running-the-checks) has the full list. These are the commands CI runs, the same as in CONTRIBUTING.md. Each language's block applies once its project is in place; until then, report its checks as not yet available, with the reason.
+Run the checks for every part your change touches before proposing a commit; [CONTRIBUTING_AI.md](CONTRIBUTING_AI.md#running-the-checks) has the full list. These are the commands CI runs, the same as in CONTRIBUTING_AI.md. Each language's block applies once its project is in place; until then, report its checks as not yet available, with the reason.
 
 ```bash
 # Markdown, from the repository root, with python-text-tools checked out beside
-# this repository at the commit CI uses (CONTRIBUTING.md shows how); only tracked
+# this repository at the commit CI uses (CONTRIBUTING_AI.md shows how); only tracked
 # files are checked
 uv run --locked --no-dev --project tools python tools/markdown/check_markdown.py --unwrap-markdown ../python-text-tools/unwrap-markdown/src/unwrap_markdown.py
 
@@ -75,7 +75,7 @@ Follow [STYLE.md](STYLE.md), and the file for your language in [docs/style/](doc
 - Tests are named for what they check, the condition, and the expected result, in the form the language's guide gives; have documentation saying why they exist; follow Arrange-Act-Assert with an explaining comment on every section, never a bare label; and check expected values worked out independently of the code.
 - Fix bugs test first: write the test, see it fail, then fix the code and see it pass. Never delete, skip, or weaken a test to make it pass.
 - Fix every warning at its source; a suppression is narrow, names the rule, and says why.
-- New dependencies must be well established and meet the [license rules](CONTRIBUTING.md#licenses): permissive licenses for anything published or installed with what's published, dependencies of dependencies included (Apache 2.0 accepted; any other license needs approval; never the GPL family or source-available licenses), and any OSI-approved license for development-only tools. A source-available build-time analyzer, or a proprietary tool used only during development, needs the maintainer's approval, and no required check may need a paid tool.
+- New dependencies must be well established and meet the [license rules](CONTRIBUTING_AI.md#licenses): permissive licenses for anything published or installed with what's published, dependencies of dependencies included (Apache 2.0 accepted; any other license needs approval; never the GPL family or source-available licenses), and any OSI-approved license for development-only tools. A source-available build-time analyzer, or a proprietary tool used only during development, needs the maintainer's approval, and no required check may need a paid tool.
 - Never reformat test fixtures or data files whose exact bytes matter.
 
 ## Rules specific to this repository
@@ -90,16 +90,16 @@ Follow [STYLE.md](STYLE.md), and the file for your language in [docs/style/](doc
 
 ## Commits and pull requests
 
-Before writing a commit message or pull request description, gather the evidence as the commit message guide describes: the diff, and enough of `git log -p` to know what led to the change, the whole branch for a pull request.
+Before writing a commit message or pull request description, gather the evidence as the [commit message guide for AI assistants](COMMIT_MESSAGE_GUIDE_AI.md#gather-the-evidence-first) describes: the diff, and enough of `git log -p` to know what led to the change, the whole branch for a pull request.
 
-When you write a commit message or pull request description for someone, use the full format in the [commit message guide](COMMIT_MESSAGE_GUIDE.md): a Conventional Commits subject, a plain-text body wrapped at about 80 columns that explains why the change was made and how it works, in the guide's sections, and a pull request description that fills in the detailed template, `.github/PULL_REQUEST_TEMPLATE/detailed.md`. The maintainer's own substantial work follows it too. **A person writing up their own small contribution doesn't**, even if you helped with the change: they can use the short template and a clear subject, as CONTRIBUTING.md's [Making a small fix](CONTRIBUTING.md#making-a-small-fix) says. Don't impose the detailed handoff on them; just make sure your help is credited, in the pull request or with the trailer below.
+When you write a commit message or pull request description for someone, use the full format in the [commit message guide for AI assistants](COMMIT_MESSAGE_GUIDE_AI.md): a Conventional Commits subject, a plain-text body wrapped at about 80 columns that explains why the change was made and how it works, in the guide's sections, and a pull request description that fills in the detailed template, `.github/PULL_REQUEST_TEMPLATE/detailed.md`. The maintainer's own substantial work follows it too. **A person writing up their own small contribution doesn't**, even if you helped with the change: they can use the short template and a clear subject, as CONTRIBUTING_AI.md's [Making a small fix](CONTRIBUTING_AI.md#making-a-small-fix) says. Don't impose the detailed handoff on them; just make sure your help is credited, in the pull request or with the trailer below.
 
-- Work on a feature branch from the latest `main`, named like `fix/short-description`, and bring it into `main` only through a pull request. Nothing is merged, tagged, or released without the maintainer's approval, and `main` is protected.
+- Work on a feature branch from the latest `main`, named like `fix/short-description`, and bring it into `main` only through a pull request. Nothing is merged, tagged, or released without the maintainer's approval, as [Approval and privacy](docs/maintaining/approval.md) describes, and `main` is protected.
 - End every commit you make with a trailer naming you and your model, such as `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`, and nothing that links to a private session.
 - **Pushing a `v*` tag starts a release, which may publish packages and can't be undone.** Never create or push one unless the maintainer has approved that release.
-- Never delete a branch, merged ones included. The one exception is archiving, when the maintainer approves it, as the commit message guide describes. That includes the temporary copies you make before a rebase: they stay, on this computer only.
-- Before a pull request merges, its branch is rebased onto `main`, as the commit message guide's [Rebasing onto `main`](COMMIT_MESSAGE_GUIDE.md#rebasing-onto-main) describes: make a clearly named local copy first, check that it holds everything already on GitHub, compare the commits afterward, and push only that branch, naming the exact commit you push and, in the lease, the exact commit being replaced. Never use a bare `--force`, or `--force-with-lease` without that commit. In the maintainer's repository this needs the maintainer's approval; in a contributor's own fork it's up to the contributor. Otherwise don't amend or rebase published commits, force-push, or change branch protection unless the maintainer explicitly approves it for that case. If history seems to need rewriting, stop and ask.
-- Never edit `.copier-answers.yml` by hand. Template updates arrive through `copier update`, as the commit message guide's [Updating from the template](COMMIT_MESSAGE_GUIDE.md#updating-from-the-template) describes.
+- Never delete a branch, merged ones included. The one exception is archiving, when the maintainer approves it, as [Archiving a branch](docs/maintaining/branches.md#archiving-a-branch) describes. That includes the temporary copies you make before a rebase: they stay, on this computer only.
+- Before a pull request merges, its branch is rebased onto `main`, as [Rebasing onto `main`](docs/maintaining/branches.md#rebasing-onto-main) describes: make a clearly named local copy first, check that it holds everything already on GitHub, compare the commits afterward, and push only that branch, naming the exact commit you push and, in the lease, the exact commit being replaced. Never use a bare `--force`, or `--force-with-lease` without that commit. In the maintainer's repository this needs the maintainer's approval; in a contributor's own fork it's up to the contributor. Otherwise don't amend or rebase published commits, force-push, or change branch protection unless the maintainer explicitly approves it for that case. If history seems to need rewriting, stop and ask.
+- Never edit `.copier-answers.yml` by hand. Template updates arrive through `copier update`, as [Updating from the template](docs/maintaining/repository.md#updating-from-the-template) describes.
 
 ## Security and privacy
 

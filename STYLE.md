@@ -9,6 +9,30 @@ This is the standard for code, documentation, and tests in this repository, and 
 
 The standard is stricter than most projects' because most of the code here is written by AI assistants and reviewed by a person; [Why the standard is higher](#why-the-standard-is-higher) explains how that changes what good code needs. It was developed in [python-text-tools](https://github.com/JJoeFowler/python-text-tools), and some of the lessons below come from there.
 
+## Contents
+
+- [How this standard is organized](#how-this-standard-is-organized)
+- [Before anything else: keep it simple](#before-anything-else-keep-it-simple)
+- [Why the standard is higher](#why-the-standard-is-higher)
+- [The first rule: say more than the name does](#the-first-rule-say-more-than-the-name-does)
+- [Documentation is a specification](#documentation-is-a-specification)
+- [Comments explain why](#comments-explain-why)
+- [Names say what things are](#names-say-what-things-are)
+- [Constants at the right scope](#constants-at-the-right-scope)
+- [Readable code](#readable-code)
+- [Reuse, without erasing differences](#reuse-without-erasing-differences)
+- [Porting and conversion](#porting-and-conversion)
+- [Errors and failures](#errors-and-failures)
+- [Tests](#tests)
+  - [Arrange, Act, Assert](#arrange-act-assert)
+  - [Choosing cases](#choosing-cases)
+  - [Expectations and assertions](#expectations-and-assertions)
+  - [Reliable tests](#reliable-tests)
+  - [Evidence](#evidence)
+- [Tools, warnings, and formatting](#tools-warnings-and-formatting)
+- [What's enforced, and what's reviewed](#whats-enforced-and-whats-reviewed)
+- [This repository](#this-repository)
+
 ## How this standard is organized
 
 This file holds the rules that apply in every language: how to document, name, structure, and test code. Each language then has its own file for what only applies there, such as docstring layout, type checking, formatting, and the test framework:
@@ -19,7 +43,12 @@ This file holds the rules that apply in every language: how to document, name, s
 
 Read this file first, then the file for the language you're working in. A rule lives in one place only: the language files link back here rather than repeating it. Every repository built from the maintainer's template has this file and the guide for each language it uses; a language added later brings its guide with it, so the standard is the same everywhere.
 
-Each language file follows its community's best practice, which isn't always the same as common practice: it's what the language's authoritative guides and careful engineers aim for, not just what most code happens to do. Each one opens with "The baseline", the conventions any contributor will already recognize, and then "Going the extra mile", the rules that go further than most projects ask. Both are required here, but they're different in kind: the baseline is the ecosystem's own convention, while the extra mile is this project's house standard, stricter than most projects need, chosen because most of the code here is written by AI assistants and reviewed by a person. Neither part claims that other projects' choices are wrong. Apply the house standard to what you write or change, in proportion to it: a typo fix doesn't oblige anyone to document every function it passes.
+Each language file follows its community's best practice, which isn't always the same as common practice: it's what the language's authoritative guides and careful engineers aim for, not just what most code happens to do. Each one has two parts, and both are required here:
+
+- **The baseline** is the language community's own conventions, which any contributor will already recognize.
+- **Going the extra mile** is this project's house standard. It's stricter than most projects need, and was chosen because most of the code here is written by AI assistants and reviewed by a person.
+
+Neither part claims that other projects' choices are wrong. Apply the house standard to what you write or change, in proportion to it: a typo fix doesn't oblige anyone to document every function it passes.
 
 The last section, [This repository](#this-repository), adds the rules specific to this repository; everything before it applies to any of the maintainer's repositories.
 
@@ -27,7 +56,7 @@ The last section, [This repository](#this-repository), adds the rules specific t
 
 **Write the simplest code that meets the contract, and make every piece of complexity justify itself.** Before building something, ask: does a well-established library already do this? Is there a simpler design that keeps the same promise? Is this guarding against a problem a real user could actually hit? A careful standard of documentation is no reason to write more code: well-documented complexity is still complexity, and every extra line is another place for a mistake to hide.
 
-**Use an established library before writing your own.** If a well-established library with an acceptable license (see [Licenses](CONTRIBUTING.md#licenses)) already does what's needed, use it rather than re-implementing it. Write your own only when nothing suitable exists: nothing with an acceptable license, or nothing maintained well enough. A good but unmaintained project can also be forked. Check this before any design is written, not after the code exists.
+**Use an established library before writing your own.** If a well-established library with an acceptable license (see [Licenses](CONTRIBUTING_AI.md#licenses)) already does what's needed, use it rather than re-implementing it. Write your own only when nothing suitable exists: nothing with an acceptable license, or nothing maintained well enough. A good but unmaintained project can also be forked. Check this before any design is written, not after the code exists.
 
 **When a library has a bug,** first confirm it really is one, against the specification or a reference implementation, not just against another library. Then search the project's issues to see whether it's already reported; if it isn't, draft a report for the maintainer to file. Work around it in this repository's code with the simplest safe behavior, usually refusing the affected case, and test that behavior. Add a small canary test that shows the library still has the bug and fails once an upgrade fixes it, so the workaround can go; each language file says how. Versions stay pinned in the lockfiles, so upgrades are deliberate.
 
@@ -242,7 +271,7 @@ def test_to_fixed_with_exact_halfway_value_rounds_up() -> None:
 - **Each language uses its standard formatter at the formatter's default settings**, including line width, so the code looks the way that language's developers expect; each language file names the formatter and the width. Don't fight the formatter by hand.
 - **Types are checked in the strictest standard mode** the language's checker offers.
 - **Fix every warning at its source.** A suppression is a last resort: it must be as narrow as possible, name the exact rule, and say why it's needed. Never turn a rule off for a whole package, or change formatting settings, to avoid fixing code.
-- **Text files use LF line endings and UTF-8**, so every operating system sees the same bytes and diffs stay clean; [CONTRIBUTING.md](CONTRIBUTING.md#documentation-markdown-and-line-endings) has the details.
+- **Text files use LF line endings and UTF-8**, so every operating system sees the same bytes and diffs stay clean; [CONTRIBUTING_AI.md](CONTRIBUTING_AI.md#documentation-markdown-and-line-endings) has the details.
 
 ## What's enforced, and what's reviewed
 
