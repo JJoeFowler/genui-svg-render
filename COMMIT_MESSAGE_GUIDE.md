@@ -846,9 +846,17 @@ Every release has a changelog entry, written for someone deciding whether to upg
 
 The version lives in each package's manifest, such as `python/pyproject.toml` or `typescript/package.json`, and in a section of `CHANGELOG.md`, and they must all agree. A release starts with an ordinary pull request into `main`, such as `build: prepare the 0.2.0 release`, that sets every package's version and turns the changelog's Unreleased section into the new version's section, with today's date, leaving a new, empty Unreleased section above it. It's reviewed, approved, and merged like any other change, and CI must pass on it.
 
+The first release also replaces the "Not published yet" lines in the three READMEs with install commands, and removes those in `SECURITY.md` and `CHANGELOG.md`. That waits until then because a name in an install command that nobody has registered yet could be registered by anyone.
+
+Before opening that pull request, check that nothing was forgotten:
+
+```bash
+uv run --locked --no-dev --project tools python tools/release/check_release.py --tag v1.0.0
+```
+
 ### Tagging a release
 
-Once the preparing pull request has merged, the tag goes on its commit on `main`. In the maintainer's clone, where `origin` is this repository (check with `git remote -v`), confirm that the commit is on `main`, that it's the one the preparing pull request produced, and that the tag doesn't exist yet, locally or on GitHub:
+Once the preparing pull request has merged, the tag goes on its commit on `main`. Check that commit out in a clean folder and run `check_release.py` on it once more, as shown above: a pushed tag can't be moved, so a mistake found afterward costs the version number. In the maintainer's clone, where `origin` is this repository (check with `git remote -v`), confirm that the commit is on `main`, that it's the one the preparing pull request produced, and that the tag doesn't exist yet, locally or on GitHub:
 
 ```bash
 git fetch origin main --tags
@@ -874,13 +882,17 @@ git ls-remote --tags origin refs/tags/v0.1.0 "refs/tags/v0.1.0^{}"
 
 ### Publishing the packages
 
-The release workflow, `.github/workflows/release.yml`, doesn't exist yet. It's added in a pull request of its own before the first release, and must do what this section says. That pull request also takes the "Not published yet" lines out of the three READMEs and SECURITY.md, since a published package's page can't be edited afterward.
+Pushing a tag that matches `v*` starts the release workflow, [`.github/workflows/release.yml`](.github/workflows/release.yml). It checks that the tagged commit is on `main` and that the tag, every package's version and the changelog agree, runs every check of `ci.yml` once more, builds each package, installs it in an empty folder to try it, and then publishes exactly those files, on PyPI first and on npm once that worked. It's a separate file from `ci.yml`, because it's started by a tag rather than by a change.
 
-Pushing a tag that matches `v*` starts the release workflow. It checks out the tag, confirms that the tag and every package's version agree, runs every check once more, builds the packages, and publishes them. The release workflow is a separate file from `ci.yml`, because it's started by a tag rather than by a change.
+It uses **trusted publishing**, so no token or password is stored in the repository or its settings. Each registry is told, once, that this repository's `release.yml`, running in a GitHub environment named `release`, may publish the package. When the workflow runs, GitHub gives it a short-lived identity that the registry checks and accepts for that one publish, so nothing long-lived exists to leak. The `release` environment accepts only tags matching `v*` and waits for the maintainer's approval, and only the two publishing jobs have the `id-token: write` permission they need. Each published package carries its provenance.
 
-It uses **trusted publishing** wherever the registry supports it, as PyPI, npm, and NuGet do, so no token or password is stored in the repository or its settings. Each registry is told, once, that this repository's release workflow, running in a GitHub environment named `release`, may publish the package. When the workflow runs, GitHub gives it a short-lived identity that the registry checks and accepts for that one publish, so nothing long-lived exists to leak. The `release` environment accepts only tags matching `v*`, and only the release workflow has the `id-token: write` permission it needs. Where the registry supports it, each published package carries its provenance. A registry without trusted publishing, such as the PowerShell Gallery, uses an API key stored only as a secret of the `release` environment, scoped to the one package, with an expiry date.
+**Setting it up, once.** The maintainer does these, since each needs their own account, with two-factor sign-in turned on:
 
-After the workflow finishes, check that every registry shows the new version, built from the tagged commit. If one registry published and another failed, re-run only the failed job, and only if nothing in the repository has changed. Never move or reuse the tag; if a fix is needed, make a new patch release.
+1. **On GitHub**, under Settings → Environments, create `release`. Add the maintainer as a required reviewer, leave "Prevent self-review" off, and under deployment branches and tags allow only tags matching `v*`. GitHub creates a missing environment by itself, without any protection, so check before the first tag that this lists both rules: `gh api repos/JJoeFowler/genui-svg-render/environments/release`.
+2. **On PyPI**, under the account's Publishing page, add a pending publisher for GitHub: project `genui-svg-render`, owner `JJoeFowler`, repository `genui-svg-render`, workflow `release.yml`, environment `release`. The first release creates the project. A pending publisher [doesn't reserve the name](https://docs.pypi.org/trusted-publishers/creating-a-project-through-oidc/).
+3. **On npm**, a [trusted publisher](https://docs.npmjs.com/trusted-publishers) is added in a package's own settings, so the package has to exist first. The maintainer publishes a small placeholder, version `0.0.0`, by hand once. Then, in its settings, add a GitHub Actions publisher with the same owner, repository, workflow and environment, and allow `npm publish`. npm drops a new publisher that hasn't published within two days, so do this just before the release. If it was dropped, delete it and add it again. After the first release, forbid publishing with tokens in the same settings, and deprecate `0.0.0`.
+
+After the workflow finishes, check that every registry shows the new version, built from the tagged commit. If one registry published and another failed, use "Re-run failed jobs" within 30 days. It runs the same commit again and leaves the job that worked alone. Never move or reuse the tag; if a fix is needed, make a new patch release.
 
 Then, if approved, publish the GitHub release from the existing, verified tag, with the approved notes, normally the version's changelog section. Check first that no GitHub release already exists for this version:
 

@@ -1,0 +1,199 @@
+# The release workflow: publishes the TypeScript package on npm and the Python package
+# on PyPI. The commit message guide's "Releasing" section describes a whole release.
+#
+# It starts when a version tag such as v1.0.0 is pushed, which only the maintainer can
+# do. Publishing can't be undone: neither registry accepts the same version twice.
+#
+# The order. "the release is consistent" checks that the tag, both packages and the
+# changelog agree. Every check of ci.yml then runs again on the tagged commit. "build"
+# makes each package once and tries it the way a user would, and the two publishing jobs
+# upload exactly those files, PyPI first. Nothing is published unless everything before
+# it passed.
+#
+# No passwords. Each registry is told once that this file, running in the GitHub
+# environment "release", may publish the package ("trusted publishing"). GitHub then
+# gives the job a short-lived identity, so no token is stored. Only the two publishing
+# jobs can ask for it, and they run no code of this repository. Both registries record
+# which commit and workflow run a package came from.
+#
+# This file's name and the environment's name are part of that agreement: renaming
+# either stops publishing until both registries are told.
+#
+# If one registry published and the other failed, use "Re-run failed jobs". Never run
+# all jobs again: the one that worked would try to publish its version a second time.
+#
+# Supply-chain rules: as in ci.yml. Every action is pinned to a full commit SHA.
+
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+# One release at a time, and never stopped halfway.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  consistent:
+    name: the release is consistent
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the tagged commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The whole history, to check that the commit is on main.
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+      - name: Check that the tagged commit is on main
+        run: |
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::$GITHUB_REF_NAME isn't on main, so it wasn't reviewed there."
+            exit 1
+          fi
+
+      - name: Check that the tag, both packages and the changelog agree
+        run: >-
+          uv run --locked --no-dev --project tools
+          python tools/release/check_release.py --tag "$GITHUB_REF_NAME"
+
+  checks:
+    name: every check
+    needs: consistent
+    uses: ./.github/workflows/ci.yml
+
+  build:
+    name: build, and try both packages
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the tagged commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "lts/*"
+          # A cache could carry something in from another run.
+          package-manager-cache: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+
+      - name: Build the npm package
+        working-directory: typescript
+        run: |
+          npm ci
+          mkdir -p ../packages/npm
+          npm pack --pack-destination ../packages/npm
+
+      - name: Build the PyPI package
+        run: uv build --no-create-gitignore --out-dir packages/pypi python
+
+      # Installed from the built files in an empty folder, so a file missing from a
+      # package fails here rather than after it is published.
+      - name: Try the npm package
+        run: |
+          cd "$(mktemp -d)"
+          npm init --yes > /dev/null
+          npm install "$GITHUB_WORKSPACE"/packages/npm/*.tgz
+          cat > try.mjs <<'EOF'
+          import { genuiSvgToSvg } from "genui-svg-render";
+          const svg = genuiSvgToSvg("<svg>{#each [5, 15] as x}<circle cx={x}/>{/each}</svg>");
+          if (!svg.includes('<circle cx="5"/><circle cx="15"/>')) throw new Error(svg);
+          EOF
+          node try.mjs
+
+      # The wheel is what almost everyone installs; the source distribution is what
+      # the rest build from.
+      - name: Try the PyPI package
+        run: |
+          cat > "$RUNNER_TEMP/try.py" <<'EOF'
+          from genui_svg_render import genui_svg_to_svg
+          svg = genui_svg_to_svg("<svg>{#each [5, 15] as x}<circle cx={x}/>{/each}</svg>")
+          if '<circle cx="5"/><circle cx="15"/>' not in svg:
+              raise SystemExit(svg)
+          EOF
+          for package in packages/pypi/*; do
+            uv run --isolated --no-project --with "$package" python "$RUNNER_TEMP/try.py"
+          done
+
+      - name: Keep the packages for the publishing jobs
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: packages
+          path: packages/
+          if-no-files-found: error
+
+  pypi:
+    name: publish on PyPI
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: release
+      url: https://pypi.org/project/genui-svg-render/
+    permissions:
+      # The short-lived identity PyPI checks. Nothing else is allowed.
+      id-token: write
+    steps:
+      - name: Get the packages
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: packages
+          path: packages
+
+      - name: Publish
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          packages-dir: packages/pypi
+
+  npm:
+    name: publish on npm
+    # After PyPI, which checks a package's details more strictly: if it refuses them,
+    # nothing is published yet, and the version number can still be used.
+    needs: [build, pypi]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: release
+      url: https://www.npmjs.com/package/genui-svg-render
+    permissions:
+      # The short-lived identity npm checks. Nothing else is allowed.
+      id-token: write
+    steps:
+      - name: Get the packages
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: packages
+          path: packages
+
+      # Trusted publishing needs npm 11.5.1 or newer, which this Node.js brings.
+      - name: Install Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "lts/*"
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+
+      # The leading ./ matters: without it, npm reads the path as a GitHub repository.
+      - name: Publish
+        run: npm publish ./packages/npm/*.tgz --access public
