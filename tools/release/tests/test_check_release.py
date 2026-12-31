@@ -1,0 +1,143 @@
+"""Tests for the check that runs before a release is published.
+
+A wrong "yes" publishes a version that can never be replaced, so each test takes a
+release that is right and breaks one thing: a version in each file that has one, the
+changelog's section, or a text that still says nothing is published.
+"""
+
+from __future__ import annotations
+
+import importlib.util
+import sys
+from pathlib import Path
+from typing import Final
+
+import pytest
+
+# The tool is a standalone script, not an installed package, so the tests load it from
+# its file, the same way it runs.
+TOOL_PATH: Final = Path(__file__).resolve().parents[1] / "check_release.py"
+_SPECIFICATION = importlib.util.spec_from_file_location("check_release", TOOL_PATH)
+if _SPECIFICATION is None or _SPECIFICATION.loader is None:
+    raise ImportError(name=TOOL_PATH.stem, path=str(TOOL_PATH))
+check_release = importlib.util.module_from_spec(_SPECIFICATION)
+sys.modules["check_release"] = check_release
+_SPECIFICATION.loader.exec_module(check_release)
+
+# A repository whose release 1.2.3 is right, with only what the check reads.
+CONSISTENT_FILES: Final = {
+    "typescript/package.json": '{"version": "1.2.3"}',
+    "typescript/package-lock.json": (
+        '{"version": "1.2.3", "packages": {"": {"version": "1.2.3"}}}'
+    ),
+    "python/pyproject.toml": '[project]\nversion = "1.2.3"\n',
+    "python/uv.lock": (
+        '[[package]]\nname = "other"\nversion = "9.9.9"\n\n'
+        '[[package]]\nname = "genui-svg-render"\nversion = "1.2.3"\n'
+    ),
+    "CHANGELOG.md": (
+        "# Changelog\n\n## [Unreleased]\n\n"
+        "## [1.2.3] - 2026-12-28\n\n### Fixed\n\n- A thing.\n\n"
+        "## [1.2.2] - 2026-12-01\n\n- An older thing.\n"
+    ),
+    "README.md": "Install it.\n",
+    "typescript/README.md": "Install it.\n",
+    "python/README.md": "Install it.\n",
+    "SECURITY.md": "Report it.\n",
+}
+
+
+@pytest.fixture
+def repository(tmp_path: Path) -> Path:
+    """Write the consistent repository into an empty folder.
+
+    Args:
+        tmp_path: pytest's folder for this test.
+
+    Returns:
+        The repository's root folder.
+
+    """
+    for name, text in CONSISTENT_FILES.items():
+        path = tmp_path / name
+        path.parent.mkdir(exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+    return tmp_path
+
+
+def test_release_problems_with_everything_in_step_finds_none(repository: Path) -> None:
+    """The release every other test breaks is one the check accepts."""
+    # Act and Assert
+    assert check_release.release_problems(repository, "v1.2.3") == []
+
+
+@pytest.mark.parametrize(
+    "tag",
+    ["1.2.3", "v1.2", "v1.2.3.4", "v01.2.3", "v1.2.3-rc.1", "v1.2.3\n", "v\uff11.2.3"],
+)
+def test_release_problems_with_a_tag_that_is_no_version_refuses_it(
+    repository: Path, tag: str
+) -> None:
+    """A tag pattern of v* also matches names that aren't versions."""
+    # Act and Assert: refused for the tag itself, before any file is compared.
+    problems = check_release.release_problems(repository, tag)
+    assert problems == [f"the tag {tag!r} isn't a version such as v1.0.0"]
+
+
+@pytest.mark.parametrize(
+    ("path", "before", "after"),
+    [
+        ("typescript/package.json", "1.2.3", "1.2.4"),
+        ("typescript/package-lock.json", '1.2.3", "packages', '1.2.4", "packages'),
+        (
+            "typescript/package-lock.json",
+            '{"": {"version": "1.2.3"',
+            '{"": {"version": "1.2.4"',
+        ),
+        ("python/pyproject.toml", "1.2.3", "1.2.4"),
+        ("python/uv.lock", "1.2.3", "1.2.4"),
+        ("CHANGELOG.md", "## [1.2.3] - 2026-12-28", "## [1.2.3]"),
+        ("CHANGELOG.md", "2026-12-28", "2026-99-99"),
+        ("CHANGELOG.md", "- A thing.", ""),
+        ("CHANGELOG.md", "- A thing.", "- A thing. Not published yet."),
+        ("CHANGELOG.md", "## [Unreleased]", "## [Unreleased]\n\n- A late thing."),
+        ("README.md", "Install it.", "**Not published yet.**"),
+        ("typescript/README.md", "Install it.", "Not published yet."),
+        ("python/README.md", "Install it.", "Not published yet."),
+        ("SECURITY.md", "Report it.", "No version has been published yet."),
+    ],
+)
+def test_release_problems_with_one_file_out_of_step_names_it(
+    repository: Path, path: str, before: str, after: str
+) -> None:
+    """Every place that is easy to forget is found on its own, and by name."""
+    # Arrange: break one file of the consistent repository.
+    text = CONSISTENT_FILES[path]
+    assert text.count(before) == 1
+    (repository / path).write_text(text.replace(before, after), encoding="utf-8")
+
+    # Act
+    problems = check_release.release_problems(repository, "v1.2.3")
+
+    # Assert
+    assert len(problems) == 1
+    assert problems[0].startswith(path)
+
+
+@pytest.mark.parametrize(
+    ("tag", "status"), [("v1.2.3", 0), ("v1.2.4", check_release.EXIT_PROBLEMS_FOUND)]
+)
+def test_main_exits_with_what_it_found(repository: Path, tag: str, status: int) -> None:
+    """The workflow goes by the exit status alone."""
+    # Act and Assert
+    assert check_release.main(["--tag", tag, "--root", str(repository)]) == status
+
+
+def test_main_with_a_missing_file_says_it_cannot_run(repository: Path) -> None:
+    """A file that can't be read must not pass as one without problems."""
+    # Arrange
+    (repository / "CHANGELOG.md").unlink()
+
+    # Act and Assert
+    status = check_release.main(["--tag", "v1.2.3", "--root", str(repository)])
+    assert status == check_release.EXIT_CANNOT_RUN

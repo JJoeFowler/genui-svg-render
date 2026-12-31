@@ -50,6 +50,8 @@ on:
     branches: [main]
   # Adds a "Run workflow" button on the Actions tab, to run every check by hand.
   workflow_dispatch:
+  # Lets the release workflow run every check again on the tagged commit.
+  workflow_call:
 
 permissions:
   contents: read

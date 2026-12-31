@@ -23,7 +23,7 @@ const svg = genuiSvgToSvg('<svg viewBox="0 0 30 10">{#each [5, 15, 25] as x}<cir
 | `Budget`, `drawingBudget()`         | The limit on the work one drawing may do.                                                   |
 | `SvgOptions`                        | The color (`ink`) and `font` for the root element.                                          |
 
-[What a drawing may hold](../docs/drawings.md) lists the parts of JavaScript and of the template that work, the ones that are refused, and the limits.
+[What a drawing may hold](https://github.com/JJoeFowler/genui-svg-render/blob/main/docs/drawings.md) lists the parts of JavaScript and of the template that work, the ones that are refused, and the limits.
 
 ## Treat drawings as untrusted
 
@@ -48,7 +48,7 @@ npm run check
 
 ## Shared cases
 
-Most tests are not written in TypeScript. They are the shared cases in [`cases/`](../cases/README.md), plain data that both packages must pass, and `npm test` runs them all. Add a case there for any behavior that can be written as an input and what it must give; keep a TypeScript test only for what cannot, such as which names the package exports.
+Most tests are not written in TypeScript. They are the shared cases in [`cases/`](https://github.com/JJoeFowler/genui-svg-render/blob/main/cases/README.md), plain data that both packages must pass, and `npm test` runs them all. Add a case there for any behavior that can be written as an input and what it must give; keep a TypeScript test only for what cannot, such as which names the package exports.
 
 A case's expected result is never written by hand. It comes from the source the library was copied from. Write the case without its result, then run this with a checkout of [ai-chat-exporter](https://github.com/nikolaylosev/ai-chat-exporter), which is only read:
 
