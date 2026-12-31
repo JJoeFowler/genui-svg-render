@@ -856,6 +856,8 @@ uv run --locked --no-dev --project tools python tools/release/check_release.py -
 
 ### Tagging a release
 
+The commands below use `v0.1.0` as an example. Put the version you're releasing in its place everywhere.
+
 **Before the first tag, finish the one-time setup** in [Publishing the packages](#publishing-the-packages), and check it as described there. Pushing the tag starts the publishing. If the `release` environment doesn't exist by then, GitHub creates it without any protection, and nobody is asked for approval.
 
 Once the preparing pull request has merged, the tag goes on its commit on `main`. Check that commit out in a clean folder and run `check_release.py` on it once more, as shown above: a pushed tag can't be moved, so a mistake found afterward costs the version number. In the maintainer's clone, where `origin` is this repository (check with `git remote -v`), confirm that the commit is on `main`, that it's the one the preparing pull request produced, and that the tag doesn't exist yet, locally or on GitHub:
@@ -884,7 +886,7 @@ git ls-remote --tags origin refs/tags/v0.1.0 "refs/tags/v0.1.0^{}"
 
 ### Publishing the packages
 
-Pushing a tag that matches `v*` starts the release workflow, [`.github/workflows/release.yml`](.github/workflows/release.yml). It checks that the tagged commit is on `main` and that the tag, every package's version and the changelog agree, runs every check of `ci.yml` once more, builds each package, installs it in an empty folder to try it, checks the names and versions inside the finished files, and then publishes exactly those files, on PyPI first and on npm once that worked. It's a separate file from `ci.yml`, because it's started by a tag rather than by a change.
+Pushing a tag that matches `v*` starts the release workflow, [`.github/workflows/release.yml`](.github/workflows/release.yml). It checks that the tagged commit is on `main` and that the tag, every package's version and the changelog agree, runs every check of `ci.yml` once more, builds each package, installs it in an empty folder to try it, checks the finished files, and then publishes exactly those files, on PyPI first and on npm once that worked. It's a separate file from `ci.yml`, because it's started by a tag rather than by a change.
 
 It uses **trusted publishing**, so no token or password is stored in the repository or its settings. Each registry is told, once, that this repository's `release.yml`, running in a GitHub environment named `release`, may publish the package. When the workflow runs, GitHub gives it a short-lived identity that the registry checks and accepts for that one publish, so nothing long-lived exists to leak. The `release` environment accepts only tags matching `v*` and waits for the maintainer's approval twice, first for PyPI and then for npm, and only the two publishing jobs have the `id-token: write` permission they need. Each published package carries its provenance.
 
@@ -913,21 +915,24 @@ It uses **trusted publishing**, so no token or password is stored in the reposit
    }
    ```
 
-   Run these in that folder, one at a time. The second publishes nothing. Go on only if it names `genui-svg-render@0.0.0` and lists `package.json` as the only file:
+   Run these in that folder, one at a time. They name npm's public registry, because npm could be set up for another one on this computer, such as a company's. The second must show the maintainer's own npm account. The third publishes nothing. Go on only if it names `genui-svg-render@0.0.0`, lists `package.json` as the only file, and says it would publish to `https://registry.npmjs.org/`:
 
    ```bash
-   npm login
-   npm publish --dry-run --access public
-   npm publish --access public
+   npm login --registry https://registry.npmjs.org/
+   npm whoami --registry https://registry.npmjs.org/
+   npm publish --dry-run --access public --registry https://registry.npmjs.org/
+   npm publish --access public --registry https://registry.npmjs.org/
    ```
+
+   Check on [npmjs.com](https://www.npmjs.com/package/genui-svg-render) that the package is there and belongs to that account.
 
    Then, in the package's settings on npm, add a GitHub Actions publisher with the same owner, repository, workflow and environment, and allow `npm publish`. npm drops a new publisher that hasn't published within two days, so do this just before the release. If it was dropped, delete it and add it again. In the same settings, under publishing access, choose at once to require two-factor authentication and disallow tokens. The trusted publisher still works then, but a forgotten token can't publish past the approval. After the first release, mark the placeholder as outdated:
 
    ```bash
-   npm deprecate genui-svg-render@0.0.0 "Placeholder. Use 1.0.0 or newer."
+   npm deprecate genui-svg-render@0.0.0 "Placeholder. Use 1.0.0 or newer." --registry https://registry.npmjs.org/
    ```
 
-After the workflow finishes, check that every registry shows the new version, built from the tagged commit. If a publishing job failed, use "Re-run failed jobs" within 30 days, never "Re-run all jobs". It uploads the same files again and leaves the job that worked alone. That's also safe if PyPI already has one of its two files, because PyPI accepts an identical file a second time. npm doesn't: if the version is on npm although its job failed, only the answer got lost. Compare its `dist.integrity` with the file the workflow built, and don't run the job again. Never move or reuse the tag; if a fix is needed, make a new patch release.
+After the workflow finishes, check that every registry shows the new version, built from the tagged commit. If a publishing job failed, use "Re-run failed jobs" within 30 days, never "Re-run all jobs". It uploads the same files again and leaves the job that worked alone. That's also safe if PyPI already has one of its two files, because PyPI accepts an identical file a second time. But do it within 14 days: after that, PyPI [takes no new file for the release](https://blog.pypi.org/posts/2026-07-22-releases-now-reject-new-files-after-14-days/), so the missing one can't be added any more, and the next version has to replace it. npm doesn't accept a version twice. If the version is on npm although its job failed, compare its `dist.integrity` with the file the workflow built. If they're equal, only the answer got lost, so don't run the job again. If they differ, stop and find out why. Never move or reuse the tag; if a fix is needed, make a new patch release.
 
 Then, if approved, publish the GitHub release from the existing, verified tag, with the approved notes, normally the version's changelog section. Check first that no GitHub release already exists for this version:
 

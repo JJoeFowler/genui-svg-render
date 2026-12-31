@@ -113,9 +113,16 @@ def changelog_problems(changelog: str, version: str) -> list[str]:
     has_text = re.compile(r"^[ \t]*[^\s#]", re.MULTILINE)  # Headings alone are fine.
     problems: list[str] = []
 
-    # The same heading twice would hide the first one's text from the checks below.
-    if len(sections) != len(headings):
-        return ["CHANGELOG.md has the same '## ' heading more than once"]
+    # A version twice, also with another date, would hide one of its texts from the
+    # checks below, and nobody could tell which of the two is right.
+    # The number alone counts, because a heading that was typed wrong is easily missed.
+    numbers = [re.search(r"\d+\.\d+\.\d+", name) for name in headings]
+    versions = [
+        number[0] if number else name.strip("[] ")
+        for number, name in zip(numbers, headings, strict=True)
+    ]
+    if len(set(versions)) != len(versions):
+        return ["CHANGELOG.md has more than one '## ' heading for the same version"]
 
     if headings[:1] != ["[Unreleased]"]:
         problems.append("CHANGELOG.md doesn't start with '## [Unreleased]'")
