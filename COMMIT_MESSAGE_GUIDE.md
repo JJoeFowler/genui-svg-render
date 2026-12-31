@@ -856,6 +856,8 @@ uv run --locked --no-dev --project tools python tools/release/check_release.py -
 
 ### Tagging a release
 
+**Before the first tag, finish the one-time setup** in [Publishing the packages](#publishing-the-packages), and check it as described there. Pushing the tag starts the publishing. If the `release` environment doesn't exist by then, GitHub creates it without any protection, and nobody is asked for approval.
+
 Once the preparing pull request has merged, the tag goes on its commit on `main`. Check that commit out in a clean folder and run `check_release.py` on it once more, as shown above: a pushed tag can't be moved, so a mistake found afterward costs the version number. In the maintainer's clone, where `origin` is this repository (check with `git remote -v`), confirm that the commit is on `main`, that it's the one the preparing pull request produced, and that the tag doesn't exist yet, locally or on GitHub:
 
 ```bash
@@ -882,17 +884,50 @@ git ls-remote --tags origin refs/tags/v0.1.0 "refs/tags/v0.1.0^{}"
 
 ### Publishing the packages
 
-Pushing a tag that matches `v*` starts the release workflow, [`.github/workflows/release.yml`](.github/workflows/release.yml). It checks that the tagged commit is on `main` and that the tag, every package's version and the changelog agree, runs every check of `ci.yml` once more, builds each package, installs it in an empty folder to try it, and then publishes exactly those files, on PyPI first and on npm once that worked. It's a separate file from `ci.yml`, because it's started by a tag rather than by a change.
+Pushing a tag that matches `v*` starts the release workflow, [`.github/workflows/release.yml`](.github/workflows/release.yml). It checks that the tagged commit is on `main` and that the tag, every package's version and the changelog agree, runs every check of `ci.yml` once more, builds each package, installs it in an empty folder to try it, checks the names and versions inside the finished files, and then publishes exactly those files, on PyPI first and on npm once that worked. It's a separate file from `ci.yml`, because it's started by a tag rather than by a change.
 
-It uses **trusted publishing**, so no token or password is stored in the repository or its settings. Each registry is told, once, that this repository's `release.yml`, running in a GitHub environment named `release`, may publish the package. When the workflow runs, GitHub gives it a short-lived identity that the registry checks and accepts for that one publish, so nothing long-lived exists to leak. The `release` environment accepts only tags matching `v*` and waits for the maintainer's approval, and only the two publishing jobs have the `id-token: write` permission they need. Each published package carries its provenance.
+It uses **trusted publishing**, so no token or password is stored in the repository or its settings. Each registry is told, once, that this repository's `release.yml`, running in a GitHub environment named `release`, may publish the package. When the workflow runs, GitHub gives it a short-lived identity that the registry checks and accepts for that one publish, so nothing long-lived exists to leak. The `release` environment accepts only tags matching `v*` and waits for the maintainer's approval twice, first for PyPI and then for npm, and only the two publishing jobs have the `id-token: write` permission they need. Each published package carries its provenance.
 
 **Setting it up, once.** The maintainer does these, since each needs their own account, with two-factor sign-in turned on:
 
-1. **On GitHub**, under Settings → Environments, create `release`. Add the maintainer as a required reviewer, leave "Prevent self-review" off, and under deployment branches and tags allow only tags matching `v*`. GitHub creates a missing environment by itself, without any protection, so check before the first tag that this lists both rules: `gh api repos/JJoeFowler/genui-svg-render/environments/release`.
-2. **On PyPI**, under the account's Publishing page, add a pending publisher for GitHub: project `genui-svg-render`, owner `JJoeFowler`, repository `genui-svg-render`, workflow `release.yml`, environment `release`. The first release creates the project. A pending publisher [doesn't reserve the name](https://docs.pypi.org/trusted-publishers/creating-a-project-through-oidc/).
-3. **On npm**, a [trusted publisher](https://docs.npmjs.com/trusted-publishers) is added in a package's own settings, so the package has to exist first. The maintainer publishes a small placeholder, version `0.0.0`, by hand once. Then, in its settings, add a GitHub Actions publisher with the same owner, repository, workflow and environment, and allow `npm publish`. npm drops a new publisher that hasn't published within two days, so do this just before the release. If it was dropped, delete it and add it again. After the first release, forbid publishing with tokens in the same settings, and deprecate `0.0.0`.
+1. **On GitHub**, under Settings → Environments, create `release`. Add the maintainer as a required reviewer, leave "Prevent self-review" off, turn off "Allow administrators to bypass configured protection rules", and under deployment branches and tags add one rule, of the type **tag**, for `v*`. A rule of the type branch looks almost the same, but would refuse every tag. GitHub creates a missing environment by itself, without any protection, so check before the first tag. The first command must list the maintainer as a required reviewer and say `"can_admins_bypass": false`, and the second must show `v*` with the type `tag`, and nothing else:
 
-After the workflow finishes, check that every registry shows the new version, built from the tagged commit. If one registry published and another failed, use "Re-run failed jobs" within 30 days. It runs the same commit again and leaves the job that worked alone. Never move or reuse the tag; if a fix is needed, make a new patch release.
+   ```bash
+   gh api repos/JJoeFowler/genui-svg-render/environments/release
+   gh api repos/JJoeFowler/genui-svg-render/environments/release/deployment-branch-policies
+   ```
+
+2. **On PyPI**, under the account's Publishing page, add a pending publisher for GitHub: project `genui-svg-render`, owner `JJoeFowler`, repository `genui-svg-render`, workflow `release.yml`, environment `release`. The first release creates the project. A pending publisher [doesn't reserve the name](https://docs.pypi.org/trusted-publishers/creating-a-project-through-oidc/).
+3. **On npm**, a [trusted publisher](https://docs.npmjs.com/trusted-publishers) is added in a package's own settings, so the package has to exist first. The maintainer publishes a small placeholder, version `0.0.0`, by hand once. **Never do this in `typescript/`**: its `package.json` has the real version already, so the real package would be published without any check, and that version number would be used up for good. Make a new, empty folder outside the repository instead, with only this `package.json` in it:
+
+   ```json
+   {
+     "name": "genui-svg-render",
+     "version": "0.0.0",
+     "description": "Placeholder. The first real version follows soon.",
+     "license": "MIT",
+     "repository": {
+       "type": "git",
+       "url": "git+https://github.com/JJoeFowler/genui-svg-render.git"
+     }
+   }
+   ```
+
+   Run these in that folder, one at a time. The second publishes nothing. Go on only if it names `genui-svg-render@0.0.0` and lists `package.json` as the only file:
+
+   ```bash
+   npm login
+   npm publish --dry-run --access public
+   npm publish --access public
+   ```
+
+   Then, in the package's settings on npm, add a GitHub Actions publisher with the same owner, repository, workflow and environment, and allow `npm publish`. npm drops a new publisher that hasn't published within two days, so do this just before the release. If it was dropped, delete it and add it again. In the same settings, under publishing access, choose at once to require two-factor authentication and disallow tokens. The trusted publisher still works then, but a forgotten token can't publish past the approval. After the first release, mark the placeholder as outdated:
+
+   ```bash
+   npm deprecate genui-svg-render@0.0.0 "Placeholder. Use 1.0.0 or newer."
+   ```
+
+After the workflow finishes, check that every registry shows the new version, built from the tagged commit. If a publishing job failed, use "Re-run failed jobs" within 30 days, never "Re-run all jobs". It uploads the same files again and leaves the job that worked alone. That's also safe if PyPI already has one of its two files, because PyPI accepts an identical file a second time. npm doesn't: if the version is on npm although its job failed, only the answer got lost. Compare its `dist.integrity` with the file the workflow built, and don't run the job again. Never move or reuse the tag; if a fix is needed, make a new patch release.
 
 Then, if approved, publish the GitHub release from the existing, verified tag, with the approved notes, normally the version's changelog section. Check first that no GitHub release already exists for this version:
 

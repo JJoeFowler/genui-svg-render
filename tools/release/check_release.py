@@ -9,8 +9,8 @@ It checks that:
 - the tag is ``v`` followed by a version such as ``1.0.0``;
 - ``typescript/package.json``, its lockfile, ``python/pyproject.toml`` and its lockfile
   all have that version;
-- ``CHANGELOG.md`` has a dated section for it with something in it, and nothing left
-  under Unreleased;
+- ``CHANGELOG.md`` starts with an Unreleased section with nothing left in it, followed
+  by a dated section for this version with something in it, and has no heading twice;
 - neither that section nor a text users read still says it isn't published.
 
 Exit status: 0 when everything agrees, 1 when something doesn't, with one line for each
@@ -107,22 +107,36 @@ def changelog_problems(changelog: str, version: str) -> list[str]:
     """
     # Everything before the first heading, then a heading and its text for each version.
     parts = re.split(r"^## (.*)$", changelog, flags=re.MULTILINE)
-    sections = dict(zip(parts[1::2], parts[2::2], strict=True))
-    has_entry = re.compile(r"^- ", re.MULTILINE)
+    headings = parts[1::2]
+    sections = dict(zip(headings, parts[2::2], strict=True))
+    has_entry = re.compile(r"^- +\S", re.MULTILINE)
+    has_text = re.compile(r"^[ \t]*[^\s#]", re.MULTILINE)  # Headings alone are fine.
     problems: list[str] = []
 
-    if has_entry.search(sections.get("[Unreleased]", "")):
-        problems.append("CHANGELOG.md still has entries under Unreleased")
+    # The same heading twice would hide the first one's text from the checks below.
+    if len(sections) != len(headings):
+        return ["CHANGELOG.md has the same '## ' heading more than once"]
+
+    if headings[:1] != ["[Unreleased]"]:
+        problems.append("CHANGELOG.md doesn't start with '## [Unreleased]'")
+    if has_text.search(sections.get("[Unreleased]", "")):
+        problems.append("CHANGELOG.md still has text under Unreleased")
 
     prefix = f"[{version}] - "
-    heading = next((name for name in sections if name.startswith(prefix)), None)
+    heading = next((name for name in headings[:2] if name.startswith(prefix)), None)
     if heading is None:
-        problems.append(f"CHANGELOG.md has no section '## {prefix}<date>'")
+        problems.append(
+            f"CHANGELOG.md has no '## {prefix}<date>' right below Unreleased"
+        )
         return problems
 
+    day = heading.removeprefix(prefix)
     try:
-        date.fromisoformat(heading.removeprefix(prefix))
+        # Written back and compared, because it also reads forms such as 20261228.
+        is_date = date.fromisoformat(day).isoformat() == day
     except ValueError:
+        is_date = False
+    if not is_date:
         problems.append(f"CHANGELOG.md has no real date in '## {heading}'")
     if not has_entry.search(sections[heading]):
         problems.append(f"CHANGELOG.md lists nothing under {version}")

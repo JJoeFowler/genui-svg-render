@@ -67,7 +67,23 @@ def repository(tmp_path: Path) -> Path:
 
 def test_release_problems_with_everything_in_step_finds_none(repository: Path) -> None:
     """The release every other test breaks is one the check accepts."""
-    # Act and Assert
+    # Act and Assert: the fixture writes 1.2.3 everywhere a version belongs, so there
+    # is nothing to report. Without this, a check that always complains would pass the
+    # tests below.
+    assert check_release.release_problems(repository, "v1.2.3") == []
+
+
+def test_release_problems_with_empty_headings_under_unreleased_finds_none(
+    repository: Path,
+) -> None:
+    """Headings that wait for the next version's entries aren't leftovers."""
+    # Arrange: headings with nothing under them, as Keep a Changelog suggests.
+    text = CONSISTENT_FILES["CHANGELOG.md"].replace(
+        "## [Unreleased]", "## [Unreleased]\n\n### Added\n\n### Fixed"
+    )
+    (repository / "CHANGELOG.md").write_text(text, encoding="utf-8")
+
+    # Act and Assert: the stricter search for text passes over the headings.
     assert check_release.release_problems(repository, "v1.2.3") == []
 
 
@@ -98,9 +114,16 @@ def test_release_problems_with_a_tag_that_is_no_version_refuses_it(
         ("python/uv.lock", "1.2.3", "1.2.4"),
         ("CHANGELOG.md", "## [1.2.3] - 2026-12-28", "## [1.2.3]"),
         ("CHANGELOG.md", "2026-12-28", "2026-99-99"),
+        ("CHANGELOG.md", "2026-12-28", "20261228"),
+        ("CHANGELOG.md", "## [Unreleased]\n\n", ""),
+        ("CHANGELOG.md", "## [Unreleased]", "## [1.2.4] - 2026-12-29\n\n- Newer."),
+        ("CHANGELOG.md", "## [Unreleased]", "## [Unreleased]\n\n## [Unreleased]"),
+        ("CHANGELOG.md", "## [Unreleased]\n", "## [Unreleased]\n\n## [1.3.0]\n"),
         ("CHANGELOG.md", "- A thing.", ""),
         ("CHANGELOG.md", "- A thing.", "- A thing. Not published yet."),
         ("CHANGELOG.md", "## [Unreleased]", "## [Unreleased]\n\n- A late thing."),
+        ("CHANGELOG.md", "## [Unreleased]", "## [Unreleased]\n\n* A late thing."),
+        ("CHANGELOG.md", "## [Unreleased]", "## [Unreleased]\n\nA late thing."),
         ("README.md", "Install it.", "**Not published yet.**"),
         ("typescript/README.md", "Install it.", "Not published yet."),
         ("python/README.md", "Install it.", "Not published yet."),
@@ -116,10 +139,11 @@ def test_release_problems_with_one_file_out_of_step_names_it(
     assert text.count(before) == 1
     (repository / path).write_text(text.replace(before, after), encoding="utf-8")
 
-    # Act
+    # Act: ask for the version that every other file still has.
     problems = check_release.release_problems(repository, "v1.2.3")
 
-    # Assert
+    # Assert: only the broken file is reported, and by its path, so the maintainer
+    # knows what to correct.
     assert len(problems) == 1
     assert problems[0].startswith(path)
 
@@ -129,15 +153,17 @@ def test_release_problems_with_one_file_out_of_step_names_it(
 )
 def test_main_exits_with_what_it_found(repository: Path, tag: str, status: int) -> None:
     """The workflow goes by the exit status alone."""
-    # Act and Assert
+    # Act and Assert: the files say 1.2.3, so that tag must give 0, and the next
+    # version must stop the workflow with another status.
     assert check_release.main(["--tag", tag, "--root", str(repository)]) == status
 
 
 def test_main_with_a_missing_file_says_it_cannot_run(repository: Path) -> None:
     """A file that can't be read must not pass as one without problems."""
-    # Arrange
+    # Arrange: remove a file the check always reads. Everything else stays right.
     (repository / "CHANGELOG.md").unlink()
 
-    # Act and Assert
+    # Act and Assert: the status is neither the one for a good release nor the one for
+    # a problem that was found, because the check never got its answer.
     status = check_release.main(["--tag", "v1.2.3", "--root", str(repository)])
     assert status == check_release.EXIT_CANNOT_RUN
