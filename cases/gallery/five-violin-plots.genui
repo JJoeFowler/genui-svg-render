@@ -1,0 +1,12 @@
+{@body const violins=[{n:"Assembly",m:42,s:10,c:"#2563eb"},{n:"Packaging",m:31,s:7,c:"#0d9488"},{n:"Inspection",m:56,s:13,c:"#d97706"},{n:"Shipping",m:47,s:9,c:"#9333ea"},{n:"Returns",m:62,s:16,c:"#e11d48"}]}
+{@body const violinDensity=(d,v)=>Math.exp(-.5*((v-d.m)/d.s)**2)*.78+.22*Math.exp(-.5*((v-d.m-12)/(d.s*.65))**2)}
+  <svg viewBox="0 0 620 350" width="100%">
+    {#each [0,20,40,60,80,100] as v}<line x1="46" x2="606" y1={300-v*2.55} y2={300-v*2.55} stroke="currentColor" opacity=".12"/><text x="36" y={304-v*2.55} fontSize="10" textAnchor="end" fill="currentColor">{v}</text>{/each}
+    {#each violins as d,i}
+      <path d={"M "+Array.from({length:101},(_,v)=>`${105+i*109+43*violinDensity(d,v)},${300-v*2.55}`).join(" L ")+" L "+Array.from({length:101},(_,v)=>`${105+i*109-43*violinDensity(d,100-v)},${300-(100-v)*2.55}`).join(" L ")+" Z"} fill={d.c} fillOpacity=".27" stroke={d.c} strokeWidth="1.7" strokeLinejoin="round"/>
+      <line x1={105+i*109} x2={105+i*109} y1={300-(d.m+d.s)*2.55} y2={300-(d.m-d.s)*2.55} stroke={d.c} strokeWidth="5" strokeLinecap="round"/>
+      <circle cx={105+i*109} cy={300-d.m*2.55} r="5" fill="#ffffff" stroke={d.c} strokeWidth="2"/>
+      <text x={105+i*109} y="322" fontSize="11" textAnchor="middle" fill="currentColor">{d.n}</text>
+    {/each}
+    <text x="46" y="19" fontSize="12" fill="currentColor">Processing time (minutes)</text>
+  </svg>

@@ -4,6 +4,7 @@
  *
  *   {#each [64,160,256] as x, i} … {/each}
  *   {#if i===0} … {:else if i===1} … {:else} … {/if}
+ *   {@body const x = 5}
  *   cx={x}   d={`M${x-20} 65`}   <text>{i}</text>   strokeWidth="2"
  *
  * and it leans on the page around it: `currentColor`, `width="100%"`, the
@@ -18,26 +19,39 @@
  * `MAX_MARKUP` characters.
  */
 import {
-  boundedFrom,
-  canNameValue,
   chargeNames,
+  chargePlaces,
+  chargeScan,
   drawingBudget,
   ExprError,
+  logicalSize,
+  refusing,
+  spend,
+  type Budget,
+} from "./budget.js";
+import { DrawingSet, ListIterator, share, type Scope } from "./containers.js";
+import {
+  LazyDefinition,
+  readDefinition,
+  type WrittenDefinition,
+} from "./definitions.js";
+import {
+  bindItem,
+  boundedFrom,
+  callerScope,
+  canNameValue,
+  closingBracket,
   evalInDrawing,
   loopAs,
   matchBrace,
+  parsePattern,
   skipComment,
-  spend,
-  type Budget,
+  useDefinitions,
+  type Pattern,
+  type Resolver,
 } from "./expr.js";
 import { NAMED_CHARACTERS } from "./entities.js";
 import { rawSections, readDoctype } from "./raw-sections.js";
-
-/**
- * The names an expression can see: the variables of the `#each` blocks around
- * it.
- */
-type Scope = Record<string, unknown>;
 
 /**
  * The start of an attribute whose value is an expression: its name, and its
@@ -55,11 +69,26 @@ interface OpenAttribute {
 /** The marks an attribute's value can stand between. */
 type Quote = '"' | "'";
 
+/** What an `#each` tag says. */
+interface EachHead {
+  /** The list's source. */
+  src: string;
+
+  /** What each item goes to: a name, or a pattern that takes it apart. */
+  item: Pattern;
+
+  /** The names in `item`. */
+  names: string[];
+
+  /** The name of the item's place, or null for none. */
+  index: string | null;
+}
+
 /**
  * One piece of the markup: plain text, an `{expression}` (with the attribute it
  * is the value of, or the quotes it stands between, when there are any), or one
  * of the block tags `{#each …}`, `{#if …}`, `{:else if …}`, `{:else}`,
- * `{/each}`, `{/if}`.
+ * `{/each}`, `{/if}`, or a definition, `{@body const …}`.
  */
 type TemplateToken =
   | { t: "text"; s: string }
@@ -69,7 +98,8 @@ type TemplateToken =
       attribute: OpenAttribute | null;
       quote: Quote | null;
     }
-  | { t: "each"; src: string; item: string; index: string | null }
+  | ({ t: "each" } & EachHead)
+  | { t: "define"; written: WrittenDefinition }
   | { t: "if"; src: string }
   | { t: "elseif"; src: string }
   | { t: "else" }
@@ -77,9 +107,9 @@ type TemplateToken =
   | { t: "endif" };
 
 /**
- * The markup as a tree: text, an expression, an `#each` with the body it
- * repeats, or an `#if` with its branches in order (the `:else` branch has a
- * null condition).
+ * The markup as a tree: text, an expression, a definition for the nodes beside
+ * it, an `#each` with the body it repeats, or an `#if` with its branches in
+ * order (the `:else` branch has a null condition).
  */
 type TemplateNode =
   | { type: "text"; s: string }
@@ -89,13 +119,8 @@ type TemplateNode =
       attribute: OpenAttribute | null;
       quote: Quote | null;
     }
-  | {
-      type: "each";
-      src: string;
-      item: string;
-      index: string | null;
-      body: TemplateNode[];
-    }
+  | { type: "define"; written: WrittenDefinition }
+  | ({ type: "each"; body: TemplateNode[] } & EachHead)
   | { type: "if"; branches: { src: string | null; body: TemplateNode[] }[] };
 
 /**
@@ -117,6 +142,19 @@ const ELSE_IF = /^if\b\s*([\s\S]+)$/;
  */
 const EACH_NAMES =
   /^\s*([A-Za-z_$][\w$]*)\s*(?:,\s*(?:([A-Za-z_$][\w$]*)\s*)?)?(?:\([\s\S]*\)\s*)?$/;
+
+/**
+ * What follows the pattern of an `#each`, `{x, y}, i (key)`: the index's name
+ * and the key, each of them optional.
+ */
+const AFTER_PATTERN =
+  /^\s*(?:,\s*(?:([A-Za-z_$][\w$]*)\s*)?)?(?:\([\s\S]*\)\s*)?$/;
+
+/**
+ * A definition's tag. ChatGPT writes `{@body const …}` and `{@module const …}`,
+ * Svelte `{@const …}`.
+ */
+const DEFINITION = /^@(?:(?:body|module)\b|(?=const\b))\s*([\s\S]*)$/;
 
 /**
  * What can start a name in XML, for a pattern's character class. The ranges are
@@ -196,27 +234,43 @@ function stepTag(state: TagState, ch: string, next: string): void {
 
 /**
  * The parts of an `#each` head, `EXPR as item, index (key)`: the list's
- * expression, the item's name and the index's name (null when there is none).
+ * expression, the item's name or pattern and the index's name (null when there
+ * is none).
  * The key only matters for re-rendering, so it is left out unread. Without an
  * `as`, or with a name no expression could use, such as `if`, it is an
  * `ExprError`.
  *
  * @param head - What follows `#each`, without the braces.
- * @returns The list's source and the two names.
+ * @returns The list's source, what each item goes to, and the index's name.
  * @throws {ExprError} With `bad-template` for a head it cannot read, or
  *   `syntax` when a string or comment in it never ends.
  */
-function eachHead(head: string): {
-  src: string;
-  item: string;
-  index: string | null;
-} {
+function eachHead(head: string): EachHead {
   const as = loopAs(head);
-  const [, item, index] =
-    (as < 0 ? null : EACH_NAMES.exec(head.slice(as + 4))) ?? [];
-  if (!item || !canNameValue(item) || !canNameValue(index ?? ""))
-    throw new ExprError(`Bad #each: ${head}`, "bad-template");
-  return { src: head.slice(0, as), item, index: index ?? null };
+  const bad = new ExprError(`Bad #each: ${head}`, "bad-template");
+  if (as < 0) throw bad;
+  const src = head.slice(0, as);
+  const rest = head.slice(as + 4);
+  const [, item, index] = EACH_NAMES.exec(rest) ?? [];
+  if (item !== undefined) {
+    if (!canNameValue(item) || !canNameValue(index ?? "")) throw bad;
+    return { src, item, names: [item], index: index ?? null };
+  }
+
+  const start = rest.search(/\S/);
+  if (start < 0 || !"[{".includes(rest.charAt(start))) throw bad;
+  const end = closingBracket(rest, start) + 1;
+  const after = end > 0 ? AFTER_PATTERN.exec(rest.slice(end)) : null;
+  if (!after || !canNameValue(after[1] ?? "")) throw bad;
+  try {
+    const { pattern, names } = parsePattern(
+      rest.slice(start, end),
+      drawingBudget(),
+    );
+    return { src, item: pattern, names, index: after[1] ?? null };
+  } catch {
+    throw bad;
+  }
 }
 
 /**
@@ -237,20 +291,24 @@ function isOnlyComments(inner: string): boolean {
 }
 
 /**
- * The token for a block tag, such as `{#each …}` or `{/if}`. A word this does
+ * The token for a block tag, such as `{#each …}`, `{/if}` or `{@body …}`. A
+ * word this does
  * not know, such as Svelte's `{#key}` or a mistyped `{:elseif}`, is an
  * `ExprError`: shown as text, it would leave its source in the middle of the
  * picture, and both branches of an `{#if}` beside each other.
  *
- * @param tag - The whole tag, for the message.
- * @param word - Its sigil and word, such as `#each`.
- * @param rest - What follows the word.
- * @returns The token.
+ * @param inner - What the braces of the tag hold, trimmed.
+ * @returns The token, or null when this is no block tag but an expression.
  * @throws {ExprError} With `bad-template` for an unknown word, or as `eachHead`
  *   does.
  */
-function blockToken(tag: string, word: string, rest: string): TemplateToken {
-  switch (word) {
+export function blockToken(inner: string): TemplateToken | null {
+  const definition = DEFINITION.exec(inner)?.[1];
+  if (definition !== undefined)
+    return { t: "define", written: readDefinition(definition) };
+  const [, sigil, word, rest = ""] = BLOCK_TAG.exec(inner) ?? [];
+  if (sigil === undefined || word === undefined) return null;
+  switch (sigil + word) {
     case "#each":
       return { t: "each", ...eachHead(rest) };
     case "#if":
@@ -266,7 +324,7 @@ function blockToken(tag: string, word: string, rest: string): TemplateToken {
     case "/if":
       return { t: "endif" };
   }
-  throw new ExprError(`Unknown block ${tag}`, "bad-template");
+  throw new ExprError(`Unknown block {${inner}}`, "bad-template");
 }
 
 /**
@@ -284,9 +342,14 @@ function blockToken(tag: string, word: string, rest: string): TemplateToken {
  * `ExprError`: the value would become a name, as `{cx}` would write `5` for
  * Svelte's `cx={cx}`.
  *
+ * Two things that only mean something on a page are left out here: the tags
+ * `<>` and `</>`, which group elements in JSX, and what an event such as
+ * `onClick` runs. Such a function is not even read, so that it can't cause a
+ * refusal.
+ *
  * @param src - The markup.
  * @returns The tokens in order. Put together again, their texts are the whole
- *   markup but for its comments in braces.
+ *   markup but for its comments in braces and what is left out.
  * @throws {ExprError} With `too-large` past `MAX_MARKUP`, `syntax` for a `{`
  *   without its `}`, or `bad-template` for an unknown block or a value where a
  *   tag can have none.
@@ -306,6 +369,17 @@ function tokenizeTemplate(src: string): TemplateToken[] {
       text += src.slice(i, rawEnd);
       i = rawEnd;
       continue;
+    }
+    if (ch === "<" && !state.inTag) {
+      const group = src.startsWith("<>", i) || src.startsWith("</>", i);
+      if (group) {
+        // The text before it is a node of its own, as before a comment. Nodes
+        // are charged, so both packages have to count them alike.
+        if (text) out.push({ t: "text", s: text });
+        text = "";
+        i = src.indexOf(">", i) + 1;
+        continue;
+      }
     }
     if (ch !== "{") {
       stepTag(state, ch, src.charAt(i + 1));
@@ -330,11 +404,13 @@ function tokenizeTemplate(src: string): TemplateToken[] {
       text = "";
       continue;
     }
-    const [, sigil, word, rest = ""] = BLOCK_TAG.exec(inner) ?? [];
-    if (sigil !== undefined && word !== undefined) {
+    // A definition inside a tag is refused below, as a value without a name.
+    const block =
+      state.inTag && inner.startsWith("@") ? null : blockToken(inner);
+    if (block) {
       if (text) out.push({ t: "text", s: text });
       text = "";
-      out.push(blockToken(`{${inner}}`, sigil + word, rest));
+      out.push(block);
       continue;
     }
 
@@ -344,12 +420,13 @@ function tokenizeTemplate(src: string): TemplateToken[] {
     if (opened) text = text.slice(0, opened.index);
     if (text) out.push({ t: "text", s: text });
     text = "";
-    out.push({
-      t: "expr",
-      src: inner,
-      attribute: opened ? { name: opened[1] ?? "", text: opened[0] } : null,
-      quote,
-    });
+    if (!opened || !EVENT_NAME.test(opened[1] ?? ""))
+      out.push({
+        t: "expr",
+        src: inner,
+        attribute: opened ? { name: opened[1] ?? "", text: opened[0] } : null,
+        quote,
+      });
     // JSX needs no space after a value in braces. If this attribute is left
     // out, the space before it goes too, and the next name would run into the
     // one before.
@@ -380,6 +457,9 @@ function buildTree(tokens: TemplateToken[]): TemplateNode[] {
   /**
    * Nodes up to, not including, the first token whose kind is in `stops`.
    *
+   * It calls itself for the body of a block, with the tags that may end it, and
+   * checks that the right one is there.
+   *
    * @param stops - The kinds of token that end the block; none for the
    *   outermost one.
    * @returns The nodes. The token that ended them is still to be read, or there
@@ -404,6 +484,9 @@ function buildTree(tokens: TemplateToken[]): TemplateNode[] {
             quote: tok.quote,
           });
           break;
+        case "define":
+          nodes.push({ type: "define", written: tok.written });
+          break;
         case "each": {
           const body = block(["endeach"]);
           if (tokens[k]?.t !== "endeach")
@@ -413,6 +496,7 @@ function buildTree(tokens: TemplateToken[]): TemplateNode[] {
             type: "each",
             src: tok.src,
             item: tok.item,
+            names: tok.names,
             index: tok.index,
             body,
           });
@@ -471,6 +555,12 @@ const escAttr = (s: string) => escText(s).replace(/"/g, "&quot;");
  */
 const ESCAPES = {
   '"': escAttr,
+  /**
+   * As between two `"`, and with `'` made safe, which would end the value.
+   *
+   * @param s - Any text.
+   * @returns The text as it stands between two `'`.
+   */
   "'": (s: string) => escAttr(s).replace(/'/g, "&apos;"),
 };
 
@@ -549,6 +639,22 @@ const cssName = (name: string) =>
 const isCustomProperty = (name: string) => name.startsWith("--");
 
 /**
+ * The refusal of a drawing that writes more than `MAX_MARKUP`, charged like one
+ * that was finished with that much.
+ *
+ * Writing it took as long, and a loop around a drawing can do it thousands of
+ * times: a text of `<` alone is four times as long once it is escaped.
+ *
+ * @param budget - The drawing's budget.
+ * @returns The error, to be thrown.
+ * @throws {ExprError} With `too-much-work` when the budget has less left.
+ */
+function tooLarge(budget: Budget): ExprError {
+  spend(budget, MAX_MARKUP);
+  return new ExprError("The drawing is too large", "too-large");
+}
+
+/**
  * The markup a drawing builds, written piece by piece. Each piece is checked
  * against `MAX_MARKUP` before it is added, so no single piece can take the
  * drawing past it, and every value a piece is made from spends a step of the
@@ -569,15 +675,17 @@ class Writer {
   constructor(private readonly budget: Budget) {}
 
   /**
-   * Adds `text`, refusing the drawing when it would grow past `MAX_MARKUP`.
+   * Adds `text`, refusing the drawing when it would grow past `MAX_MARKUP`. An
+   * empty one is not kept: a loop can show millions of them, which take memory
+   * and never reach that limit.
    *
    * @param text - Markup, already escaped.
-   * @throws {ExprError} With `too-large` when the markup would become too long.
-   *   Nothing is added then.
+   * @throws {ExprError} As `tooLarge` gives it when the markup would become too
+   *   long. Nothing is added then.
    */
   add(text: string): void {
-    if (this.length + text.length > MAX_MARKUP)
-      throw new ExprError("The drawing is too large", "too-large");
+    if (this.length + text.length > MAX_MARKUP) throw tooLarge(this.budget);
+    if (text === "") return;
     this.length += text.length;
     this.parts.push(text);
   }
@@ -588,7 +696,14 @@ class Writer {
    * and booleans as text, each escaped with `escape`. An object has no text
    * form in a drawing (React refuses it too), so it is an `ExprError` rather
    * than a JSON dump of whatever it holds. `separator` goes between the items
-   * of an array (a space in an attribute value, as for a class list).
+   * of an array (a space in an attribute value, as for a class list). It keeps
+   * the arrays it is in the middle of in a list of its own and doesn't call
+   * itself, so arrays inside each other can't fill the call stack.
+   *
+   * An array is measured before its first item is shown, and a long text is
+   * charged before it is escaped. Both can come from a loop around the drawing,
+   * where thousands of drawings show the same value, and a drawing that is then
+   * refused would otherwise have paid for nothing.
    *
    * @param v - The value. Functions show nothing.
    * @param escape - What makes a text safe where it goes.
@@ -597,22 +712,48 @@ class Writer {
    *   `MAX_MARKUP`, or `too-much-work` when the budget runs out.
    */
   value(v: unknown, escape: (s: string) => string, separator = ""): void {
-    spend(this.budget);
-    if (Array.isArray(v)) {
-      v.forEach((item, i) => {
-        if (i && separator) this.add(separator);
-        this.value(item, escape, separator);
-      });
-    } else if (v === null || v === undefined || v === false) return;
-    else if (typeof v === "string") this.add(escape(v));
-    else if (
-      typeof v === "number" ||
-      typeof v === "boolean" ||
-      typeof v === "bigint"
-    )
-      this.add(String(v));
-    else if (typeof v === "object")
-      throw new ExprError("An object cannot be shown as text", "bad-type");
+    /** The arrays begun, each with the place of its next item. */
+    const open: { items: unknown[]; place: number }[] = [];
+
+    /**
+     * Adds one value that is no array, or begins an array.
+     *
+     * Null, undefined, false and a function show nothing, but count as a step
+     * like any other value, since a long list of them takes time as well.
+     *
+     * @param item - The value.
+     */
+    const show = (item: unknown) => {
+      spend(this.budget);
+      if (Array.isArray(item)) {
+        // Measuring it refuses an array that holds itself. Its size is not
+        // charged, so the walk is.
+        logicalSize(item, this.budget, false);
+        // isArray gives any[]; its items may be anything.
+        open.push({ items: item as unknown[], place: 0 });
+      } else if (item === null || item === undefined || item === false) return;
+      else if (typeof item === "string") {
+        chargeScan(this.budget, item.length);
+        this.add(escape(item));
+      } else if (
+        typeof item === "number" ||
+        typeof item === "boolean" ||
+        typeof item === "bigint"
+      )
+        this.add(String(item));
+      else if (typeof item === "object")
+        throw new ExprError("An object cannot be shown as text", "bad-type");
+    };
+
+    show(v);
+    for (let array = open.at(-1); array; array = open.at(-1)) {
+      if (array.place >= array.items.length) {
+        open.pop();
+        continue;
+      }
+      if (array.place > 0 && separator) this.add(separator);
+      show(array.items[array.place++]);
+    }
   }
 
   /**
@@ -652,6 +793,40 @@ function cssValue(prop: string, v: unknown, budget: Budget): string {
 }
 
 /**
+ * A `style` object as the text of its attribute, without the properties that
+ * are not set.
+ *
+ * The object's own list of properties is charged before it is made, and the
+ * text has the limit of the whole markup while it grows. The same object can be
+ * the style of thousands of drawings, and one long text the value of each of
+ * its properties.
+ *
+ * @param style - The object.
+ * @param budget - The drawing's budget.
+ * @returns The text, not yet escaped for the attribute.
+ * @throws {ExprError} With `too-large` past `MAX_MARKUP`, and as `cssValue`
+ *   does.
+ */
+function cssText(style: Scope, budget: Budget): string {
+  chargePlaces(budget, Object.keys(style).length);
+  const css: string[] = [];
+  let length = 0;
+  for (const [name, value] of Object.entries(style)) {
+    // Its name is read letter by letter, also when the value is not set and
+    // nothing is written.
+    spend(budget, name.length);
+    const property = cssName(name);
+    const text = cssValue(property, value, budget);
+    if (text === "") continue;
+    const part = `${property}:${text}`;
+    length += part.length;
+    if (length > MAX_MARKUP) throw tooLarge(budget);
+    css.push(part);
+  }
+  return css.join(";");
+}
+
+/**
  * What goes between the items of an array that is an attribute's value: a comma
  * in a list of fonts, whose names can hold spaces, and a space in any other
  * list, such as one of classes or points.
@@ -663,12 +838,133 @@ const listSeparator = (attribute: string) =>
   attribute === "fontFamily" || attribute === "font-family" ? "," : " ";
 
 /**
+ * The items an `#each` repeats its body for.
+ *
+ * A list, a text, a set and an iterator count as one, and so does an object
+ * with a number as its `length`; `Array(5)` has one. The copy means that the
+ * loop goes through what the list held when it started.
+ *
+ * @param list - The value of its list.
+ * @param budget - The drawing's budget, charged for each item before the list
+ *   is copied: loops inside each other keep one copy each.
+ * @returns The items in an array of their own; none for null or undefined.
+ * @throws {ExprError} With `bad-template` when it is no list.
+ */
+export function listItems(list: unknown, budget: Budget): unknown[] {
+  if (list === null || list === undefined) return [];
+  const isListLike =
+    Array.isArray(list) ||
+    typeof list === "string" ||
+    list instanceof DrawingSet ||
+    list instanceof ListIterator ||
+    (typeof list === "object" &&
+      // The type is asked here, so nothing is claimed about it.
+      typeof (list as { length?: unknown }).length === "number");
+  if (!isListLike) throw new ExprError("{#each} needs a list", "bad-template");
+  return boundedFrom(budget)(list);
+}
+
+/**
+ * The scope of a block with the names its definitions give.
+ *
+ * Setting up a definition is charged like copying a name, whether it gives a
+ * name or not: a line that can't be read gives none, and a loop could hold
+ * thousands of those.
+ *
+ * @param definitions - The definitions in the block, in order. When two give
+ *   the same name, the last one counts.
+ * @param scope - The names around it.
+ * @param budget - The drawing's budget, charged for the names copied and the
+ *   definitions.
+ * @returns A new scope, or the same one when nothing is defined.
+ */
+export function defineIn(
+  definitions: WrittenDefinition[],
+  scope: Scope,
+  budget: Budget,
+): Scope {
+  if (definitions.length === 0) return scope;
+  chargeNames(budget, Object.keys(scope).length + setUpCount(definitions));
+  // As in `render`.
+  const inner: Scope = Object.assign(Object.create(null) as Scope, scope);
+  for (const written of definitions) {
+    const definition = new LazyDefinition(written, inner, budget);
+    for (const name of written.names) inner[name] = definition;
+  }
+  return inner;
+}
+
+/**
+ * What setting up some definitions counts for, in names.
+ *
+ * @param definitions - The definitions.
+ * @returns One for each and one for each name it gives.
+ */
+const setUpCount = (definitions: WrittenDefinition[]): number =>
+  definitions.reduce((sum, { names }) => sum + 1 + names.length, 0);
+
+/**
+ * A scope without the names that definitions inside it give again: those are
+ * looked up last, and would be hidden by the names from further out.
+ *
+ * @param names - The names the definitions give.
+ * @param scope - The names from further out.
+ * @param budget - The drawing's budget, charged for a copy.
+ * @returns A new scope, or the same one when no name is in both.
+ */
+export function withoutNames(
+  names: string[],
+  scope: Scope,
+  budget: Budget,
+): Scope {
+  const hidden = new Set(names.filter((name) => name in scope));
+  if (hidden.size === 0) return scope;
+  chargeNames(budget, Object.keys(scope).length);
+  // As in `render`.
+  const left: Scope = Object.assign(Object.create(null) as Scope, scope);
+  for (const name of hidden) Reflect.deleteProperty(left, name);
+  return left;
+}
+
+/**
+ * The definitions among some nodes, without those in blocks inside.
+ *
+ * @param nodes - The nodes.
+ * @returns The definitions, in order.
+ */
+const definitionsIn = (nodes: TemplateNode[]): WrittenDefinition[] =>
+  nodes.flatMap((node) => (node.type === "define" ? [node.written] : []));
+
+/**
+ * Runs the body of a block: its definitions are set up, and then its nodes run.
+ *
+ * Its nodes are charged each time, all at once. Text and definitions cost no
+ * step when they are passed, and a loop could go past any number of them.
+ *
+ * @param nodes - What the block holds.
+ * @param scope - The names around it.
+ * @param budget - The drawing's budget.
+ * @param out - Where the markup goes.
+ * @throws {ExprError} As `render` does.
+ */
+function runBody(
+  nodes: TemplateNode[],
+  scope: Scope,
+  budget: Budget,
+  out: Writer,
+): void {
+  chargePlaces(budget, nodes.length);
+  render(nodes, defineIn(definitionsIn(nodes), scope, budget), budget, out);
+}
+
+/**
  * The tree run into plain markup, written to `out`. An expression in text is
  * escaped; inside a quoted attribute value it is escaped for the quotes too; as
  * an unquoted attribute value it is quoted and escaped, and a `style` object
  * becomes CSS without the properties that are not set. An attribute whose value
- * is null, undefined, false or a function, such as an `onClick`, is left out.
- * An `#each` renders its body once per item of an array, a string or anything
+ * is null, undefined, false or a function is left out. A definition gives its
+ * names to everything beside it and inside that, wherever it stands. An `#each`
+ * renders its body once per item of an array, a set, a string or anything
  * with a `length` (Svelte's `{#each {length: 5} as _, i}`), with the item and
  * its index added to a fresh scope; null or undefined render nothing, as in
  * Svelte. An `#if` renders its first branch whose condition holds. Every
@@ -688,6 +984,7 @@ function render(
   out: Writer,
 ): void {
   for (const n of nodes) {
+    if (n.type === "define") continue;
     if (n.type === "text") out.add(n.s);
     else if (n.type === "expr") {
       const v = evalInDrawing(n.src, scope, budget);
@@ -707,53 +1004,39 @@ function render(
         n.attribute.name === "style" &&
         typeof v === "object" &&
         !Array.isArray(v)
-      ) {
+      )
         // Null was left out above, so an object that is no array is read by
         // name.
-        const css = Object.entries(v as Scope).flatMap(([k, val]) => {
-          spend(budget);
-          const prop = cssName(k);
-          const value = cssValue(prop, val, budget);
-          return value === "" ? [] : [`${prop}:${value}`];
-        });
-        out.add(escAttr(css.join(";")));
-      } else out.value(v, escAttr, listSeparator(n.attribute.name));
+        out.add(escAttr(cssText(v as Scope, budget)));
+      else out.value(v, escAttr, listSeparator(n.attribute.name));
       out.add('"');
     } else if (n.type === "each") {
       const list = evalInDrawing(n.src, scope, budget);
       if (list === null || list === undefined) continue;
-      const listLike =
-        typeof list === "string" ||
-        Array.isArray(list) ||
-        (typeof list === "object" &&
-          // The type is asked here, so nothing is claimed about it.
-          typeof (list as { length?: unknown }).length === "number");
-      if (!listLike)
-        throw new ExprError("{#each} needs a list", "bad-template");
-      const items: unknown[] = Array.isArray(list)
-        ? // isArray gives any[]; its items may be anything.
-          (list as unknown[])
-        : boundedFrom(budget)(list);
-      // Each round copies the names around it, and its own two, into its scope.
-      const names = Object.keys(scope).length + 2;
+      const items = listItems(list, budget);
+      // Counting the names takes time, too, which only a round pays for.
+      if (items.length === 0) continue;
+      // Each round copies the names around it, and its own, into its scope.
+      const count = Object.keys(scope).length + n.names.length + 1;
       for (const [i, item] of items.entries()) {
         spend(budget);
-        chargeNames(budget, names);
+        chargeNames(budget, count);
         // No names but its own, as for a function's scope in expr.ts; create
         // gives any.
-        const inner: Scope = Object.assign(
-          Object.create(null) as Scope,
-          scope,
-          { [n.item]: item },
-        );
+        const inner: Scope = Object.assign(Object.create(null) as Scope, scope);
+        // Every part of the body sees the item, and none may change it for the
+        // next.
+        share(item);
+        bindItem(n.item, item, inner, budget);
+        for (const name of n.names) share(inner[name]);
         if (n.index) inner[n.index] = i;
-        render(n.body, inner, budget, out);
+        runBody(n.body, inner, budget, out);
       }
     } else {
       const branch = n.branches.find(
         (b) => b.src === null || evalInDrawing(b.src, scope, budget),
       );
-      if (branch) render(branch.body, scope, budget, out);
+      if (branch) runBody(branch.body, scope, budget, out);
     }
   }
 }
@@ -766,17 +1049,110 @@ function render(
  * @param markup - The drawing's template.
  * @param budget - How much work it may do, which running it uses up; a fresh
  *   `drawingBudget()` when left out.
+ * @param scope - Names the drawing can use that it doesn't define itself, with
+ *   their values, as for `evalExpr`. They are copied and never changed.
  * @returns The markup.
  * @throws {ExprError} When the template is broken, an expression in it is
  *   refused, or it is too large or needs too much work. The code says which.
+ * @throws {TypeError} When the scope holds a value a drawing can't use.
  */
-export function expandTemplate(
+export const expandTemplate = (
   markup: string,
   budget: Budget = drawingBudget(),
+  scope: Scope = {},
+): string => {
+  const names = callerScope(scope);
+  return refusing(() => runTemplate(readTemplate(markup), budget, names));
+};
+
+/**
+ * Reads a template, for `runTemplate`.
+ *
+ * @param markup - The drawing's template.
+ * @returns Its tree.
+ * @throws {ExprError} When the template is broken or too large.
+ */
+export const readTemplate = (markup: string): TemplateNode[] =>
+  buildTree(tokenizeTemplate(markup));
+
+/**
+ * Runs a template that has been read.
+ *
+ * The definitions around the drawing see each other and not the drawing's own,
+ * which are written inside it (`LazyDefinition`).
+ *
+ * @param nodes - Its tree.
+ * @param budget - The drawing's budget.
+ * @param scope - The names it can see. Unlike `expandTemplate`, this trusts
+ *   them.
+ * @param outside - Finds the definitions around the drawing. Its own come
+ *   first.
+ * @returns The markup.
+ * @throws {ExprError} As `expandTemplate` does.
+ */
+export function runTemplate(
+  nodes: TemplateNode[],
+  budget: Budget,
+  scope: Scope,
+  outside: Resolver = () => undefined,
 ): string {
+  // These are looked up and not put into the scope, which each function call
+  // copies: an answer can have a hundred of them.
+  const own = new Map<string, LazyDefinition>();
+
+  /**
+   * Finds a definition: the drawing's own first, then one from around it.
+   *
+   * @param name - The name.
+   * @returns The definition, or undefined when neither has the name.
+   */
+  const visible: Resolver = (name) => own.get(name) ?? outside(name);
+
+  // An answer can run the same drawing thousands of times, so its nodes and
+  // definitions are charged as those of a block are.
+  chargePlaces(budget, nodes.length);
+  const definitions = definitionsIn(nodes);
+  chargeNames(budget, setUpCount(definitions));
+  const seen = withoutNames(
+    definitions.flatMap(({ names }) => names),
+    scope,
+    budget,
+  );
+  for (const written of definitions) {
+    const definition = new LazyDefinition(written, seen, budget, visible);
+    for (const name of written.names) own.set(name, definition);
+  }
+  useDefinitions(budget, visible);
   const out = new Writer(budget);
-  render(buildTree(tokenizeTemplate(markup)), {}, budget, out);
+  render(nodes, seen, budget, out);
   return out.toString();
+}
+
+/**
+ * Runs a template that has been read and makes the markup an SVG of its own.
+ *
+ * Finishing reads the whole markup once more, and what it leaves out, such as
+ * attributes no reader accepts, is in no result that could be charged. So the
+ * markup costs its length before it is finished.
+ *
+ * @param nodes - The template's tree.
+ * @param budget - The drawing's budget.
+ * @param scope - The names it can see, as for `runTemplate`.
+ * @param options - The color and font of the page.
+ * @param outside - Finds the definitions around the drawing.
+ * @returns The SVG.
+ * @throws {ExprError} As `runTemplate` and `toValidSvg` do.
+ */
+export function drawTemplate(
+  nodes: TemplateNode[],
+  budget: Budget,
+  scope: Scope,
+  options: SvgOptions,
+  outside?: Resolver,
+): string {
+  const markup = runTemplate(nodes, budget, scope, outside);
+  spend(budget, markup.length);
+  return toValidSvg(markup, options);
 }
 
 /**
@@ -906,10 +1282,11 @@ const ONE_WORD = new Set([
 ]);
 
 /**
- * The start of an event's name in JSX, such as `onClick`, which HTML and SVG
- * write in lowercase.
+ * An event's name in JSX, such as `onClick`, or as HTML and SVG write it, in
+ * lowercase. The shortest of those are `oncut` and `onend`; `one` is none.
+ * Svelte writes a colon, `on:click`.
  */
-const EVENT_NAME = /^on[A-Z]/;
+const EVENT_NAME = /^on(?:[A-Z]|[a-z]{3,}$|:)/;
 
 /** A lowercase letter followed by a capital: the sign of a camelCase name. */
 const CAMEL_CASE = /[a-z][A-Z]/;
@@ -1209,6 +1586,24 @@ export interface SvgOptions {
   font?: string | undefined;
 }
 
+/** What a whole drawing can be given. */
+export interface DrawingOptions extends SvgOptions {
+  /**
+   * Names the drawing uses that it doesn't define itself, with their values.
+   * They may be simple values, arrays and plain objects. They are copied, so
+   * the drawing can't change them.
+   */
+  scope?: Scope | undefined;
+
+  /**
+   * How many steps of work each drawing may take before it is refused with
+   * `too-much-work`: a whole number from 1 up, 85,000,000 when left out. All
+   * drawings of one answer together may take twice as many. Lower it where a
+   * drawing must be done soon, and raise it for one that needs more.
+   */
+  maxSteps?: number | undefined;
+}
+
 /**
  * Dark grey for `currentColor`: readable on the white background the PNG gets.
  */
@@ -1360,13 +1755,22 @@ export function toValidSvg(
  * fixed. Throws `ExprError` for markup it cannot evaluate, which callers take
  * as a sign to keep the drawing as it was.
  *
- * @param markup - The template, from its `<svg` to its `</svg>`.
- * @param options - What to use for the color and font of the page; the defaults
- *   when left out.
+ * @param markup - The template, from its `<svg` to its `</svg>`. The
+ *   `{@body const …}` lines it needs may stand before it.
+ * @param options - What to use for the color and font of the page, and names
+ *   the drawing can see; the defaults and none when left out.
  * @returns The SVG. It is not sanitized: a script or a link in it stays.
  * @throws {ExprError} When the drawing is broken, uses something that is not
  *   supported, or needs too much work.
+ * @throws {TypeError} When the scope holds a value a drawing can't use.
  */
-export function genuiSvgToSvg(markup: string, options?: SvgOptions): string {
-  return toValidSvg(expandTemplate(markup), options);
+export function genuiSvgToSvg(
+  markup: string,
+  { scope, maxSteps, ...options }: DrawingOptions = {},
+): string {
+  const budget = drawingBudget(maxSteps);
+  const names = callerScope(scope ?? {});
+  return refusing(() =>
+    drawTemplate(readTemplate(markup), budget, names, options),
+  );
 }

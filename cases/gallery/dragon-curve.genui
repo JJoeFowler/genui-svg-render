@@ -1,0 +1,23 @@
+{@module const pointString=points=>points.map(p=>p.map(n=>Number(n.toFixed(3))).join(",")).join(" ")}
+{@module const range=n=>Array.from({length:n},(_,i)=>i)}
+{@module const spectrum=(i,n)=>`hsl(${Math.round(220+320*i/Math.max(1,n-1))%360},78%,57%)`}
+{@body const [dragonDepth,setDragonDepth]=DIL.useState(12)}
+{@module const dragonCurve=n=>{let turns=[];for(let i=0;i<n;i++)turns=[...turns,1,...turns.slice().reverse().map(v=>-v)];let x=0,y=0,dir=0;const p=[[x,y]];for(let i=0;i<=turns.length;i++){x+=[1,0,-1,0][dir];y+=[0,1,0,-1][dir];p.push([x,y]);dir=(dir+(turns[i]||0)+4)%4}const xs=p.map(a=>a[0]),ys=p.map(a=>a[1]),minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys),s=Math.min(540/Math.max(maxX-minX,1),320/Math.max(maxY-minY,1));return p.map(([x,y])=>[300+(x-(minX+maxX)/2)*s,190+(y-(minY+maxY)/2)*s])}}
+{@body const dragonPoints=DIL.useMemo(()=>dragonCurve(dragonDepth),[dragonDepth])}
+{@body const dragonChunks=range(Math.min(160,dragonPoints.length-1)).map(i=>{const n=Math.min(160,dragonPoints.length-1),a=Math.floor(i*(dragonPoints.length-1)/n),b=Math.floor((i+1)*(dragonPoints.length-1)/n);return dragonPoints.slice(a,b+1)})}
+  <svg viewBox="0 0 600 410" width="100%">
+    <defs>
+      <linearGradient id="dragon-legend"><stop stopColor="hsl(220,78%,57%)"/><stop offset=".33" stopColor="hsl(326,78%,57%)"/><stop offset=".66" stopColor="hsl(71,78%,57%)"/><stop offset="1" stopColor="hsl(180,78%,57%)"/></linearGradient>
+      <pattern id="dragon-grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0 H0 V20" fill="none" stroke="#34415c" strokeWidth=".45"/></pattern>
+    </defs>
+    <rect width="600" height="410" fill="#10172a"/>
+    <rect width="600" height="370" fill="url(#dragon-grid)"/>
+    {#each dragonChunks as p,i}
+      <polyline key={i} points={pointString(p)} stroke={spectrum(i,dragonChunks.length)} strokeWidth={dragonDepth>10?1.8:3} strokeLinejoin="round" strokeLinecap="round" fill="none"/>
+    {/each}
+    <circle cx={dragonPoints[0][0]} cy={dragonPoints[0][1]} r="4.5" fill="#6396fd" stroke="white"/>
+    <circle cx={dragonPoints[dragonPoints.length-1][0]} cy={dragonPoints[dragonPoints.length-1][1]} r="4.5" fill="#67e9e9" stroke="white"/>
+    <rect x="175" y="379" width="250" height="7" rx="3.5" fill="url(#dragon-legend)"/>
+    <text x="162" y="386" textAnchor="end" fontSize="10" fill="#bcc9df">START</text>
+    <text x="438" y="386" fontSize="10" fill="#bcc9df">FINISH</text>
+  </svg>

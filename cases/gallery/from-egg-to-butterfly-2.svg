@@ -1,0 +1,31 @@
+<svg viewBox="0 0 280 235" xmlns="http://www.w3.org/2000/svg" color="#1f2937" font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+      <rect width="280" height="235" rx="9" fill="#e8efce"/>
+      <path d="M0 165Q152 124 280 165L280 193Q130 145 0 192Z" fill="#66874e"/>
+      
+        <g transform="translate(43 138)"><ellipse rx="13" ry="18" fill="#b4ce54" stroke="#526d39" stroke-width="1.8"/><path d="M-4 -16L-7 15M4 -17L1 16" stroke="#353f2d" stroke-width="3"/><circle cx="0" cy="-3" r="3" fill="#f6db72"/></g>
+      
+        <g transform="translate(60 131.47551698833155)"><ellipse rx="13" ry="18" fill="#b4ce54" stroke="#526d39" stroke-width="1.8"/><path d="M-4 -16L-7 15M4 -17L1 16" stroke="#353f2d" stroke-width="3"/><circle cx="0" cy="-3" r="3" fill="#f6db72"/></g>
+      
+        <g transform="translate(77 126.25009635558774)"><ellipse rx="13" ry="18" fill="#b4ce54" stroke="#526d39" stroke-width="1.8"/><path d="M-4 -16L-7 15M4 -17L1 16" stroke="#353f2d" stroke-width="3"/><circle cx="0" cy="-3" r="3" fill="#f6db72"/></g>
+      
+        <g transform="translate(94 123.36414963260012)"><ellipse rx="13" ry="18" fill="#b4ce54" stroke="#526d39" stroke-width="1.8"/><path d="M-4 -16L-7 15M4 -17L1 16" stroke="#353f2d" stroke-width="3"/><circle cx="0" cy="-3" r="3" fill="#f6db72"/></g>
+      
+        <g transform="translate(111 123.39228553682707)"><ellipse rx="13" ry="18" fill="#b4ce54" stroke="#526d39" stroke-width="1.8"/><path d="M-4 -16L-7 15M4 -17L1 16" stroke="#353f2d" stroke-width="3"/><circle cx="0" cy="-3" r="3" fill="#f6db72"/></g>
+      
+        <g transform="translate(128 126.32890204668118)"><ellipse rx="13" ry="18" fill="#b4ce54" stroke="#526d39" stroke-width="1.8"/><path d="M-4 -16L-7 15M4 -17L1 16" stroke="#353f2d" stroke-width="3"/><circle cx="0" cy="-3" r="3" fill="#f6db72"/></g>
+      
+        <g transform="translate(145 131.58930179649255)"><ellipse rx="13" ry="18" fill="#b4ce54" stroke="#526d39" stroke-width="1.8"/><path d="M-4 -16L-7 15M4 -17L1 16" stroke="#353f2d" stroke-width="3"/><circle cx="0" cy="-3" r="3" fill="#f6db72"/></g>
+      
+        <g transform="translate(162 138.12610871050722)"><ellipse rx="13" ry="18" fill="#b4ce54" stroke="#526d39" stroke-width="1.8"/><path d="M-4 -16L-7 15M4 -17L1 16" stroke="#353f2d" stroke-width="3"/><circle cx="0" cy="-3" r="3" fill="#f6db72"/></g>
+      
+        <g transform="translate(179 144.6378066494228)"><ellipse rx="13" ry="18" fill="#b4ce54" stroke="#526d39" stroke-width="1.8"/><path d="M-4 -16L-7 15M4 -17L1 16" stroke="#353f2d" stroke-width="3"/><circle cx="0" cy="-3" r="3" fill="#f6db72"/></g>
+      
+        <g transform="translate(196 149.8278788163929)"><ellipse rx="13" ry="18" fill="#b4ce54" stroke="#526d39" stroke-width="1.8"/><path d="M-4 -16L-7 15M4 -17L1 16" stroke="#353f2d" stroke-width="3"/><circle cx="0" cy="-3" r="3" fill="#f6db72"/></g>
+      
+        <g transform="translate(213 152.66295176497647)"><ellipse rx="13" ry="18" fill="#b4ce54" stroke="#526d39" stroke-width="1.8"/><path d="M-4 -16L-7 15M4 -17L1 16" stroke="#353f2d" stroke-width="3"/><circle cx="0" cy="-3" r="3" fill="#f6db72"/></g>
+      
+      <circle cx="226" cy="128" r="17" fill="#90ae48" stroke="#405d31" stroke-width="2"/>
+      <circle cx="232" cy="122" r="3" fill="#1d2a22"/>
+      <path d="M222 112q-8 -18 -4 -22M232 112q8 -18 11 -18M50 155l-6 8M91 150l-4 9M128 155l-4 8M170 160l-5 8" stroke="#3d5332" stroke-width="2.5" fill="none"/>
+      <text x="140" y="218" text-anchor="middle" font-size="15" font-weight="bold" fill="#425c38">Caterpillar</text>
+    </svg>

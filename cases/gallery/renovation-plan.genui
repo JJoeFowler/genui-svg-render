@@ -1,0 +1,22 @@
+{@body const renovation=[["Design",0,4,-1,0],["Permits",2,7,0,0],["Order materials",5,8,0,1],["Site preparation",9,3,1,1],["Demolition",12,5,3,2],["Structural repairs",17,6,4,2],["Plumbing",23,5,5,3],["Electrical",23,6,5,3],["Insulation",29,3,7,3],["Drywall",32,4,8,4],["Flooring",36,5,9,4],["Painting",36,6,9,4],["Fixtures",42,4,11,5],["Final inspection",46,3,12,5]]}
+{@body const ganttColors=["#64748b","#0891b2","#d97706","#7c3aed","#0d9488","#16a34a"]}
+{@body const ganttX=d=>152+d*9.4}
+{@body const ganttToday=26}
+  <svg viewBox="0 0 650 437" width="100%">
+    {#each Array.from({length:7},(_,i)=>i*7) as d,i}
+      <rect x={ganttX(d)} y="32" width={7*9.4} height="362" fill="currentColor" opacity={i%2===0?.035:.08}/>
+      <text x={ganttX(d+3.5)} y="22" fontSize="11" textAnchor="middle" fill="currentColor">W{i+1}</text>
+    {/each}
+    {#each renovation as t,i}
+      <text x="142" y={49+i*25.5} fontSize="11" textAnchor="end" fill="currentColor">{t[0]}</text>
+      {#if t[3]>=0}
+        <path d={`M ${ganttX(renovation[t[3]][1]+renovation[t[3]][2])} ${45+t[3]*25.5} H ${ganttX(Math.max(t[1]-.5,renovation[t[3]][1]+renovation[t[3]][2]+.3))} V ${45+i*25.5} H ${ganttX(t[1])}`} stroke="#94a3b8" strokeWidth="1.2" fill="none"/>
+        <path d={`M ${ganttX(t[1])-5} ${42+i*25.5} L ${ganttX(t[1])} ${45+i*25.5} L ${ganttX(t[1])-5} ${48+i*25.5}`} fill="none" stroke="#94a3b8"/>
+      {/if}
+      <rect x={ganttX(t[1])} y={36+i*25.5} width={t[2]*9.4} height="18" rx="3" fill={ganttColors[t[4]]} opacity={t[1]>ganttToday?.6:1}/>
+      <text x={ganttX(t[1]+t[2]/2)} y={49+i*25.5} textAnchor="middle" fontSize="9" fill="#fff">{t[2]}d</text>
+    {/each}
+    <line x1={ganttX(ganttToday)} x2={ganttX(ganttToday)} y1="30" y2="407" stroke="#ef4444" strokeDasharray="5 3" strokeWidth="2"/>
+    <rect x={ganttX(ganttToday)-24} y="407" width="48" height="18" fill="#ef4444" rx="4"/>
+    <text x={ganttX(ganttToday)} y="419" fill="#ffffff" textAnchor="middle" fontSize="10">Today</text>
+  </svg>

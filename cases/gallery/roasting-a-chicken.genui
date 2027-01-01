@@ -1,0 +1,46 @@
+{@body const roastOptions=[{id:"beef",name:"Beef rib roast, boneless",weight:"4–6 lb",oven:325,temp:145,rest:"3 minutes",low:112,high:198},{id:"pork",name:"Pork loin roast",weight:"2–5 lb",oven:350,temp:145,rest:"3 minutes",low:40,high:100},{id:"smallchicken",name:"Whole chicken",weight:"3–4 lb",oven:350,temp:165,rest:"No specified minimum",low:75,high:90},{id:"largechicken",name:"Whole chicken",weight:"5–7 lb",oven:350,temp:165,rest:"No specified minimum",low:120,high:135},{id:"turkey",name:"Whole turkey",weight:"12–14 lb",oven:325,temp:165,rest:"No specified minimum",low:180,high:225},{id:"lamb",name:"Boneless leg of lamb",weight:"4–7 lb",oven:325,temp:145,rest:"3 minutes",low:100,high:210}]}
+{@body const [roastChoice,setRoastChoice]=DIL.useState("smallchicken")}
+{@body const selectedRoast=roastOptions.find(r=>r.id===roastChoice)}
+  <svg viewBox="0 0 360 252" width="100%">
+    <rect x="9" y="8" width="214" height="178" rx="11" fill="#6b7c88" stroke="#485963" strokeWidth="2"/>
+    <rect x="20" y="20" width="192" height="31" rx="4" fill="#d2d9dd"/>
+    <circle cx="39" cy="35" r="9" fill="#82939e" stroke="#536775"/><path d="M39 28 V33" stroke="#eff5f7" strokeWidth="2"/>
+    <rect x="72" y="25" width="88" height="20" rx="3" fill="#23383c"/>
+    <text x="116" y="40" fontSize="14" fontWeight="700" fill="#b2e9b8" textAnchor="middle">{selectedRoast.oven}°F</text>
+    <circle cx="193" cy="35" r="9" fill="#82939e" stroke="#536775"/>
+    <rect x="20" y="58" width="192" height="117" rx="6" fill="#34434c"/>
+    <rect x="28" y="66" width="176" height="101" rx="4" fill="#b4834b"/>
+    <path d="M31 76 H201 M31 81 H201" stroke="#e9b970" strokeWidth="2.5"/>
+    <path d="M31 141 H201 M31 147 H201 M31 153 H201" stroke="#76614b" strokeWidth="1.5"/>
+    <ellipse cx="118" cy="142" rx="69" ry="13" fill="#777d7d"/>
+    {#if roastChoice==="smallchicken"||roastChoice==="largechicken"||roastChoice==="turkey"}
+      <ellipse cx="116" cy="118" rx="42" ry="31" fill="#c18443" stroke="#8f592f" strokeWidth="1.5"/>
+      <ellipse cx="116" cy="105" rx="33" ry="20" fill="#e0a458"/>
+      <path d="M90 112 Q62 119 73 136 Q88 148 97 129 M143 112 Q169 119 161 136 Q146 148 137 129" fill="#c88d49" stroke="#a36b35" strokeWidth="1.5"/>
+      <path d="M103 135 L92 145 M131 135 L142 145" stroke="#e9c797" strokeWidth="5" strokeLinecap="round"/>
+    {:else}
+      <rect x="61" y="91" width="111" height="49" rx="22" fill="#a9633d" stroke="#79432c" strokeWidth="2"/>
+      <path d="M73 100 Q116 84 159 103" stroke="#d6935b" strokeWidth="6" fill="none" strokeLinecap="round"/>
+      {#each [83,108,133,158] as x}
+        <path d={`M${x} 94 Q${x-10} 115 ${x} 139`} stroke="#e4c99b" strokeWidth="1.8" fill="none"/>
+      {/each}
+    {/if}
+    <path d="M166 79 L123 116" stroke="#e4e8e9" strokeWidth="3" strokeLinecap="round"/>
+    <circle cx="172" cy="74" r="11" fill="#d9e1e4" stroke="#617684" strokeWidth="2"/>
+    <path d="M172 74 L177 68" stroke="#b45c38" strokeWidth="1.5"/>
+    <rect x="254" y="20" width="25" height="119" rx="12" fill="#e0e7e7" stroke="#94a4ac"/>
+    <rect x="261" y={139-selectedRoast.temp*.61} width="11" height={selectedRoast.temp*.61} rx="5" fill="#d7784f"/>
+    <circle cx="266.5" cy="145" r="17" fill="#d7784f" stroke="#a85230" strokeWidth="1.5"/>
+    {#each [0,50,100,150,200] as t}
+      <path d={`M281 ${139-t*.55} H287`} stroke="currentColor" opacity=".5"/>
+      <text x="291" y={142-t*.55} fontSize="9" fill="currentColor">{t}°</text>
+    {/each}
+    <text x="300" y="177" fontSize="23" fontWeight="700" textAnchor="middle" fill="#d7784f">{selectedRoast.temp}°F</text>
+    <text x="300" y="190" fontSize="9" textAnchor="middle" fill="currentColor">Minimum internal</text>
+    <rect x="17" y="207" width="326" height="12" rx="6" fill="#a2b0b9" opacity=".25"/>
+    <rect x={17+326*selectedRoast.low/240} y="207" width={Math.max(4,326*(selectedRoast.high-selectedRoast.low)/240)} height="12" rx="6" fill="#c88d49"/>
+    {#each [0,60,120,180,240] as m}
+      <path d={`M${17+326*m/240} 221 V225`} stroke="currentColor"/>
+      <text x={17+326*m/240} y="237" fontSize="9" textAnchor="middle" fill="currentColor">{m/60}h</text>
+    {/each}
+  </svg>

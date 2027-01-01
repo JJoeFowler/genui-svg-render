@@ -1,0 +1,115 @@
+<svg viewBox="0 0 320 278" xmlns="http://www.w3.org/2000/svg" color="#1f2937" font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+        <defs>
+          <g id="comic-dog-0" stroke="#493b32" stroke-width="1.5" stroke-linejoin="round">
+            <path d="M-18 30 Q-41 8 -26 -3 Q-16 -8 -15 4 Q-28 10 -9 17" fill="#d99b49"/>
+            <ellipse cy="25" rx="26" ry="25" fill="#d99b49"/>
+            <path d="M-20 -8 L-24 -37 L-3 -20 L17 -36 L23 -8Z" fill="#dc9a47"/>
+            <path d="M-20 -29 L-17 -10 L-7 -17Z M15 -29 L7 -17 L18 -10Z" fill="#b97156" stroke-width=".8"/>
+            <path d="M-27 0 L-19 -5 L-24 -16 L-10 -13 L0 -20 L10 -13 L24 -16 L19 -6 L27 0 L19 7 L25 13 L10 17 L0 23 L-10 17 L-25 13 L-19 7Z" fill="#f2cc89"/>
+            <ellipse cx="-9" cy="-5" rx="4" ry="5.4" fill="#443932"/>
+            <ellipse cx="9" cy="-5" rx="4" ry="5.4" fill="#443932"/>
+            <circle cx="-8" cy="-7" r="1.3" fill="white" stroke="none"/><circle cx="10" cy="-7" r="1.3" fill="white" stroke="none"/>
+            <ellipse cy="9" rx="12" ry="8" fill="#fce4ba" stroke-width=".7"/>
+            <ellipse cy="4" rx="4.6" ry="3" fill="#413930"/>
+            <path d="M-4 12 Q0 15 4 12" fill="none" stroke-width="1.1"/>
+            <ellipse cx="-14" cy="45" rx="10" ry="6" fill="#e5b46d"/>
+            <ellipse cx="14" cy="45" rx="10" ry="6" fill="#e5b46d"/>
+          </g>
+        </defs>
+        <rect x="2" y="2" width="316" height="274" rx="6" fill="#f1dfbc" stroke="#403a36" stroke-width="3"/>
+        <path d="M4 226 H316 V274 H4Z" fill="#b4b3a3"/>
+        
+          <line x1="-32" y1="274" x2="90" y2="226" stroke="#7e8277" stroke-width=".8"/>
+        
+          <line x1="32" y1="274" x2="114" y2="226" stroke="#7e8277" stroke-width=".8"/>
+        
+          <line x1="96" y1="274" x2="138" y2="226" stroke="#7e8277" stroke-width=".8"/>
+        
+          <line x1="160" y1="274" x2="162" y2="226" stroke="#7e8277" stroke-width=".8"/>
+        
+          <line x1="224" y1="274" x2="186" y2="226" stroke="#7e8277" stroke-width=".8"/>
+        
+          <line x1="288" y1="274" x2="210" y2="226" stroke="#7e8277" stroke-width=".8"/>
+        
+        <rect x="10" y="9" width="123" height="18" rx="2" fill="#454249"/>
+        <text x="16" y="22" font-size="10" font-weight="bold" fill="#fff7e7">THE INVENTION</text>
+        <path d="M13 43 Q13 34 23 34 H185 Q195 34 195 43 V85 Q195 94 185 94 H69 L58 113 L54 94 H23 Q13 94 13 85Z" fill="#fffdf5" stroke="#453f3b" stroke-width="1.6"/>
+        
+          <text x="104" y="57" text-anchor="middle" font-size="12" fill="#302d2c"><tspan x="104">I have perfected the</tspan><tspan x="104" dy="17">treat dispenser.</tspan></text>
+        
+        <path d="M202 91 Q202 82 212 82 H303 Q310 82 310 91 V126 Q310 134 303 134 H265 L249 148 L251 134 H212 Q202 134 202 126Z" fill="#fffdf5" stroke="#453f3b" stroke-width="1.5"/>
+        
+          <text x="256" y="103" text-anchor="middle" font-size="11" fill="#302d2c"><tspan x="256">Have you</tspan><tspan x="256" dy="15">tested it?</tspan></text>
+        
+        <g transform="translate(146 134)" stroke="#454e51" stroke-width="1.6">
+          <rect x="-35" y="6" width="70" height="91" rx="7" fill="#768d91"/>
+          <rect x="-24" y="-17" width="48" height="37" rx="7" fill="#e5eee7"/>
+          
+            <g transform="translate(2.033918288303539 5.252171069048927)" fill="#c88e43" stroke="#885e35" stroke-width=".6">
+              <rect x="-5" y="-2" width="10" height="4"/><circle cx="-5" cy="-2" r="2.7"/><circle cx="-5" cy="2" r="2.7"/><circle cx="5" cy="-2" r="2.7"/><circle cx="5" cy="2" r="2.7"/>
+            </g>
+          
+            <g transform="translate(-6.683399112895131 -11.44878606356724)" fill="#c88e43" stroke="#885e35" stroke-width=".6">
+              <rect x="-5" y="-2" width="10" height="4"/><circle cx="-5" cy="-2" r="2.7"/><circle cx="-5" cy="2" r="2.7"/><circle cx="5" cy="-2" r="2.7"/><circle cx="5" cy="2" r="2.7"/>
+            </g>
+          
+            <g transform="translate(1.7639319318113849 6.751143227200373)" fill="#c88e43" stroke="#885e35" stroke-width=".6">
+              <rect x="-5" y="-2" width="10" height="4"/><circle cx="-5" cy="-2" r="2.7"/><circle cx="-5" cy="2" r="2.7"/><circle cx="5" cy="-2" r="2.7"/><circle cx="5" cy="2" r="2.7"/>
+            </g>
+          
+            <g transform="translate(-0.8298400701023638 0.29993666402151575)" fill="#c88e43" stroke="#885e35" stroke-width=".6">
+              <rect x="-5" y="-2" width="10" height="4"/><circle cx="-5" cy="-2" r="2.7"/><circle cx="-5" cy="2" r="2.7"/><circle cx="5" cy="-2" r="2.7"/><circle cx="5" cy="2" r="2.7"/>
+            </g>
+          
+            <g transform="translate(7.3318580482155085 -5.354125836594903)" fill="#c88e43" stroke="#885e35" stroke-width=".6">
+              <rect x="-5" y="-2" width="10" height="4"/><circle cx="-5" cy="-2" r="2.7"/><circle cx="-5" cy="2" r="2.7"/><circle cx="5" cy="-2" r="2.7"/><circle cx="5" cy="2" r="2.7"/>
+            </g>
+          
+            <g transform="translate(4.448488723603077 6.768747241028905)" fill="#c88e43" stroke="#885e35" stroke-width=".6">
+              <rect x="-5" y="-2" width="10" height="4"/><circle cx="-5" cy="-2" r="2.7"/><circle cx="-5" cy="2" r="2.7"/><circle cx="5" cy="-2" r="2.7"/><circle cx="5" cy="2" r="2.7"/>
+            </g>
+          
+            <g transform="translate(-1.5156816609669477 11.984013625249645)" fill="#c88e43" stroke="#885e35" stroke-width=".6">
+              <rect x="-5" y="-2" width="10" height="4"/><circle cx="-5" cy="-2" r="2.7"/><circle cx="-5" cy="2" r="2.7"/><circle cx="5" cy="-2" r="2.7"/><circle cx="5" cy="2" r="2.7"/>
+            </g>
+          
+            <g transform="translate(-8.959565050317906 3.611152012934326)" fill="#c88e43" stroke="#885e35" stroke-width=".6">
+              <rect x="-5" y="-2" width="10" height="4"/><circle cx="-5" cy="-2" r="2.7"/><circle cx="-5" cy="2" r="2.7"/><circle cx="5" cy="-2" r="2.7"/><circle cx="5" cy="2" r="2.7"/>
+            </g>
+          
+            <g transform="translate(3.269120477605611 -7.307727147155674)" fill="#c88e43" stroke="#885e35" stroke-width=".6">
+              <rect x="-5" y="-2" width="10" height="4"/><circle cx="-5" cy="-2" r="2.7"/><circle cx="-5" cy="2" r="2.7"/><circle cx="5" cy="-2" r="2.7"/><circle cx="5" cy="2" r="2.7"/>
+            </g>
+          
+            <g transform="translate(-14.142288456554525 8.468692475151329)" fill="#c88e43" stroke="#885e35" stroke-width=".6">
+              <rect x="-5" y="-2" width="10" height="4"/><circle cx="-5" cy="-2" r="2.7"/><circle cx="-5" cy="2" r="2.7"/><circle cx="5" cy="-2" r="2.7"/><circle cx="5" cy="2" r="2.7"/>
+            </g>
+          
+            <g transform="translate(-1.1335145076736808 1.2527467710247038)" fill="#c88e43" stroke="#885e35" stroke-width=".6">
+              <rect x="-5" y="-2" width="10" height="4"/><circle cx="-5" cy="-2" r="2.7"/><circle cx="-5" cy="2" r="2.7"/><circle cx="5" cy="-2" r="2.7"/><circle cx="5" cy="2" r="2.7"/>
+            </g>
+          
+            <g transform="translate(-15.441801746477722 -6.268729216673819)" fill="#c88e43" stroke="#885e35" stroke-width=".6">
+              <rect x="-5" y="-2" width="10" height="4"/><circle cx="-5" cy="-2" r="2.7"/><circle cx="-5" cy="2" r="2.7"/><circle cx="5" cy="-2" r="2.7"/><circle cx="5" cy="2" r="2.7"/>
+            </g>
+          
+          <rect x="-23" y="31" width="46" height="20" rx="3" fill="#32474b"/>
+          <text x="0" y="44" text-anchor="middle" font-family="monospace" font-size="10" stroke="none" fill="#b8e3ab">READY</text>
+          <circle cx="0" cy="65" r="8" fill="#cf6551"/>
+          <path d="M-19 97 V83 H19 V97Z" fill="#35464a"/>
+        </g>
+        <g transform="translate(58 195)">
+          <use href="#comic-dog-0"/>
+          <path d="M-31 -12 H31 M-13 -7 H-3 M3 -7 H13" stroke="#475563" stroke-width="2" fill="none"/>
+          <rect x="-18" y="-13" width="15" height="12" rx="4" fill="#9fc1cb" fill-opacity=".3" stroke="#475563"/>
+          <rect x="3" y="-13" width="15" height="12" rx="4" fill="#9fc1cb" fill-opacity=".3" stroke="#475563"/>
+        </g>
+        <g transform="translate(251 205) scale(0.88)">
+          <use href="#comic-dog-0"/>
+          <path d="M-16 20 Q0 25 16 20" stroke="#628baa" stroke-width="5" fill="none"/>
+          <circle cy="27" r="3.5" fill="#ead392" stroke="#8b7045"/>
+          
+        </g>
+        
+        <text x="153" y="116" transform="rotate(9 153 110)" text-anchor="middle" font-size="13" font-weight="bold" font-style="italic" stroke="#fff2b9" stroke-width="3" paint-order="stroke" fill="#a7523d">CLICK!</text>
+      </svg>

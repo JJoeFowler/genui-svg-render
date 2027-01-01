@@ -1,0 +1,55 @@
+{@body const sunsetStops = [[0,"#171c49",1],[.18,"#4e3974",1],[.38,"#a84f79",1],[.58,"#ee8275",1],[.76,"#ffc17b",1],[.89,"#ffda9b",1],[1,"#f9ad75",1]]}
+{@body const waterRipples = Array.from({length:28},(_,i)=>({y:193+i*4.3,w:12+i*9.5,x:320+Math.sin(i*2.4)*i*2.1,opacity:.65-i*.015}))}
+<svg viewBox="0 0 640 320" width="100%" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="sunset-sky" x1="0" y1="0" x2="0" y2="1">
+      {#each sunsetStops as stop}
+        <stop offset={stop[0]} stop-color={stop[1]} stop-opacity={stop[2]}/>
+      {/each}
+    </linearGradient>
+    <linearGradient id="sunset-water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d88c83"/>
+      <stop offset=".2" stop-color="#856181"/>
+      <stop offset=".65" stop-color="#423b68"/>
+      <stop offset="1" stop-color="#171f40"/>
+    </linearGradient>
+    <linearGradient id="sunset-sun" x2=".2" y2="1">
+      <stop offset="0" stop-color="#fff8cd"/>
+      <stop offset=".6" stop-color="#ffda80"/>
+      <stop offset="1" stop-color="#ff9870"/>
+    </linearGradient>
+    <linearGradient id="sunset-reflection">
+      <stop offset="0" stop-color="#ffbb80" stop-opacity="0"/>
+      <stop offset=".35" stop-color="#ffd69b" stop-opacity=".55"/>
+      <stop offset=".5" stop-color="#fff0b7" stop-opacity=".95"/>
+      <stop offset=".65" stop-color="#ffd69b" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#ffbb80" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="sunset-cloud">
+      <stop stop-color="#754872" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#754872" stop-opacity=".7"/>
+      <stop offset="1" stop-color="#754872" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="192" fill="url(#sunset-sky)"/>
+  <g fill="url(#sunset-cloud)">
+    <path d="M0 61 Q82 45 139 62 T306 60 Q216 77 137 71 T0 78Z"/>
+    <path d="M360 89 Q432 67 506 89 T640 78 V103 Q520 110 467 100 T360 89Z"/>
+    <path d="M30 120 Q92 108 143 123 T240 121 Q155 139 30 120Z"/>
+  </g>
+  <circle cx="320" cy="165" r="55" fill="url(#sunset-sun)"/>
+  <rect y="192" width="640" height="128" fill="url(#sunset-water)"/>
+  <path d="M0 192 L0 170 34 162 65 174 103 166 147 192Z" fill="#292a47"/>
+  <path d="M459 192 L490 172 519 179 550 155 581 169 604 158 640 180 V192Z" fill="#292a47"/>
+  {#each waterRipples as r}
+    <rect x={r.x-r.w/2} y={r.y} width={r.w} height={1.1+(r.y-193)/80} rx="1" fill="url(#sunset-reflection)" opacity={r.opacity}/>
+  {/each}
+  {#each Array.from({length:34},(_,i)=>i) as i}
+    <path d={`M${(i*113)%610} ${210+(i*17)%105} h${18+(i*13)%55}`} stroke="#c6b5d3" stroke-opacity=".14" stroke-width="1.2"/>
+  {/each}
+  <g fill="none" stroke="#30253e" stroke-width="2" stroke-linecap="round">
+    <path d="M114 95 Q122 88 130 96 Q138 88 146 94"/>
+    <path d="M157 81 Q162 77 168 83 Q174 77 180 81"/>
+    <path d="M490 125 Q496 120 502 126 Q508 120 514 124"/>
+  </g>
+</svg>

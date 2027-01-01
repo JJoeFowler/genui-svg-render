@@ -1,0 +1,44 @@
+{@body const range=n=>Array.from({length:n},(_,i)=>i)}
+{@body const noise=i=>{const n=Math.sin(i*127.1+311.7)*43758.5453;return n-Math.floor(n)}}
+<svg viewBox="0 0 700 440" width="100%" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="stormSky" x2="0.3" y2="1"><stop stopColor="#080f22"/><stop offset="1" stopColor="#46556b"/></linearGradient>
+    <linearGradient id="stormSea" x2="0" y2="1"><stop stopColor="#254b60"/><stop offset="1" stopColor="#061623"/></linearGradient>
+    <linearGradient id="stormBeam"><stop stopColor="#fff9bb" stopOpacity=".95"/><stop offset="1" stopColor="#ffedb1" stopOpacity=".06"/></linearGradient>
+    <linearGradient id="towerStone"><stop stopColor="#889b9f"/><stop offset=".5" stopColor="#e2d9c1"/><stop offset="1" stopColor="#596b76"/></linearGradient>
+    <filter id="lampGlow"><feGaussianBlur stdDeviation="7"/></filter>
+  </defs>
+  <rect width="700" height="440" fill="url(#stormSky)"/>
+  {#each range(24) as i}
+    <ellipse cx={noise(i)*730} cy={noise(i+60)*140} rx={50+noise(i+9)*140} ry={15+noise(i+90)*35} fill="#101c30" opacity=".3"/>
+  {/each}
+  <path d="M580 0L550 49 579 55 531 111 550 69 527 61Z" fill="#dbe9ff" opacity=".8"/>
+  <path d="M0 272Q100 248 201 285T413 260T700 269V440H0Z" fill="url(#stormSea)"/>
+  {#each range(28) as i}
+    <path d={`M${-100+noise(i+5)*680} ${285+i*5} q45 -${8+noise(i)*23} 85 0t85 0t85 0`} fill="none" stroke={i%3===0?"#c0d9de":"#527c8a"} strokeWidth={1+noise(i+2)*2} opacity={.25+noise(i+7)*.4}/>
+  {/each}
+  <path d="M0 440V375L56 338 112 345 166 306 208 321 256 299 308 330 338 440Z" fill="#17272e"/>
+  <path d="M40 374L108 348 153 360 197 325 237 342 288 327 311 370 260 356 210 383 154 372 99 393Z" fill="#53636a"/>
+  <path d="M184 319L200 117H252L271 319Z" fill="url(#towerStone)" stroke="#142530" strokeWidth="2"/>
+  <path d="M194 199L259 199 262 235H191Z" fill="#8a413c"/>
+  <path d="M198 143H254L257 166H196Z" fill="#8a413c"/>
+  <path d="M216 319V288Q227 270 239 288V319Z" fill="#192c35"/>
+  <rect x="220" y="244" width="11" height="20" rx="5" fill="#ffcf77"/>
+  <rect x="220" y="176" width="9" height="15" rx="4" fill="#203b49"/>
+  <path d="M184 117H268V126H184Z" fill="#152b35"/>
+  <rect x="199" y="78" width="54" height="39" fill="#dfce89" stroke="#243945" strokeWidth="3"/>
+  <path d="M185 78L226 49 267 78Z" fill="#203341"/>
+  <path d="M225 50V37" stroke="#a6bac0" strokeWidth="3"/>
+  <path d="M225 95L700 26V226Z" fill="url(#stormBeam)"/>
+  <circle cx="226" cy="96" r="19" fill="#fff3a1" filter="url(#lampGlow)"/>
+  <circle cx="226" cy="96" r="7" fill="#fffde0"/>
+  {#each [207,225,244] as x}<path d={`M${x} 78V117`} stroke="#324750" strokeWidth="3"/>{/each}
+  <path d="M181 112H270V98M181 98V112M181 105H270" fill="none" stroke="#78919a" strokeWidth="2"/>
+  {#each range(170) as i}
+    <line x1={noise(i+600)*740} y1={noise(i+900)*440} x2={noise(i+600)*740-12-noise(i)*16} y2={noise(i+900)*440+22+noise(i)*27} stroke="#bdcedb" strokeWidth={.4+noise(i)*.7} opacity={.09+noise(i+4)*.28}/>
+  {/each}
+  <path d="M290 378Q337 327 369 356Q396 377 449 365Q405 390 354 383L318 405Z" fill="#7697a4"/>
+  <path d="M296 374Q334 340 362 348Q386 371 424 362" stroke="#e1eeec" strokeWidth="4" fill="none"/>
+  {#each range(54) as i}<circle cx={300+noise(i+31)*111} cy={344-noise(i+75)*62} r={.5+noise(i)*2} fill="#ceeaee" opacity={noise(i+40)*.8}/>{/each}
+  <path d="M0 432Q110 400 222 429T450 420T700 413V440H0Z" fill="#071923"/>
+</svg>

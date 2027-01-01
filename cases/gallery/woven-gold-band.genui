@@ -1,0 +1,40 @@
+{@module const tau=Math.PI*2}
+{@module const pointString=points=>points.map(p=>p.map(n=>Number(n.toFixed(3))).join(",")).join(" ")}
+{@module const range=n=>Array.from({length:n},(_,i)=>i)}
+{@module const knotPoint=t=>[300+178*Math.sin(t)+49*Math.sin(3*t),200+117*Math.cos(t)-61*Math.cos(3*t)]}
+{@module const knotSecond=t=>[300+178*Math.cos(t)-49*Math.cos(3*t),200+117*Math.sin(t)+61*Math.sin(3*t)]}
+{@module const knotGold=range(721).map(i=>knotPoint(i*tau/720))}
+{@module const knotGreen=range(721).map(i=>knotSecond(i*tau/720))}
+{@module const knotCrossings=()=>{const found=[];for(let i=0;i<720;i+=2)for(let j=0;j<720;j+=2){const a=knotGold[i],b=knotGreen[j];if(Math.hypot(a[0]-b[0],a[1]-b[1])<2.2&&!found.some(p=>Math.hypot(p.x-a[0],p.y-a[1])<16))found.push({i,j,x:a[0],y:a[1]})}return found}}
+{@body const wovenCrossings=DIL.useMemo(()=>knotCrossings(),[])}
+<svg viewBox="0 0 600 400" width="100%">
+  <defs>
+    <linearGradient id="knot-gold"><stop stopColor="#ad762e"/><stop offset=".5" stopColor="#f8d790"/><stop offset="1" stopColor="#d29842"/></linearGradient>
+    <linearGradient id="knot-green"><stop stopColor="#226e65"/><stop offset=".5" stopColor="#81d6b2"/><stop offset="1" stopColor="#3c9f86"/></linearGradient>
+  </defs>
+  <rect width="600" height="400" rx="10" fill="#172c2d"/>
+  {#each range(3) as i}
+    <rect x={12+i*5} y={12+i*5} width={576-i*10} height={376-i*10} rx={18-i*3} fill="none" stroke="#c19d58" strokeWidth=".6" opacity={.8-i*.2}/>
+  {/each}
+  <g strokeLinecap="round" strokeLinejoin="round" fill="none">
+    <polyline points={pointString(knotGold)} stroke="#0a181a" strokeWidth="26"/>
+    <polyline points={pointString(knotGold)} stroke="url(#knot-gold)" strokeWidth="19"/>
+    <polyline points={pointString(knotGold)} stroke="#fff0b0" strokeWidth="1.2"/>
+    <polyline points={pointString(knotGreen)} stroke="#0a181a" strokeWidth="26"/>
+    <polyline points={pointString(knotGreen)} stroke="url(#knot-green)" strokeWidth="19"/>
+    <polyline points={pointString(knotGreen)} stroke="#bce9d1" strokeWidth="1.2"/>
+    {#each wovenCrossings as p,i}
+      {#if i%2===0}
+        <polyline points={pointString(range(25).map(j=>knotGold[(p.i+j-12+720)%720]))} stroke="#0a181a" strokeWidth="26"/>
+        <polyline points={pointString(range(25).map(j=>knotGold[(p.i+j-12+720)%720]))} stroke="url(#knot-gold)" strokeWidth="19"/>
+        <polyline points={pointString(range(25).map(j=>knotGold[(p.i+j-12+720)%720]))} stroke="#fff0b0" strokeWidth="1.2"/>
+      {/if}
+    {/each}
+  </g>
+  {#each range(4) as i}
+    <g transform={`translate(${i%2===0?41:559} ${i<2?42:358}) rotate(${i*90})`} stroke="#c9a45d" fill="none">
+      <path d="M-10 0 Q0 -18 10 0 Q0 18 -10 0Z M0 -10 Q18 0 0 10 Q-18 0 0 -10Z" strokeWidth="1.4"/>
+      <circle r="2.5" fill="#e6c280"/>
+    </g>
+  {/each}
+</svg>

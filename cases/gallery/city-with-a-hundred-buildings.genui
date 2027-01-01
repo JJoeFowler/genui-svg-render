@@ -1,0 +1,44 @@
+{@module const pointString=points=>points.map(p=>p.map(n=>Number(n.toFixed(3))).join(",")).join(" ")}
+{@module const noise=n=>{const v=Math.sin(n*127.1+311.7)*43758.5453123;return v-Math.floor(v)}}
+{@module const range=n=>Array.from({length:n},(_,i)=>i)}
+{@module const buildingData=range(19).flatMap(s=>range(10).filter(i=>s-i>=0&&s-i<10).map(i=>{const j=s-i,k=i*10+j;return{i,j,h:25+noise(k+81)*110+(Math.abs(i-5)+Math.abs(j-5)<3?40:0),w:18+noise(k)*5,d:17+noise(k+1)*6,tint:noise(k+42)}}))}
+{@module const iso=(x,y,z=0)=>[300+(x-y)*1.02,134+(x+y)*.50-z]}
+<svg viewBox="0 0 600 440" width="100%">
+  <defs>
+    <linearGradient id="city-night" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#10162c"/><stop offset="1" stopColor="#42576c"/></linearGradient>
+    <radialGradient id="city-moon"><stop stopColor="#fff4cc"/><stop offset="1" stopColor="#d7e0d6"/></radialGradient>
+  </defs>
+  <rect width="600" height="440" fill="url(#city-night)"/>
+  <circle cx="470" cy="53" r="28" fill="url(#city-moon)"/>
+  {#each range(120) as i}
+    <circle cx={noise(i+300)*600} cy={noise(i+801)*185} r={.3+noise(i)*.9} fill="#d3ecf5" opacity={.2+noise(i+2)*.6}/>
+  {/each}
+  <polygon points={pointString([iso(-8,-8),iso(260,-8),iso(260,260),iso(-8,260)])} fill="#263948" stroke="#688b8c" strokeWidth="1.6"/>
+  {#each range(11) as i}
+    <polyline points={pointString([iso(i*25-3,-8),iso(i*25-3,256)])} fill="none" stroke="#77989d" strokeWidth=".7" opacity=".4"/>
+    <polyline points={pointString([iso(-8,i*25-3),iso(256,i*25-3)])} fill="none" stroke="#77989d" strokeWidth=".7" opacity=".4"/>
+  {/each}
+  {#each buildingData as b,k}
+    <g>
+      <polygon points={pointString([iso(b.i*25+b.w,b.j*25),iso(b.i*25+b.w,b.j*25+b.d),iso(b.i*25+b.w,b.j*25+b.d,b.h),iso(b.i*25+b.w,b.j*25,b.h)])} fill={`hsl(${198+b.tint*30},25%,${28+b.tint*12}%)`} stroke="#152637" strokeWidth=".7"/>
+      <polygon points={pointString([iso(b.i*25,b.j*25+b.d),iso(b.i*25+b.w,b.j*25+b.d),iso(b.i*25+b.w,b.j*25+b.d,b.h),iso(b.i*25,b.j*25+b.d,b.h)])} fill={`hsl(${204+b.tint*28},28%,${17+b.tint*10}%)`} stroke="#152637" strokeWidth=".7"/>
+      <polygon points={pointString([iso(b.i*25,b.j*25,b.h),iso(b.i*25+b.w,b.j*25,b.h),iso(b.i*25+b.w,b.j*25+b.d,b.h),iso(b.i*25,b.j*25+b.d,b.h)])} fill={`hsl(${194+b.tint*25},25%,${43+b.tint*15}%)`} stroke="#708d9a" strokeWidth=".55"/>
+      {#each range(Math.floor((b.h-8)/9)) as floor}
+        {#each range(3) as windowIndex}
+          {#if noise(k*91+floor*3+windowIndex)>.32}
+            <polygon points={pointString([iso(b.i*25+3+windowIndex*5,b.j*25+b.d,6+floor*9),iso(b.i*25+6+windowIndex*5,b.j*25+b.d,6+floor*9),iso(b.i*25+6+windowIndex*5,b.j*25+b.d,11+floor*9),iso(b.i*25+3+windowIndex*5,b.j*25+b.d,11+floor*9)])} fill={noise(k+floor)>.7?"#83d9e5":"#f3cb74"} opacity=".85"/>
+          {/if}
+          {#if noise(k*72+floor*5+windowIndex+500)>.40}
+            <polygon points={pointString([iso(b.i*25+b.w,b.j*25+3+windowIndex*5,6+floor*9),iso(b.i*25+b.w,b.j*25+6+windowIndex*5,6+floor*9),iso(b.i*25+b.w,b.j*25+6+windowIndex*5,11+floor*9),iso(b.i*25+b.w,b.j*25+3+windowIndex*5,11+floor*9)])} fill="#f0d6a4" opacity=".9"/>
+          {/if}
+        {/each}
+      {/each}
+      {#if k%9===0}
+        <line x1={iso(b.i*25+9,b.j*25+9,b.h)[0]} y1={iso(b.i*25+9,b.j*25+9,b.h)[1]} x2={iso(b.i*25+9,b.j*25+9,b.h+17)[0]} y2={iso(b.i*25+9,b.j*25+9,b.h+17)[1]} stroke="#b6cbd3" strokeWidth="1"/>
+        <circle cx={iso(b.i*25+9,b.j*25+9,b.h+17)[0]} cy={iso(b.i*25+9,b.j*25+9,b.h+17)[1]} r="1.6" fill="#f17d5d"/>
+      {/if}
+    </g>
+  {/each}
+  <text x="27" y="414" fontSize="12" letterSpacing="4" fill="#bdd0d7">CITY AFTER DARK</text>
+  <text x="573" y="414" fontSize="10" textAnchor="end" fill="#bdd0d7">{buildingData.length} buildings</text>
+</svg>

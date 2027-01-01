@@ -1,0 +1,48 @@
+{@body const range=n=>Array.from({length:n},(_,i)=>i)}
+{@body const rad=a=>a*Math.PI/180}
+{@body const polar=(x,y,r,a)=>[x+r*Math.cos(rad(a)),y+r*Math.sin(rad(a))]}
+{@body const pointsPath=pts=>pts.map((p,i)=>(i?"L":"M")+p[0].toFixed(2)+","+p[1].toFixed(2)).join(" ")}
+{@body const movementGears=[{x:268,y:232,r:88,n:30,c:"#c6a05b"},{x:393,y:193,r:47,n:18,c:"#d4ba80"},{x:414,y:289,r:52,n:22,c:"#be9557"},{x:296,y:348,r:42,n:17,c:"#d5b678"},{x:157,y:307,r:43,n:18,c:"#b69b64"},{x:174,y:145,r:33,n:14,c:"#d1bd85"}]}
+<svg viewBox="0 0 700 510" width="100%">
+  <defs>
+    <radialGradient id="watchCase"><stop stopColor="#b6aa8e"/><stop offset=".83" stopColor="#ded1ac"/><stop offset=".91" stopColor="#a08a60"/><stop offset=".95" stopColor="#edddb3"/><stop offset="1" stopColor="#76694f"/></radialGradient>
+    <linearGradient id="watchBridge" x2=".8" y2="1"><stop stopColor="#f1e4bf"/><stop offset=".45" stopColor="#9e9885"/><stop offset=".65" stopColor="#dfd1ac"/><stop offset="1" stopColor="#84795e"/></linearGradient>
+    <pattern id="watchFinish" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="0" cy="0" r="5" stroke="#f6eac8" strokeWidth=".6" fill="none"/><circle cx="6" cy="6" r="5" stroke="#6b6d62" strokeWidth=".6" fill="none"/></pattern>
+  </defs>
+  <rect width="700" height="510" fill="#dfdfd6"/>
+  <ellipse cx="290" cy="449" rx="203" ry="31" fill="#797b71" opacity=".18"/>
+  <circle cx="290" cy="266" r="212" fill="url(#watchCase)" stroke="#716044" strokeWidth="2"/>
+  <circle cx="290" cy="266" r="190" fill="#3c4544" stroke="#a89b7b" strokeWidth="4"/>
+  <circle cx="290" cy="266" r="183" fill="#777c70"/>
+  <circle cx="290" cy="266" r="181" fill="url(#watchFinish)"/>
+  <rect x="266" y="26" width="48" height="29" rx="5" fill="url(#watchCase)" stroke="#88714a"/>
+  {#each range(12) as i}<path d={`M${269+i*3.7} 28V51`} stroke="#8e7953"/>{/each}
+  <ellipse cx="290" cy="14" rx="26" ry="10" fill="none" stroke="#a18b60" strokeWidth="6"/>
+  {#each movementGears as g,j}
+    <g transform={`translate(${g.x} ${g.y}) rotate(${j*13})`}>
+      <path d={pointsPath(range(g.n*4).map(i=>polar(0,0,i%4===0||i%4===3?g.r-4:g.r,i*360/(g.n*4))))+"Z"} fill={g.c} stroke="#6d583c" strokeWidth="1.2"/>
+      <circle r={g.r-10} fill="#514d43" stroke="#f0dca0" strokeWidth="2.5"/>
+      {#each range(5) as i}<path d={`M-5 0L${-(g.r-8)} -6V6L-5 8Z`} transform={`rotate(${i*72})`} fill={g.c} stroke="#826943" strokeWidth=".7"/>{/each}
+      <circle r="12" fill={g.c} stroke="#796444"/>
+      <circle r="5" fill="#733b52" stroke="#bda995" strokeWidth="2"/>
+      <circle r="1.8" fill="#e9cfc4"/>
+    </g>
+  {/each}
+  <path d="M105 194Q127 101 219 84L231 105 200 135 205 177 173 184 153 157 136 181 138 232 112 241Z" fill="url(#watchBridge)" stroke="#6d6a57" strokeWidth="2"/>
+  <path d="M365 93Q444 114 471 183L451 203 405 153 354 177 321 153 334 114Z" fill="url(#watchBridge)" stroke="#6d6a57" strokeWidth="2"/>
+  <path d="M98 332Q147 427 236 445L270 416 236 389 225 345 195 336 169 365 147 338Z" fill="url(#watchBridge)" stroke="#6d6a57" strokeWidth="2"/>
+  <g transform="translate(368 383)">
+    <circle r="56" fill="none" stroke="#cfac68" strokeWidth="7"/>
+    {#each range(16) as i}<circle cx={polar(0,0,58,i*22.5)[0]} cy={polar(0,0,58,i*22.5)[1]} r="3" fill="#c2a068" stroke="#715c42"/>{/each}
+    <path d="M-52 0H52M0 -52V52" stroke="#c7a15e" strokeWidth="5"/>
+    <path d={pointsPath(range(500).map(i=>{const a=i*.08,r=2+i*.078;return [r*Math.cos(a),r*Math.sin(a)]}))} stroke="#637781" strokeWidth="1.7" fill="none"/>
+    <circle r="6" fill="#b6506b" stroke="#ddc1a2" strokeWidth="2"/>
+  </g>
+  <path d="M349 364L335 329 314 318 327 306" stroke="#a9b3b6" strokeWidth="6" fill="none" strokeLinecap="round"/>
+  {#each [[138,143],[199,112],[354,118],[440,163],[126,344],[220,418],[219,185],[316,312]] as p}
+    <g><circle cx={p[0]} cy={p[1]} r="8" fill="#65747b" stroke="#b9bab0" strokeWidth="1.5"/><path d={`M${p[0]-4} ${p[1]+3}l8 -6`} stroke="#303d46" strokeWidth="2"/></g>
+  {/each}
+  {#each [[260,244,530,52,"Mainspring barrel"],[394,193,544,124,"Center wheel"],[435,285,550,216,"Gear train"],[333,330,545,318,"Escapement"],[368,383,532,400,"Balance wheel"],[395,404,532,455,"Hairspring"]] as p}
+    <path d={`M${p[0]} ${p[1]}L${p[2]-12} ${p[3]}H${p[2]}`} stroke="#4c5859" strokeWidth="1" fill="none"/><circle cx={p[0]} cy={p[1]} r="3" fill="#303d40" stroke="#f1e2bb"/><text x={p[2]+4} y={p[3]+4} fontSize="12" fill="#384648">{p[4]}</text>
+  {/each}
+</svg>

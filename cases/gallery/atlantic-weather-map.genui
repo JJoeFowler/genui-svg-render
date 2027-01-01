@@ -1,0 +1,40 @@
+{@body const range=n=>Array.from({length:n},(_,i)=>i)}
+<svg viewBox="0 0 700 465" width="100%">
+  <rect width="700" height="465" fill="#dbeaf0"/>
+  {#each range(9) as i}<path d={`M${i*90} 0Q${i*90-25} 235 ${i*90+15} 465`} stroke="#a4bec9" strokeWidth=".7" fill="none"/>{/each}
+  {#each range(7) as i}<path d={`M0 ${i*77}Q350 ${i*77+18} 700 ${i*77}`} stroke="#a4bec9" strokeWidth=".7" fill="none"/>{/each}
+  <path d="M0 0H196L174 37 197 56 166 73 185 107 152 129 140 155 54 161 31 203 0 217ZM285 0H394L383 62 353 82 342 144 316 156 278 109 284 79 261 45Z" fill="#b8c6ad" stroke="#859b85"/>
+  <path d="M700 0H569L594 44 570 66 581 101 544 128 536 159 575 174 553 194 517 211 507 250 526 275 492 317 515 357 553 342 588 366 616 434 700 465Z" fill="#c6ccb1" stroke="#859b85"/>
+  <path d="M470 102l17 -10 16 10 -8 13 -22 2Z M533 141l-13 10 3 26 -17 9 6 26 29 -12 4 -26Z" fill="#c6ccb1" stroke="#859b85"/>
+  {#each range(6) as i}
+    <ellipse cx="302" cy="166" rx={43+i*33} ry={27+i*24} transform="rotate(-22 302 166)" fill="none" stroke="#567281" strokeWidth="1.25"/>
+    <g transform={`translate(${302+43+i*33} 166) rotate(-22)`}><rect x="-15" y="-7" width="30" height="13" fill="#dbeaf0"/><text textAnchor="middle" fontSize="10" fill="#405d70" y="4">{984+4*i}</text></g>
+  {/each}
+  {#each range(5) as i}
+    <ellipse cx="162" cy="374" rx={44+i*31} ry={22+i*21} transform="rotate(12 162 374)" stroke="#567281" strokeWidth="1.25" fill="none"/>
+    <text x="162" y={352-i*21} fill="#405d70" fontSize="10" textAnchor="middle">{1032-i*4}</text>
+  {/each}
+  <text x="302" y="174" fill="#bd3a3a" fontSize="36" fontWeight="bold" textAnchor="middle">L</text>
+  <text x="302" y="193" fontSize="12" fill="#9d3030" textAnchor="middle">980 hPa</text>
+  <text x="162" y="382" fill="#2863c0" fontSize="35" fontWeight="bold" textAnchor="middle">H</text>
+  <text x="162" y="399" fill="#2863c0" fontSize="12" textAnchor="middle">1036 hPa</text>
+  <path d="M323 185Q278 230 298 280T353 413" stroke="#236cca" strokeWidth="3" fill="none"/>
+  {#each range(8) as i}
+    <g transform={`translate(${301+52*Math.pow(i/7,2)} ${218+i*27}) rotate(${-4+i*7})`}><path d="M-9 0H10L2 15Z" fill="#236cca"/></g>
+  {/each}
+  <path d="M324 184Q383 196 429 161T561 146" fill="none" stroke="#cf4346" strokeWidth="3"/>
+  {#each [[354,187,-12],[387,182,-22],[419,165,-30],[452,151,-13],[486,143,0],[520,144,8]] as p}<path d="M-10 0A10 10 0 0 1 10 0Z" transform={`translate(${p[0]} ${p[1]}) rotate(${p[2]})`} fill="#cf4346"/>{/each}
+  <path d="M297 159Q245 122 274 85Q305 58 345 84" fill="none" stroke="#8e4b9d" strokeWidth="3"/>
+  {#each [[280,143,-130],[260,118,-85],[278,85,-28],[311,72,0]] as p,i}<g transform={`translate(${p[0]} ${p[1]}) rotate(${p[2]})`}><path d={i%2?"M-9 0H9L0 -13Z":"M-9 0A9 9 0 0 1 9 0Z"} fill="#8e4b9d"/></g>{/each}
+  {#each [[87,93,35,2],[215,83,100,3],[403,84,155,2],[453,247,210,3],[226,244,35,1],[74,270,-40,2],[417,351,-100,2],[577,264,160,1],[603,85,190,3],[92,419,-70,1]] as w}
+    <g transform={`translate(${w[0]} ${w[1]}) rotate(${w[2]})`} stroke="#233c4a" fill="none" strokeWidth="1.7"><circle r="2.3" fill="#233c4a"/><path d="M0 0V-32"/>{#each range(w[3]) as j}<path d={`M0 ${-32+j*6}l11 -6`}/>{/each}<path d={`M0 ${-32+w[3]*6}l6 -3`}/></g>
+  {/each}
+  <g transform="translate(457 384)">
+    <rect width="230" height="68" rx="5" fill="#f6f9f7" opacity=".95"/>
+    <path d="M12 17H47M24 17l7 10 7 -10" stroke="#236cca" fill="#236cca" strokeWidth="2"/><text x="55" y="21" fontSize="11" fill="#263d47">Cold front</text>
+    <path d="M12 40H47M23 40a7 7 0 0 1 14 0" stroke="#cf4346" fill="#cf4346" strokeWidth="2"/><text x="55" y="44" fontSize="11" fill="#263d47">Warm front</text>
+    <path d="M133 17H158" stroke="#567281"/><text x="165" y="21" fontSize="10" fill="#263d47">Isobar</text>
+    <path d="M135 52V32l11 -5m-11 12l11 -5" stroke="#233c4a" fill="none"/><text x="151" y="48" fontSize="10" fill="#263d47">20 knots</text>
+  </g>
+  <text x="15" y="452" fontSize="11" fill="#405d70">Illustrative synoptic chart · 4 hPa intervals</text>
+</svg>

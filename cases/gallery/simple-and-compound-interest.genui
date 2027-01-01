@@ -1,0 +1,23 @@
+{@body const [compoundRate,setCompoundRate]=DIL.useState(7)}
+{@body const [compoundYears,setCompoundYears]=DIL.useState(25)}
+{@body const initialSavings=10000}
+{@body const simpleValue=t=>initialSavings*(1+compoundRate*t/100)}
+{@body const compoundValue=t=>initialSavings*Math.pow(1+compoundRate/100,t)}
+{@body const chartMaximum=Math.ceil(compoundValue(compoundYears)/10000)*10000}
+  <svg viewBox="0 0 360 250" width="100%">
+    {#each Array.from({length:5},(_,i)=>i) as i}
+      <path d={`M48 ${28+i*43} H345`} stroke="currentColor" opacity=".13"/>
+      <text x="41" y={32+i*43} textAnchor="end" fontSize="9" fill="currentColor">${Math.round(chartMaximum*(4-i)/4/1000)}k</text>
+    {/each}
+    <path d={`M48 200 ${Array.from({length:compoundYears+1},(_,i)=>`L${48+i*297/compoundYears} ${200-172*compoundValue(i)/chartMaximum}`).join(" ")} L345 200Z`} fill="#4d9c84" opacity=".1"/>
+    <path d={Array.from({length:compoundYears+1},(_,i)=>`${i===0?"M":"L"}${48+i*297/compoundYears} ${200-172*compoundValue(i)/chartMaximum}`).join(" ")} stroke="#4d9c84" strokeWidth="3" fill="none"/>
+    <path d={`M48 ${200-172*initialSavings/chartMaximum} L345 ${200-172*simpleValue(compoundYears)/chartMaximum}`} stroke="#d19a4a" strokeWidth="3" strokeDasharray="6 4" fill="none"/>
+    <circle cx="345" cy={200-172*compoundValue(compoundYears)/chartMaximum} r="4.5" fill="#4d9c84"/>
+    <circle cx="345" cy={200-172*simpleValue(compoundYears)/chartMaximum} r="4.5" fill="#d19a4a"/>
+    {#each Array.from({length:5},(_,i)=>i) as i}
+      <text x={48+i*74.25} y="216" textAnchor="middle" fontSize="10" fill="currentColor">{Math.round(compoundYears*i/4*10)/10}</text>
+    {/each}
+    <text x="196" y="229" textAnchor="middle" fontSize="10" fill="currentColor">Years</text>
+    <path d="M60 242 H78" stroke="#4d9c84" strokeWidth="3"/><text x="85" y="246" fontSize="10" fill="currentColor">Compound</text>
+    <path d="M191 242 H209" stroke="#d19a4a" strokeWidth="3" strokeDasharray="5 3"/><text x="216" y="246" fontSize="10" fill="currentColor">Simple</text>
+  </svg>

@@ -1,0 +1,16 @@
+{@body const candles=Array.from({length:40},(_,i)=>{const o=108+i*.37+5*Math.sin(i*.31),c=o+3.3*Math.sin(i*1.71+.8);return {o,c,h:Math.max(o,c)+1.1+1.2*Math.abs(Math.cos(i)),l:Math.min(o,c)-.9-1.3*Math.abs(Math.sin(i)),v:Math.round(350+850*Math.abs(Math.sin(i*1.9))+i*7)}})}
+{@body const cx=i=>53+i*14}
+{@body const cy=p=>228-(p-99)*7.2}
+  <svg viewBox="0 0 640 365" width="100%">
+    <text x="48" y="17" fontSize="12" fill="currentColor">Price (USD)</text>
+    {#each [100,105,110,115,120,125,130] as p}<line x1="45" x2="620" y1={cy(p)} y2={cy(p)} stroke="currentColor" opacity=".1"/><text x="38" y={cy(p)+4} fontSize="10" textAnchor="end" fill="currentColor">{p}</text>{/each}
+    {#each candles as d,i}
+      <line x1={cx(i)} y1={cy(d.h)} x2={cx(i)} y2={cy(d.l)} stroke={d.c>=d.o?"#0d9488":"#dc5261"} strokeWidth="1.4"/>
+      <rect x={cx(i)-4.5} y={cy(Math.max(d.o,d.c))} width="9" height={Math.max(1,Math.abs(d.c-d.o)*7.2)} fill={d.c>=d.o?"#0d9488":"#dc5261"}/>
+      <rect x={cx(i)-4.5} y={327-d.v*.048} width="9" height={d.v*.048} fill={d.c>=d.o?"#0d9488":"#dc5261"} opacity=".55"/>
+    {/each}
+    <path d={"M "+candles.slice(6).map((d,j)=>`${cx(j+6)},${cy(candles.slice(j,j+7).reduce((s,r)=>s+r.c,0)/7)}`).join(" L ")} fill="none" stroke="#eab308" strokeWidth="2.5"/>
+    <line x1="45" x2="620" y1="246" y2="246" stroke="currentColor" opacity=".2"/>
+    <text x="45" y="264" fill="currentColor" fontSize="10">Volume (thousands)</text>
+    {#each [0,9,19,29,39] as i}<text x={cx(i)} y="346" fontSize="10" textAnchor="middle" fill="currentColor">Day {i+1}</text>{/each}
+  </svg>

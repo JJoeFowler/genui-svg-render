@@ -1,0 +1,15 @@
+{@body const [revenue,setRevenue]=DIL.useState(1200)}
+{@body const [costRate,setCostRate]=DIL.useState(42)}
+{@body const pnl=[{n:"Revenue",v:revenue},{n:"Materials",v:-revenue*costRate/100},{n:"Payroll",v:-245},{n:"Rent",v:-74},{n:"Marketing",v:-63},{n:"Other income",v:38},{n:"Tax",v:-Math.max(0,(revenue*(1-costRate/100)-344)*.21)}]}
+{@body const profit=pnl.reduce((s,d)=>s+d.v,0)}
+{@body const waterfall=[...pnl,{n:"Net profit",v:profit}]}
+{@body const waterY=v=>277-v*.145}
+  <svg viewBox="0 0 640 350" width="100%">
+    {#each [-200,0,200,400,600,800,1000,1200,1400,1600] as v}<line x1="43" y1={waterY(v)} x2="622" y2={waterY(v)} stroke="currentColor" opacity={v===0?.5:.09}/><text x="36" y={waterY(v)+3} textAnchor="end" fontSize="9" fill="currentColor">{v}</text>{/each}
+    {#each waterfall as d,i}
+      <rect x={53+i*72} y={waterY(Math.max(i===7?0:pnl.slice(0,i).reduce((s,a)=>s+a.v,0),i===7?profit:pnl.slice(0,i+1).reduce((s,a)=>s+a.v,0)))} width="49" height={Math.max(1,Math.abs(d.v)*.145)} rx="2" fill={i===7?"#2563eb":d.v>=0?"#16a34a":"#dc5261"}/>
+      {#if i<7}<line x1={102+i*72} x2={125+i*72} y1={waterY(pnl.slice(0,i+1).reduce((s,a)=>s+a.v,0))} y2={waterY(pnl.slice(0,i+1).reduce((s,a)=>s+a.v,0))} stroke="currentColor" strokeDasharray="3 3" opacity=".6"/>{/if}
+      <text x={77.5+i*72} y={waterY(Math.max(i===7?0:pnl.slice(0,i).reduce((s,a)=>s+a.v,0),i===7?profit:pnl.slice(0,i+1).reduce((s,a)=>s+a.v,0)))-5} textAnchor="middle" fontSize="10" fontWeight="600" fill="currentColor">{d.v>0&&i<7?"+":""}{Math.round(d.v)}</text>
+      <text x={77.5+i*72} y="335" textAnchor="middle" fontSize="9" fill="currentColor">{d.n}</text>
+    {/each}
+  </svg>

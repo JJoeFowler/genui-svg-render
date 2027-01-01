@@ -1,0 +1,29 @@
+{@body const strokes5=[{name:"Intake",p:0.55,dir:1,iv:true,ev:false,col:"#9ccef4"},{name:"Compression",p:0.17,dir:-1,iv:false,ev:false,col:"#86b9df"},{name:"Power",p:0.58,dir:1,iv:false,ev:false,col:"#ffbe65"},{name:"Exhaust",p:0.19,dir:-1,iv:false,ev:true,col:"#a9aeb5"}]}
+{#each strokes5 as s,i}
+        <svg viewBox="0 0 160 235" width="100%">
+          <defs>
+            <marker id={`arrow5-${i}`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 0 10Z" fill="#617b94"/></marker>
+          </defs>
+          <path d="M35 39 H125 V159 H35 Z" fill="#8f9ca9" stroke="#667481" strokeWidth="2"/>
+          <rect x="43" y="45" width="74" height={16+s.p*105} fill={s.col}/>
+          <rect x="43" y={61+s.p*105} width="74" height="22" fill="#c1ccd6" stroke="#6b7987" strokeWidth="2"/>
+          <path d={`M43 ${66+s.p*105} H117 M43 ${71+s.p*105} H117`} stroke="#6b7987" strokeWidth="2"/>
+          <path d="M13 12 H54 V39 H13 M106 39 V12 H147" fill="none" stroke="#8392a0" strokeWidth="7"/>
+          <g stroke="#465463" strokeWidth="4">
+            <path d={`M54 9 V${s.iv?53:39} M43 ${s.iv?53:39} H65`}/>
+            <path d={`M106 9 V${s.ev?53:39} M95 ${s.ev?53:39} H117`}/>
+          </g>
+          <path d="M80 10 V40 M74 18 H86 M74 22 H86 M76 40 V45 H84" stroke="#687480" strokeWidth="3" fill="none"/>
+          {#if i===2}
+            <path d="M80 43 L73 54 85 52 79 65 92 50 83 51 89 42" fill="#f6e855" stroke="#dc7b20" strokeWidth="1.5"/>
+          {/if}
+          {#if s.iv}<path d="M12 24 H49 V60" fill="none" stroke="#318bd0" strokeWidth="3" markerEnd={`url(#arrow5-${i})`}/>{/if}
+          {#if s.ev}<path d="M105 63 V24 H146" fill="none" stroke="#8a929b" strokeWidth="3" markerEnd={`url(#arrow5-${i})`}/>{/if}
+          <circle cx="80" cy="195" r="30" fill="none" stroke="#67798b" strokeWidth="5"/>
+          <path d={`M80 ${83+s.p*105} L${i%2===0?54:106} 195`} stroke="#465463" strokeWidth="9" strokeLinecap="round"/>
+          <circle cx={i%2===0?54:106} cy="195" r="7" fill="#aebac5"/>
+          <circle cx="80" cy="195" r="5" fill="#465463"/>
+          <path d={`M135 ${s.dir===1?83:136} V${s.dir===1?136:83}`} stroke="#617b94" strokeWidth="3" markerEnd={`url(#arrow5-${i})`}/>
+          <g fill="currentColor" fontSize="9"><text x="6" y="9">IN</text><text x="128" y="9">EX</text><text x="80" y="232" textAnchor="middle">Crankshaft</text></g>
+        </svg>
+{/each}

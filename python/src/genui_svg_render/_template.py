@@ -10,7 +10,10 @@ import re
 import sys
 from dataclasses import dataclass
 
+from genui_svg_render._budget import drawing_budget
+from genui_svg_render._definitions import WrittenDefinition, read_definition
 from genui_svg_render._errors import ExprError, RefusalCode
+from genui_svg_render._parser import parse_pattern
 from genui_svg_render._raw_sections import RawSections
 from genui_svg_render._text import (
     LINE_BREAK_CLASS,
@@ -19,7 +22,13 @@ from genui_svg_render._text import (
     XML_NAME_CLASS,
     XML_NAME_PAIR,
 )
-from genui_svg_render._tokens import can_name_value, find_loop_as, match_brace
+from genui_svg_render._tokens import (
+    can_name_value,
+    find_closing_bracket,
+    find_loop_as,
+    match_brace,
+)
+from genui_svg_render._tree import Pattern, names_in
 
 # A drawing's markup, before or after it runs, past this many characters is refused.
 MAX_MARKUP = 2_000_000
@@ -45,6 +54,28 @@ _EACH_NAMES = re.compile(
     rf"(?:,[{WHITESPACE_CLASS}]*+(?:{_NAME}[{WHITESPACE_CLASS}]*+)?)?"
     rf"(?:\([\s\S]*\)[{WHITESPACE_CLASS}]*+)?"
 )
+
+# What follows the pattern of an {#each}, `{x, y}, i (key)`: the index's name and the
+# key, each of them optional.
+_AFTER_PATTERN = re.compile(
+    rf"[{WHITESPACE_CLASS}]*+(?:,[{WHITESPACE_CLASS}]*+"
+    rf"(?:{_NAME}[{WHITESPACE_CLASS}]*+)?)?"
+    rf"(?:\([\s\S]*\)[{WHITESPACE_CLASS}]*+)?"
+)
+
+# A definition's tag. ChatGPT writes {@body const …} and {@module const …}, Svelte
+# {@const …}.
+_DEFINITION = re.compile(
+    rf"@(?:(?:body|module)\b|(?=const\b))[{WHITESPACE_CLASS}]*+([\s\S]*)", re.ASCII
+)
+
+# An event's name in JSX, such as onClick, or as HTML and SVG write it, in lowercase.
+# The shortest of those are oncut and onend; one is none. Svelte writes a colon,
+# on:click.
+EVENT_NAME = re.compile(r"on(?:[A-Z]|[a-z]{3,}\Z|:)")
+
+# The tags that group elements in JSX and mean nothing in a picture.
+_GROUP_TAG = re.compile("</?>")
 
 # The attribute at the end of the text before an expression, as in " cx=" before {x},
 # with one space before it when there is one and any around the "=". A match may only
@@ -128,13 +159,15 @@ class EachTag:
 
     Attributes:
         source: The expression that gives the list.
-        item: The name of the item.
+        item: What each item goes to: a name, or a pattern that takes it apart.
+        names: The names in ``item``.
         index: The name of its position, or None.
 
     """
 
     source: str
-    item: str
+    item: Pattern
+    names: list[str]
     index: str | None
 
 
@@ -174,7 +207,9 @@ class EndTag:
     block: str
 
 
-type TemplateToken = Markup | Expression | EachTag | IfTag | ElseTag | EndTag
+type TemplateToken = (
+    Markup | Expression | WrittenDefinition | EachTag | IfTag | ElseTag | EndTag
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -204,7 +239,7 @@ class IfBlock:
     branches: list[tuple[str | None, list[TemplateNode]]]
 
 
-type TemplateNode = Markup | Expression | EachBlock | IfBlock
+type TemplateNode = Markup | Expression | WrittenDefinition | EachBlock | IfBlock
 
 
 def _bad_template(message: str) -> ExprError:
@@ -263,6 +298,10 @@ class _TagState:
 def tokenize_template(source: str) -> list[TemplateToken]:
     """Cut a template into tokens.
 
+    Two things that only mean something on a page are left out here: the tags ``<>`` and
+    ``</>``, which group elements in JSX, and what an event such as ``onClick`` runs.
+    Such a function is not even read, so that it can't cause a refusal.
+
     Args:
         source: The template.
 
@@ -291,6 +330,11 @@ def tokenize_template(source: str) -> list[TemplateToken]:
         opening = stop.start()
         state.read(source[position:opening])
         if stop.group() == "<":
+            if not state.is_in_tag and _GROUP_TAG.match(source, opening):
+                if start < opening:
+                    tokens.append(Markup(source[start:opening]))
+                start = position = source.index(">", opening) + 1
+                continue
             end = opening if state.is_in_tag else raw_sections.end_of(opening)
             if end == opening:
                 if STARTS_TAG.match(source, opening):
@@ -315,7 +359,9 @@ def tokenize_template(source: str) -> list[TemplateToken]:
                 tokens.append(Markup(text))
             start = position
             continue
-        block = _BLOCK_TAG.fullmatch(inside)
+        # A definition inside a tag is refused below, as a value without a name.
+        is_expression = state.is_in_tag and inside.startswith("@")
+        block = None if is_expression else read_block_tag(inside)
         if block is None and state.is_in_tag and attribute is None and quote is None:
             raise _bad_template(f"A value without a name: {{{inside}}}")
         if block is None and attribute is not None:
@@ -324,11 +370,12 @@ def tokenize_template(source: str) -> list[TemplateToken]:
             tokens.append(Markup(text))
         start = position
         if block is not None:
-            tokens.append(_block_tag(inside, *block.groups()))
+            tokens.append(block)
         else:
             opened = attribute and OpenAttribute(attribute[1], attribute[0])
             # Equal sources become one string, which Python compares at once.
-            tokens.append(Expression(sys.intern(inside), opened, quote))
+            if opened is None or not EVENT_NAME.match(opened.name):
+                tokens.append(Expression(sys.intern(inside), opened, quote))
             # JSX needs no space after a value in braces. If this attribute is left out,
             # the space before it goes too, and the next name would run into the one
             # before.
@@ -339,17 +386,18 @@ def tokenize_template(source: str) -> list[TemplateToken]:
     return tokens
 
 
-def _block_tag(tag: str, sign: str, word: str, rest: str) -> TemplateToken:
-    """Read a block tag.
+def read_block_tag(tag: str) -> TemplateToken | None:
+    """Read a block tag, such as ``{#each …}``, ``{/if}`` or ``{@body …}``.
+
+    A definition is looked for first. A tag that starts with ``#``, ``:`` or ``/`` and
+    is none of the known ones is refused, since no expression starts that way. An
+    unknown one with ``@`` is left to the expression parser, which refuses it.
 
     Args:
-        tag: The whole inside of its braces, for the message.
-        sign: ``#``, ``:`` or ``/``.
-        word: The word after it.
-        rest: What follows the word.
+        tag: The inside of its braces, without space around it.
 
     Returns:
-        The token.
+        The token, or None when this is no block tag but an expression.
 
     Raises:
         ExprError: If an ``{#each}`` names nothing, or there is no such block, as for
@@ -357,6 +405,13 @@ def _block_tag(tag: str, sign: str, word: str, rest: str) -> TemplateToken:
             would stand in the middle of the picture.
 
     """
+    definition = _DEFINITION.fullmatch(tag)
+    if definition is not None:
+        return read_definition(definition[1])
+    block = _BLOCK_TAG.fullmatch(tag)
+    if block is None:
+        return None
+    sign, word, rest = block.groups()
     match sign + word:
         case "#each":
             return _each_tag(rest)
@@ -376,6 +431,11 @@ def _block_tag(tag: str, sign: str, word: str, rest: str) -> TemplateToken:
 def _each_tag(head: str) -> EachTag:
     """Read what follows ``#each``: ``list as item, index (key)``.
 
+    The ``as`` is the first one outside brackets, texts and comments, since the list may
+    hold the word itself. The usual case, plain names, is read with one pattern. When
+    that doesn't fit, the item is a pattern in brackets, whose end is found first and
+    which the expression parser then reads.
+
     Args:
         head: The text. The key only matters to a page that changes, so it is left out
             unread.
@@ -388,17 +448,35 @@ def _each_tag(head: str) -> EachTag:
             is one no expression could use, such as ``if``.
 
     """
+    bad = _bad_template(f"Bad #each: {head}")
     start = find_loop_as(head)
-    names = None if start < 0 else _EACH_NAMES.fullmatch(head, start + len(" as "))
-    if names is None:
-        raise _bad_template(f"Bad #each: {head}")
-    item, index = names.groups()
-    if not can_name_value(item) or (index and not can_name_value(index)):
-        raise _bad_template(f"Bad #each: {head}")
+    if start < 0:
+        raise bad
     # As with a name in an expression, equal ones become one string.
-    return EachTag(
-        sys.intern(head[:start]), sys.intern(item), index and sys.intern(index)
-    )
+    source = sys.intern(head[:start])
+    start += len(" as ")
+    names = _EACH_NAMES.fullmatch(head, start)
+    if names is not None:
+        item, index = names.groups()
+        if not can_name_value(item) or (index and not can_name_value(index)):
+            raise bad
+        item = sys.intern(item)
+        return EachTag(source, item, [item], index and sys.intern(index))
+
+    while start < len(head) and head[start] in WHITESPACE:
+        start += 1
+    if head[start : start + 1] not in ("[", "{"):
+        raise bad
+    end = find_closing_bracket(head, start) + 1
+    after = _AFTER_PATTERN.fullmatch(head, end) if end > 0 else None
+    if after is None or (after[1] and not can_name_value(after[1])):
+        raise bad
+    try:
+        pattern = parse_pattern(head[start:end], drawing_budget())
+    except ExprError as refusal:
+        raise bad from refusal
+    index = after[1] and sys.intern(after[1])
+    return EachTag(source, pattern, names_in(pattern), index)
 
 
 # ---------- tree ----------
@@ -406,6 +484,10 @@ def _each_tag(head: str) -> EachTag:
 
 def build_tree(tokens: list[TemplateToken]) -> list[TemplateNode]:
     """Nest a template's tokens.
+
+    It goes through the tokens once and keeps the blocks open now in a list. Each node
+    goes to the innermost one, a closing tag must fit that one, and an else tag starts
+    its next branch.
 
     Args:
         tokens: The tokens.
@@ -426,7 +508,7 @@ def build_tree(tokens: list[TemplateToken]) -> list[TemplateNode]:
     for token in tokens:
         innermost = open_blocks[-1] if open_blocks else None
         match token:
-            case Markup() | Expression():
+            case Markup() | Expression() | WrittenDefinition():
                 nodes.append(token)
             case EachTag() | IfTag():
                 block: EachBlock | IfBlock

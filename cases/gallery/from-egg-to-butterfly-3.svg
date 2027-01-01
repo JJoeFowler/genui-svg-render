@@ -1,0 +1,10 @@
+<svg viewBox="0 0 280 235" xmlns="http://www.w3.org/2000/svg" color="#1f2937" font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+      <rect width="280" height="235" rx="9" fill="#ecebd8"/>
+      <path d="M12 30Q132 56 280 16" fill="none" stroke="#826849" stroke-width="10"/>
+      <path d="M85 38Q38 10 22 65Q63 88 85 38M183 38Q237 20 252 77Q203 85 183 38" fill="#83a765"/>
+      <path d="M144 39L144 66" stroke="#725c3d" stroke-width="3"/>
+      <path d="M144 60Q119 70 116 98L122 149 144 188 165 150 168 94Q164 69 144 60Z" fill="#8cae68" stroke="#526f44" stroke-width="2"/>
+      <path d="M126 78Q140 87 161 78M119 95Q140 106 166 95M118 112Q143 124 166 113M121 134Q143 142 163 133M130 155Q145 160 156 152" fill="none" stroke="#b7c993" stroke-width="2"/>
+      <circle cx="125" cy="88" r="2" fill="#e9ca6a"/><circle cx="130" cy="90.86942436359809" r="2" fill="#e9ca6a"/><circle cx="135" cy="91.99829441216602" r="2" fill="#e9ca6a"/><circle cx="140" cy="90.7018527222046" r="2" fill="#e9ca6a"/><circle cx="145" cy="87.76650342628967" r="2" fill="#e9ca6a"/><circle cx="150" cy="84.9727900187683" r="2" fill="#e9ca6a"/><circle cx="155" cy="84.01534156465664" r="2" fill="#e9ca6a"/><circle cx="160" cy="85.47493344851071" r="2" fill="#e9ca6a"/>
+      <text x="140" y="218" text-anchor="middle" font-size="15" font-weight="bold" fill="#425c38">Chrysalis</text>
+    </svg>

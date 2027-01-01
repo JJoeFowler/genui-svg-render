@@ -1,0 +1,58 @@
+<svg viewBox="0 0 380 340" width="100%">
+  <defs>
+    <pattern id="gardenearth" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="#977858"/><circle cx="4" cy="3" r=".8" fill="#b59c7c"/><circle cx="11" cy="9" r="1" fill="#71583f"/></pattern>
+  </defs>
+  <rect width="380" height="340" rx="12" fill="#e5ecda"/>
+  <path d="M30 28 V8 L24 16 M30 8 L36 16" stroke="#405844" strokeWidth="1.5" fill="none"/>
+  <text x="30" y="41" fontSize="10" textAnchor="middle" fill="#405844">N</text>
+  {#each [{x:50,y:20,w:280,h:81},{x:50,y:123,w:126,h:154},{x:204,y:123,w:126,h:154}] as bed}
+    <rect x={bed.x} y={bed.y} width={bed.w} height={bed.h} rx="5" fill="url(#gardenearth)" stroke="#74563c" strokeWidth="5"/>
+  {/each}
+  {#each Array.from({length:6},(_,i)=>i) as i}
+    <g transform={`translate(${73+47*i} 53)`}>
+      <path d="M-16 -20 V29 M16 -20 V29 M-16 -16 H16 M-16 2 H16 M-16 20 H16" stroke="#c9bb9b" strokeWidth="1.6"/>
+      <path d="M0 28 Q-18 15 5 5 Q17 -7 -4 -20" stroke="#477e44" strokeWidth="3.5" fill="none"/>
+      {#each [-15,0,17] as h}
+        <ellipse cx="-7" cy={h} rx="9" ry="4.5" transform={`rotate(25 -7 ${h})`} fill="#83ac56"/>
+        <ellipse cx="6" cy={h-4} rx="9" ry="4" transform={`rotate(-35 6 ${h-4})`} fill="#528a48"/>
+      {/each}
+    </g>
+  {/each}
+  <rect x="110" y="86" width="160" height="20" rx="10" fill="#eaf2dc"/><text x="190" y="99" textAnchor="middle" fontSize="10" fill="#385039">Trellised peas or beans</text>
+  {#each [0,1,2,3] as i}
+    <g transform={`translate(${79+(i%2)*66} ${151+Math.floor(i/2)*75})`}>
+      {#each Array.from({length:8},(_,j)=>j) as j}
+        <ellipse cx="0" cy="-12" rx="7" ry="17" transform={`rotate(${45*j})`} fill={j%2?"#4e8845":"#6aa24f"}/>
+      {/each}
+      {#each [0,120,240] as a}
+        <circle cx="0" cy="-10" r="6" transform={`rotate(${a})`} fill="#dc654c"/>
+      {/each}
+    </g>
+  {/each}
+  {#each [0,1,2] as i}
+    <g transform={`translate(113 ${145+i*50})`}>
+      {#each [0,90,180,270] as a}<ellipse cy="-5" rx="4" ry="9" fill="#a8c769" transform={`rotate(${a})`}/>{/each}
+    </g>
+  {/each}
+  <rect x="61" y="260" width="105" height="23" rx="9" fill="#eaf2dc"/><text x="113.5" y="275" textAnchor="middle" fontSize="10" fill="#385039">Tomatoes + basil</text>
+  {#each Array.from({length:15},(_,i)=>i) as i}
+    <g transform={`translate(${222+(i%3)*43} ${142+Math.floor(i/3)*27})`}>
+      {#if i%3===1}
+        <path d="M0 9 L-5 -3 Q0 -10 5 -3Z" fill="#e4a34b"/>
+        <path d="M0 -5 l-6 -11 M0 -5 v-13 M0 -5 l6 -11" stroke="#65934b" strokeWidth="2"/>
+      {:else}
+        {#each [0,60,120,180,240,300] as a}<ellipse cy="-5" rx="5.5" ry="9" transform={`rotate(${a})`} fill={a%120?"#8bb75c":"#abc974"}/>{/each}
+        <circle r="4" fill="#c0d58e"/>
+      {/if}
+    </g>
+  {/each}
+  <rect x="215" y="260" width="105" height="23" rx="9" fill="#eaf2dc"/><text x="267.5" y="275" textAnchor="middle" fontSize="10" fill="#385039">Lettuce + carrots</text>
+  {#each Array.from({length:10},(_,i)=>i) as i}
+    <g transform={`translate(${40+i*33} 307)`}>
+      {#each [0,60,120,180,240,300] as a}<ellipse cy="-7" rx="4.5" ry="7" transform={`rotate(${a})`} fill={i%2?"#efbd54":"#e39a49"}/>{/each}
+      <circle r="4" fill="#a56530"/>
+    </g>
+  {/each}
+  <text x="190" y="330" textAnchor="middle" fontSize="10" fill="#526749">Flowering border for pollinators and beneficial insects</text>
+  <text x="190" y="193" transform="rotate(-90 190 193)" textAnchor="middle" fontSize="10" fill="#576b53">Access path</text>
+</svg>

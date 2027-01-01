@@ -1,0 +1,16 @@
+<svg viewBox="0 0 136 103" xmlns="http://www.w3.org/2000/svg" color="#1f2937" font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+        <defs>
+          <symbol id="s15-symbol-17" viewBox="0 0 24 24">
+            <path d="M12 7 V22 M7 11 H17 M2 15 Q2 22 12 22 Q22 22 22 15 M2 15 L6 17 M22 15 L18 17 M15 4 A3 3 0 1 1 9 4 A3 3 0 1 1 15 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </symbol>
+        </defs>
+        <rect x=".5" y=".5" width="135" height="102" rx="8" fill="#e4eeec" stroke="#aecac4"/>
+        
+          <use href="#s15-symbol-17" x="10" y="44" width="14" height="14" color="#56587f"/>
+        
+          <use href="#s15-symbol-17" x="32" y="37" width="28" height="28" color="#56587f"/>
+        
+          <use href="#s15-symbol-17" x="72" y="29" width="44" height="44" color="#56587f"/>
+        
+        <text x="68" y="85" text-anchor="middle" font-size="11" font-family="sans-serif" fill="#28454c">Anchor</text>
+      </svg>

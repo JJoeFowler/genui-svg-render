@@ -1,0 +1,44 @@
+{@body const range=n=>Array.from({length:n},(_,i)=>i)}
+{@body const rad=a=>a*Math.PI/180}
+{@body const polar=(x,y,r,a)=>[x+r*Math.cos(rad(a)),y+r*Math.sin(rad(a))]}
+{@body const star=(x,y,r,s,n=5,rotation=-90)=>range(n*2).map(i=>polar(x,y,i%2?s:r,rotation+i*180/n).join(",")).join(" ")}
+{@body const noise=i=>{const n=Math.sin(i*127.1+311.7)*43758.5453;return n-Math.floor(n)}}
+<svg viewBox="0 0 740 355" width="100%">
+  <defs>
+    <pattern id="arcanaTexture" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".45" fill="#ad9360" opacity=".3"/></pattern>
+  </defs>
+  {#each [{name:"SPRING",sub:"The Awakening",sky:"#e6e6ce",ink:"#536e56",sun:"#e3c477"},{name:"SUMMER",sub:"The Radiance",sky:"#f1e0ac",ink:"#a16e3e",sun:"#e9b746"},{name:"AUTUMN",sub:"The Harvest",sky:"#ead4b5",ink:"#92533d",sun:"#cb8461"},{name:"WINTER",sub:"The Stillness",sky:"#dce5e5",ink:"#536e83",sun:"#d0d9dc"}] as s,i}
+    <g transform={`translate(${8+i*184} 8)`}>
+      <rect width="172" height="338" rx="7" fill="#342f30"/>
+      <rect x="5" y="5" width="162" height="328" rx="4" fill="#f0dfba" stroke="#b19a67"/>
+      <rect x="11" y="11" width="150" height="316" rx="2" fill="url(#arcanaTexture)" stroke="#9e8555"/>
+      <path d="M20 261V103Q20 39 86 39T152 103V261Z" fill={s.sky} stroke="#967f53" strokeWidth="1.4"/>
+      <circle cx="86" cy="99" r={i===1?35:27} fill={s.sun} stroke="#a68a58"/>
+      {#if i===1}
+        {#each range(24) as j}<line x1={polar(86,99,38,j*15)[0]} y1={polar(86,99,38,j*15)[1]} x2={polar(86,99,48,j*15)[0]} y2={polar(86,99,48,j*15)[1]} stroke="#c48f43"/>{/each}
+      {:else}
+        {#each range(9) as j}<polygon points={star(30+noise(j+i*9)*111,52+noise(j+37)*75,3.2,1.1,4)} fill={s.ink} opacity=".65"/>{/each}
+      {/if}
+      <path d="M21 210L50 172 75 200 112 143 151 192V261H21Z" fill={s.ink} opacity=".4"/>
+      <path d="M21 239Q62 199 88 230T151 215V261H21Z" fill={s.ink} opacity=".85"/>
+      {#if i===0}
+        <path d="M86 248Q80 173 105 128M86 210Q45 195 48 149M90 189Q125 174 139 153" stroke="#536b43" strokeWidth="3" fill="none"/>
+        {#each [[48,148],[70,178],[106,128],[121,160],[139,150],[87,164]] as f}<g transform={`translate(${f[0]} ${f[1]})`}>{#each range(5) as p}<ellipse cx={polar(0,0,7,p*72)[0]} cy={polar(0,0,7,p*72)[1]} rx="5" ry="7" transform={`rotate(${p*72})`} fill="#cf8390"/>{/each}<circle r="4" fill="#e8c36b"/></g>{/each}
+      {:else if i===1}
+        {#each range(11) as j}<g transform={`translate(${29+j*11} 252)`}><path d={`M0 0Q-7 -35 0 ${-52-noise(j)*30}`} stroke="#efce76" strokeWidth="1.8" fill="none"/>{#each range(5) as k}<ellipse cx={k%2?4:-4} cy={-45-noise(j)*30+k*6} rx="3" ry="6" transform={`rotate(${k%2?36:-36})`} fill="#e8bd59"/>{/each}</g>{/each}
+      {:else if i===2}
+        <path d="M89 256Q79 213 85 159M84 195L48 162M85 187L121 145M82 174L69 139" stroke="#6b4934" strokeWidth="7" fill="none"/>
+        {#each range(40) as j}<ellipse cx={36+noise(j)*104} cy={126+noise(j+90)*86} rx="8" ry="4.5" transform={`rotate(${noise(j+5)*160} ${36+noise(j)*104} ${126+noise(j+90)*86})`} fill={["#b96c3e","#af9145","#9e463c","#d7ad5e"][j%4]} opacity=".9"/>{/each}
+      {:else}
+        {#each [[47,233,66],[84,249,109],[122,243,81]] as t}<g><path d={`M${t[0]} ${t[1]-t[2]}l-17 32h11l-19 28h16l-24 24h66l-24 -24h16l-19 -28h11Z`} fill="#527181"/><path d={`M${t[0]} ${t[1]-t[2]}l-15 30 15 -7 15 7Z`} fill="#eef2ed"/></g>{/each}
+        <path d="M21 247Q70 232 104 248T151 238V261H21Z" fill="#f4f1e6"/>
+        {#each range(25) as j}<circle cx={24+noise(j)*124} cy={112+noise(j+3)*113} r="1.5" fill="white"/>{/each}
+      {/if}
+      <path d="M14 274H158M14 310H158" stroke="#a58b57"/>
+      <text x="86" y="28" fontFamily="Georgia,serif" textAnchor="middle" fontSize="14" fill="#785f3c">{["I","II","III","IV"][i]}</text>
+      <text x="86" y="293" fontSize="15" fontFamily="Georgia,serif" fontWeight="bold" letterSpacing="1.5" fill={s.ink} textAnchor="middle">{s.name}</text>
+      <text x="86" y="306" fontSize="9" fontFamily="Georgia,serif" fontStyle="italic" fill="#735c40" textAnchor="middle">{s.sub}</text>
+      {#each [20,152] as x}<polygon points={star(x,20,5,2,4)} fill="#9c8153"/><polygon points={star(x,320,5,2,4)} fill="#9c8153"/>{/each}
+    </g>
+  {/each}
+</svg>

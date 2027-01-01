@@ -1,0 +1,40 @@
+{@body const range=n=>Array.from({length:n},(_,i)=>i)}
+{@body const noise=i=>{const n=Math.sin(i*127.1+311.7)*43758.5453;return n-Math.floor(n)}}
+<svg viewBox="0 0 700 450" width="100%">
+  <defs>
+    <pattern id="gardenGravel" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="#e7e1cf"/><circle cx="2" cy="5" r=".6" fill="#b6b3a5"/><circle cx="7" cy="1" r=".5" fill="#bab5a4"/></pattern>
+    <pattern id="gardenBamboo" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="#99896b"/><path d="M4 0V14M11 0V14" stroke="#c5b88c" strokeWidth="3"/></pattern>
+    <clipPath id="gardenPool"><path d="M445 42Q528 19 588 75Q619 116 589 167Q570 198 615 229Q645 269 587 302Q520 332 464 286Q423 250 456 211Q479 177 441 149Q406 100 445 42Z"/></clipPath>
+  </defs>
+  <rect width="700" height="450" fill="#384b3a"/>
+  <rect x="15" y="14" width="670" height="422" rx="4" fill="url(#gardenBamboo)"/>
+  <rect x="28" y="27" width="644" height="394" fill="url(#gardenGravel)"/>
+  {#each range(39) as i}<path d={`M32 ${34+i*10}Q117 ${31+i*10} 199 ${35+i*10}T667 ${35+i*10}`} stroke="#b9b5a8" strokeWidth="1" fill="none"/>{/each}
+  {#each [[163,123,53,29],[278,271,81,50],[113,322,42,28]] as r,j}
+    <ellipse cx={r[0]} cy={r[1]} rx={r[2]+39} ry={r[3]+39} fill="url(#gardenGravel)"/>
+    {#each range(5) as i}<ellipse cx={r[0]} cy={r[1]} rx={r[2]+8+i*9} ry={r[3]+8+i*9} stroke="#a8a79b" fill="none" strokeWidth="1.2"/>{/each}
+    <ellipse cx={r[0]} cy={r[1]+5} rx={r[2]} ry={r[3]} fill="#71845a"/>
+    {#each range(3) as i}
+      <g transform={`translate(${r[0]+(i-1)*r[2]*.46} ${r[1]+noise(i+j*5)*15-7}) rotate(${noise(i+j)*40-20})`}><path d="M-22 12L-26 -8 -12 -24 9 -22 25 -9 20 14 1 21Z" fill={i%2?"#7b807b":"#686f6b"} stroke="#4d5c56"/><path d="M-12 -24L6 -9 25 -9M6 -9L1 21" stroke="#9b9d91" fill="none"/></g>
+    {/each}
+  {/each}
+  <path d="M445 42Q528 19 588 75Q619 116 589 167Q570 198 615 229Q645 269 587 302Q520 332 464 286Q423 250 456 211Q479 177 441 149Q406 100 445 42Z" fill="#487f7c" stroke="#788f62" strokeWidth="13"/>
+  <g clipPath="url(#gardenPool)">
+    {#each range(24) as i}<path d={`M424 ${40+i*12}q36 -7 72 0t72 0t72 0`} stroke="#90b2a4" strokeWidth="1" opacity=".55" fill="none"/>{/each}
+    {#each [[518,94,30],[549,251,-50],[489,230,110],[571,127,-100]] as f,i}
+      <g transform={`translate(${f[0]} ${f[1]}) rotate(${f[2]})`}><path d="M-15 0Q-4 -7 13 -3L22 -8 19 0 22 8 13 3Q-4 7 -15 0Z" fill="#eee3ca"/><path d="M-10 -3L-5 5 1 1 1 -4M7 -3L13 3" stroke="#d37344" strokeWidth="6"/><circle cx="-11" cy="-1" r="1.2" fill="#34443e"/></g>
+    {/each}
+  </g>
+  <g transform="translate(551 191) rotate(17)">
+    <rect x="-67" y="-13" width="134" height="26" rx="3" fill="#985a45" stroke="#583e32" strokeWidth="2"/>
+    {#each range(17) as i}<path d={`M${-64+i*8} -12V12`} stroke="#c18d68" strokeWidth="2"/>{/each}
+    <path d="M-67 -15Q0 -24 67 -15M-67 15Q0 6 67 15" stroke="#674332" strokeWidth="4" fill="none"/>
+  </g>
+  {#each range(16) as i}<ellipse cx={369+29*Math.sin(i*.55)} cy={35+i*24} rx={10+noise(i)*6} ry="8" transform={`rotate(${noise(i)*80} ${369+29*Math.sin(i*.55)} ${35+i*24})`} fill="#93968b" stroke="#6c786a"/>{/each}
+  {#each [[47,56,28],[81,210,25],[650,57,31],[630,354,36],[524,373,35],[232,53,25],[42,391,31],[651,407,31]] as t,j}
+    <g>{#each range(18) as i}<circle cx={t[0]+(noise(i+j*30)-.5)*t[2]*1.5} cy={t[1]+(noise(i+77+j*30)-.5)*t[2]*1.5} r={t[2]*(.25+noise(i)*.2)} fill={["#405d40","#6a8b52","#839d62","#536e43"][i%4]} stroke="#3a5d3d" strokeWidth=".4"/>{/each}</g>
+  {/each}
+  <g transform="translate(290 376)">
+    <rect x="-31" y="-17" width="62" height="34" fill="#89704e" stroke="#4b493d" strokeWidth="2"/><path d="M-42 -19L0 -39 42 -19 42 18 0 33 -42 18Z" fill="#58635b" stroke="#3d483f"/><path d="M0 -39V33M-42 -19L42 18M42 -19L-42 18" stroke="#9a9b85"/>
+  </g>
+</svg>

@@ -1,0 +1,27 @@
+{@module const polar=(x,y,r,a)=>[x+r*Math.cos(a),y+r*Math.sin(a)]}
+{@module const noise=n=>{const v=Math.sin(n*127.1+311.7)*43758.5453123;return v-Math.floor(v)}}
+{@module const range=n=>Array.from({length:n},(_,i)=>i)}
+{@body const [seedCount,setSeedCount]=DIL.useState(800)}
+{@module const goldenAngle=Math.PI*(3-Math.sqrt(5))}
+{@body const sunflowerSeeds=DIL.useMemo(()=>range(seedCount).map(i=>{const r=144*Math.sqrt(i/Math.max(seedCount-1,1)),a=i*goldenAngle;const [x,y]=polar(300,220,r,a);return{x,y,a,r,i}}),[seedCount])}
+  <svg viewBox="0 0 600 460" width="100%">
+    <defs>
+      <radialGradient id="sunflower-background"><stop stopColor="#355946"/><stop offset="1" stopColor="#101f20"/></radialGradient>
+      <linearGradient id="sunflower-petal"><stop stopColor="#9b5414"/><stop offset=".45" stopColor="#ffc629"/><stop offset="1" stopColor="#fff09a"/></linearGradient>
+      <radialGradient id="sunflower-center"><stop stopColor="#9b6534"/><stop offset=".75" stopColor="#633e22"/><stop offset="1" stopColor="#322b1c"/></radialGradient>
+    </defs>
+    <rect width="600" height="460" fill="url(#sunflower-background)"/>
+    {#each range(3) as ring}
+      {#each range(34) as i}
+        <g transform={`translate(300 220) rotate(${i*360/34+ring*5.3})`}>
+          <path d={`M-12 -${125+ring*6} Q-31 -${183+ring*3} -3 -${219-ring*5} Q27 -${197-ring*4} 13 -${125+ring*6}Z`} fill="url(#sunflower-petal)" stroke="#ba7b1d" strokeWidth=".6" opacity={.84+ring*.05}/>
+          <path d={`M0 -140 Q-5 -181 -3 -${211-ring*5}`} fill="none" stroke="#fff1a2" strokeWidth=".75" opacity=".7"/>
+        </g>
+      {/each}
+    {/each}
+    <circle cx="300" cy="220" r="155" fill="url(#sunflower-center)" stroke="#ac8738" strokeWidth="3"/>
+    {#each sunflowerSeeds as s}
+      <ellipse key={s.i} cx={s.x} cy={s.y} rx={Math.min(6,100/Math.sqrt(seedCount))} ry={Math.min(4,62/Math.sqrt(seedCount))} transform={`rotate(${s.a*180/Math.PI+28} ${s.x} ${s.y})`} fill={`hsl(${29+noise(s.i)*19},${55+noise(s.i+900)*29}%,${28+noise(s.i+2)*36}%)`} stroke="#382820" strokeWidth=".35"/>
+    {/each}
+    <circle cx="300" cy="220" r="151" fill="none" stroke="#bba34a" strokeDasharray="1 3" opacity=".55"/>
+  </svg>

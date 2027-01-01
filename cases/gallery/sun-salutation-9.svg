@@ -1,0 +1,7 @@
+<svg viewBox="0 0 110 115" xmlns="http://www.w3.org/2000/svg" color="#1f2937" font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+          <rect x="3" y="103" width="104" height="6" rx="3" fill="#90b9a7"/>
+          <path d="M69 67 L52 41 L47 36 M47 36 L48 69 L48 100 M47 36 L57 70 L59 100 M62 58 L77 83 L73 100 M58 53 L69 84 L65 100" fill="none" stroke="#547787" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="70" cy="75" r="8" fill="#d5ac8f"/>
+          <circle cx="12" cy="12" r="10" fill="#547787"/>
+          <text x="12" y="16" text-anchor="middle" fill="white" font-size="10">9</text>
+        </svg>

@@ -1,0 +1,93 @@
+{@body const range=n=>Array.from({length:n},(_,i)=>i)}
+{@body const rad=a=>a*Math.PI/180}
+{@body const polar=(x,y,r,a)=>[x+r*Math.cos(rad(a)),y+r*Math.sin(rad(a))]}
+<svg viewBox="0 0 750 500" width="100%">
+  <defs>
+    <linearGradient id="stationHallRoof" x2="0" y2="1"><stop stopColor="#acc0cb"/><stop offset="1" stopColor="#e9d9bd"/></linearGradient>
+    <linearGradient id="stationHallFloor" x2="0" y2="1"><stop stopColor="#c5b6a0"/><stop offset="1" stopColor="#857e75"/></linearGradient>
+    <linearGradient id="stationTrainBlue" x2="0" y2="1"><stop stopColor="#7d9daa"/><stop offset=".5" stopColor="#365768"/><stop offset="1" stopColor="#253944"/></linearGradient>
+    <linearGradient id="stationTrainRed" x2="0" y2="1"><stop stopColor="#b06a53"/><stop offset="1" stopColor="#6c3937"/></linearGradient>
+    <linearGradient id="stationWindows" x2=".2" y2="1"><stop stopColor="#e8ddb5"/><stop offset="1" stopColor="#91a8aa"/></linearGradient>
+  </defs>
+  <rect width="750" height="500" fill="#e1c6a2"/>
+  <path d="M0 0H750V276H0Z" fill="url(#stationHallRoof)"/>
+  <path d="M0 0L375 150 750 0M0 112L375 169 750 112M0 214L375 190 750 214" fill="none" stroke="#778d97" strokeWidth="5"/>
+  {#each range(11) as i}
+    <path d={`M${i*75} 0L375 165`} stroke="#768c95" strokeWidth={i%2===0?4:1.6} opacity=".8"/>
+  {/each}
+  {#each range(6) as i}
+    <path d={`M${i*51-20} ${i*19}Q375 ${-150+i*49} ${770-i*51} ${i*19}`} stroke="#4c626d" strokeWidth={11-i*1.5} fill="none"/>
+  {/each}
+  <path d="M0 0H25V283H0ZM725 0H750V283H725Z" fill="#696f71"/>
+  <path d="M345 148Q375 110 405 148V241H345Z" fill="#c0d1cd" stroke="#758889" strokeWidth="3"/>
+  <path d="M359 241V155Q375 126 391 155V241Z" fill="#e6d8b3" stroke="#819391"/>
+  {#each range(5) as i}
+    <g><path d={`M${32+i*60} ${110+i*10}L${55+i*57} ${110+i*10}V${327-i*19}H${32+i*60}Z`} fill="#91908a" stroke="#626d70" strokeWidth="2"/><path d={`M${718-i*60} ${110+i*10}L${695-i*57} ${110+i*10}V${327-i*19}H${718-i*60}Z`} fill="#91908a" stroke="#626d70" strokeWidth="2"/></g>
+  {/each}
+  <path d="M0 289L375 203 750 289V500H0Z" fill="url(#stationHallFloor)"/>
+  {#each range(13) as i}<path d={`M${-210+i*97} 500L375 209`} stroke="#6e716d" strokeWidth="1" opacity=".5"/>{/each}
+  {#each range(9) as i}<path d={`M0 ${243+i*i*3.8}H750`} stroke="#e0d0b4" strokeWidth=".9" opacity=".5"/>{/each}
+  <path d="M0 500L99 500 350 228 321 228Z" fill="#4a4b4b"/>
+  <path d="M651 500H750L429 228H400Z" fill="#4a4b4b"/>
+  {#each [[0,321],[99,350],[651,400],[750,429]] as r}<path d={`M${r[0]} 500L${r[1]} 228`} stroke="#a7a6a0" strokeWidth="5"/>{/each}
+  {#each range(14) as i}
+    <g><path d={`M${14+i*5} ${500-i*15}L${112+i*10} ${500-i*15}`} stroke="#8a8376" strokeWidth="5"/><path d={`M${638-i*10} ${500-i*15}L${736-i*5} ${500-i*15}`} stroke="#8a8376" strokeWidth="5"/></g>
+  {/each}
+  <path d="M124 500L356 227M626 500L395 227" stroke="#efd18a" strokeWidth="7" strokeDasharray="9 5"/>
+  <path d="M0 214Q43 167 112 172L332 216 346 251 103 433Q36 462 0 425Z" fill="url(#stationTrainBlue)" stroke="#344c57" strokeWidth="3"/>
+  <path d="M0 221Q51 183 109 188L333 218" fill="none" stroke="#a5b5b7" strokeWidth="10"/>
+  <path d="M0 373L108 364 342 244" stroke="#d3a64f" strokeWidth="6" fill="none"/>
+  {#each range(8) as i}
+    <g><path d={`M${121+i*27} ${211+i*.5}L${142+i*25} ${212+i*.5}L${143+i*25} ${277-i*5}L${121+i*27} ${293-i*6}Z`} fill="url(#stationWindows)" stroke="#253f4f" strokeWidth="2"/><path d={`M${146+i*24} ${207+i}L${146+i*24} ${369-i*15}`} stroke="#273f49" strokeWidth="2"/></g>
+  {/each}
+  <path d="M8 229Q47 203 91 215V283Q49 304 8 283Z" fill="#293e4b" stroke="#a8b8b9" strokeWidth="2"/>
+  <path d="M15 233L43 225V286L15 282ZM49 224L84 220V281L49 286Z" fill="#92abaf"/>
+  <path d="M29 284L19 252M68 283L73 249" stroke="#405562" strokeWidth="2"/>
+  <rect x="28" y="315" width="43" height="18" rx="3" fill="#243d48"/><text x="49" y="328" fontSize="11" fill="#e9d68e" textAnchor="middle">A 107</text>
+  <circle cx="15" cy="362" r="10" fill="#fff0bf" stroke="#7e8a8d" strokeWidth="3"/><circle cx="86" cy="351" r="10" fill="#fff0bf" stroke="#7e8a8d" strokeWidth="3"/>
+  <path d="M750 215Q707 185 663 190L419 219 406 250 659 419Q715 443 750 420Z" fill="url(#stationTrainRed)" stroke="#633d39" strokeWidth="3"/>
+  <path d="M750 222Q705 197 663 200L418 220" stroke="#c4a08b" strokeWidth="9" fill="none"/>
+  <path d="M750 369L659 357 411 242" stroke="#e6cc96" strokeWidth="5" fill="none"/>
+  {#each range(8) as i}
+    <path d={`M${645-i*29} ${221-i*.3}L${621-i*26} ${222-i*.4}L${620-i*26} ${282-i*5}L${645-i*29} ${295-i*6}Z`} fill="url(#stationWindows)" stroke="#663e3c" strokeWidth="2"/>
+  {/each}
+  <path d="M741 234Q705 212 671 223V280Q706 297 741 408Z" fill="#84504a" opacity=".2"/>
+  <path d="M741 232Q709 213 672 223V282Q706 296 741 283Z" fill="#394d54" stroke="#d2c1a8" strokeWidth="2"/>
+  <path d="M734 235L708 224V286L734 280ZM702 225L679 228V278L702 286Z" fill="#8ca6aa"/>
+  <circle cx="737" cy="355" r="9" fill="#fff1c1" stroke="#b18e7d" strokeWidth="3"/><circle cx="674" cy="346" r="9" fill="#fff1c1" stroke="#b18e7d" strokeWidth="3"/>
+  <g transform="translate(375 67)">
+    <path d="M0 -47V-67" stroke="#455560" strokeWidth="6"/>
+    <circle r="47" fill="#465861" stroke="#ac9b78" strokeWidth="5"/>
+    <circle r="40" fill="#f4ead1"/>
+    {#each range(12) as i}<line x1={polar(0,0,33,i*30)[0]} y1={polar(0,0,33,i*30)[1]} x2={polar(0,0,38,i*30)[0]} y2={polar(0,0,38,i*30)[1]} stroke="#43515a" strokeWidth="2"/>{/each}
+    {#each [12,3,6,9] as n,i}<text x={polar(0,0,26,i*90-90)[0]} y={polar(0,0,26,i*90-90)[1]+4} textAnchor="middle" fontSize="11" fill="#43515a">{n}</text>{/each}
+    <path d="M0 0L-15 10M0 0L-11 -30" stroke="#35414b" strokeWidth="3.5" strokeLinecap="round"/>
+    <circle r="3.5" fill="#886e4e"/>
+  </g>
+  {#each [[177,144,"2","NORTHBOUND"],[573,144,"3","COASTAL LINE"]] as sign}
+    <g transform={`translate(${sign[0]} ${sign[1]})`}><path d="M-31 -21V-42M31 -21V-42" stroke="#536b75" strokeWidth="3"/><rect x="-76" y="-23" width="152" height="46" rx="3" fill="#263f50" stroke="#c4c2b3" strokeWidth="2"/><text x="-56" y="9" fontSize="29" fontWeight="bold" fill="#f5e9d4">{sign[2]}</text><text x="14" y="4" fontSize="10" textAnchor="middle" fill="#f5e9d4">{sign[3]}</text></g>
+  {/each}
+  <g transform="translate(375 146)">
+    <rect x="-78" y="-14" width="156" height="42" rx="2" fill="#303d44" stroke="#7a817b" strokeWidth="2"/>
+    <text x="0" y="-2" fontSize="9" fill="#dfdbbf" textAnchor="middle" letterSpacing="1">DEPARTURES</text>
+    <text x="-68" y="10" fontSize="9" fill="#e6ba67" fontFamily="monospace">18:05  NORTHPORT  2</text>
+    <text x="-68" y="21" fontSize="9" fill="#e6ba67" fontFamily="monospace">18:12  WESTHAVEN  3</text>
+  </g>
+  {#each [{x:256,y:347,s:.73,c:"#465d67",skin:"#b78d6c"},{x:430,y:323,s:.45,c:"#9e6654",skin:"#c49c7d"},{x:348,y:277,s:.27,c:"#5b6c59",skin:"#b18a72"},{x:390,y:259,s:.2,c:"#a48d67",skin:"#d2ac8a"},{x:326,y:448,s:1.05,c:"#3c5262",skin:"#b48b71"},{x:471,y:463,s:1.15,c:"#b2916b",skin:"#c6a385"},{x:540,y:380,s:.72,c:"#556e65",skin:"#886c58"},{x:208,y:417,s:.69,c:"#a3534b",skin:"#d1a489"}] as p,i}
+    <g transform={`translate(${p.x} ${p.y}) scale(${p.s})`}>
+      <ellipse cx="8" cy="3" rx="21" ry="5" fill="#3a4248" opacity=".25"/>
+      <path d="M-9 -44L-13 -5 -18 1H-7L0 -35 7 -4 3 1H20L12 -45Z" fill="#3e4247"/>
+      <path d="M-12 -77Q0 -83 13 -77L16 -34 -17 -34Z" fill={p.c} stroke="#4a4e50" strokeWidth="1"/>
+      <path d="M-12 -74L-25 -44M13 -74L24 -48" stroke={p.c} strokeWidth="8" strokeLinecap="round"/>
+      <circle cx="0" cy="-89" r="10" fill={p.skin}/>
+      <path d="M-10 -90Q-9 -105 3 -102Q12 -100 11 -89L4 -94 -7 -94Z" fill={i%2?"#56483d":"#353c40"}/>
+      {#if i%3===0}<rect x="-33" y="-43" width="19" height="25" rx="3" fill="#745944" stroke="#433e39"/><path d="M-28 -44v-5h9v5" stroke="#433e39" strokeWidth="2" fill="none"/>
+      {:else if i%3===1}<rect x="23" y="-35" width="23" height="34" rx="4" fill="#7f6250" stroke="#55463e"/><path d="M24 -35V-55H32" stroke="#4b4b45" strokeWidth="2" fill="none"/><circle cx="28" cy="0" r="3" fill="#3b3f42"/><circle cx="42" cy="0" r="3" fill="#3b3f42"/>
+      {:else}<path d="M-8 -76L8 -45" stroke="#bca17a" strokeWidth="4"/><rect x="0" y="-50" width="17" height="21" rx="3" fill="#bca17a" stroke="#72634f"/>{/if}
+    </g>
+  {/each}
+  <g transform="translate(574 357)"><path d="M-25 12V32M31 5V23M-25 12L31 5 -8 -11 -61 -2Z" fill="#886a4d" stroke="#574c43" strokeWidth="3"/><path d="M-61 -2V-17L-8 -24V-11M-61 -2L-8 -11" stroke="#634c3a" strokeWidth="4" fill="none"/></g>
+  {#each [[209,43],[541,43],[282,103],[468,103],[326,180],[424,180]] as p,i}
+    <g><path d={`M${p[0]} ${p[1]-22}V${p[1]}`} stroke="#53636a" strokeWidth="2"/><path d={`M${p[0]-12+i*.7} ${p[1]}h${24-i*1.4}l5 9h-${34-i*1.4}Z`} fill="#5d6669"/><ellipse cx={p[0]} cy={p[1]+10} rx={12-i*.8} ry="3.5" fill="#f1e1a4"/></g>
+  {/each}
+</svg>

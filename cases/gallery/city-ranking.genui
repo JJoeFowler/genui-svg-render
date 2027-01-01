@@ -1,0 +1,15 @@
+{@body const cityRanks=[["Tokyo",1,2],["Copenhagen",2,1],["Vienna",3,4],["Zurich",4,5],["Singapore",5,3],["Melbourne",6,8],["Amsterdam",7,6],["Sydney",8,9],["Vancouver",9,7],["Munich",10,12],["Helsinki",11,10],["Oslo",12,11],["Stockholm",13,15],["Montreal",14,13],["Auckland",15,14]]}
+{@body const rankY=r=>48+(r-1)*25}
+  <svg viewBox="0 0 640 438" width="100%">
+    <text x="164" y="20" fontSize="14" fontWeight="bold" textAnchor="middle" fill="currentColor">2025</text>
+    <text x="476" y="20" fontSize="14" fontWeight="bold" textAnchor="middle" fill="currentColor">2026</text>
+    <line x1="164" y1="35" x2="164" y2="409" stroke="currentColor" opacity=".2"/>
+    <line x1="476" y1="35" x2="476" y2="409" stroke="currentColor" opacity=".2"/>
+    {#each cityRanks as c}
+      <path d={`M 164 ${rankY(c[1])} L 476 ${rankY(c[2])}`} stroke={c[2]<c[1]?"#16a34a":"#e11d48"} strokeWidth="1.8" opacity=".68"/>
+      <circle cx="164" cy={rankY(c[1])} r="4" fill={c[2]<c[1]?"#16a34a":"#e11d48"}/>
+      <circle cx="476" cy={rankY(c[2])} r="4" fill={c[2]<c[1]?"#16a34a":"#e11d48"}/>
+      <text x="153" y={rankY(c[1])+4} textAnchor="end" fontSize="11" fill="currentColor">{c[0]} · {c[1]}</text>
+      <text x="488" y={rankY(c[2])+4} fontSize="11" fill="currentColor">{c[2]} · {c[0]}</text>
+    {/each}
+  </svg>

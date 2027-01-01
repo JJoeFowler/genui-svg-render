@@ -1,0 +1,13 @@
+{@body const greetings = [{lang:"English",word:"Hello",dir:"ltr"},{lang:"Spanish",word:"¡Hola!",dir:"ltr"},{lang:"French",word:"Bonjour",dir:"ltr"},{lang:"German",word:"Hallo",dir:"ltr"},{lang:"Italian",word:"Ciao",dir:"ltr"},{lang:"Portuguese",word:"Olá",dir:"ltr"},{lang:"Dutch",word:"Hallo",dir:"ltr"},{lang:"Polish",word:"Cześć",dir:"ltr"},{lang:"Russian",word:"Привет",dir:"ltr"},{lang:"Greek",word:"Γεια σου",dir:"ltr"},{lang:"Arabic",word:"مرحبا",dir:"rtl"},{lang:"Hebrew",word:"שלום",dir:"rtl"},{lang:"Hindi",word:"नमस्ते",dir:"ltr"},{lang:"Chinese",word:"你好",dir:"ltr"},{lang:"Japanese",word:"こんにちは",dir:"ltr"},{lang:"Korean",word:"안녕하세요",dir:"ltr"},{lang:"Thai",word:"สวัสดี",dir:"ltr"},{lang:"Vietnamese",word:"Xin chào",dir:"ltr"},{lang:"Swahili",word:"Jambo",dir:"ltr"},{lang:"Ukrainian",word:"Привіт",dir:"ltr"}]}
+<svg viewBox="0 0 640 430" width="100%">
+  <rect width="640" height="430" rx="10" fill="#f5efe4"/>
+  <text x="320" y="38" text-anchor="middle" font-family="serif" font-size="27" font-weight="700" fill="#284553">One world, many hellos 🌍</text>
+  {#each greetings as greeting,i}
+    <g transform={`translate(${15+(i%4)*154} ${57+Math.floor(i/4)*71})`}>
+      <rect width="148" height="65" rx="7" fill={["#dbe8e5","#f3dec5","#e8e2f1","#e3e9c9"][i%4]}/>
+      <text x="74" y="32" text-anchor="middle" direction={greeting.dir} unicode-bidi="embed" font-family="'Noto Sans', 'Arial Unicode MS', sans-serif" font-size={greeting.word.length>8?17:22} font-weight="600" fill="#243d4b">{greeting.word}</text>
+      <text x="74" y="53" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#566d76">{greeting.lang}</text>
+    </g>
+  {/each}
+  <text x="320" y="419" font-size="15" text-anchor="middle">👋 ☀️ 友 🤝 ✨ ❤</text>
+</svg>

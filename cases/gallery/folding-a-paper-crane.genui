@@ -1,0 +1,20 @@
+{@body const craneSteps=[{title:"Precrease",sub:"Fold diagonally and horizontally, then reopen.",paper:"M15 15 H105 V105 H15Z",creases:"M15 15 L105 105 M105 15 L15 105 M15 60 H105 M60 15 V105"},{title:"Collapse into square base",sub:"Bring the corners together; keep the open end down.",paper:"M60 7 L109 57 L60 110 L11 57Z",creases:"M60 7 V110 M11 57 L60 80 L109 57",extra:"M60 7 L60 80 L11 57 Z"},{title:"Fold edges inward",sub:"On the front, fold both lower edges to the middle.",paper:"M60 7 L109 57 L60 110 L11 57Z",creases:"M60 7 V110 M11 57 L60 37 L109 57",extra:"M60 110 L11 57 L38 36 L60 110 M60 110 L109 57 L82 36Z"},{title:"Make the top crease",sub:"Fold the top triangle down; undo all three folds.",paper:"M60 7 L109 57 L60 110 L11 57Z",creases:"M11 57 H109 M60 7 V110 M11 57 L60 110 L109 57",extra:"M11 57 L60 7 L109 57Z"},{title:"Petal fold",sub:"Lift the bottom flap; collapse both sides inward.",paper:"M60 3 L88 57 L60 116 L32 57Z",creases:"M60 3 V116 M32 57 H88",extra:"M60 3 L60 116 L32 57Z"},{title:"Complete bird base",sub:"Turn over and repeat the three previous folds.",paper:"M60 3 L89 56 L68 116 L60 88 L52 116 L31 56Z",creases:"M60 3 V88 M31 56 H89",extra:"M60 3 L89 56 L60 88Z"},{title:"Narrow the legs",sub:"Fold lower outside edges toward center on both faces.",paper:"M60 3 L88 56 L70 63 L65 116 L60 88 L55 116 L50 63 L32 56Z",creases:"M60 3 V88 M60 56 L55 116 M60 56 L65 116",extra:"M32 56 L60 56 L50 63Z"},{title:"Raise neck and tail",sub:"Inside-reverse-fold each narrow leg upward.",paper:"M60 24 L88 53 L110 8 L97 73 L74 85 L60 101 L46 85 L23 73 L10 12 L39 53Z",creases:"M39 53 L46 85 M88 53 L74 85 M60 24 V101",extra:"M60 24 L60 101 L88 53Z"},{title:"Fold the head",sub:"Inside-reverse-fold one tip to form the beak.",paper:"M60 24 L88 53 L110 8 L97 73 L74 85 L60 101 L46 85 L23 73 L16 31 L4 36 L10 12 L39 53Z",creases:"M39 53 L46 85 M88 53 L74 85 M60 24 V101 M10 12 L16 31",extra:"M4 36 L10 12 L16 31Z"},{title:"Lower the wings",sub:"Fold the large flaps down and gently open the body.",paper:"M7 43 L40 62 L27 20 L17 35 L12 28 L23 10 L34 24 L53 58 L64 63 L108 9 L98 46 L76 74 L107 98 L61 88 L37 79 L14 103 L20 72Z",creases:"M40 62 L61 88 L64 63 M53 58 L37 79 M76 74 L61 88",extra:"M7 43 L61 88 L14 103 L20 72Z"}]}
+{#each craneSteps as step,i}
+        <svg viewBox="0 0 120 120" width="100%">
+          <defs><linearGradient id={`paper${i}`}><stop stopColor="#d68d76"/><stop offset="1" stopColor="#f0b9a1"/></linearGradient></defs>
+          <path d={step.paper} transform="translate(2 3)" fill="#000" opacity=".08"/>
+          <path d={step.paper} fill={`url(#paper${i})`} stroke="#98604e" strokeWidth="1.2" strokeLinejoin="round"/>
+          {#if step.extra}
+            <path d={step.extra} fill="#f6cdba" stroke="#b47c67" strokeWidth=".8"/>
+          {/if}
+          <path d={step.creases} fill="none" stroke="#9e6554" strokeWidth=".9" strokeDasharray="3 2"/>
+          {#if i===2}
+            <path d="M17 79 Q36 63 43 54 L42 62 M43 54 L35 56 M103 79 Q84 63 77 54 L78 62 M77 54 L85 56" stroke="#765649" strokeWidth="1.5" fill="none"/>
+          {:else if i===3}
+            <path d="M68 15 Q82 48 68 71 L65 63 M68 71 L75 66" stroke="#765649" strokeWidth="1.5" fill="none"/>
+          {:else if i===4}
+            <path d="M16 103 Q4 58 25 25 L17 29 M25 25 L27 34" stroke="#765649" strokeWidth="1.5" fill="none"/>
+          {/if}
+          <circle cx="10" cy="10" r="8" fill="#82584a"/><text x="10" y="13" textAnchor="middle" fontSize="8" fill="white">{i+1}</text>
+        </svg>
+{/each}

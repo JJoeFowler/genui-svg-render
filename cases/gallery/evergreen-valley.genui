@@ -1,0 +1,25 @@
+{@body const forestTrees = Array.from({length:47},(_,i)=>({x:(i*137)%655-10,y:168+Math.floor(i/16)*43+(i*11)%19,s:.27+Math.floor(i/16)*.24+(i%5)*.065,color:["#6d9990","#4d857b","#32695f","#25534e","#183f3b"][Math.min(4,Math.floor(i/16)*2+i%2)]})).sort((a,b)=>a.y-b.y)}
+<svg viewBox="0 0 640 320" width="100%">
+  <defs>
+    <g id="s14-evergreen">
+      <path d="M-3 -19 H3 V0 H-3Z" fill="#5c5046"/>
+      <path d="M0 -95 L-24 -55 H-13 L-34 -30 H-18 L-44 -8 H44 L18 -30 H34 L13 -55 H24Z" fill="currentColor"/>
+      <path d="M0 -95 L24 -55 H13 L34 -30 H18 L44 -8 H0Z" fill="#101f22" opacity=".15"/>
+    </g>
+    <linearGradient id="s14-sky" x2="0" y2="1">
+      <stop stop-color="#c9dae0"/>
+      <stop offset="1" stop-color="#fae6be"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="320" rx="9" fill="url(#s14-sky)"/>
+  <circle cx="432" cy="65" r="38" fill="#fff2c9"/>
+  <path d="M0 169 L107 65 195 140 297 32 423 163 515 85 640 182 V320 H0Z" fill="#8ca8a9"/>
+  <path d="M231 99 L297 32 356 93 321 82 304 94 282 77 263 95Z" fill="#ebeeee"/>
+  <path d="M0 191 Q130 130 265 178 T640 153 V320 H0Z" fill="#739d93"/>
+  <path d="M0 236 Q202 165 370 215 T640 197 V320 H0Z" fill="#48796d"/>
+  {#each forestTrees as tree}
+    <use href="#s14-evergreen" transform={`translate(${tree.x} ${tree.y}) scale(${tree.s})`} color={tree.color}/>
+  {/each}
+  <path d="M0 281 Q130 260 220 274 T420 290 T640 264 V320 H0Z" fill="#183f3b"/>
+  <path d="M277 320 C325 300 394 302 388 287 S332 260 355 248 Q369 241 397 235" fill="none" stroke="#d7d6b9" stroke-width="3" stroke-linecap="round" opacity=".72"/>
+</svg>

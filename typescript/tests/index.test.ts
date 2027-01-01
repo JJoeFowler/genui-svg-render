@@ -16,6 +16,7 @@ describe("index", () => {
     const publicNames = [
       "ExprError",
       "drawingBudget",
+      "drawingsInAnswer",
       "evalExpr",
       "expandTemplate",
       "genuiSvgToSvg",

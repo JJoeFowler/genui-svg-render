@@ -1,0 +1,27 @@
+{@module const tau=Math.PI*2}
+{@module const polar=(x,y,r,a)=>[x+r*Math.cos(a),y+r*Math.sin(a)]}
+{@module const noise=n=>{const v=Math.sin(n*127.1+311.7)*43758.5453123;return v-Math.floor(v)}}
+{@module const range=n=>Array.from({length:n},(_,i)=>i)}
+{@body const [treeDepth,setTreeDepth]=DIL.useState(9)}
+{@module const autumnColors=["#f9c74f","#f8961e","#f3722c","#e65736","#bc3c49","#dca94d"]}
+{@module const makeTree=depth=>{const branches=[],leaves=[];function grow(x,y,len,angle,level,id){const [nx,ny]=polar(x,y,len,angle);branches.push({x,y,nx,ny,level});if(level===depth-1){for(let j=0;j<5;j++){const a=noise(id*19+j)*tau,r=4+noise(id+j*89)*13;leaves.push({x:nx+r*Math.cos(a),y:ny+r*Math.sin(a),r:3+noise(id*11+j)*3,a:noise(id+j)*180,c:autumnColors[(id+j*3)%6]})}return}grow(nx,ny,len*(.72+noise(id)*.025),angle-.35-noise(id+4)*.19,level+1,id*2);grow(nx,ny,len*(.72+noise(id+7)*.035),angle+.32+noise(id+9)*.22,level+1,id*2+1)}grow(300,400,110,-Math.PI/2,0,1);return{branches,leaves}}}
+{@body const autumnTree=DIL.useMemo(()=>makeTree(treeDepth),[treeDepth])}
+  <svg viewBox="0 0 600 440" width="100%">
+    <defs>
+      <linearGradient id="autumn-sky" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#a9c8cd"/><stop offset="1" stopColor="#fff0ce"/></linearGradient>
+      <radialGradient id="autumn-glow"><stop stopColor="#fffce2"/><stop offset="1" stopColor="#ffe8b0" stopOpacity="0"/></radialGradient>
+    </defs>
+    <rect width="600" height="440" fill="url(#autumn-sky)"/>
+    <circle cx="438" cy="124" r="100" fill="url(#autumn-glow)"/>
+    <path d="M0 390 Q100 355 210 391 T420 382 T600 392 V440 H0Z" fill="#adb18b"/>
+    <path d="M0 417 Q125 398 260 412 T600 408 V440 H0Z" fill="#8b8961"/>
+    {#each autumnTree.branches as b,i}
+      <line key={i} x1={b.x} y1={b.y} x2={b.nx} y2={b.ny} stroke={b.level<3?"#654332":"#8d5034"} strokeWidth={20*Math.pow(.65,b.level)} strokeLinecap="round"/>
+    {/each}
+    {#each autumnTree.leaves as l,i}
+      <ellipse key={i} cx={l.x} cy={l.y} rx={l.r} ry={l.r*.48} transform={`rotate(${l.a} ${l.x} ${l.y})`} fill={l.c} opacity=".88"/>
+    {/each}
+    {#each range(100) as i}
+      <ellipse cx={noise(i+200)*600} cy={414+noise(i+300)*25} rx={2+noise(i)*3} ry="1.4" fill={autumnColors[i%6]} transform={`rotate(${noise(i+3)*180} ${noise(i+200)*600} ${414+noise(i+300)*25})`}/>
+    {/each}
+  </svg>

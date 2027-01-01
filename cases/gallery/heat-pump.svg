@@ -1,0 +1,67 @@
+<svg viewBox="0 0 380 295" xmlns="http://www.w3.org/2000/svg" color="#1f2937" font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="househeat" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff2db"/><stop offset="1" stop-color="#f5d2ac"/></linearGradient>
+    <marker id="heatup" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6Z" fill="#cb6d35"/></marker>
+    <marker id="heatcold" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6Z" fill="#4489b5"/></marker>
+  </defs>
+  <rect x="4" y="6" width="372" height="283" rx="10" fill="#e2eef5"/>
+  <path d="M177 84 L276 19 L365 84 V261 H177Z" fill="url(#househeat)" stroke="#a18d79" stroke-width="2"/>
+  <path d="M167 88 L276 13 L375 88" fill="none" stroke="#6e7881" stroke-width="9" stroke-linejoin="round"/>
+  <text x="270" y="62" font-size="13" text-anchor="middle" font-weight="700" fill="#9b552c">Warm indoors</text>
+  <text x="83" y="42" font-size="13" text-anchor="middle" font-weight="700" fill="#45728f">Cold outdoors</text>
+  <rect x="31" y="115" width="104" height="124" rx="8" fill="#b2c5d0" stroke="#627d8a" stroke-width="2"/>
+  
+    <path d="M37 124 H129" stroke="#8197a5" stroke-width="3"/>
+  
+    <path d="M37 134 H129" stroke="#8197a5" stroke-width="3"/>
+  
+    <path d="M37 144 H129" stroke="#8197a5" stroke-width="3"/>
+  
+    <path d="M37 154 H129" stroke="#8197a5" stroke-width="3"/>
+  
+    <path d="M37 164 H129" stroke="#8197a5" stroke-width="3"/>
+  
+    <path d="M37 174 H129" stroke="#8197a5" stroke-width="3"/>
+  
+    <path d="M37 184 H129" stroke="#8197a5" stroke-width="3"/>
+  
+    <path d="M37 194 H129" stroke="#8197a5" stroke-width="3"/>
+  
+    <path d="M37 204 H129" stroke="#8197a5" stroke-width="3"/>
+  
+    <path d="M37 214 H129" stroke="#8197a5" stroke-width="3"/>
+  
+    <path d="M37 224 H129" stroke="#8197a5" stroke-width="3"/>
+  
+  <circle cx="83" cy="176" r="39" fill="#e2e8eb" fill-opacity=".9" stroke="#4e6576" stroke-width="2"/>
+  
+    <path d="M83 176 Q57 159 72 145 Q97 146 83 176 Z" fill="#647d8c" transform="rotate(0 83 176)"/>
+  
+    <path d="M83 176 Q57 159 72 145 Q97 146 83 176 Z" fill="#647d8c" transform="rotate(90 83 176)"/>
+  
+    <path d="M83 176 Q57 159 72 145 Q97 146 83 176 Z" fill="#647d8c" transform="rotate(180 83 176)"/>
+  
+    <path d="M83 176 Q57 159 72 145 Q97 146 83 176 Z" fill="#647d8c" transform="rotate(270 83 176)"/>
+  
+  <circle cx="83" cy="176" r="7" fill="#405666"/>
+  <path d="M135 142 H160 V101 H286 V134" stroke="#cb6d35" stroke-width="6" fill="none" marker-end="url(#heatup)"/>
+  <path d="M286 194 V222 H159 V211 H135" stroke="#4489b5" stroke-width="6" fill="none" marker-end="url(#heatcold)"/>
+  <circle cx="160" cy="101" r="17" fill="#9d6541" stroke="#fff" stroke-width="2"/>
+  <path d="M149 104 L157 95 L162 107 L171 97" stroke="#fff5db" stroke-width="2.5" fill="none"/>
+  <text x="160" y="78" text-anchor="middle" font-size="9" font-weight="700" fill="#844b26">Compressor</text>
+  <rect x="269" y="128" width="34" height="69" rx="5" fill="#ffe2b3" stroke="#be743e"/>
+  <path d="M278 134 H295 V145 H278 V156 H295 V167 H278 V178 H295 V190 H278" stroke="#ce7132" stroke-width="3" fill="none"/>
+  <text x="315" y="163" font-size="9" fill="#8d4d2b">Indoor</text><text x="315" y="175" font-size="9" fill="#8d4d2b">coil</text>
+  
+    <path d="M261 138 Q239 128 218 138" stroke="#d08b4d" stroke-width="2" fill="none" marker-end="url(#heatup)"/>
+  
+    <path d="M261 159 Q239 149 218 159" stroke="#d08b4d" stroke-width="2" fill="none" marker-end="url(#heatup)"/>
+  
+    <path d="M261 180 Q239 170 218 180" stroke="#d08b4d" stroke-width="2" fill="none" marker-end="url(#heatup)"/>
+  
+  <path d="M199 214 L213 230 L213 214 L199 230Z" fill="#527c98" stroke="#fff"/>
+  <text x="239" y="246" font-size="9" fill="#456b84" text-anchor="middle">Expansion valve</text>
+  <path d="M8 136 H27 M8 172 H27 M8 208 H27" stroke="#4489b5" stroke-width="2" marker-end="url(#heatcold)"/>
+  <text x="82" y="254" font-size="10" text-anchor="middle" fill="#45728f">Outdoor evaporator</text>
+  <text x="190" y="281" font-size="10" text-anchor="middle" fill="#526575">Refrigerant circulates in a closed loop.</text>
+</svg>

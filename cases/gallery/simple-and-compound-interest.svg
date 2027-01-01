@@ -1,0 +1,37 @@
+<svg viewBox="0 0 360 250" xmlns="http://www.w3.org/2000/svg" color="#1f2937" font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+    
+      <path d="M48 28 H345" stroke="currentColor" opacity=".13"/>
+      <text x="41" y="32" text-anchor="end" font-size="9" fill="currentColor">$60k</text>
+    
+      <path d="M48 71 H345" stroke="currentColor" opacity=".13"/>
+      <text x="41" y="75" text-anchor="end" font-size="9" fill="currentColor">$45k</text>
+    
+      <path d="M48 114 H345" stroke="currentColor" opacity=".13"/>
+      <text x="41" y="118" text-anchor="end" font-size="9" fill="currentColor">$30k</text>
+    
+      <path d="M48 157 H345" stroke="currentColor" opacity=".13"/>
+      <text x="41" y="161" text-anchor="end" font-size="9" fill="currentColor">$15k</text>
+    
+      <path d="M48 200 H345" stroke="currentColor" opacity=".13"/>
+      <text x="41" y="204" text-anchor="end" font-size="9" fill="currentColor">$0k</text>
+    
+    <path d="M48 200 L48 171.33333333333334 L59.88 169.32666666666665 L71.76 167.17953333333332 L83.64 164.88210066666667 L95.52000000000001 162.42384771333332 L107.4 159.79351705326667 L119.28 156.9790632469953 L131.16 153.96759767428497 L143.04000000000002 150.74532951148495 L154.92000000000002 147.29750257728887 L166.8 143.6083277576991 L178.68 139.66091070073804 L190.56 135.4371744497897 L202.44 130.91777666127496 L214.32 126.08202102756421 L226.2 120.90776249949369 L238.08 115.37130587445824 L249.96 109.44729728567032 L261.84000000000003 103.10860809566724 L273.72 96.32621066236393 L285.6 89.06904540872941 L297.48 81.30387858734046 L309.36 72.99515008845427 L321.24 64.10481059464607 L333.12 54.59214733627127 L345 44.41359764981027 L345 200Z" fill="#4d9c84" opacity=".1"/>
+    <path d="M48 171.33333333333334 L59.88 169.32666666666665 L71.76 167.17953333333332 L83.64 164.88210066666667 L95.52000000000001 162.42384771333332 L107.4 159.79351705326667 L119.28 156.9790632469953 L131.16 153.96759767428497 L143.04000000000002 150.74532951148495 L154.92000000000002 147.29750257728887 L166.8 143.6083277576991 L178.68 139.66091070073804 L190.56 135.4371744497897 L202.44 130.91777666127496 L214.32 126.08202102756421 L226.2 120.90776249949369 L238.08 115.37130587445824 L249.96 109.44729728567032 L261.84000000000003 103.10860809566724 L273.72 96.32621066236393 L285.6 89.06904540872941 L297.48 81.30387858734046 L309.36 72.99515008845427 L321.24 64.10481059464607 L333.12 54.59214733627127 L345 44.41359764981027" stroke="#4d9c84" stroke-width="3" fill="none"/>
+    <path d="M48 171.33333333333334 L345 121.16666666666667" stroke="#d19a4a" stroke-width="3" stroke-dasharray="6 4" fill="none"/>
+    <circle cx="345" cy="44.41359764981027" r="4.5" fill="#4d9c84"/>
+    <circle cx="345" cy="121.16666666666667" r="4.5" fill="#d19a4a"/>
+    
+      <text x="48" y="216" text-anchor="middle" font-size="10" fill="currentColor">0</text>
+    
+      <text x="122.25" y="216" text-anchor="middle" font-size="10" fill="currentColor">6.3</text>
+    
+      <text x="196.5" y="216" text-anchor="middle" font-size="10" fill="currentColor">12.5</text>
+    
+      <text x="270.75" y="216" text-anchor="middle" font-size="10" fill="currentColor">18.8</text>
+    
+      <text x="345" y="216" text-anchor="middle" font-size="10" fill="currentColor">25</text>
+    
+    <text x="196" y="229" text-anchor="middle" font-size="10" fill="currentColor">Years</text>
+    <path d="M60 242 H78" stroke="#4d9c84" stroke-width="3"/><text x="85" y="246" font-size="10" fill="currentColor">Compound</text>
+    <path d="M191 242 H209" stroke="#d19a4a" stroke-width="3" stroke-dasharray="5 3"/><text x="216" y="246" font-size="10" fill="currentColor">Simple</text>
+  </svg>

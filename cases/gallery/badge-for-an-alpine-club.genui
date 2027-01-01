@@ -1,0 +1,37 @@
+<svg viewBox="0 0 640 365" width="100%">
+  <style>{`
+    .s21-badge {
+      --navy: #193c49;
+      --cream: #f1dfb7;
+      --gold: #ce9c57;
+      --green: #628d83;
+    }
+    .s21-rim { fill: var(--navy); stroke: var(--gold); stroke-width: 3; }
+    .s21-inner { fill: var(--cream); stroke: var(--gold); stroke-width: 1.5; }
+    .s21-mountain { fill: var(--green); stroke: var(--navy); stroke-width: 2; stroke-linejoin: round; }
+    .s21-snow { fill: #fff5dd; }
+    .s21-badge .s21-major { fill: var(--navy); font: 900 36px Georgia, serif; letter-spacing: 6px; }
+    .s21-badge .s21-minor { fill: var(--navy); font: 600 11px sans-serif; letter-spacing: 5px; }
+    .s21-badge .s21-mono { fill: var(--cream); font: 13px monospace; letter-spacing: 2px; }
+    .s21-dash { fill: none; stroke: var(--gold); stroke-width: 1; stroke-dasharray: 4 4; }
+    .s21-badge .s21-sun { fill: var(--gold); }
+  `}</style>
+  <defs>
+    <path id="s21-top-arc" d="M189 163 A131 131 0 0 1 451 163"/>
+  </defs>
+  <rect width="640" height="365" rx="12" fill="#dfe8df"/>
+  <g class="s21-badge">
+    <path class="s21-rim" d="M320 12 L480 81 V210 Q469 296 320 352 Q171 296 160 210 V81Z"/>
+    <path class="s21-dash" d="M320 24 L468 88 V209 Q455 287 320 338 Q185 287 172 209 V88Z"/>
+    <path class="s21-inner" d="M320 43 L447 101 V202 Q440 266 320 314 Q200 266 193 202 V101Z"/>
+    <circle class="s21-sun" cx="366" cy="118" r="28"/>
+    <path class="s21-mountain" d="M205 188 L252 124 275 149 319 76 355 132 379 110 435 188Z"/>
+    <path class="s21-snow" d="M285 132 L319 76 354 132 331 118 320 136 309 113Z"/>
+    <path class="s21-snow" d="M238 143 L252 124 270 143 256 135 250 143Z"/>
+    <text class="s21-major" x="320" y="224" text-anchor="middle">ALPINE</text>
+    <text class="s21-minor" x="320" y="246" text-anchor="middle">EXPLORATION</text>
+    <path d="M180 262 H460 L438 277 460 292 H180 L202 277Z" class="s21-rim"/>
+    <text class="s21-mono" x="320" y="281" text-anchor="middle">SUMMIT CLUB · 2026</text>
+    <path class="s21-sun" d="M320 305 L324 313 333 314 326 320 328 329 320 325 312 329 314 320 307 314 316 313Z"/>
+  </g>
+</svg>

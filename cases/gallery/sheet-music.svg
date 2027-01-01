@@ -1,0 +1,235 @@
+<svg viewBox="0 0 640 295" xmlns="http://www.w3.org/2000/svg" color="#1f2937" font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+  <rect width="640" height="295" rx="8" fill="#fffdf5"/>
+  <g fill="#292722" font-family="serif">
+    <text x="320" y="31" text-anchor="middle" font-size="22" font-weight="bold">Lanterns at Dusk</text>
+    <text x="320" y="48" text-anchor="middle" font-size="11" font-style="italic">Andante luminoso — an original miniature</text>
+    <text x="25" y="72" font-size="11">♩ = 84</text>
+  </g>
+  
+    <g stroke="#332f28" stroke-width=".8">
+      <line x1="30" y1="95" x2="612" y2="95"/><line x1="30" y1="103" x2="612" y2="103"/><line x1="30" y1="111" x2="612" y2="111"/><line x1="30" y1="119" x2="612" y2="119"/><line x1="30" y1="127" x2="612" y2="127"/>
+      <line x1="30" y1="95" x2="30" y2="127"/>
+      <line x1="226" y1="95" x2="226" y2="127"/><line x1="352" y1="95" x2="352" y2="127"/><line x1="478" y1="95" x2="478" y2="127"/><line x1="604" y1="95" x2="604" y2="127"/>
+      <line x1="608" y1="95" x2="608" y2="127" stroke-width="2.5"/>
+    </g>
+    <text x="42" y="130" font-size="49" fill="#292722" font-family="serif">𝄞</text>
+    <text x="78" y="100" font-size="23" fill="#292722">♯</text>
+    <text x="95" y="109" font-size="18" font-weight="bold" fill="#292722">4</text>
+    <text x="95" y="125" font-size="18" font-weight="bold" fill="#292722">4</text>
+    
+      
+        
+          <g transform="translate(116 119)" stroke="#292722" stroke-width="1">
+            <ellipse rx="6" ry="3.8" transform="rotate(-19)" fill="#292722"/>
+            <line x1="5.4" y1="-1" x2="5.4" y2="-28"/>
+            
+          </g>
+        
+      
+        
+          <g transform="translate(143 111)" stroke="#292722" stroke-width="1">
+            <ellipse rx="6" ry="3.8" transform="rotate(-19)" fill="#292722"/>
+            <line x1="5.4" y1="-1" x2="5.4" y2="-28"/>
+            <path d="M5.4 -28 Q8 -21 14 -17 Q18 -12 11 -7 Q15 -14 5.4 -18Z" fill="#292722"/>
+          </g>
+        
+      
+        
+          <g transform="translate(156.5 107)" stroke="#292722" stroke-width="1">
+            <ellipse rx="6" ry="3.8" transform="rotate(-19)" fill="#292722"/>
+            <line x1="5.4" y1="-1" x2="5.4" y2="-28"/>
+            <path d="M5.4 -28 Q8 -21 14 -17 Q18 -12 11 -7 Q15 -14 5.4 -18Z" fill="#292722"/>
+          </g>
+        
+      
+        
+          <g transform="translate(170 103)" stroke="#292722" stroke-width="1">
+            <ellipse rx="6" ry="3.8" transform="rotate(-19)" fill="#fffdf5"/>
+            <line x1="5.4" y1="-1" x2="5.4" y2="-28"/>
+            
+          </g>
+        
+      
+    
+      
+        
+          <g transform="translate(242 99)" stroke="#292722" stroke-width="1">
+            <ellipse rx="6" ry="3.8" transform="rotate(-19)" fill="#292722"/>
+            <line x1="5.4" y1="-1" x2="5.4" y2="-28"/>
+            
+          </g>
+        
+      
+        
+          <g transform="translate(269 103)" stroke="#292722" stroke-width="1">
+            <ellipse rx="6" ry="3.8" transform="rotate(-19)" fill="#292722"/>
+            <line x1="5.4" y1="-1" x2="5.4" y2="-28"/>
+            
+          </g>
+        
+      
+        
+          <g transform="translate(296 111)" stroke="#292722" stroke-width="1">
+            <ellipse rx="6" ry="3.8" transform="rotate(-19)" fill="#292722"/>
+            <line x1="5.4" y1="-1" x2="5.4" y2="-28"/>
+            
+          </g>
+        
+      
+        
+          <path d="M323 101 l6 9 -4 7 7 7 -5 5 1 -6 -6 -6 4 -7Z" fill="#292722"/>
+        
+      
+    
+      
+        
+          <g transform="translate(368 115)" stroke="#292722" stroke-width="1">
+            <ellipse rx="6" ry="3.8" transform="rotate(-19)" fill="#292722"/>
+            <line x1="5.4" y1="-1" x2="5.4" y2="-28"/>
+            <path d="M5.4 -28 Q8 -21 14 -17 Q18 -12 11 -7 Q15 -14 5.4 -18Z" fill="#292722"/>
+          </g>
+        
+      
+        
+          <g transform="translate(381.5 111)" stroke="#292722" stroke-width="1">
+            <ellipse rx="6" ry="3.8" transform="rotate(-19)" fill="#292722"/>
+            <line x1="5.4" y1="-1" x2="5.4" y2="-28"/>
+            <path d="M5.4 -28 Q8 -21 14 -17 Q18 -12 11 -7 Q15 -14 5.4 -18Z" fill="#292722"/>
+          </g>
+        
+      
+        
+          <g transform="translate(395 107)" stroke="#292722" stroke-width="1">
+            <ellipse rx="6" ry="3.8" transform="rotate(-19)" fill="#292722"/>
+            <line x1="5.4" y1="-1" x2="5.4" y2="-28"/>
+            
+          </g>
+        
+      
+        
+          <g transform="translate(422 95)" stroke="#292722" stroke-width="1">
+            <ellipse rx="6" ry="3.8" transform="rotate(-19)" fill="#fffdf5"/>
+            <line x1="5.4" y1="-1" x2="5.4" y2="-28"/>
+            
+          </g>
+        
+      
+    
+      
+        
+          <g transform="translate(494 99)" stroke="#292722" stroke-width="1">
+            <ellipse rx="6" ry="3.8" transform="rotate(-19)" fill="#292722"/>
+            <line x1="5.4" y1="-1" x2="5.4" y2="-28"/>
+            
+          </g>
+        
+      
+        
+          <g transform="translate(521 107)" stroke="#292722" stroke-width="1">
+            <ellipse rx="6" ry="3.8" transform="rotate(-19)" fill="#292722"/>
+            <line x1="5.4" y1="-1" x2="5.4" y2="-28"/>
+            
+          </g>
+        
+      
+        
+          <g transform="translate(548 119)" stroke="#292722" stroke-width="1">
+            <ellipse rx="6" ry="3.8" transform="rotate(-19)" fill="#fffdf5"/>
+            <line x1="5.4" y1="-1" x2="5.4" y2="-28"/>
+            
+          </g>
+        
+      
+    
+  
+    <g stroke="#332f28" stroke-width=".8">
+      <line x1="30" y1="190" x2="612" y2="190"/><line x1="30" y1="198" x2="612" y2="198"/><line x1="30" y1="206" x2="612" y2="206"/><line x1="30" y1="214" x2="612" y2="214"/><line x1="30" y1="222" x2="612" y2="222"/>
+      <line x1="30" y1="190" x2="30" y2="222"/>
+      <line x1="226" y1="190" x2="226" y2="222"/><line x1="352" y1="190" x2="352" y2="222"/><line x1="478" y1="190" x2="478" y2="222"/><line x1="604" y1="190" x2="604" y2="222"/>
+      <line x1="608" y1="190" x2="608" y2="222" stroke-width="2.5"/>
+    </g>
+    <text x="42" y="217" font-size="38" fill="#292722" font-family="serif">𝄢</text>
+    <text x="78" y="203" font-size="23" fill="#292722">♯</text>
+    <text x="95" y="204" font-size="18" font-weight="bold" fill="#292722">4</text>
+    <text x="95" y="220" font-size="18" font-weight="bold" fill="#292722">4</text>
+    
+      
+        
+          <g transform="translate(116 214)" stroke="#292722" stroke-width="1">
+            <ellipse rx="6" ry="3.8" transform="rotate(-19)" fill="#fffdf5"/>
+            <line x1="5.4" y1="-1" x2="5.4" y2="-28"/>
+            
+          </g>
+        
+      
+        
+          <g transform="translate(170 198)" stroke="#292722" stroke-width="1">
+            <ellipse rx="6" ry="3.8" transform="rotate(-19)" fill="#fffdf5"/>
+            <line x1="5.4" y1="-1" x2="5.4" y2="-28"/>
+            
+          </g>
+        
+      
+    
+      
+        
+          <g transform="translate(242 210)" stroke="#292722" stroke-width="1">
+            <ellipse rx="6" ry="3.8" transform="rotate(-19)" fill="#fffdf5"/>
+            <line x1="5.4" y1="-1" x2="5.4" y2="-28"/>
+            
+          </g>
+        
+      
+        
+          <g transform="translate(296 194)" stroke="#292722" stroke-width="1">
+            <ellipse rx="6" ry="3.8" transform="rotate(-19)" fill="#fffdf5"/>
+            <line x1="5.4" y1="-1" x2="5.4" y2="-28"/>
+            
+          </g>
+        
+      
+    
+      
+        
+          <g transform="translate(368 218)" stroke="#292722" stroke-width="1">
+            <ellipse rx="6" ry="3.8" transform="rotate(-19)" fill="#fffdf5"/>
+            <line x1="5.4" y1="-1" x2="5.4" y2="-28"/>
+            
+          </g>
+        
+      
+        
+          <g transform="translate(422 202)" stroke="#292722" stroke-width="1">
+            <ellipse rx="6" ry="3.8" transform="rotate(-19)" fill="#fffdf5"/>
+            <line x1="5.4" y1="-1" x2="5.4" y2="-28"/>
+            
+          </g>
+        
+      
+    
+      
+        
+          <g transform="translate(494 214)" stroke="#292722" stroke-width="1">
+            <ellipse rx="6" ry="3.8" transform="rotate(-19)" fill="#fffdf5"/>
+            <line x1="5.4" y1="-1" x2="5.4" y2="-28"/>
+            
+          </g>
+        
+      
+        
+          <g transform="translate(548 214)" stroke="#292722" stroke-width="1">
+            <ellipse rx="6" ry="3.8" transform="rotate(-19)" fill="#fffdf5"/>
+            <line x1="5.4" y1="-1" x2="5.4" y2="-28"/>
+            
+          </g>
+        
+      
+    
+  
+  <path d="M25 93 Q14 107 21 143 Q25 157 14 158 Q25 163 21 191 Q14 213 25 224" stroke="#292722" stroke-width="2" fill="none"/>
+  <path d="M116 72 Q161 43 199 76 M369 70 Q408 43 443 65 M500 139 Q544 155 577 135" fill="none" stroke="#292722" stroke-width="1.1"/>
+  <path d="M116 154 L196 163 L116 172 M370 163 L448 153 M370 163 L448 173" fill="none" stroke="#292722" stroke-width=".9"/>
+  <text x="115" y="146" font-family="serif" font-size="15" font-style="italic" font-weight="bold" fill="#292722">p</text>
+  <text x="494" y="153" font-family="serif" font-size="15" font-style="italic" font-weight="bold" fill="#292722">mp</text>
+  <text x="320" y="270" text-anchor="middle" fill="#786f5f" font-size="10" font-family="serif">G major · 4/4 · four measures</text>
+</svg>

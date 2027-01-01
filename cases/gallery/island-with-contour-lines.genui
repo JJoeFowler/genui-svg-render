@@ -1,0 +1,52 @@
+{@module const tau=Math.PI*2}
+{@module const pointString=points=>points.map(p=>p.map(n=>Number(n.toFixed(3))).join(",")).join(" ")}
+{@module const range=n=>Array.from({length:n},(_,i)=>i)}
+{@module const terrainHeight=(x,y)=>{const t=Math.atan2(y,x),r=Math.hypot(x,y);const shore=1+.11*Math.sin(5*t)+.085*Math.cos(3*t)-.055*Math.sin(9*t);return 1250*Math.max(0,1-Math.pow(r/shore,1.25))*(.87+.09*Math.cos(3*t)*r+.06*Math.sin(7*t)*r)}}
+{@module const contourRadius=(angle,height)=>{let lo=0,hi=1.4;for(let i=0;i<24;i++){const mid=(lo+hi)/2;if(terrainHeight(mid*Math.cos(angle),mid*Math.sin(angle))>height)lo=mid;else hi=mid}return(lo+hi)/2}}
+{@module const islandContours=range(22).map(i=>i===0?.1:i*50).map(h=>({h,points:range(180).map(j=>{const a=j*tau/180,r=contourRadius(a,h);return[267+186*r*Math.cos(a),212+154*r*Math.sin(a)]})}))}
+<svg viewBox="0 0 600 440" width="100%">
+  <defs>
+    <pattern id="ocean-grid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0 H0 V30" fill="none" stroke="#5f9caa" strokeOpacity=".3" strokeWidth=".7"/></pattern>
+  </defs>
+  <rect width="600" height="440" rx="8" fill="#b1d7de"/>
+  <rect width="600" height="440" fill="url(#ocean-grid)"/>
+  {#each range(6) as i}
+    <polygon points={pointString(islandContours[0].points.map(([x,y])=>[267+(x-267)*(1.025+i*.038),212+(y-212)*(1.025+i*.038)]))} stroke="#77b5c1" strokeWidth=".7" fill="none" opacity=".7"/>
+  {/each}
+  {#each islandContours as c,i}
+    <polygon points={pointString(c.points)} fill={i<6?`hsl(${95-i*3},32%,${80-i*3}%)`:i<14?`hsl(${75-(i-6)*7},33%,${64-(i-6)*2}%)`:`hsl(32,20%,${48+(i-14)*6}%)`} stroke={i%4===0?"#635f43":"#827a54"} strokeWidth={i%4===0?1.15:.45}/>
+  {/each}
+  {#each islandContours.filter((c,i)=>i%4===0&&i>0) as c,i}
+    <g>
+      <rect x={c.points[12+i*6][0]-11} y={c.points[12+i*6][1]-7} width="26" height="10" fill="#eee7ce" rx="2" opacity=".85"/>
+      <text x={c.points[12+i*6][0]+2} y={c.points[12+i*6][1]+1} fontSize="7.5" textAnchor="middle" fill="#584c3a">{c.h}</text>
+    </g>
+  {/each}
+  <path d="M255 213 L267 195 L279 213Z" fill="#574c43"/>
+  <text x="267" y="230" textAnchor="middle" fontSize="10" fontWeight="bold" fill="#574c43">Mt. Aster</text>
+  <text x="267" y="242" textAnchor="middle" fontSize="9" fill="#574c43">{Math.round(terrainHeight(0,0))} m</text>
+  <g fontSize="10" fill="#316b78" fontStyle="italic">
+    <text x="38" y="114" transform="rotate(-18 38 114)">Glasswater Bay</text>
+    <text x="366" y="374">Mariner's Reach</text>
+    <text x="405" y="55">North Aster Sea</text>
+  </g>
+  <path d="M116 303 Q133 286 150 290 T184 264 T211 244" stroke="#2b7898" strokeWidth="2" fill="none"/>
+  <g transform="translate(535 87)">
+    <circle r="34" fill="#e6e7d8" fillOpacity=".8" stroke="#346676"/>
+    {#each range(8) as i}
+      <polygon points="0,-30 -5,-5 0,0 5,-5" transform={`rotate(${i*45})`} fill={i%2===0?"#345c65":"#a0b5af"} stroke="#345c65" strokeWidth=".5"/>
+    {/each}
+    <text x="0" y="-41" textAnchor="middle" fill="#345c65" fontWeight="bold" fontSize="11">N</text>
+    <text x="43" y="4" textAnchor="middle" fill="#345c65" fontSize="9">E</text>
+    <text x="0" y="47" textAnchor="middle" fill="#345c65" fontSize="9">S</text>
+    <text x="-43" y="4" textAnchor="middle" fill="#345c65" fontSize="9">W</text>
+  </g>
+  <g transform="translate(28 390)" fill="#31555b">
+    <text y="-9" fontSize="10">Contour interval: 50 m</text>
+    {#each range(4) as i}
+      <rect x={i*22} y="0" width="22" height="7" fill={i%2===0?"#31555b":"#eef2ec"} stroke="#31555b" strokeWidth=".6"/>
+    {/each}
+    <text y="20" fontSize="9">0</text><text x="44" y="20" textAnchor="middle" fontSize="9">1</text><text x="88" y="20" textAnchor="end" fontSize="9">2 km</text>
+  </g>
+  <text x="580" y="418" textAnchor="end" fontSize="18" fontWeight="bold" fill="#31555b">ASTER ISLAND</text>
+</svg>

@@ -1,0 +1,48 @@
+{@body const range=n=>Array.from({length:n},(_,i)=>i)}
+{@body const noise=i=>{const n=Math.sin(i*127.1+311.7)*43758.5453;return n-Math.floor(n)}}
+<svg viewBox="0 0 740 465" width="100%">
+  <defs>
+    <linearGradient id="reefWater" x2="0" y2="1"><stop stopColor="#69cfd4"/><stop offset=".35" stopColor="#218ca5"/><stop offset="1" stopColor="#063d57"/></linearGradient>
+    <linearGradient id="reefLight" x2=".3" y2="1"><stop stopColor="#edffce" stopOpacity=".45"/><stop offset="1" stopColor="#bdded1" stopOpacity="0"/></linearGradient>
+    <radialGradient id="reefBubble"><stop stopColor="#d0f3ec" stopOpacity=".06"/><stop offset=".8" stopColor="#d0f3ec" stopOpacity=".07"/><stop offset="1" stopColor="#cfefed" stopOpacity=".6"/></radialGradient>
+  </defs>
+  <rect width="740" height="465" fill="url(#reefWater)"/>
+  <path d="M0 14Q43 -4 92 12T181 12T290 11T401 15T520 6T636 13T740 7V0H0Z" fill="#bcebe1"/>
+  {#each range(9) as i}<path d={`M${151+i*31} 0L${164+i*31} 0L${65+i*102} 430L${-20+i*91} 430Z`} fill="url(#reefLight)"/>{/each}
+  <path d="M0 337Q61 312 129 355Q190 390 237 367Q345 410 415 371Q486 335 525 361Q612 303 740 329V465H0Z" fill="#244f5b"/>
+  <path d="M0 388Q71 361 135 401T286 414T453 397T608 363T740 387V465H0Z" fill="#406d72"/>
+  {#each range(65) as i}<ellipse cx={noise(i)*740} cy={390+noise(i+60)*75} rx={6+noise(i)*19} ry={3+noise(i+7)*9} fill={["#4e8180","#6c9b8f","#2b5967","#76958c"][i%4]} stroke="#214f5b" strokeWidth=".45"/>{/each}
+  {#each [[44,430,118,"#d88b7f"],[137,410,104,"#eda694"],[588,424,115,"#c97885"],[696,405,114,"#c78e67"],[450,434,70,"#e3ae8f"]] as c,k}
+    <g transform={`translate(${c[0]} ${c[1]})`}>
+      {#each range(8) as i}
+        <path d={`M0 0Q${(i-3.5)*10} ${-c[2]*.5} ${(i-3.5)*15} ${-c[2]*(.5+noise(i+k*9)*.5)}`} stroke={c[3]} strokeWidth={5+noise(i)*4} fill="none" strokeLinecap="round"/>
+        {#each range(3) as j}<path d={`M${(i-3.5)*7} ${-c[2]*(.35+j*.15)}q${i<4?-11:11} -12 ${i<4?-17:17} -${16+noise(i+j)*14}`} stroke={c[3]} strokeWidth="4" strokeLinecap="round" fill="none"/>{/each}
+      {/each}
+    </g>
+  {/each}
+  {#each [[240,452],[319,443],[520,456],[662,448]] as p,j}
+    {#each range(7) as i}<path d={`M${p[0]+i*4} ${p[1]}q${(i-3)*10} -34 ${(i-3)*7} -69t${(i-3)*6} -${25+noise(i+j)*20}`} fill="none" stroke={["#76ad8c","#4d947b","#8dc6a0"][i%3]} strokeWidth={4+noise(i)*4} strokeLinecap="round"/>{/each}
+  {/each}
+  {#each [[187,441,29],[395,447,24],[88,447,20],[556,456,32]] as p,j}
+    {#each range(12) as i}<ellipse cx={p[0]+(noise(i+j*3)-.5)*p[2]*2} cy={p[1]-noise(i+10)*p[2]} rx={6+noise(i)*7} ry={8+noise(i+7)*9} fill={["#c494b1","#8b779c","#deb4ba","#b38ba9"][i%4]}/>{/each}
+  {/each}
+  {#each range(23) as i}
+    <g transform={`translate(${300+noise(i)*360} ${76+noise(i+40)*181}) scale(${.4+noise(i+9)*.7})`}>
+      <path d="M-22 0Q-2 -16 24 0Q-3 16 -22 0L-40 -12 -34 0 -40 12Z" fill={i%3===0?"#e8d4a2":"#7fc4c5"} stroke="#aadfcf" strokeWidth=".7"/>
+      <circle cx="16" cy="-2" r="2.1" fill="#254e5e"/>
+    </g>
+  {/each}
+  {#each [[165,192,1.4],[223,238,-.95],[455,310,1.1],[625,185,-1.1]] as f,i}
+    <g transform={`translate(${f[0]} ${f[1]}) scale(${f[2]} ${Math.abs(f[2])})`}>
+      <path d="M-35 0Q-16 -22 12 -18Q32 -14 42 0Q22 24 -12 14Z" fill={i%2?"#e7c66a":"#ec9a52"} stroke="#514f43" strokeWidth="1.5"/>
+      <path d="M-35 0L-56 -18 -51 0 -56 18Z" fill="#e5cb83" stroke="#514f43"/>
+      {#each [-22,-1,20] as b}<path d={`M${b} -17Q${b-9} 0 ${b} 17`} stroke="#f2eee0" strokeWidth="8" fill="none"/><path d={`M${b-5} -17Q${b-14} 0 ${b-5} 17`} stroke="#514f43" strokeWidth="1.5" fill="none"/>{/each}
+      <circle cx="30" cy="-3" r="3.3" fill="#283942"/><circle cx="31" cy="-4" r="1" fill="#fff"/>
+    </g>
+  {/each}
+  <g transform="translate(366 147) rotate(-13)">
+    <path d="M-63 -6Q-35 -29 -15 -10Q0 0 15 -10Q35 -29 63 -6Q33 17 9 9L2 22 -1 52 -5 24 -9 9Q-33 17 -63 -6Z" fill="#4e858d" stroke="#89b9b7" strokeWidth="1.2"/>
+    <path d="M-57 -6Q-20 2 0 17Q20 2 57 -6" fill="none" stroke="#a9c9bd" opacity=".65"/>
+  </g>
+  {#each range(40) as i}<circle cx={noise(i+29)*740} cy={noise(i+79)*390} r={1+noise(i)*3.8} fill="url(#reefBubble)"/>{/each}
+</svg>

@@ -2,21 +2,21 @@
 
 Such as ``{x}``, ``{i===0 ? 5 : 3}``, ``{`M${x-20} 65`}``, ``{["a","b"][i]}`` and
 ``{arr.map((v,i) => v*i)}``. It never turns text into Python code. An expression reaches
-only the names it is given, a few harmless global ones, and methods that make a new
-value and change none. A budget limits the work, so a runaway drawing is refused instead
-of stalling the program.
+only the names it is given, a few harmless global ones, and a list of methods. It can
+change what it made itself and nothing else. A budget limits the work, so a runaway
+drawing is refused instead of stalling the program.
 """
 
 from collections.abc import Mapping
 
 from genui_svg_render._budget import Budget, drawing_budget
-from genui_svg_render._convert import from_python, to_python
-from genui_svg_render._errors import refuses_deep_recursion
+from genui_svg_render._convert import scope_from_python, to_python
+from genui_svg_render._errors import refusing
 from genui_svg_render._evaluator import evaluate
 from genui_svg_render._text import to_units
 
 
-@refuses_deep_recursion
+@refusing
 def eval_expr(
     source: str,
     scope: Mapping[str, object] | None = None,
@@ -51,7 +51,7 @@ def eval_expr(
     """
     value = evaluate(
         to_units(source),
-        from_python(scope or {}),
+        scope_from_python(scope or {}),
         drawing_budget() if budget is None else budget,
     )
     return to_python(value)

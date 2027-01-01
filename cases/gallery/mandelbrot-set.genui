@@ -1,0 +1,45 @@
+{@body const mandel25={cols:96,rows:72,xMin:-2.4,xMax:1.2,yMin:-1.35,yMax:1.35,maxIter:100}}
+{@body const escape25=(cr,ci)=>{let x=0,y=0,n=0;while(x*x+y*y<=4&&n<mandel25.maxIter){let nx=x*x-y*y+cr;y=2*x*y+ci;x=nx;n++}return n===mandel25.maxIter?-1:n+1-Math.log(Math.log(Math.sqrt(x*x+y*y)))/Math.log(2)}}
+{@body const pixels25=Array.from({length:mandel25.rows},(_,r)=>Array.from({length:mandel25.cols},(_,c)=>{let re=mandel25.xMin+(c+.5)*(mandel25.xMax-mandel25.xMin)/mandel25.cols;let im=mandel25.yMax-(r+.5)*(mandel25.yMax-mandel25.yMin)/mandel25.rows;return escape25(re,im)}))}
+{@body const palette25=n=>n<0?"#101324":`hsl(${(223+13*Math.sqrt(Math.max(0,n)))%360},${66+Math.min(n,20)}%,${21+Math.min(50,7*Math.sqrt(Math.max(0,n)))}%)`}
+{@body const fx25=x=>62+(x-mandel25.xMin)/(mandel25.xMax-mandel25.xMin)*576}
+{@body const fy25=y=>25+(mandel25.yMax-y)/(mandel25.yMax-mandel25.yMin)*432}
+<svg viewBox="0 0 700 567" width="100%">
+  <g shapeRendering="crispEdges">
+    {#each pixels25 as r,i}
+      {#each r as n,j}
+        <rect x={62+j*6} y={25+i*6} width="6" height="6" fill={palette25(n)}/>
+      {/each}
+    {/each}
+  </g>
+  <rect x="62" y="25" width="576" height="432" fill="none" stroke="#8799af" strokeWidth="1"/>
+  <path d={`M62 ${fy25(0)} H638 M${fx25(0)} 25 V457`} stroke="#d9d9ed" strokeWidth=".9" strokeDasharray="4 4" opacity=".5"/>
+  {#each [-2,-1.5,-1,-.5,0,.5,1] as x}
+    <path d={`M${fx25(x)} 457 V464`} stroke="currentColor"/>
+    <text x={fx25(x)} y="480" fill="currentColor" textAnchor="middle" fontSize="11">{x}</text>
+  {/each}
+  {#each [-1,-.5,0,.5,1] as y}
+    <path d={`M55 ${fy25(y)} H62`} stroke="currentColor"/>
+    <text x="48" y={fy25(y)+4} fill="currentColor" textAnchor="end" fontSize="11">{y}</text>
+  {/each}
+  <text x="350" y="501" fill="currentColor" fontSize="12" textAnchor="middle">Real component Re(c)</text>
+  <text x="17" y="241" transform="rotate(-90 17 241)" textAnchor="middle" fill="currentColor" fontSize="12">Imaginary component Im(c)</text>
+  <g stroke="#ede6fa" fill="none" strokeWidth="1">
+    <path d={`M${fx25(.15)} ${fy25(.15)} L506 108 H613`}/>
+    <path d={`M${fx25(-1)} ${fy25(.08)} L164 173 H97`}/>
+    <path d={`M${fx25(-.125)} ${fy25(.744)} L${fx25(-.125)+38} 52 H546`}/>
+  </g>
+  <g fill="#ffffff" fontSize="11">
+    <text x="613" y="103" textAnchor="end">Main cardioid</text>
+    <text x="97" y="168">Period-2 bulb</text>
+    <text x="545" y="48" textAnchor="end">Higher-period satellite bulb</text>
+  </g>
+  {#each Array.from({length:60},(_,i)=>i) as n}
+    <rect x={207+n*5} y="516" width="5.2" height="13" fill={palette25(n*100/59)}/>
+  {/each}
+  <text x="207" y="545" fontSize="10" fill="currentColor" textAnchor="middle">Fast escape</text>
+  <text x="507" y="545" fontSize="10" fill="currentColor" textAnchor="middle">Slow escape</text>
+  <rect x="526" y="516" width="14" height="13" fill="#101324" stroke="#6e7890"/>
+  <text x="548" y="526" fontSize="10" fill="currentColor">Non-escaped</text>
+  <text x="350" y="565" fontSize="11" textAnchor="middle" fill="currentColor">96 × 72 = {mandel25.cols*mandel25.rows} calculated squares · maximum 100 iterations</text>
+</svg>

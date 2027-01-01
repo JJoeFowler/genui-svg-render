@@ -1,0 +1,126 @@
+<svg viewBox="0 0 640 430" xmlns="http://www.w3.org/2000/svg" color="#1f2937" font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+  <rect width="640" height="430" rx="10" fill="#f5efe4"/>
+  <text x="320" y="38" text-anchor="middle" font-family="serif" font-size="27" font-weight="700" fill="#284553">One world, many hellos 🌍</text>
+  
+    <g transform="translate(15 57)">
+      <rect width="148" height="65" rx="7" fill="#dbe8e5"/>
+      <text x="74" y="32" text-anchor="middle" direction="ltr" unicode-bidi="embed" font-family="'Noto Sans', 'Arial Unicode MS', sans-serif" font-size="22" font-weight="600" fill="#243d4b">Hello</text>
+      <text x="74" y="53" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#566d76">English</text>
+    </g>
+  
+    <g transform="translate(169 57)">
+      <rect width="148" height="65" rx="7" fill="#f3dec5"/>
+      <text x="74" y="32" text-anchor="middle" direction="ltr" unicode-bidi="embed" font-family="'Noto Sans', 'Arial Unicode MS', sans-serif" font-size="22" font-weight="600" fill="#243d4b">¡Hola!</text>
+      <text x="74" y="53" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#566d76">Spanish</text>
+    </g>
+  
+    <g transform="translate(323 57)">
+      <rect width="148" height="65" rx="7" fill="#e8e2f1"/>
+      <text x="74" y="32" text-anchor="middle" direction="ltr" unicode-bidi="embed" font-family="'Noto Sans', 'Arial Unicode MS', sans-serif" font-size="22" font-weight="600" fill="#243d4b">Bonjour</text>
+      <text x="74" y="53" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#566d76">French</text>
+    </g>
+  
+    <g transform="translate(477 57)">
+      <rect width="148" height="65" rx="7" fill="#e3e9c9"/>
+      <text x="74" y="32" text-anchor="middle" direction="ltr" unicode-bidi="embed" font-family="'Noto Sans', 'Arial Unicode MS', sans-serif" font-size="22" font-weight="600" fill="#243d4b">Hallo</text>
+      <text x="74" y="53" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#566d76">German</text>
+    </g>
+  
+    <g transform="translate(15 128)">
+      <rect width="148" height="65" rx="7" fill="#dbe8e5"/>
+      <text x="74" y="32" text-anchor="middle" direction="ltr" unicode-bidi="embed" font-family="'Noto Sans', 'Arial Unicode MS', sans-serif" font-size="22" font-weight="600" fill="#243d4b">Ciao</text>
+      <text x="74" y="53" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#566d76">Italian</text>
+    </g>
+  
+    <g transform="translate(169 128)">
+      <rect width="148" height="65" rx="7" fill="#f3dec5"/>
+      <text x="74" y="32" text-anchor="middle" direction="ltr" unicode-bidi="embed" font-family="'Noto Sans', 'Arial Unicode MS', sans-serif" font-size="22" font-weight="600" fill="#243d4b">Olá</text>
+      <text x="74" y="53" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#566d76">Portuguese</text>
+    </g>
+  
+    <g transform="translate(323 128)">
+      <rect width="148" height="65" rx="7" fill="#e8e2f1"/>
+      <text x="74" y="32" text-anchor="middle" direction="ltr" unicode-bidi="embed" font-family="'Noto Sans', 'Arial Unicode MS', sans-serif" font-size="22" font-weight="600" fill="#243d4b">Hallo</text>
+      <text x="74" y="53" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#566d76">Dutch</text>
+    </g>
+  
+    <g transform="translate(477 128)">
+      <rect width="148" height="65" rx="7" fill="#e3e9c9"/>
+      <text x="74" y="32" text-anchor="middle" direction="ltr" unicode-bidi="embed" font-family="'Noto Sans', 'Arial Unicode MS', sans-serif" font-size="22" font-weight="600" fill="#243d4b">Cześć</text>
+      <text x="74" y="53" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#566d76">Polish</text>
+    </g>
+  
+    <g transform="translate(15 199)">
+      <rect width="148" height="65" rx="7" fill="#dbe8e5"/>
+      <text x="74" y="32" text-anchor="middle" direction="ltr" unicode-bidi="embed" font-family="'Noto Sans', 'Arial Unicode MS', sans-serif" font-size="22" font-weight="600" fill="#243d4b">Привет</text>
+      <text x="74" y="53" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#566d76">Russian</text>
+    </g>
+  
+    <g transform="translate(169 199)">
+      <rect width="148" height="65" rx="7" fill="#f3dec5"/>
+      <text x="74" y="32" text-anchor="middle" direction="ltr" unicode-bidi="embed" font-family="'Noto Sans', 'Arial Unicode MS', sans-serif" font-size="22" font-weight="600" fill="#243d4b">Γεια σου</text>
+      <text x="74" y="53" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#566d76">Greek</text>
+    </g>
+  
+    <g transform="translate(323 199)">
+      <rect width="148" height="65" rx="7" fill="#e8e2f1"/>
+      <text x="74" y="32" text-anchor="middle" direction="rtl" unicode-bidi="embed" font-family="'Noto Sans', 'Arial Unicode MS', sans-serif" font-size="22" font-weight="600" fill="#243d4b">مرحبا</text>
+      <text x="74" y="53" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#566d76">Arabic</text>
+    </g>
+  
+    <g transform="translate(477 199)">
+      <rect width="148" height="65" rx="7" fill="#e3e9c9"/>
+      <text x="74" y="32" text-anchor="middle" direction="rtl" unicode-bidi="embed" font-family="'Noto Sans', 'Arial Unicode MS', sans-serif" font-size="22" font-weight="600" fill="#243d4b">שלום</text>
+      <text x="74" y="53" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#566d76">Hebrew</text>
+    </g>
+  
+    <g transform="translate(15 270)">
+      <rect width="148" height="65" rx="7" fill="#dbe8e5"/>
+      <text x="74" y="32" text-anchor="middle" direction="ltr" unicode-bidi="embed" font-family="'Noto Sans', 'Arial Unicode MS', sans-serif" font-size="22" font-weight="600" fill="#243d4b">नमस्ते</text>
+      <text x="74" y="53" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#566d76">Hindi</text>
+    </g>
+  
+    <g transform="translate(169 270)">
+      <rect width="148" height="65" rx="7" fill="#f3dec5"/>
+      <text x="74" y="32" text-anchor="middle" direction="ltr" unicode-bidi="embed" font-family="'Noto Sans', 'Arial Unicode MS', sans-serif" font-size="22" font-weight="600" fill="#243d4b">你好</text>
+      <text x="74" y="53" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#566d76">Chinese</text>
+    </g>
+  
+    <g transform="translate(323 270)">
+      <rect width="148" height="65" rx="7" fill="#e8e2f1"/>
+      <text x="74" y="32" text-anchor="middle" direction="ltr" unicode-bidi="embed" font-family="'Noto Sans', 'Arial Unicode MS', sans-serif" font-size="22" font-weight="600" fill="#243d4b">こんにちは</text>
+      <text x="74" y="53" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#566d76">Japanese</text>
+    </g>
+  
+    <g transform="translate(477 270)">
+      <rect width="148" height="65" rx="7" fill="#e3e9c9"/>
+      <text x="74" y="32" text-anchor="middle" direction="ltr" unicode-bidi="embed" font-family="'Noto Sans', 'Arial Unicode MS', sans-serif" font-size="22" font-weight="600" fill="#243d4b">안녕하세요</text>
+      <text x="74" y="53" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#566d76">Korean</text>
+    </g>
+  
+    <g transform="translate(15 341)">
+      <rect width="148" height="65" rx="7" fill="#dbe8e5"/>
+      <text x="74" y="32" text-anchor="middle" direction="ltr" unicode-bidi="embed" font-family="'Noto Sans', 'Arial Unicode MS', sans-serif" font-size="22" font-weight="600" fill="#243d4b">สวัสดี</text>
+      <text x="74" y="53" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#566d76">Thai</text>
+    </g>
+  
+    <g transform="translate(169 341)">
+      <rect width="148" height="65" rx="7" fill="#f3dec5"/>
+      <text x="74" y="32" text-anchor="middle" direction="ltr" unicode-bidi="embed" font-family="'Noto Sans', 'Arial Unicode MS', sans-serif" font-size="22" font-weight="600" fill="#243d4b">Xin chào</text>
+      <text x="74" y="53" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#566d76">Vietnamese</text>
+    </g>
+  
+    <g transform="translate(323 341)">
+      <rect width="148" height="65" rx="7" fill="#e8e2f1"/>
+      <text x="74" y="32" text-anchor="middle" direction="ltr" unicode-bidi="embed" font-family="'Noto Sans', 'Arial Unicode MS', sans-serif" font-size="22" font-weight="600" fill="#243d4b">Jambo</text>
+      <text x="74" y="53" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#566d76">Swahili</text>
+    </g>
+  
+    <g transform="translate(477 341)">
+      <rect width="148" height="65" rx="7" fill="#e3e9c9"/>
+      <text x="74" y="32" text-anchor="middle" direction="ltr" unicode-bidi="embed" font-family="'Noto Sans', 'Arial Unicode MS', sans-serif" font-size="22" font-weight="600" fill="#243d4b">Привіт</text>
+      <text x="74" y="53" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#566d76">Ukrainian</text>
+    </g>
+  
+  <text x="320" y="419" font-size="15" text-anchor="middle">👋 ☀️ 友 🤝 ✨ ❤</text>
+</svg>

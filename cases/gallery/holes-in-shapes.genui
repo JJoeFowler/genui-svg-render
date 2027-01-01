@@ -1,0 +1,21 @@
+{@body const starPentagram = Array.from({length:5},(_,i)=>{const a=-Math.PI/2+i*4*Math.PI/5;return `${i?"L":"M"}${90+58*Math.cos(a)} ${80+58*Math.sin(a)}`}).join(" ")+"Z"}
+{@body const ringList = [{name:"Pentagram",d:starPentagram},{name:"Same-direction rings",d:"M145 80 A55 55 0 1 1 35 80 A55 55 0 1 1 145 80Z M116 80 A26 26 0 1 1 64 80 A26 26 0 1 1 116 80Z"},{name:"Opposite-direction rings",d:"M145 80 A55 55 0 1 1 35 80 A55 55 0 1 1 145 80Z M116 80 A26 26 0 1 0 64 80 A26 26 0 1 0 116 80Z"},{name:"Intersecting circles",d:"M108 80 A44 44 0 1 1 20 80 A44 44 0 1 1 108 80Z M160 80 A44 44 0 1 1 72 80 A44 44 0 1 1 160 80Z"},{name:"Triple nesting",d:"M150 80 A60 60 0 1 1 30 80 A60 60 0 1 1 150 80Z M132 80 A42 42 0 1 1 48 80 A42 42 0 1 1 132 80Z M109 80 A19 19 0 1 1 71 80 A19 19 0 1 1 109 80Z"}]}
+{#each ringList as shape,i}
+    <svg viewBox="0 0 580 178" width="100%">
+      <defs>
+        <pattern id={`s19-check-${i}`} width="14" height="14" patternUnits="userSpaceOnUse">
+          <rect width="14" height="14" fill="#f4f2e8"/>
+          <path d="M0 0 H7 V7 H0Z M7 7 H14 V14 H7Z" fill="#ddded3"/>
+        </pattern>
+      </defs>
+      <rect width="580" height="178" rx="10" fill="#e6ebdf"/>
+      <text x="16" y="22" font-size="13" font-weight="700" fill="#335452">{shape.name}</text>
+      {#each ["nonzero","evenodd"] as rule,j}
+        <g transform={`translate(${55+j*290} 20)`}>
+          <rect x="10" y="9" width="160" height="128" rx="5" fill={`url(#s19-check-${i})`}/>
+          <path d={shape.d} fill={["#4b9990","#b17cbb","#bd805c","#5980ac","#879b50"][i]} fill-rule={rule} stroke="#345251" stroke-width="1.5"/>
+          <text x="90" y="152" text-anchor="middle" font-family="monospace" font-size="11" fill="#335452">{rule}</text>
+        </g>
+      {/each}
+    </svg>
+{/each}

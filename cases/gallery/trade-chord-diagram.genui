@@ -1,0 +1,17 @@
+{@body const regions=["North America","Europe","East Asia","South Asia","Middle East","Africa","South America","Oceania"]}
+{@body const tradeColors=["#2563eb","#7c3aed","#db2777","#dc2626","#d97706","#16a34a","#0d9488","#0891b2"]}
+{@body const tradePairs=regions.flatMap((r,i)=>regions.slice(i+1).map((q,j)=>({a:i,b:i+j+1,v:Math.round(12+110*Math.abs(Math.sin((i+1)*2.4+(j+1)*1.7)))})))}
+{@body const tradeTotals=regions.map((r,i)=>tradePairs.filter(p=>p.a===i||p.b===i).reduce((s,p)=>s+p.v,0))}
+{@body const totalEndpoints=tradeTotals.reduce((s,v)=>s+v,0)}
+{@body const tradeA=(i,f=0)=>-Math.PI/2+i*.035+(tradeTotals.slice(0,i).reduce((s,v)=>s+v,0)+f*tradeTotals[i])/totalEndpoints*(2*Math.PI-.28)}
+{@body const tradePoint=(r,a)=>`${260+r*Math.cos(a)},${237+r*Math.sin(a)}`}
+{@body const tradeOffset=(p,i)=>tradePairs.filter(q=>q!==p&&(q.a===i||q.b===i)&&tradePairs.indexOf(q)<tradePairs.indexOf(p)).reduce((s,q)=>s+q.v,0)/tradeTotals[i]}
+  <svg viewBox="0 0 520 475" width="100%">
+    {#each tradePairs as p}
+      <path d={`M ${tradePoint(174,tradeA(p.a,tradeOffset(p,p.a)))} A 174 174 0 0 1 ${tradePoint(174,tradeA(p.a,tradeOffset(p,p.a)+p.v/tradeTotals[p.a]))} Q 260 237 ${tradePoint(174,tradeA(p.b,tradeOffset(p,p.b)))} A 174 174 0 0 1 ${tradePoint(174,tradeA(p.b,tradeOffset(p,p.b)+p.v/tradeTotals[p.b]))} Q 260 237 ${tradePoint(174,tradeA(p.a,tradeOffset(p,p.a)))} Z`} fill={tradeColors[p.a]} fillOpacity=".24" stroke={tradeColors[p.a]} strokeOpacity=".25" strokeWidth=".5"/>
+    {/each}
+    {#each regions as r,i}
+      <path d={`M ${tradePoint(176,tradeA(i))} A 176 176 0 0 1 ${tradePoint(176,tradeA(i,1))} L ${tradePoint(193,tradeA(i,1))} A 193 193 0 0 0 ${tradePoint(193,tradeA(i))} Z`} fill={tradeColors[i]}/>
+      <text x={260+216*Math.cos(tradeA(i,.5))} y={240+216*Math.sin(tradeA(i,.5))} fontSize="11" fontWeight="600" textAnchor="middle" fill="currentColor">{r.split(" ").map(w=>w[0]).join("")===r[0]?r:r.split(" ").map(w=>w[0]).join("")}</text>
+    {/each}
+  </svg>

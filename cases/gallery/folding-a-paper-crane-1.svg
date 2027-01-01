@@ -1,0 +1,9 @@
+<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" color="#1f2937" font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+          <defs><linearGradient id="paper0"><stop stop-color="#d68d76"/><stop offset="1" stop-color="#f0b9a1"/></linearGradient></defs>
+          <path d="M15 15 H105 V105 H15Z" transform="translate(2 3)" fill="#000" opacity=".08"/>
+          <path d="M15 15 H105 V105 H15Z" fill="url(#paper0)" stroke="#98604e" stroke-width="1.2" stroke-linejoin="round"/>
+          
+          <path d="M15 15 L105 105 M105 15 L15 105 M15 60 H105 M60 15 V105" fill="none" stroke="#9e6554" stroke-width=".9" stroke-dasharray="3 2"/>
+          
+          <circle cx="10" cy="10" r="8" fill="#82584a"/><text x="10" y="13" text-anchor="middle" font-size="8" fill="white">1</text>
+        </svg>

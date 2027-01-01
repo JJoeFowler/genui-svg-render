@@ -1,0 +1,13 @@
+{@body const folders=[["Projects",148],["Videos",112],["Backups",94],["Photos",73],["Games",67],["Downloads",54],["Archives",46],["Virtual machines",43],["Music",32],["Datasets",29],["Models",26],["Documents",23],["Packages",19],["Cache",17],["Logs",13],["Design",11],["Books",9],["Scripts",7],["Exports",5],["Misc.",4]]}
+{@body const diskTotal=folders.reduce((s,f)=>s+f[1],0)}
+{@body const diskRows=[folders.slice(0,3),folders.slice(3,7),folders.slice(7,12),folders.slice(12,20)]}
+{@body const diskPalette=["#155e75","#0e7490","#0284c7","#2563eb","#4338ca","#7c3aed","#9333ea","#a21caf"]}
+  <svg viewBox="0 0 620 400" width="100%">
+    {#each diskRows as group,i}
+      {#each group as f,j}
+        <rect x={3+614*group.slice(0,j).reduce((s,g)=>s+g[1],0)/group.reduce((s,g)=>s+g[1],0)} y={3+394*diskRows.slice(0,i).flat().reduce((s,g)=>s+g[1],0)/diskTotal} width={614*f[1]/group.reduce((s,g)=>s+g[1],0)-2} height={394*group.reduce((s,g)=>s+g[1],0)/diskTotal-2} rx="3" fill={diskPalette[(i*3+j)%diskPalette.length]}/>
+        <text x={9+614*group.slice(0,j).reduce((s,g)=>s+g[1],0)/group.reduce((s,g)=>s+g[1],0)} y={20+394*diskRows.slice(0,i).flat().reduce((s,g)=>s+g[1],0)/diskTotal} fill="#ffffff" fontSize={i===3?8:12} fontWeight="600">{f[0]}</text>
+        <text x={9+614*group.slice(0,j).reduce((s,g)=>s+g[1],0)/group.reduce((s,g)=>s+g[1],0)} y={34+394*diskRows.slice(0,i).flat().reduce((s,g)=>s+g[1],0)/diskTotal} fill="#ffffff" fontSize={i===3?8:11} opacity=".85">{f[1]} GB</text>
+      {/each}
+    {/each}
+  </svg>

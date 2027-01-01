@@ -1,0 +1,56 @@
+<svg viewBox="0 0 720 425" width="100%" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <g id="diode1">
+      <path d="M-27 0 H-11 M11 0 H27" stroke="currentColor" strokeWidth="1.8"/>
+      <path d="M-11 -9 L9 0 -11 9 Z M10 -11 V11" stroke="currentColor" strokeWidth="1.8" fill="#7999bd"/>
+    </g>
+  </defs>
+  <g stroke="currentColor" fill="none" strokeWidth="1.7">
+    <circle cx="58" cy="126" r="22"/>
+    <path d="M43 126 Q50 110 58 126 T73 126"/>
+    <path d="M58 104 V65 H125 M58 148 V187 H125"/>
+    {#each Array.from({length:5}) as _,i}
+      <path d={`M125 ${65+i*24.4} C151 ${65+i*24.4} 151 ${89.4+i*24.4} 125 ${89.4+i*24.4}`}/>
+      <path d={`M177 ${65+i*24.4} C151 ${65+i*24.4} 151 ${89.4+i*24.4} 177 ${89.4+i*24.4}`}/>
+    {/each}
+    <path d="M147 58 V194 M155 58 V194" strokeWidth="2.5"/>
+    <path d="M177 65 H340 V43 M177 187 H340 V209"/>
+    <path d="M340 43 L423 126 340 209 257 126 Z"/>
+    <path d="M423 126 H670 V146 M257 126 H235 V241 H670 V206"/>
+    <path d="M545 126 V171 M529 171 H561 M529 179 H561 M545 179 V241"/>
+    <path d="M670 146 l-7 6 14 9 -14 9 14 9 -14 9 7 8 V206"/>
+  </g>
+  {#each [[381.5,84.5,45],[381.5,167.5,-45],[298.5,84.5,-45],[298.5,167.5,45]] as d,i}
+    <g transform={`translate(${d[0]} ${d[1]}) rotate(${d[2]})`}>
+      <path d="M-28 0 H28" stroke="#bdc8d2" strokeWidth="14"/>
+      <use href="#diode1"/>
+    </g>
+  {/each}
+  <g fill="currentColor" fontSize="12">
+    <text x="25" y="161">AC source</text>
+    <text x="151" y="30" textAnchor="middle">Transformer T₁</text>
+    <text x="110" y="212">Nₚ</text><text x="174" y="212">Nₛ</text>
+    <text x="394" y="64">D₁</text><text x="394" y="193">D₂</text>
+    <text x="275" y="64">D₃</text><text x="275" y="193">D₄</text>
+    <text x="550" y="158">C₁</text><text x="550" y="194">1000 μF</text>
+    <text x="686" y="181">Rₗ</text>
+    <text x="639" y="115" fill="#dc5959">+ Vₒ</text>
+    <text x="637" y="257">−</text>
+    <text x="28" y="284" fontWeight="bold">Secondary AC voltage</text>
+    <text x="383" y="284" fontWeight="bold">Rectified and smoothed output</text>
+  </g>
+  {#each [[340,43],[340,209],[257,126],[423,126],[545,126],[545,241]] as p}
+    <circle cx={p[0]} cy={p[1]} r="3.2" fill="currentColor"/>
+  {/each}
+  {@body const rectPoints=Array.from({length:241},(_,i)=>i/240*4*Math.PI)}
+  <g stroke="#929ca8" strokeWidth="1">
+    <path d="M28 307 V405 M28 356 H335 M383 307 V405 H693" fill="none"/>
+  </g>
+  <polyline points={rectPoints.map((t,i)=>`${28+i*1.27},${356-40*Math.sin(t)}`).join(" ")} stroke="#3687ce" fill="none" strokeWidth="2"/>
+  <polyline points={rectPoints.map((t,i)=>`${383+i*1.29},${405-90*Math.abs(Math.sin(t))}`).join(" ")} stroke="#9baabd" fill="none" strokeWidth="1.7" strokeDasharray="4 3"/>
+  <polyline points={rectPoints.map((t,i)=>`${383+i*1.29},${405-90*Math.max(Math.abs(Math.sin(t)),t>Math.PI/2?Math.exp(-((t-Math.PI/2+Math.PI)%Math.PI)/25):0)}`).join(" ")} stroke="#36a579" fill="none" strokeWidth="2.5"/>
+  <text x="287" y="345" fill="currentColor" fontSize="10">t</text>
+  <text x="468" y="304" fill="#36a579" fontSize="11">Capacitor-smoothed DC</text>
+  <text x="485" y="394" fill="#8897aa" fontSize="11">Unfiltered full-wave signal</text>
+  <text x="690" y="419" fill="currentColor" fontSize="10">t</text>
+</svg>

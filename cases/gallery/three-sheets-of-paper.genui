@@ -1,0 +1,40 @@
+{@body const [paperBlur,setPaperBlur] = DIL.useState(5)}
+{@body const paperCards = [{x:60,y:62,angle:-12,color:"#f8e5c4",title:"IDEAS"},{x:225,y:43,angle:4,color:"#eff1e9",title:"CREATE"},{x:406,y:69,angle:13,color:"#d5e8f1",title:"IMAGINE"}]}
+  <svg viewBox="0 0 640 310" width="100%">
+    <defs>
+      <filter id="s7-background-blur" x="-30%" y="-30%" width="160%" height="160%">
+        <feGaussianBlur stdDeviation={paperBlur*2}/>
+      </filter>
+      <filter id="s7-shadow" x="-50%" y="-50%" width="200%" height="200%">
+        <feDropShadow dx="3" dy="12" stdDeviation={paperBlur} flood-color="#152d49" flood-opacity=".5"/>
+      </filter>
+      <filter id="s7-glow" x="-100%" y="-100%" width="300%" height="300%">
+        <feGaussianBlur in="SourceAlpha" stdDeviation={paperBlur*.8} result="blur"/>
+        <feFlood flood-color="#67f5ff" flood-opacity=".9" result="color"/>
+        <feComposite in="color" in2="blur" operator="in" result="glow"/>
+        <feMerge><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+    </defs>
+    <rect width="640" height="310" rx="12" fill="#24384b"/>
+    <g filter="url(#s7-background-blur)">
+      <circle cx="50" cy="45" r="100" fill="#636aa0"/>
+      <ellipse cx="565" cy="235" rx="155" ry="90" fill="#388d87"/>
+      <path d="M0 270 L640 48" stroke="#e0b49c" stroke-width="35" opacity=".4"/>
+    </g>
+    {#each paperCards as p,i}
+      <g transform={`translate(${p.x} ${p.y}) rotate(${p.angle} 75 100)`} filter="url(#s7-shadow)">
+        <path d="M0 0 H125 L150 25 V194 H0Z" fill={p.color}/>
+        <path d="M125 0 V25 H150Z" fill="#000" opacity=".12"/>
+        <text x="75" y="43" font-size="15" letter-spacing="2" text-anchor="middle" font-weight="700" fill="#334552">{p.title}</text>
+        {#each Array.from({length:6},(_,j)=>j) as j}
+          <path d={`M18 ${65+j*14} h${114-(j===5?35:0)}`} stroke="#566b77" stroke-width="1.4" opacity=".34"/>
+        {/each}
+        <circle cx="75" cy="164" r="13" fill="none" stroke="#78928f" stroke-width="1.5"/>
+        <path d="M69 164 l4 4 8 -9" stroke="#78928f" stroke-width="2" fill="none" stroke-linecap="round"/>
+      </g>
+    {/each}
+    <g filter="url(#s7-glow)" fill="none" stroke="#d0ffff" stroke-width="2.5">
+      <path d="M575 24 v26 M562 37 h26"/>
+      <circle cx="575" cy="37" r="18"/>
+    </g>
+  </svg>

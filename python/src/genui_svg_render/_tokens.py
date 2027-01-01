@@ -82,6 +82,22 @@ class End:
 
 type Token = Number | Text | Name | Template | Mark | End
 
+
+@dataclass(frozen=True, slots=True)
+class Tokens:
+    """The tokens of a source.
+
+    Attributes:
+        items: Them, ending with ``End``.
+        line_starts: The places in ``items`` of those a line ended before. A statement
+            may end there without a ``;``.
+
+    """
+
+    items: list[Token]
+    line_starts: frozenset[int]
+
+
 # Brackets, operators and template literals nested deeper than this are refused.
 MAX_NESTING = 200
 
@@ -105,8 +121,9 @@ _TOKEN = re.compile(
     |(?P<name>[A-Za-z_$][A-Za-z0-9_$]*+)
     |(?P<text>"(?:[^"\\\n\r]|\\(?:\r\n|[\s\S]))*+"|'(?:[^'\\\n\r]|\\(?:\r\n|[\s\S]))*+')
     |(?P<mark>
-        ===|!==|\.\.\.|\+\+|--|\*\*|==|!=|<=|>=|&&|\|\||\?\?|\?\.(?![0-9])|=>
-        |/(?!\*)|[-+*%<>!?:.,()\[\]{{}}]
+        ===|!==|\.\.\.|\*\*=|\+\+|--|\*\*|==|!=|<=|>=|&&|\|\||\?\?|\?\.(?![0-9])|=>
+        |\+=|-=|\*=|/=|%=
+        |/(?!\*)|[-+*%<>!?:.,()\[\]{{}}=;&|^]
     )
     """,
     re.VERBOSE,
@@ -135,6 +152,7 @@ _SINGLE_ESCAPES = {
     "\u2029": "",
 }
 _LAST_CODE_POINT = 0x10FFFF
+_LINE_BREAK = re.compile(f"[{LINE_BREAK_CLASS}]")
 
 # The words JavaScript keeps for itself, so that none of them can name a value. They are
 # fine as the name of a property ({ class: 1 }). The parser reads true, false, null and
@@ -142,8 +160,8 @@ _LAST_CODE_POINT = 0x10FFFF
 _RESERVED = frozenset(
     (
         "break case catch class const continue debugger default delete do else enum "
-        "export extends false finally for function if import in instanceof new null "
-        "return super switch this throw true try typeof var void while with"
+        "export extends false finally for function if import in instanceof let new "
+        "null return super switch this throw true try typeof var void while with"
     ).split()
 )
 
@@ -159,6 +177,8 @@ _COMMENT = re.compile(rf"//[^{LINE_BREAK_CLASS}]*+|/\*(?:[^*]++|\*(?!/))*+\*/")
 _LOOP_STOP = re.compile(
     rf"[{WHITESPACE_CLASS}](?=as[{WHITESPACE_CLASS}])|[\"'`()\[\]{{}}]|/[/*]"
 )
+# What can open or close a bracket, or hide one.
+_BRACKET_STOP = re.compile(r"[\"'`()\[\]{}]|/[/*]")
 _QUOTED = re.compile(r""""(?:[^"\\]|\\[\s\S])*+"|'(?:[^'\\]|\\[\s\S])*+'""")
 
 
@@ -191,14 +211,18 @@ def can_name_value(name: str) -> bool:
     return name not in _RESERVED
 
 
-def tokenize(source: str) -> list[Token]:
+def tokenize(source: str) -> Tokens:
     """Cut a source into tokens.
+
+    One pattern reads any token but a template literal, which can hold expressions with
+    texts and braces of their own and is read by a function for it. Where a line ended
+    is noted, because JavaScript lets a statement end there without a ``;``.
 
     Args:
         source: An expression, as UTF-16 units.
 
     Returns:
-        Its tokens without the space and comments between them, ending with ``End``.
+        Its tokens without the space and comments between them.
 
     Raises:
         ExprError: If a text, comment or template literal does not end, an escape is
@@ -206,6 +230,7 @@ def tokenize(source: str) -> list[Token]:
 
     """
     tokens: list[Token] = []
+    line_starts: set[int] = set()
     position = 0
     while position < len(source):
         match = _TOKEN.match(source, position)
@@ -225,6 +250,9 @@ def tokenize(source: str) -> list[Token]:
         position = match.end()
         written = match.group()
         match match.lastgroup:
+            case "space":
+                if _LINE_BREAK.search(written):
+                    line_starts.add(len(tokens))
             case "number":
                 tokens.append(Number(text_to_number(written)))
             case "name":
@@ -237,13 +265,10 @@ def tokenize(source: str) -> list[Token]:
                 tokens.append(
                     Text(sys.intern(_ESCAPE.sub(_read_escape, written[1:-1])))
                 )
-            case "mark" if written in ("++", "--"):
-                # Read as two signs, `++i` would quietly give `i`.
-                raise _syntax_error(f"Unsupported operator {written}")
             case "mark":
                 tokens.append(Mark(written))
     tokens.append(End())
-    return tokens
+    return Tokens(tokens, frozenset(line_starts))
 
 
 def _read_template(source: str, start: int) -> tuple[Template, int]:
@@ -335,6 +360,46 @@ def match_brace(source: str, opening: int) -> int:
 
     """
     return _find_end(source, opening, [0])
+
+
+def find_closing_bracket(source: str, opening: int) -> int:
+    """Find the bracket that closes another, of any kind.
+
+    One inside a text, a comment or a template literal does not count.
+
+    It only counts: every opening bracket adds one and every closing one takes one off,
+    whatever their kind. Whether the kinds fit each other is found when the text is
+    parsed.
+
+    Args:
+        source: The source.
+        opening: Where the opening bracket is.
+
+    Returns:
+        Where the closing one is, or -1 without one.
+
+    Raises:
+        ExprError: If a text, comment or template literal before it does not end.
+
+    """
+    depth = 0
+    position = opening
+    while (stop := _BRACKET_STOP.search(source, position)) is not None:
+        found = stop.group()
+        position = stop.end()
+        if found in ("//", "/*"):
+            position = _end_of_comment(source, stop.start())
+        elif found in "\"'":
+            position = _end_of_text(source, stop.start())
+        elif found == "`":
+            position = _find_end(source, position, [None]) + 1
+        elif found in "([{":
+            depth += 1
+        else:
+            depth -= 1
+            if depth == 0:
+                return stop.start()
+    return -1
 
 
 def find_loop_as(head: str) -> int:

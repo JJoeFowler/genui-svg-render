@@ -1,0 +1,23 @@
+{@body const timelineLines=[{n:"Product",c:"#2563eb",v:[[0,1,"Prototype"],[2,1,"Launch"],[4,2,"Mobile"],[6,2,"Platform"],[8,1,"AI suite"],[10,1,"Version 5"]]},{n:"People",c:"#16a34a",v:[[0,3,"Founders"],[2,3,"First hires"],[4,2,"50 staff"],[6,3,"Remote"],[8,4,"200 staff"],[10,4,"Global team"]]},{n:"Markets",c:"#ea580c",v:[[0,5,"Local"],[2,5,"National"],[4,4,"EU entry"],[6,2,"Enterprise"],[8,3,"APAC"],[10,3,"12 markets"]]},{n:"Capital",c:"#9333ea",v:[[0,7,"Seed"],[2,6,"Series A"],[4,6,"Series B"],[6,5,"Profitability"],[8,4,"Acquisition"],[10,6,"Expansion"]]}]}
+{@body const metroX=v=>65+v*50}
+{@body const metroY=v=>20+v*47}
+  <svg viewBox="0 0 650 425" width="100%">
+    {#each Array.from({length:11},(_,i)=>2016+i) as y,i}
+      <line x1={metroX(i)} x2={metroX(i)} y1="34" y2="372" stroke="currentColor" opacity=".065" strokeDasharray="3 5"/>
+      <text x={metroX(i)} y="402" fontSize="10" textAnchor="middle" fill="currentColor">{y}</text>
+    {/each}
+    {#each timelineLines as l}
+      <path d={"M "+l.v.map(v=>`${metroX(v[0])},${metroY(v[1])}`).join(" L ")} stroke="currentColor" strokeWidth="11" opacity=".08" strokeLinejoin="round" strokeLinecap="round" fill="none"/>
+      <path d={"M "+l.v.map(v=>`${metroX(v[0])},${metroY(v[1])}`).join(" L ")} stroke={l.c} strokeWidth="6.8" strokeLinejoin="round" strokeLinecap="round" fill="none"/>
+    {/each}
+    {#each timelineLines as l,i}
+      {#each l.v as v,j}
+        <circle cx={metroX(v[0])} cy={metroY(v[1])} r="6" fill="#ffffff" stroke={l.c} strokeWidth="2.5"/>
+        <text x={metroX(v[0])+((i===1&&j===2)||(i===2&&j===3)||(i===3&&j===4)?9:0)} y={metroY(v[1])+(i===1?24:i===3?24:-13)} fontSize="10" textAnchor={(i===1&&j===2)||(i===2&&j===3)||(i===3&&j===4)?"start":"middle"} fill="currentColor">{v[2]}</text>
+      {/each}
+    {/each}
+    {#each [[4,2],[6,2],[8,4]] as p}
+      <circle cx={metroX(p[0])} cy={metroY(p[1])} r="8" fill="#ffffff" stroke="#334155" strokeWidth="2.5"/>
+      <circle cx={metroX(p[0])} cy={metroY(p[1])} r="3" fill="#334155"/>
+    {/each}
+  </svg>

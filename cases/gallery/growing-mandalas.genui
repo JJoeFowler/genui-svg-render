@@ -1,0 +1,28 @@
+{@module const tau=Math.PI*2}
+{@module const polar=(x,y,r,a)=>[x+r*Math.cos(a),y+r*Math.sin(a)]}
+{@module const pointString=points=>points.map(p=>p.map(n=>Number(n.toFixed(3))).join(",")).join(" ")}
+{@module const range=n=>Array.from({length:n},(_,i)=>i)}
+{@module const goldenAngle=Math.PI*(3-Math.sqrt(5))}
+{@module const mandalaLayers=[{name:"Germination",n:1,color:"#f6b85b"},{name:"Flowering",n:2,color:"#ef818f"},{name:"Expansion",n:3,color:"#6fd6cd"},{name:"Harmony",n:4,color:"#aaa0f1"},{name:"Radiance",n:5,color:"#f0b976"},{name:"Completion",n:6,color:"#73c5ef"}]}
+{#each mandalaLayers as m,index}
+        <svg viewBox="0 0 240 240" width="100%">
+          <defs>
+            <radialGradient id={`mandala-bg-${index}`}><stop stopColor="#26384e"/><stop offset="1" stopColor="#0d1527"/></radialGradient>
+          </defs>
+          <rect width="240" height="240" rx="12" fill={`url(#mandala-bg-${index})`}/>
+          <circle cx="120" cy="120" r="108" fill="none" stroke={m.color} strokeWidth=".6" opacity=".6"/>
+          {#each range(6) as ring}
+            <circle cx="120" cy="120" r={15+ring*17} fill="none" stroke={m.color} strokeWidth=".45" opacity=".2"/>
+          {/each}
+          {#each range(m.n) as layer}
+            {#each range(12) as i}
+              <g transform={`translate(120 120) rotate(${i*30+layer*goldenAngle*180/Math.PI})`}>
+                <ellipse cx="0" cy={-14-layer*16} rx={6+layer*1.4} ry={12+layer*.9} fill={mandalaLayers[layer].color} fillOpacity={.14+layer*.025} stroke={mandalaLayers[layer].color} strokeWidth="1"/>
+                <path d={`M0 ${-3-layer*16} Q-7 ${-17-layer*16} 0 ${-27-layer*16} Q7 ${-17-layer*16} 0 ${-3-layer*16}Z`} fill="none" stroke={mandalaLayers[layer].color} strokeWidth=".65"/>
+                <circle cx="0" cy={-18-layer*16} r={2.2+layer*.1} fill={mandalaLayers[layer].color}/>
+              </g>
+            {/each}
+          {/each}
+          <polygon points={pointString(range(24).map(i=>polar(120,120,i%2===0?11:5,i*tau/24)))} fill="#fbe1a0"/>
+        </svg>
+{/each}

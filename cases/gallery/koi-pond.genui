@@ -1,0 +1,41 @@
+{@body const lilyPositions = [{x:95,y:72,s:1.1},{x:516,y:61,s:1.35},{x:545,y:233,s:1},{x:126,y:250,s:.87},{x:329,y:47,s:.65}]}
+<svg viewBox="0 0 640 345" width="100%">
+  <defs>
+    <g id="s22-koi-body">
+      <path d="M-48 0 Q-80 -24 -87 -34 Q-88 -7 -65 0 Q-88 7 -87 34 Q-80 24 -48 0Z" style={{fill:"rgba(255,245,220,0.78)",stroke:"sienna",strokeWidth:1}}/>
+      <path d="M-52 0 Q-37 -24 0 -23 Q44 -21 49 0 Q44 21 0 23 Q-37 24 -52 0Z" style={{fill:"ivory",stroke:"#b79178",strokeWidth:1.1}}/>
+      <path d="M-31 -15 Q-13 -28 5 -14 Q16 -5 5 5 Q-4 15 -20 4Z M22 16 Q10 4 29 -15 Q44 -12 47 0 Q40 15 22 16Z" style={{fill:"rgb(226,102,63)"}}/>
+      <path d="M-5 -20 Q-10 -42 12 -33 L20 -19 M-5 20 Q-10 42 12 33 L20 19" style={{fill:"hsla(35, 90%, 84%, .85)",stroke:"rgba(130,72,48,.7)",strokeWidth:1}}/>
+      <circle cx="35" cy="-8" r="3" style={{fill:"black"}}/>
+      <circle cx="35" cy="8" r="3" style={{fill:"black"}}/>
+      <path d="M46 -2 Q52 0 46 2" style={{fill:"none",stroke:"sienna",strokeLinecap:"round"}}/>
+    </g>
+  </defs>
+  <rect width="640" height="345" rx="11" style={{fill:"hsl(185, 41%, 24%)"}}/>
+  {#each Array.from({length:16},(_,i)=>i) as i}
+    <ellipse cx="325" cy="173" rx={33+i*20} ry={15+i*10} style={{fill:"none",stroke:"rgba(159,229,219,0.13)",strokeWidth:1.5}}/>
+  {/each}
+  {#each lilyPositions as p,i}
+    <g transform={`translate(${p.x} ${p.y}) rotate(${i*73}) scale(${p.s})`}>
+      <path d="M0 0 L23 -21 A31 31 0 1 1 22 22Z" style={{fill:"#719b63",stroke:"rgb(170,194,114)",strokeWidth:1.3}}/>
+      <path d="M0 0 L-24 -19 M0 0 L-24 19 M0 0 L0 29" style={{stroke:"rgba(41,104,68,.65)",strokeWidth:1,fill:"none"}}/>
+      {#if i%2===0}
+        {#each Array.from({length:9},(_,j)=>j) as j}
+          <ellipse cx="-7" cy="-10" rx="5" ry="11" transform={`rotate(${j*40} -7 0)`} style={{fill:"hsl(341, 74%, 81%)",stroke:"rgba(255,255,255,.6)",strokeWidth:.8}}/>
+        {/each}
+        <circle cx="-7" cy="0" r="5" style={{fill:"gold"}}/>
+      {/if}
+    </g>
+  {/each}
+  <use href="#s22-koi-body" transform="translate(243 139) rotate(-25) scale(1.1)" style={{opacity:.98}}/>
+  <use href="#s22-koi-body" transform="translate(400 231) rotate(157) scale(.84)" style={{opacity:.9}}/>
+  <use href="#s22-koi-body" transform="translate(339 92) rotate(70) scale(.58)" style={{opacity:.75}}/>
+  {#each [{x:191,y:182},{x:463,y:116},{x:359,y:283}] as b}
+    <g style={{fill:"none",stroke:"rgba(213,250,246,.46)",strokeWidth:1.4}}>
+      <circle cx={b.x} cy={b.y} r="8"/>
+      <circle cx={b.x+14} cy={b.y-18} r="4"/>
+      <circle cx={b.x-5} cy={b.y-23} r="2"/>
+    </g>
+  {/each}
+  <text x="320" y="328" style={{fill:"rgb(185,221,212)",fontFamily:"Georgia, serif",fontSize:"13px",textAnchor:"middle",letterSpacing:"5px"}}>A MOMENT OF STILLNESS</text>
+</svg>

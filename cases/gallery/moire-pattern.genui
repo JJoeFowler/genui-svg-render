@@ -1,0 +1,25 @@
+{@module const range=n=>Array.from({length:n},(_,i)=>i)}
+{@body const [moireAngle,setMoireAngle]=DIL.useState(7)}
+{@module const moireLines=range(100).map(i=>50+i*5.05)}
+  <svg viewBox="0 0 600 400" width="100%">
+    <defs>
+      <clipPath id="moire-aperture"><circle cx="300" cy="200" r="183"/></clipPath>
+      <radialGradient id="moire-bg"><stop stopColor="#f7f8e9"/><stop offset="1" stopColor="#bcd7db"/></radialGradient>
+    </defs>
+    <rect width="600" height="400" fill="#16272f"/>
+    <circle cx="300" cy="200" r="188" fill="url(#moire-bg)" stroke="#78959c" strokeWidth="2"/>
+    <g clipPath="url(#moire-aperture)">
+      {#each moireLines as x,i}
+        <line key={i} x1={x} y1="-100" x2={x} y2="500" stroke="#164e64" strokeWidth="2" opacity=".88"/>
+      {/each}
+      <g transform={`rotate(${moireAngle} 300 200)`}>
+        {#each moireLines as x,i}
+          <line key={i} x1={x} y1="-100" x2={x} y2="500" stroke="#611851" strokeWidth="2" opacity=".78"/>
+        {/each}
+      </g>
+    </g>
+    <circle cx="300" cy="200" r="192" fill="none" stroke="#8ebdbb" strokeWidth=".7" strokeDasharray="2 4"/>
+    <path d="M290 200 H310 M300 190 V210" stroke="#df9e38" strokeWidth="1.5"/>
+    <text x="25" y="378" fill="#b8d1d6" fontSize="12">OPTICAL INTERFERENCE</text>
+    <text x="575" y="378" textAnchor="end" fill="#b8d1d6" fontSize="12">{moireAngle}°</text>
+  </svg>

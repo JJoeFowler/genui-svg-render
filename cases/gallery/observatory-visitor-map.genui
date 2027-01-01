@@ -1,0 +1,97 @@
+<svg viewBox="0 0 640 365" width="100%" xmlns="http://www.w3.org/2000/svg">
+  <g role="img" aria-labelledby="s25-main-title s25-main-desc">
+    <title id="s25-main-title">The Night Sky Observatory visitor map</title>
+    <desc id="s25-main-desc">An illustrated map with accessible descriptions of the entrance, telescope dome, gardens, library, and café, connected by labeled walking paths.</desc>
+    <defs>
+      <linearGradient id="s25-grass" x2=".7" y2="1">
+        <stop stop-color="#d9e4ce"/>
+        <stop offset="1" stop-color="#aec6a9"/>
+      </linearGradient>
+      <symbol id="s25-tree" viewBox="0 0 24 30">
+        <path d="M10 18 H14 V30 H10Z" fill="#8e6848"/>
+        <circle cx="12" cy="10" r="10" fill="#59856b"/>
+        <circle cx="8" cy="12" r="6" fill="#72997a"/>
+      </symbol>
+    </defs>
+    <rect width="640" height="365" rx="12" fill="url(#s25-grass)" aria-hidden="true"/>
+    <g role="group" aria-label="Walking paths">
+      <title>Pedestrian routes</title>
+      <desc>Curved paths connect the southern entrance to the observatory and adjacent facilities.</desc>
+      <g fill="none" stroke-linecap="round">
+        <path d="M320 310 V228 Q320 204 290 195 L133 125 M320 228 Q340 205 386 190 L506 112 M320 228 V96 M133 125 Q260 68 320 96" stroke="#84947c" stroke-width="19"/>
+        <path d="M320 310 V228 Q320 204 290 195 L133 125 M320 228 Q340 205 386 190 L506 112 M320 228 V96 M133 125 Q260 68 320 96" stroke="#f3e3c1" stroke-width="15"/>
+      </g>
+    </g>
+    <g aria-hidden="true">
+      {#each [{x:29,y:50},{x:45,y:180},{x:82,y:267},{x:190,y:251},{x:241,y:65},{x:402,y:42},{x:565,y:170},{x:590,y:260},{x:445,y:284},{x:231,y:296},{x:530,y:286}] as t,i}
+        <use href="#s25-tree" x={t.x} y={t.y} width={24+i%3*5} height={30+i%3*5}/>
+      {/each}
+    </g>
+    <a href="#s25-dome-label" aria-label="Telescope Dome, astronomical information" tabindex="0">
+      <title>Visit the telescope dome</title>
+      <g transform="translate(320 78)" role="img" aria-label="Silver astronomical telescope dome">
+        <desc>A hemispherical silver roof with a dark opening for the telescope.</desc>
+        <path d="M-39 4 V35 H39 V4Z" fill="#d6d7d0" stroke="#58717a" stroke-width="1.4"/>
+        <path d="M-39 4 A39 39 0 0 1 39 4Z" fill="#a8bdc3" stroke="#58717a" stroke-width="1.4"/>
+        <path d="M-7 -34 V4 H8 V-34Z" fill="#4d626d"/>
+        <path d="M-31 4 H31 M0 8 V35" stroke="#7e949c"/>
+        <text id="s25-dome-label" x="0" y="51" text-anchor="middle" fill="#304952" font-size="11" font-weight="700">Telescope Dome</text>
+      </g>
+    </a>
+    <a href="#s25-library-label" aria-label="Astronomy Library, reading and reference room" tabindex="0">
+      <title>Enter the astronomy library</title>
+      <g transform="translate(133 111)" role="img" aria-label="Library building with open book sign">
+        <desc>A cream-colored building with a two-pitched roof and an open-book emblem.</desc>
+        <rect x="-38" y="-10" width="76" height="44" fill="#f0dfbc" stroke="#8c8268"/>
+        <path d="M-46 -10 L0 -41 46 -10Z" fill="#ad705c"/>
+        <path d="M0 8 Q-8 2 -16 5 V21 Q-8 18 0 23 Q8 18 16 21 V5 Q8 2 0 8 V23" fill="#fff8e5" stroke="#6d725f"/>
+        <text id="s25-library-label" x="0" y="50" text-anchor="middle" fill="#304952" font-size="11" font-weight="700">Library</text>
+      </g>
+    </a>
+    <a href="#s25-garden-label" aria-label="Star Garden, an outdoor rest area" tabindex="0">
+      <title>Explore the star garden</title>
+      <g transform="translate(320 213)" role="img" aria-label="Circular garden with star-shaped fountain">
+        <desc>A blue star-shaped fountain surrounded by a circular planted area.</desc>
+        <circle r="32" fill="#e9dfbb" stroke="#769377" stroke-width="2"/>
+        <circle r="24" fill="#589aaa" stroke="#d7efdf" stroke-width="2"/>
+        <path d="M0 -20 L6 -7 20 -6 9 4 12 18 0 11 -12 18 -9 4 -20 -6 -6 -7Z" fill="#bce6e4"/>
+        <circle r="4" fill="#f5f6ce"/>
+        <text id="s25-garden-label" x="0" y="47" text-anchor="middle" fill="#304952" font-size="11" font-weight="700">Star Garden</text>
+      </g>
+    </a>
+    <a href="#s25-cafe-label" aria-label="Moon and Sun Café, refreshments" tabindex="0">
+      <title>Visit the Moon &amp; Sun Café</title>
+      <g transform="translate(506 112)" role="img" aria-label="Café with a striped awning and coffee sign">
+        <desc>A café with red and cream awning stripes, a cup motif and outdoor seating.</desc>
+        <rect x="-37" y="-20" width="74" height="55" fill="#efd8b0" stroke="#938267"/>
+        {#each Array.from({length:8},(_,i)=>i) as i}
+          <path d={`M${-40+i*10} -13 h10 l3 14 h-10Z`} fill={i%2===0?"#b66d56":"#fff1d3"}/>
+        {/each}
+        <path d="M-11 11 H10 V21 Q8 28 -1 28 Q-9 27 -11 21Z M10 14 Q21 12 18 19 Q16 24 10 22" fill="none" stroke="#785443" stroke-width="2.2"/>
+        <text id="s25-cafe-label" x="0" y="51" text-anchor="middle" fill="#304952" font-weight="700" font-size="11">Moon &amp; Sun Café</text>
+      </g>
+    </a>
+    <g role="img" aria-label="Entrance gate with visitor information">
+      <title>Southern entrance</title>
+      <desc>The gate displays directional signs and an example safety notice containing mathematical and typographic symbols.</desc>
+      <rect x="273" y="294" width="94" height="31" rx="4" fill="#3b5d59"/>
+      <text x="320" y="308" text-anchor="middle" font-size="10" fill="white">ENTRANCE</text>
+      <text x="320" y="319" text-anchor="middle" font-size="8" fill="#d5e5d5">"Welcome!"</text>
+    </g>
+    <g role="group" aria-label="Legend and visitor notices">
+      <title>Illustrated visitor information</title>
+      <rect x="15" y="15" width="180" height="42" rx="5" fill="#3b5d59"/>
+      <text x="25" y="32" font-size="13" font-weight="700" fill="#fff5df">NIGHT SKY OBSERVATORY</text>
+      <text x="25" y="46" font-size="10" fill="#d5e5d5">Visitor map &amp; walking trails</text>
+      <rect x="391" y="305" width="234" height="46" rx="5" fill="#ecebd8" stroke="#829d87"/>
+      <text x="401" y="320" font-size="10" fill="#304952">{"Quiet zone: noise < 50 dB"}</text>
+      <text x="401" y="334" font-size="10" fill="#304952">{"Aperture > 200 mm · \"Look up!\""}</text>
+      <text x="401" y="345" font-size="9" fill="#304952">{"East →  /  West ←  ·  R&D"}</text>
+    </g>
+    <g transform="translate(594 35)" role="img" aria-label="Compass pointing north">
+      <title>North indicator</title>
+      <path d="M0 -15 L7 7 0 3 -7 7Z" fill="#355653"/>
+      <text y="-19" text-anchor="middle" font-size="10" fill="#355653" font-weight="700">N</text>
+    </g>
+  </g>
+</svg>

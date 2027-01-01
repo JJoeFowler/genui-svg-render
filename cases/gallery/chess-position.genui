@@ -1,0 +1,40 @@
+{@module const range=n=>Array.from({length:n},(_,i)=>i)}
+{@module const chessMoves=["e2e4 e7e5","g1f3 b8c6","f1c4 f8c5","d2d3 g8f6","e1g1 e8g8","b1c3 d7d6","c1e3 c5b6","d1d2 c8e6","e3b6 a7b6","c4e6 f7e6","d3d4 e5d4","f3d4 c6d4","d2d4 e6e5","d4c4 g8h8","a1d1 d8e8","f2f3 e8c6","c4c6 b7c6","a2a3 h8g8","g1f2 g8f7","f2e3 f7e6"]}
+{@module const chessPosition=moves=>{const b={};const files="abcdefgh";for(let i=0;i<8;i++){b[files[i]+"1"]="w"+"RNBQKBNR"[i];b[files[i]+"2"]="wP";b[files[i]+"7"]="bP";b[files[i]+"8"]="b"+"RNBQKBNR"[i]}for(const move of moves.join(" ").split(" ")){const a=move.slice(0,2),c=move.slice(2),piece=b[a];if(piece?.[1]==="K"&&Math.abs(files.indexOf(a[0])-files.indexOf(c[0]))===2){const r=a[1];b["f"+r]=b["h"+r];delete b["h"+r]}b[c]=piece;delete b[a]}return b}}
+{@body const boardAfter20=chessPosition(chessMoves)}
+<svg viewBox="0 0 610 455" width="100%">
+  <rect width="610" height="455" rx="10" fill="#253b42"/>
+  <defs>
+    <g id="chess-pawn"><circle cx="20" cy="10" r="6"/><path d="M15 17 H25 L27 30 H13Z"/><rect x="10" y="30" width="20" height="5" rx="2"/></g>
+    <g id="chess-rook"><path d="M8 5 H14 V12 H18 V5 H22 V12 H26 V5 H32 V17 L27 20 V30 H13 V20 L8 17Z"/><rect x="9" y="30" width="22" height="5" rx="1"/></g>
+    <g id="chess-knight"><path d="M10 30 Q10 24 20 17 L13 18 L8 14 L18 4 L25 1 Q25 8 30 12 Q35 22 28 31Z"/><circle cx="19" cy="10" r="1.5" fill="#9c7458"/><rect x="8" y="30" width="24" height="5" rx="2"/></g>
+    <g id="chess-bishop"><path d="M20 3 Q33 14 23 21 L27 30 H13 L17 21 Q7 14 20 3Z"/><path d="M24 8 L17 17" stroke="#9c7458" strokeWidth="1.6"/><circle cx="20" cy="2" r="2"/><rect x="9" y="30" width="22" height="5" rx="2"/></g>
+    <g id="chess-queen"><path d="M6 10 L12 28 H28 L34 10 L25 19 L20 7 L15 19Z"/>{#each [6,20,34] as x}<circle cx={x} cy={x===20?5:8} r="3"/>{/each}<rect x="10" y="29" width="20" height="6" rx="2"/></g>
+    <g id="chess-king"><path d="M20 1 V12 M14 6 H26" fill="none" strokeWidth="3"/><path d="M20 13 Q5 6 10 22 L15 29 H25 L30 22 Q35 6 20 13Z"/><rect x="9" y="29" width="22" height="6" rx="2"/></g>
+  </defs>
+  <rect x="19" y="19" width="416" height="416" fill="#b99567" stroke="#e8cea8" strokeWidth="2"/>
+  {#each range(8) as r}
+    {#each range(8) as c}
+      <g>
+        <rect x={27+c*50} y={27+r*50} width="50" height="50" fill={(r+c)%2===0?"#f1dfbb":"#73938b"}/>
+        {#if boardAfter20["abcdefgh"[c]+(8-r)]}
+          <g transform={`translate(${32+c*50} ${34+r*50})`} fill={boardAfter20["abcdefgh"[c]+(8-r)][0]==="w"?"#fcf8e7":"#273842"} stroke={boardAfter20["abcdefgh"[c]+(8-r)][0]==="w"?"#79634d":"#0a1820"} strokeWidth="1.3" strokeLinejoin="round">
+            <use href={`#chess-${{P:"pawn",R:"rook",N:"knight",B:"bishop",Q:"queen",K:"king"}[boardAfter20["abcdefgh"[c]+(8-r)][1]]}`}/>
+          </g>
+        {/if}
+      </g>
+    {/each}
+    <text x={52+r*50} y="434" fontSize="8" fill="#263c42" textAnchor="middle">{"abcdefgh"[r]}</text>
+    <text x="23" y={55+r*50} fontSize="8" fill="#263c42" textAnchor="middle">{8-r}</text>
+  {/each}
+  <text x="450" y="31" fontSize="12" fontWeight="bold" fill="#f0dcba">GAME RECORD</text>
+  <g fontSize="10" fontFamily="monospace" fill="#d4e2de">
+    {#each chessMoves as move,i}
+      <text x="450" y={52+i*16.5}>{String(i+1).padStart(2," ")}. {move.replace(" ","  ")}</text>
+    {/each}
+  </g>
+  <rect x="448" y="396" width="147" height="38" rx="5" fill="#3a5257"/>
+  <circle cx="460" cy="415" r="5" fill="#fff9e7"/>
+  <text x="472" y="412" fontSize="9" fill="#f1e6cf">20... Kf7–e6</text>
+  <text x="472" y="425" fontSize="9" fill="#d8e6e0">White to move</text>
+</svg>

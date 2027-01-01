@@ -1,0 +1,49 @@
+{@body const [rotation16,setRotation16]=DIL.useState(0)}
+{@body const teeth16={sun:20,planet:16,ring:52}}
+{@body const module16=5.1}
+{@body const inv16=a=>Math.tan(a)-a}
+{@body const gear16=(n,m)=>{let rp=n*m/2,rb=rp*Math.cos(Math.PI/9),rr=rp-1.25*m,ra=rp+m;let half=Math.PI/(2*n);let shape=[];for(let k=0;k<n;k++){let center=k*2*Math.PI/n;let flank=(r,s)=>{let alpha=Math.acos(Math.min(1,rb/r));let q=center+s*(half+inv16(Math.PI/9)-inv16(alpha));return [r*Math.cos(q),r*Math.sin(q)]};shape.push(flank(rr,-1));for(let i=0;i<=6;i++)shape.push(flank(Math.max(rr,rb)+(ra-Math.max(rr,rb))*i/6,-1));for(let i=6;i>=0;i--)shape.push(flank(Math.max(rr,rb)+(ra-Math.max(rr,rb))*i/6,1));shape.push(flank(rr,1));}return shape.map(p=>p.join(",")).join(" ")}}
+{@body const internal16=Array.from({length:teeth16.ring},(_,i)=>{let a=i*2*Math.PI/teeth16.ring;return [[-.5,1.25],[-.30,1.25],[-.18,-1],[.18,-1],[.30,1.25],[.5,1.25]].map(([f,d])=>{let r=teeth16.ring*module16/2+d*module16;let t=a+f*2*Math.PI/teeth16.ring;return `${r*Math.cos(t)} ${r*Math.sin(t)}`})}).flat().join(" L")}
+{@body const planetCenters16=Array.from({length:3},(_,i)=>i*120)}
+  <svg viewBox="0 0 690 380" width="100%">
+    <g transform="translate(280 190)">
+      <circle r="153" fill="#92a1ad" stroke="#647584" strokeWidth="2"/>
+      <g transform={`rotate(${-rotation16*teeth16.sun/teeth16.ring})`}>
+        <path d={`M-149 0 A149 149 0 1 0 149 0 A149 149 0 1 0 -149 0Z M${internal16}Z`} fill="#9aa9b6" fillRule="evenodd" stroke="#697a89" strokeWidth="1.2"/>
+        <circle r={teeth16.ring*module16/2} stroke="#63809d" strokeDasharray="3 3" fill="#e8edf2" fillOpacity=".14"/>
+      </g>
+      <circle r="123" fill="#ecf1f5"/>
+      <g stroke="#6a8499" strokeWidth="19" opacity=".5" strokeLinecap="round">
+        {#each planetCenters16 as a}
+          <line x1="0" y1="0" x2={(teeth16.sun+teeth16.planet)*module16/2*Math.cos(a*Math.PI/180)} y2={(teeth16.sun+teeth16.planet)*module16/2*Math.sin(a*Math.PI/180)}/>
+        {/each}
+      </g>
+      <g transform={`rotate(${rotation16})`}>
+        <polygon points={gear16(teeth16.sun,module16)} fill="#eab765" stroke="#a47638" strokeWidth="1"/>
+        <circle r={teeth16.sun*module16/2} fill="none" stroke="#a47638" strokeDasharray="3 3"/>
+        <circle r="17" fill="#7b8995" stroke="#5a6874" strokeWidth="2"/>
+        <path d="M0 -38 V-19" stroke="#a47638" strokeWidth="3"/>
+      </g>
+      {#each planetCenters16 as a,i}
+        <g transform={`translate(${(teeth16.sun+teeth16.planet)*module16/2*Math.cos(a*Math.PI/180)} ${(teeth16.sun+teeth16.planet)*module16/2*Math.sin(a*Math.PI/180)}) rotate(${((teeth16.sun+teeth16.planet)*a+180-teeth16.sun*rotation16)/teeth16.planet})`}>
+          <polygon points={gear16(teeth16.planet,module16)} fill="#74b4cc" stroke="#427d9b" strokeWidth="1"/>
+          <circle r={teeth16.planet*module16/2} fill="none" stroke="#427d9b" strokeDasharray="3 3"/>
+          <circle r="10" fill="#c7d3dc" stroke="#64788a"/>
+          <path d="M0 -32 V-13" stroke="#427d9b" strokeWidth="3"/>
+        </g>
+      {/each}
+      <circle r={(teeth16.sun+teeth16.planet)*module16/2} stroke="#6d879e" strokeDasharray="5 5" fill="none" opacity=".6"/>
+    </g>
+    <g fontSize="13" fill="currentColor">
+      <path d="M276 190 L440 145 H503" fill="none" stroke="currentColor" strokeWidth="1"/>
+      <text x="510" y="142">Sun gear</text><text x="510" y="158" fontSize="11">20 teeth</text>
+      <path d="M390 190 L471 201 H503" fill="none" stroke="currentColor" strokeWidth="1"/>
+      <text x="510" y="198">Planet gear</text><text x="510" y="214" fontSize="11">16 teeth × 3</text>
+      <path d="M371 68 L441 49 H503" stroke="currentColor" fill="none"/>
+      <text x="510" y="46">Internal ring gear</text><text x="510" y="62" fontSize="11">52 teeth</text>
+      <path d="M248 240 L451 273 H503" stroke="currentColor" fill="none"/>
+      <text x="510" y="270">Planet carrier</text><text x="510" y="286" fontSize="11">Fixed in this model</text>
+      <text x="454" y="322" fontSize="12">Pressure angle: 20°</text>
+      <text x="454" y="341" fontSize="12">Nᵣ = Nₛ + 2Nₚ</text>
+    </g>
+  </svg>

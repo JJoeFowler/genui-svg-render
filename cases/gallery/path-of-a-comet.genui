@@ -1,0 +1,50 @@
+{@body const [cometPosition,setCometPosition]=DIL.useState(42)}
+{@body const range=n=>Array.from({length:n},(_,i)=>i)}
+{@body const rad=a=>a*Math.PI/180}
+{@body const polar=(x,y,r,a)=>[x+r*Math.cos(rad(a)),y+r*Math.sin(rad(a))]}
+{@body const pointsPath=pts=>pts.map((p,i)=>(i?"L":"M")+p[0].toFixed(2)+","+p[1].toFixed(2)).join(" ")}
+{@body const noise=i=>{const n=Math.sin(i*127.1+311.7)*43758.5453;return n-Math.floor(n)}}
+{@body const cometE=cometPosition*2*Math.PI/100}
+{@body const cometR=4.8*(1-0.78*Math.cos(cometE))}
+{@body const cometSpeed=29.78*Math.sqrt(2/cometR-1/4.8)}
+{@body const cometScale=29}
+{@body const cometA=4.8*cometScale}
+{@body const cometMinor=cometA*Math.sqrt(1-.78*.78)}
+{@body const cometXY=[441+cometA*(Math.cos(cometE)-.78),214+cometMinor*Math.sin(cometE)]}
+{@body const planets=[{n:"Mercury",r:.387,col:"#c1b09a",a:230},{n:"Venus",r:.723,col:"#edc487",a:45},{n:"Earth",r:1,col:"#80b7ef",a:132},{n:"Mars",r:1.524,col:"#cf8269",a:314}]}
+  <svg viewBox="0 0 700 440" width="100%">
+    <defs><radialGradient id="orbitSun"><stop stopColor="#fffbd4"/><stop offset=".5" stopColor="#ffd26a"/><stop offset="1" stopColor="#e69538"/></radialGradient><linearGradient id="cometTail"><stop stopColor="#caf3f9" stopOpacity=".85"/><stop offset="1" stopColor="#7fd0e7" stopOpacity="0"/></linearGradient></defs>
+    <rect width="700" height="440" rx="8" fill="#09162d"/>
+    {#each range(120) as i}<circle cx={noise(i)*700} cy={noise(i+150)*440} r={.3+noise(i+80)*.8} fill="#c5deee" opacity=".5"/>{/each}
+    {#each range(14) as i}<line x1={35+i*48} x2={35+i*48} y1="28" y2="400" stroke="#34465c" strokeWidth=".5" opacity=".4"/>{/each}
+    {#each range(8) as i}<line x1="35" x2="665" y1={41+i*49} y2={41+i*49} stroke="#34465c" strokeWidth=".5" opacity=".4"/>{/each}
+    <path d={pointsPath(range(361).map(i=>[441+cometA*(Math.cos(rad(i))-.78),214+cometMinor*Math.sin(rad(i))]))} stroke="#6ecbd9" strokeDasharray="4 4" fill="none" strokeWidth="1.5"/>
+    {#each range(32) as i}
+      <g><circle cx={441+cometA*(Math.cos(rad(i*360/32))-.78)} cy={214+cometMinor*Math.sin(rad(i*360/32))} r={1.3+2.7*(1-(1-.78*Math.cos(rad(i*360/32)))/1.78)} fill="#7dcddb" opacity=".7"/></g>
+    {/each}
+    {#each planets as p}<circle cx="441" cy="214" r={p.r*cometScale} fill="none" stroke={p.col} opacity=".65" strokeWidth="1"/><circle cx={polar(441,214,p.r*cometScale,p.a)[0]} cy={polar(441,214,p.r*cometScale,p.a)[1]} r={p.n==="Mercury"?2.8:4.5} fill={p.col}/>{/each}
+    <circle cx="441" cy="214" r="8.5" fill="url(#orbitSun)"/>
+    <circle cx="441" cy="214" r="13" fill="none" stroke="#f9c568" opacity=".3" strokeWidth="4"/>
+    <g transform={`translate(${cometXY[0]} ${cometXY[1]}) rotate(${Math.atan2(cometXY[1]-214,cometXY[0]-441)*180/Math.PI})`}>
+      <path d="M-2 -4Q30 -14 82 -7L105 0Q38 18 -2 4Z" fill="url(#cometTail)"/>
+      <path d="M0 0Q35 -3 101 0M5 -2Q38 -8 84 -5M3 3Q42 10 90 4" stroke="#c0edf7" strokeWidth="1" opacity=".35" fill="none"/>
+      <circle r="6" fill="#c8ebeb" opacity=".5"/><circle r="3.5" fill="#effcf1"/>
+    </g>
+    <path d={`M441 214L${cometXY[0]} ${cometXY[1]}`} stroke="#e9cd83" strokeDasharray="3 3" opacity=".75"/>
+    <text x={441+cometA*(1-.78)+12} y="194" fill="#91d6dd" fontSize="11">Perihelion</text>
+    <text x={441-cometA*(1+.78)-5} y="194" fill="#91d6dd" fontSize="11" textAnchor="end">Aphelion</text>
+    <g transform="translate(24 24)">
+      <rect width="166" height="127" rx="6" fill="#172a43" stroke="#3b566d"/>
+      <text x="12" y="21" fontSize="12" fill="#adc5dd">Orbital speed</text>
+      <text x="12" y="48" fontSize="25" fontWeight="bold" fill="#90e0e8">{cometSpeed.toFixed(1)} km/s</text>
+      <text x="12" y="74" fill="#adc5dd" fontSize="12">Distance from Sun</text>
+      <text x="12" y="98" fontSize="20" fill="#ead198">{cometR.toFixed(2)} AU</text>
+      <text x="12" y="117" fill="#7f9bb7" fontSize="10">a = 4.8 AU · e = 0.78</text>
+    </g>
+    <g transform="translate(554 30)">
+      {#each planets as p,i}<circle cx="0" cy={i*22} r="4.5" fill={p.col}/><text x="12" y={i*22+4} fill="#c2d3e5" fontSize="12">{p.n}</text>{/each}
+      <circle cx="0" cy="88" r="5" fill="#ffd26a"/><text x="12" y="92" fill="#c2d3e5" fontSize="12">Sun</text>
+    </g>
+    <path d="M39 407H68M39 403V411M68 403V411" stroke="#b6cbe0"/><text x="53" y="426" textAnchor="middle" fill="#b6cbe0" fontSize="11">1 AU</text>
+    <text x="677" y="425" textAnchor="end" fill="#809ab3" fontSize="11">Plan view · body sizes exaggerated</text>
+  </svg>

@@ -1,0 +1,21 @@
+{@body const hierarchy=[{n:"Engineering",c:"#2563eb",kids:[{n:"Platform",v:[18,15,12]},{n:"Product",v:[16,14,10]},{n:"QA",v:[8,7]}]},{n:"Operations",c:"#0d9488",kids:[{n:"Support",v:[12,10,8]},{n:"IT",v:[9,7]}]},{n:"Commercial",c:"#d97706",kids:[{n:"Sales",v:[15,10]},{n:"Marketing",v:[10,8]}]},{n:"Corporate",c:"#9333ea",kids:[{n:"Finance",v:[8,6]},{n:"People",v:[7,5]}]}]}
+{@body const deptValue=d=>d.kids.flatMap(k=>k.v).reduce((s,v)=>s+v,0)}
+{@body const staffTotal=hierarchy.reduce((s,d)=>s+deptValue(d),0)}
+{@body const ringPoint=(r,a)=>`${240+r*Math.cos(a)},${226+r*Math.sin(a)}`}
+{@body const ringArc=(r1,r2,a,b)=>`M ${ringPoint(r2,a)} A ${r2} ${r2} 0 ${b-a>Math.PI?1:0} 1 ${ringPoint(r2,b)} L ${ringPoint(r1,b)} A ${r1} ${r1} 0 ${b-a>Math.PI?1:0} 0 ${ringPoint(r1,a)} Z`}
+{@body const staffAngle=v=>v/staffTotal*2*Math.PI-Math.PI/2}
+  <svg viewBox="0 0 480 452" width="100%">
+    {#each hierarchy as d,i}
+      <path d={ringArc(51,105,staffAngle(hierarchy.slice(0,i).reduce((s,h)=>s+deptValue(h),0))+.013,staffAngle(hierarchy.slice(0,i+1).reduce((s,h)=>s+deptValue(h),0))-.013)} fill={d.c}/>
+      {#each d.kids as k,j}
+        <path d={ringArc(109,161,staffAngle(hierarchy.slice(0,i).reduce((s,h)=>s+deptValue(h),0)+d.kids.slice(0,j).flatMap(h=>h.v).reduce((s,v)=>s+v,0))+.01,staffAngle(hierarchy.slice(0,i).reduce((s,h)=>s+deptValue(h),0)+d.kids.slice(0,j+1).flatMap(h=>h.v).reduce((s,v)=>s+v,0))-.01)} fill={d.c} opacity={.72+j*.07}/>
+        {#each k.v as v,z}
+          <path d={ringArc(165,211,staffAngle(hierarchy.slice(0,i).reduce((s,h)=>s+deptValue(h),0)+d.kids.slice(0,j).flatMap(h=>h.v).reduce((s,v)=>s+v,0)+k.v.slice(0,z).reduce((s,v)=>s+v,0))+.008,staffAngle(hierarchy.slice(0,i).reduce((s,h)=>s+deptValue(h),0)+d.kids.slice(0,j).flatMap(h=>h.v).reduce((s,v)=>s+v,0)+k.v.slice(0,z+1).reduce((s,v)=>s+v,0))-.008)} fill={d.c} opacity={.4+z*.16}/>
+          <text x={240+188*Math.cos(staffAngle(hierarchy.slice(0,i).reduce((s,h)=>s+deptValue(h),0)+d.kids.slice(0,j).flatMap(h=>h.v).reduce((s,v)=>s+v,0)+k.v.slice(0,z).reduce((s,v)=>s+v,0)+v/2))} y={230+188*Math.sin(staffAngle(hierarchy.slice(0,i).reduce((s,h)=>s+deptValue(h),0)+d.kids.slice(0,j).flatMap(h=>h.v).reduce((s,v)=>s+v,0)+k.v.slice(0,z).reduce((s,v)=>s+v,0)+v/2))} fontSize="10" textAnchor="middle" fill="#fff">{v}</text>
+        {/each}
+        <text x={240+135*Math.cos(staffAngle(hierarchy.slice(0,i).reduce((s,h)=>s+deptValue(h),0)+d.kids.slice(0,j).flatMap(h=>h.v).reduce((s,v)=>s+v,0)+k.v.reduce((s,v)=>s+v,0)/2))} y={230+135*Math.sin(staffAngle(hierarchy.slice(0,i).reduce((s,h)=>s+deptValue(h),0)+d.kids.slice(0,j).flatMap(h=>h.v).reduce((s,v)=>s+v,0)+k.v.reduce((s,v)=>s+v,0)/2))} fontSize="9" fill="#fff" textAnchor="middle">{k.n}</text>
+      {/each}
+    {/each}
+    <text x="240" y="224" fontSize="27" fontWeight="bold" textAnchor="middle" fill="currentColor">{staffTotal}</text>
+    <text x="240" y="242" fontSize="11" textAnchor="middle" fill="currentColor">Employees</text>
+  </svg>

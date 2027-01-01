@@ -10,8 +10,10 @@ import math
 import pickle
 import random
 import tracemalloc
-from collections.abc import Callable, Iterator, Mapping
+from collections import UserDict
+from collections.abc import Callable, Iterator, Mapping, ValuesView
 from enum import StrEnum
+from pathlib import Path
 from typing import Final
 
 import pytest
@@ -22,8 +24,13 @@ from genui_svg_render import (
     Budget,
     ExprError,
     RefusalCode,
+    drawings_in_answer,
     eval_expr,
+    expand_template,
+    genui_svg_to_svg,
 )
+from genui_svg_render._containers import share
+from genui_svg_render._values import JSFunction
 
 # More steps than any input here takes, so only the size can run out.
 ENOUGH_STEPS: Final = 1_000_000
@@ -202,6 +209,135 @@ def test_calls_past_python_s_stack_are_refused() -> None:
     # second run shows that the drawing itself is fine and only the room was missing.
     assert refusal.value.code is RefusalCode.TOO_DEEP
     assert usual == 1.0
+
+
+class CountedNames(UserDict[str, object]):
+    """Names that count how often someone goes through them.
+
+    Attributes:
+        looks: How often that was.
+
+    """
+
+    looks = 0
+
+    def values(self) -> ValuesView[object]:
+        """Count one look.
+
+        Returns:
+            What the names stand for.
+
+        """
+        self.looks += 1
+        return super().values()
+
+
+def test_share_goes_through_the_names_of_a_function_once() -> None:
+    """A loop around a drawing can give the same function on thousands of rounds.
+
+    A function can see thousands of names, and no budget counts what marking them takes,
+    so it may happen once only.
+    """
+    # Arrange: a function, and the names it can see, which count the looks.
+    names = CountedNames({"a": 1.0, "b": 2.0})
+    function = JSFunction(lambda _this, _arguments: 1.0, scope=names)
+
+    # Act: share it as three rounds of a loop do.
+    for _ in range(3):
+        share(function)
+
+    # Assert: the first round went through the names, and the others did not.
+    assert names.looks == 1
+
+
+def refusal_of(run: Callable[[], object]) -> ExprError:
+    """Give the refusal that something ends with.
+
+    Args:
+        run: What to call. It must be refused.
+
+    Returns:
+        The error, as a caller gets it.
+
+    """
+    with pytest.raises(ExprError) as refusal:
+        run()
+    return refusal.value
+
+
+def files_kept_by(error: BaseException | None) -> set[str]:
+    """List the files whose functions an error keeps alive, with all their values.
+
+    Args:
+        error: The error, whose cause and context count too.
+
+    Returns:
+        The names of the files.
+
+    """
+    if error is None:
+        return set()
+    frame = error.__traceback__
+    files = files_kept_by(error.__cause__) | files_kept_by(error.__context__)
+    while frame:
+        files.add(Path(frame.tb_frame.f_code.co_filename).name)
+        frame = frame.tb_next
+    return files
+
+
+@pytest.mark.parametrize(
+    "refuse",
+    [
+        pytest.param(lambda: refusal_of(lambda: eval_expr("nowhere")), id="eval_expr"),
+        pytest.param(
+            lambda: refusal_of(lambda: expand_template("{nowhere}")),
+            id="expand_template",
+        ),
+        pytest.param(
+            lambda: refusal_of(lambda: genui_svg_to_svg("<svg>{nowhere}</svg>")),
+            id="genui_svg_to_svg",
+        ),
+        pytest.param(
+            lambda: drawings_in_answer("<svg>{nowhere}</svg>")[0].error,
+            id="drawings_in_answer",
+        ),
+    ],
+)
+def test_refusal_keeps_none_of_the_functions_that_ran(
+    refuse: Callable[[], ExprError | None],
+) -> None:
+    """A caller keeps errors for a report, and must not keep the drawings with them.
+
+    Python keeps the functions an error went through, and with them all that the drawing
+    had made.
+    """
+    # Arrange: the drawing above, refused deep inside the evaluator.
+
+    # Act: get the refusal as a caller does, and list what it keeps.
+    error = refuse()
+    files = files_kept_by(error)
+
+    # Assert: at most this test, and the function that gave the refusal its last form.
+    # An error from inside went through the evaluator's own files.
+    assert error is not None
+    assert error.code is RefusalCode.UNKNOWN_NAME
+    assert files <= {Path(__file__).name, "_errors.py"}
+
+
+def test_refusal_with_a_long_name_keeps_only_its_start() -> None:
+    """A name can be as long as the drawing, and an answer can give many refusals.
+
+    Tens of thousands of messages that each quote a long name would fill the memory.
+    """
+    # Arrange: a name of 100,000 letters.
+    name = "n" * 100_000
+
+    # Act: get the refusal, whose message says that there is no such name.
+    message = str(refusal_of(lambda: eval_expr(name)))
+
+    # Assert: 200 characters, and the sign that something was left out.
+    assert len(message) == 201
+    assert message.endswith("n…")
 
 
 @pytest.mark.parametrize(

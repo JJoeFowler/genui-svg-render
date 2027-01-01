@@ -1,0 +1,13 @@
+<svg viewBox="0 0 260 196" xmlns="http://www.w3.org/2000/svg" color="#1f2937" font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+      <rect width="260" height="196" rx="8" fill="#ece5ea"/>
+      <ellipse cx="131" cy="156" rx="89" ry="9" fill="#7b6576" opacity=".12"/>
+      <path d="M36 71L96 43 163 52 217 82 218 134 194 151 172 121 150 147 125 133 91 150 55 134Z" fill="#a0a4b1" stroke="#727787"/>
+      <path d="M36 71L96 43 111 110 55 134Z" fill="#bfc3ce"/>
+      <path d="M96 43L163 52 150 147 111 110Z" fill="#9197aa"/>
+      <path d="M163 52L217 82 187 119 150 147Z" fill="#c1c4d0"/>
+      <path d="M217 82L218 134 194 151 183 137 202 129 188 106Z" fill="#878da1" stroke="#727787"/>
+      <path d="M172 121L150 147 158 98 163 52Z" fill="#686f85"/>
+      <path d="M187 119L178 135 199 124" fill="#f6e7d4"/>
+      <circle cx="204" cy="89" r="3" fill="#52576c"/>
+      <text x="130" y="182" font-size="14" text-anchor="middle" fill="#71677b">Elephant</text>
+    </svg>

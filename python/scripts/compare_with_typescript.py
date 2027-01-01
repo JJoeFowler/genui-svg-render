@@ -8,8 +8,7 @@ input both packages must give the same result or refusal code, and have the same
 left over. It prints each difference, the shortest input first, and exits with 1 when
 there is one. The same seed gives the same inputs.
 
-It is not part of the tests, because it needs Node.js and takes a while. A power whose
-last digit depends on the computer's C library can show up as a difference.
+It is not part of the tests, because it needs Node.js and takes a while.
 """
 
 from __future__ import annotations
@@ -28,9 +27,12 @@ from pathlib import Path
 from typing import Any
 
 from genui_svg_render import Budget, ExprError, RefusalCode, to_valid_svg
-from genui_svg_render._convert import from_python
+from genui_svg_render._answer import find_drawings
+from genui_svg_render._containers import EmptyPlaces, JSSet, ListIterator, Scope
+from genui_svg_render._convert import scope_from_python
 from genui_svg_render._evaluator import evaluate
-from genui_svg_render._renderer import render_template
+from genui_svg_render._renderer import read_template, run_template
+from genui_svg_render._standalone import SvgOptions
 from genui_svg_render._text import from_units, to_units
 from genui_svg_render._values import (
     UNDEFINED,
@@ -78,6 +80,8 @@ def encode(value: Value) -> object:
         return {"$undefined": True}
     if isinstance(value, JSFunction):
         return {"$function": True}
+    if isinstance(value, JSSet | ListIterator | EmptyPlaces):
+        return {"$other": True}
     if isinstance(value, JSNamespace):
         return {"$math": True}
     if isinstance(value, float):
@@ -156,11 +160,11 @@ def as_text(outcome: object) -> str:
     return json.dumps(with_floats(outcome), ensure_ascii=True)
 
 
-def run_in_python(kind: str, source: str, limit: int, scope: JSObject) -> object:
+def run_in_python(kind: str, source: str, limit: int, scope: Scope) -> object:
     """Run one input as ``random-drawings.js`` ran it.
 
     Args:
-        kind: ``expression`` or ``template``.
+        kind: ``expression``, ``template`` or ``answer``.
         source: The input.
         limit: How many steps and how much size it may spend.
         scope: The names an expression can see.
@@ -170,6 +174,8 @@ def run_in_python(kind: str, source: str, limit: int, scope: JSObject) -> object
         ran out is not compared: where in the last charge it ended says nothing.
 
     """
+    if kind == "answer":
+        return {"result": run_answer(source, limit, scope)}
     budget = Budget(steps=limit, size=limit)
     units = to_units(source)
     outcome: dict[str, object]
@@ -177,13 +183,37 @@ def run_in_python(kind: str, source: str, limit: int, scope: JSObject) -> object
         if kind == "expression":
             outcome = {"result": encode(evaluate(units, scope, budget))}
         else:
-            markup = from_units(render_template(units, budget))
+            markup = from_units(run_template(read_template(units), budget, {}))
             outcome = {"result": to_valid_svg(markup)}
     except ExprError as refusal:
         outcome = {"refuses": refusal.code.value}
         if refusal.code is RefusalCode.TOO_MUCH_WORK:
             return outcome
     return {**outcome, "left": [budget.steps, budget.size]}
+
+
+def run_answer(source: str, limit: int, scope: Scope) -> object:
+    """Convert the drawings of one answer.
+
+    Args:
+        source: The answer.
+        limit: How many steps each drawing may take.
+        scope: The names its drawings can see.
+
+    Returns:
+        Each drawing's place, counted in UTF-16 units, with its SVG or refusal code.
+
+    """
+    return [
+        [
+            len(to_units(source[: drawing.start])),
+            len(to_units(source[: drawing.end])),
+            drawing.svg
+            if drawing.error is None
+            else {"refuses": drawing.error.code.value},
+        ]
+        for drawing in find_drawings(source, SvgOptions(), scope, limit)
+    ]
 
 
 def compare_run(seed: int, count: int) -> tuple[int, list[Difference]]:
@@ -216,7 +246,7 @@ def compare_run(seed: int, count: int) -> tuple[int, list[Difference]]:
     # Split at "\n" only; splitlines() would break a line at characters in a source.
     first, *lines = made.stdout.rstrip("\n").split("\n")
     names = decode(json.loads(first))
-    scope = from_python(names)
+    scope = scope_from_python(names)
     differences: list[Difference] = []
     for line in lines:
         case = json.loads(line)
@@ -259,6 +289,8 @@ def main(arguments: Sequence[str] | None = None) -> int:
 
     compared = sum(count for count, _ in results)
     differences = [found for _, some in results for found in some]
+    # A source can hold characters that a Windows console has no way to show.
+    sys.stdout.reconfigure(errors="backslashreplace")  # type: ignore[union-attr]
     differences.sort(key=lambda difference: len(difference.source))
     for difference in differences[:SHOWN_DIFFERENCES]:
         print(f"{difference.source!r}")

@@ -1,0 +1,12 @@
+<svg viewBox="0 0 260 196" xmlns="http://www.w3.org/2000/svg" color="#1f2937" font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+      <rect width="260" height="196" rx="8" fill="#e7ebf3"/>
+      <ellipse cx="129" cy="155" rx="100" ry="8" fill="#506482" opacity=".12"/>
+      <path d="M29 107L83 70 146 49 211 63 227 99 203 144 153 128 99 128 61 142Z" fill="#82a1c0" stroke="#526f92"/>
+      <path d="M83 70L58 13 109 49Z" fill="#acc4dc" stroke="#526f92"/><path d="M29 107L9 72 83 70 34 131 8 118Z" fill="#54799f" stroke="#526f92"/>
+      <path d="M83 70L146 49 126 107 29 107Z" fill="#b2cbe0"/>
+      <path d="M146 49L211 63 227 99 126 107Z" fill="#91b3cf"/>
+      <path d="M126 107L203 144 153 128 99 128Z" fill="#dce7f0"/>
+      <path d="M126 107L152 145 109 145 83 118Z" fill="#567da8" stroke="#526f92"/>
+      <circle cx="202" cy="83" r="3" fill="#31465e"/>
+      <text x="130" y="182" font-size="14" text-anchor="middle" fill="#425b7c">Whale</text>
+    </svg>

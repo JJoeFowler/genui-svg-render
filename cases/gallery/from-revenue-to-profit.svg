@@ -1,0 +1,44 @@
+<svg viewBox="0 0 640 350" xmlns="http://www.w3.org/2000/svg" color="#1f2937" font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+    <line x1="43" y1="306" x2="622" y2="306" stroke="currentColor" opacity="0.09"/><text x="36" y="309" text-anchor="end" font-size="9" fill="currentColor">-200</text><line x1="43" y1="277" x2="622" y2="277" stroke="currentColor" opacity="0.5"/><text x="36" y="280" text-anchor="end" font-size="9" fill="currentColor">0</text><line x1="43" y1="248" x2="622" y2="248" stroke="currentColor" opacity="0.09"/><text x="36" y="251" text-anchor="end" font-size="9" fill="currentColor">200</text><line x1="43" y1="219" x2="622" y2="219" stroke="currentColor" opacity="0.09"/><text x="36" y="222" text-anchor="end" font-size="9" fill="currentColor">400</text><line x1="43" y1="190" x2="622" y2="190" stroke="currentColor" opacity="0.09"/><text x="36" y="193" text-anchor="end" font-size="9" fill="currentColor">600</text><line x1="43" y1="161" x2="622" y2="161" stroke="currentColor" opacity="0.09"/><text x="36" y="164" text-anchor="end" font-size="9" fill="currentColor">800</text><line x1="43" y1="132" x2="622" y2="132" stroke="currentColor" opacity="0.09"/><text x="36" y="135" text-anchor="end" font-size="9" fill="currentColor">1000</text><line x1="43" y1="103" x2="622" y2="103" stroke="currentColor" opacity="0.09"/><text x="36" y="106" text-anchor="end" font-size="9" fill="currentColor">1200</text><line x1="43" y1="74" x2="622" y2="74" stroke="currentColor" opacity="0.09"/><text x="36" y="77" text-anchor="end" font-size="9" fill="currentColor">1400</text><line x1="43" y1="45.00000000000003" x2="622" y2="45.00000000000003" stroke="currentColor" opacity="0.09"/><text x="36" y="48.00000000000003" text-anchor="end" font-size="9" fill="currentColor">1600</text>
+    
+      <rect x="53" y="103" width="49" height="174" rx="2" fill="#16a34a"/>
+      <line x1="102" x2="125" y1="103" y2="103" stroke="currentColor" stroke-dasharray="3 3" opacity=".6"/>
+      <text x="77.5" y="98" text-anchor="middle" font-size="10" font-weight="600" fill="currentColor">+1200</text>
+      <text x="77.5" y="335" text-anchor="middle" font-size="9" fill="currentColor">Revenue</text>
+    
+      <rect x="125" y="103" width="49" height="73.08" rx="2" fill="#dc5261"/>
+      <line x1="174" x2="197" y1="176.08" y2="176.08" stroke="currentColor" stroke-dasharray="3 3" opacity=".6"/>
+      <text x="149.5" y="98" text-anchor="middle" font-size="10" font-weight="600" fill="currentColor">-504</text>
+      <text x="149.5" y="335" text-anchor="middle" font-size="9" fill="currentColor">Materials</text>
+    
+      <rect x="197" y="176.08" width="49" height="35.525" rx="2" fill="#dc5261"/>
+      <line x1="246" x2="269" y1="211.60500000000002" y2="211.60500000000002" stroke="currentColor" stroke-dasharray="3 3" opacity=".6"/>
+      <text x="221.5" y="171.08" text-anchor="middle" font-size="10" font-weight="600" fill="currentColor">-245</text>
+      <text x="221.5" y="335" text-anchor="middle" font-size="9" fill="currentColor">Payroll</text>
+    
+      <rect x="269" y="211.60500000000002" width="49" height="10.729999999999999" rx="2" fill="#dc5261"/>
+      <line x1="318" x2="341" y1="222.335" y2="222.335" stroke="currentColor" stroke-dasharray="3 3" opacity=".6"/>
+      <text x="293.5" y="206.60500000000002" text-anchor="middle" font-size="10" font-weight="600" fill="currentColor">-74</text>
+      <text x="293.5" y="335" text-anchor="middle" font-size="9" fill="currentColor">Rent</text>
+    
+      <rect x="341" y="222.335" width="49" height="9.135" rx="2" fill="#dc5261"/>
+      <line x1="390" x2="413" y1="231.47" y2="231.47" stroke="currentColor" stroke-dasharray="3 3" opacity=".6"/>
+      <text x="365.5" y="217.335" text-anchor="middle" font-size="10" font-weight="600" fill="currentColor">-63</text>
+      <text x="365.5" y="335" text-anchor="middle" font-size="9" fill="currentColor">Marketing</text>
+    
+      <rect x="413" y="225.96" width="49" height="5.51" rx="2" fill="#16a34a"/>
+      <line x1="462" x2="485" y1="225.96" y2="225.96" stroke="currentColor" stroke-dasharray="3 3" opacity=".6"/>
+      <text x="437.5" y="220.96" text-anchor="middle" font-size="10" font-weight="600" fill="currentColor">+38</text>
+      <text x="437.5" y="335" text-anchor="middle" font-size="9" fill="currentColor">Other income</text>
+    
+      <rect x="485" y="225.96" width="49" height="10.7184" rx="2" fill="#dc5261"/>
+      <line x1="534" x2="557" y1="236.6784" y2="236.6784" stroke="currentColor" stroke-dasharray="3 3" opacity=".6"/>
+      <text x="509.5" y="220.96" text-anchor="middle" font-size="10" font-weight="600" fill="currentColor">-74</text>
+      <text x="509.5" y="335" text-anchor="middle" font-size="9" fill="currentColor">Tax</text>
+    
+      <rect x="557" y="236.6784" width="49" height="40.3216" rx="2" fill="#2563eb"/>
+      
+      <text x="581.5" y="231.6784" text-anchor="middle" font-size="10" font-weight="600" fill="currentColor">278</text>
+      <text x="581.5" y="335" text-anchor="middle" font-size="9" fill="currentColor">Net profit</text>
+    
+  </svg>

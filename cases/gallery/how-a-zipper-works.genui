@@ -1,0 +1,35 @@
+<svg viewBox="0 0 360 300" width="100%">
+  <defs>
+    <pattern id="zipfabric" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#6b879c"/><path d="M0 2 H8 M2 0 V8 M6 0 V8 M0 6 H8" stroke="#536f86" strokeWidth=".7"/></pattern>
+  </defs>
+  <path d="M62 8 H119 L143 124 V288 H83 V124Z" fill="url(#zipfabric)"/>
+  <path d="M241 8 H298 L277 124 V288 H217 V124Z" fill="url(#zipfabric)"/>
+  {#each Array.from({length:29},(_,i)=>i) as i}
+    <g transform={`translate(${i<12?119+i*2:143} ${8+i*9.65})`}>
+      <path d="M-6 -4 H12 Q19 -4 19 1 L27 1 V5 H10 L7 2 H-6 Z" fill="#d2b487" stroke="#88683e" strokeWidth=".8"/>
+    </g>
+    <g transform={`translate(${i<12?241-i*2:217} ${12+i*9.65}) scale(-1 1)`}>
+      <path d="M-6 -4 H12 Q19 -4 19 1 L27 1 V5 H10 L7 2 H-6 Z" fill="#dfc69b" stroke="#88683e" strokeWidth=".8"/>
+    </g>
+  {/each}
+  <path d="M143 124 L167 146 H193 L217 124 L206 195 H154Z" fill="#a2aab0" stroke="#56656f" strokeWidth="2"/>
+  <path d="M156 137 L180 161 L204 137 M180 161 V187" fill="none" stroke="#e8eceb" strokeWidth="7" strokeLinecap="round"/>
+  <rect x="171" y="158" width="18" height="25" rx="7" fill="#657782"/>
+  <rect x="168" y="177" width="24" height="63" rx="10" fill="#bcc7cf" stroke="#667a87" strokeWidth="2"/>
+  <rect x="175" y="204" width="10" height="27" rx="4" fill="#6a7f8c"/>
+  <rect x="143" y="265" width="74" height="10" rx="2" fill="#8a7760"/>
+  <g fontSize="11" fill="currentColor">
+    <text x="5" y="50">Fabric tape</text>
+    <path d="M56 54 L82 75" stroke="#64748b" fill="none"/>
+    <text x="247" y="75">Separate</text><text x="247" y="88">teeth</text>
+    <path d="M243 82 L216 93" stroke="#64748b"/>
+    <text x="5" y="152">Y-shaped</text><text x="5" y="165">slider</text>
+    <path d="M59 156 L154 165" stroke="#64748b"/>
+    <text x="257" y="222">Pull tab</text>
+    <path d="M253 218 L194 210" stroke="#64748b"/>
+    <text x="5" y="250">Meshed</text><text x="5" y="263">teeth</text>
+    <path d="M51 250 L170 251" stroke="#64748b"/>
+  </g>
+  <path d="M180 105 V68 M173 78 L180 68 L187 78" stroke="#459b87" strokeWidth="3" fill="none" strokeLinecap="round"/>
+  <text x="180" y="58" fontSize="10" textAnchor="middle" fill="#459b87" fontWeight="700">Close</text>
+</svg>

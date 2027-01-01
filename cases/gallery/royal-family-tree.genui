@@ -1,0 +1,34 @@
+{@body const range=n=>Array.from({length:n},(_,i)=>i)}
+{@body const rad=a=>a*Math.PI/180}
+{@body const polar=(x,y,r,a)=>[x+r*Math.cos(rad(a)),y+r*Math.sin(rad(a))]}
+{@body const star=(x,y,r,s,n=5,rotation=-90)=>range(n*2).map(i=>polar(x,y,i%2?s:r,rotation+i*180/n).join(",")).join(" ")}
+{@body const royalPeople=[{n:"Aldren I",y:0,x:190,m:true,d:"1180–1245"},{n:"Elsara",y:0,x:350,d:"1185–1251"},{n:"Torren I",y:1,x:155,m:true,d:"1210–1271"},{n:"Lady Maelis",y:1,x:295,d:"1214–1280"},{n:"Prince Edric",y:1,x:505,d:"1215–1266"},{n:"Torren II",y:2,x:110,m:true,d:"1240–1302"},{n:"Lady Isolde",y:2,x:245,d:"1242–1307"},{n:"Rhianna",y:2,x:390,d:"1246–1318"},{n:"Lord Caelan",y:2,x:525,d:"1241–1310"},{n:"Aldren II",y:3,x:96,m:true,d:"1274–1339"},{n:"Queen Nerys",y:3,x:236,d:"1278–1345"},{n:"Prince Oryn",y:3,x:372,d:"1283–1340"},{n:"Lady Aveline",y:3,x:530,d:"1275–1351"},{n:"Queen Selene",y:4,x:95,m:true,d:"1305–1368"},{n:"Consort Darian",y:4,x:230,d:"1309–1370"},{n:"Prince Lucan",y:4,x:392,d:"1313–1372"},{n:"Elowen",y:4,x:540,d:"1307–1376"},{n:"King Aeric III",y:5,x:95,m:true,d:"1336–"},{n:"Princess Ysara",y:5,x:250,d:"1340–"},{n:"Lord Rowan",y:5,x:445,d:"1341–"},{n:"Lady Brielle",y:5,x:580,d:"1345–"}]}
+<svg viewBox="0 0 680 655" width="100%">
+  <rect width="680" height="655" rx="8" fill="#eee3cb"/>
+  <rect x="9" y="9" width="662" height="637" fill="none" stroke="#ad9160" strokeWidth="2"/>
+  <rect x="15" y="15" width="650" height="625" fill="none" stroke="#ad9160" strokeWidth=".5"/>
+  <path d="M565 28H623V65Q613 91 594 100Q574 91 565 65Z" fill="#2f5357" stroke="#b2995f" strokeWidth="3"/>
+  <path d="M594 83V43M594 60L578 48M594 66L610 52" stroke="#e3ce8d" strokeWidth="4" fill="none"/>
+  {#each [[581,42],[607,40],[576,61],[613,63],[594,36]] as p}<polygon points={star(p[0],p[1],7,3,5)} fill="#e6cb81"/>{/each}
+  <text x="35" y="43" fontSize="24" fontFamily="Georgia,serif" fill="#574b37">House Valemere</text>
+  <text x="35" y="63" fontSize="12" fontStyle="italic" fontFamily="Georgia,serif" fill="#8f7751">From oak and crown, enduring</text>
+  {#each range(6) as g}<g><text x="28" y={130+g*88} fontSize="12" fill="#9d885f" fontFamily="Georgia,serif">{["I","II","III","IV","V","VI"][g]}</text><line x1="42" y1={154+g*88} x2="651" y2={154+g*88} stroke="#b7a98d" strokeDasharray="2 5"/></g>{/each}
+  <g fill="none" stroke="#958363" strokeWidth="1.5">
+    {#each [[190,350,0],[155,295,1],[110,245,2],[390,525,2],[96,236,3],[95,230,4]] as c}<path d={`M${c[0]+61} ${120+c[2]*88}H${c[1]-61}`}/><circle cx={(c[0]+c[1])/2} cy={120+c[2]*88} r="3.5" fill="#eee3cb"/>{/each}
+    {#each [{p:270,g:0,k:[155,505]},{p:225,g:1,k:[110,390]},{p:177.5,g:2,k:[96,372]},{p:457.5,g:2,k:[530]},{p:166,g:3,k:[95,392]},{p:530,g:3,k:[540]},{p:162.5,g:4,k:[95,250]},{p:392,g:4,k:[445]},{p:540,g:4,k:[580]}] as b}
+      <path d={`M${b.p} ${120+b.g*88}V${165+b.g*88}H${Math.min(b.p,...b.k)}M${b.p} ${165+b.g*88}H${Math.max(b.p,...b.k)}`}/>
+      {#each b.k as k}<path d={`M${k} ${165+b.g*88}V${181+b.g*88}`}/>{/each}
+    {/each}
+  </g>
+  {#each royalPeople as p}
+    <g transform={`translate(${p.x-61} ${93+p.y*88})`}>
+      <rect width="122" height="54" rx="4" fill={p.m?"#315c60":"#f7eed8"} stroke={p.m?"#bba166":"#a39476"} strokeWidth={p.m?2:1}/>
+      {#if p.m}<path d="M51 9L49 2 55 6 61 0 67 6 73 2 71 9Z" fill="#e6ca82"/>{/if}
+      <text x="61" y="25" textAnchor="middle" fontFamily="Georgia,serif" fontSize="12.2" fontWeight="bold" fill={p.m?"#f8eac9":"#504636"}>{p.n}</text>
+      <text x="61" y="41" textAnchor="middle" fontSize="10.5" fill={p.m?"#d6dbc8":"#897858"}>{p.d}</text>
+    </g>
+  {/each}
+  <rect x="36" y="622" width="12" height="12" rx="2" fill="#315c60"/><text x="55" y="632" fontSize="11" fill="#64563f">Reigning monarch</text>
+  <path d="M234 628H257" stroke="#958363"/><circle cx="245" cy="628" r="3" fill="#eee3cb" stroke="#958363"/><text x="267" y="632" fontSize="11" fill="#64563f">Marriage</text>
+  <path d="M382 621V628H400V635" stroke="#958363" fill="none"/><text x="410" y="632" fontSize="11" fill="#64563f">Descent</text>
+</svg>

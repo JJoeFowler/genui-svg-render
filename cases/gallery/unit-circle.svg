@@ -1,0 +1,154 @@
+<svg viewBox="0 0 740 665" xmlns="http://www.w3.org/2000/svg" color="#1f2937" font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+    <g stroke="#9aa4b1" stroke-width="1">
+      <path d="M65 330 H675 M370 40 V620"/>
+      
+        <path d="M184 326 V334 M366 144 H374"/>
+      
+        <path d="M277 326 V334 M366 237 H374"/>
+      
+        <path d="M463 326 V334 M366 423 H374"/>
+      
+        <path d="M556 326 V334 M366 516 H374"/>
+      
+    </g>
+    <circle cx="370" cy="330" r="186" fill="#7286bd" fill-opacity=".06" stroke="#6385b9" stroke-width="2"/>
+    
+      <g>
+        <line x1="370" y1="330" x2="556" y2="330" stroke="#7b91ac" stroke-dasharray="4 4" opacity=".5"/>
+        <circle cx="556" cy="330" r="3.6" fill="#6385b9"/>
+        <text x="581" y="334" text-anchor="middle" fill="currentColor" font-size="12">0°</text>
+        <text x="605" y="334" text-anchor="middle" fill="#7499ca" font-size="12">0</text>
+        <text x="661" y="334" text-anchor="middle" fill="currentColor" font-size="10.5">(1, 0)</text>
+      </g>
+    
+      <g>
+        <line x1="370" y1="330" x2="531.0807251039056" y2="237" stroke="#7b91ac" stroke-dasharray="4 4" opacity=".5"/>
+        <circle cx="531.0807251039056" cy="237" r="3.6" fill="#6385b9"/>
+        <text x="552.7313601985165" y="228.5" text-anchor="middle" fill="currentColor" font-size="12">30°</text>
+        <text x="573.5159698893431" y="216.5" text-anchor="middle" fill="#7499ca" font-size="12">π/6</text>
+        <text x="622.0133925012717" y="193.00000000000003" text-anchor="middle" fill="currentColor" font-size="10.5">(√3/2, 1/2)</text>
+      </g>
+    
+      <g>
+        <line x1="370" y1="330" x2="501.5218613006979" y2="198.47813869930218" stroke="#7b91ac" stroke-dasharray="4 4" opacity=".5"/>
+        <circle cx="501.5218613006979" cy="198.47813869930218" r="3.6" fill="#6385b9"/>
+        <text x="519.1995308303615" y="184.8004691696385" text-anchor="middle" fill="currentColor" font-size="12">45°</text>
+        <text x="536.1700935788386" y="167.82990642116135" text-anchor="middle" fill="#7499ca" font-size="12">π/4</text>
+        <text x="575.7680733252853" y="134.5958877053936" text-anchor="middle" fill="currentColor" font-size="10.5">(√2/2, √2/2)</text>
+      </g>
+    
+      <g>
+        <line x1="370" y1="330" x2="463" y2="168.9192748960944" stroke="#7b91ac" stroke-dasharray="4 4" opacity=".5"/>
+        <circle cx="463" cy="168.9192748960944" r="3.6" fill="#6385b9"/>
+        <text x="475.5" y="151.26863980148346" text-anchor="middle" fill="currentColor" font-size="12">60°</text>
+        <text x="487.5" y="130.48403011065693" text-anchor="middle" fill="#7499ca" font-size="12">π/3</text>
+        <text x="515.5" y="89.78083613278832" text-anchor="middle" fill="currentColor" font-size="10.5">(1/2, √3/2)</text>
+      </g>
+    
+      <g>
+        <line x1="370" y1="330" x2="370" y2="144" stroke="#7b91ac" stroke-dasharray="4 4" opacity=".5"/>
+        <circle cx="370" cy="144" r="3.6" fill="#6385b9"/>
+        <text x="370" y="123" text-anchor="middle" fill="currentColor" font-size="12">90°</text>
+        <text x="370" y="99" text-anchor="middle" fill="#7499ca" font-size="12">π/2</text>
+        <text x="370" y="52" text-anchor="middle" fill="currentColor" font-size="10.5">(0, 1)</text>
+      </g>
+    
+      <g>
+        <line x1="370" y1="330" x2="277.00000000000006" y2="168.9192748960944" stroke="#7b91ac" stroke-dasharray="4 4" opacity=".5"/>
+        <circle cx="277.00000000000006" cy="168.9192748960944" r="3.6" fill="#6385b9"/>
+        <text x="264.50000000000006" y="151.26863980148343" text-anchor="middle" fill="currentColor" font-size="12">120°</text>
+        <text x="252.50000000000006" y="130.4840301106569" text-anchor="middle" fill="#7499ca" font-size="12">2π/3</text>
+        <text x="224.50000000000006" y="89.7808361327883" text-anchor="middle" fill="currentColor" font-size="10.5">(−1/2, √3/2)</text>
+      </g>
+    
+      <g>
+        <line x1="370" y1="330" x2="238.47813869930218" y2="198.47813869930215" stroke="#7b91ac" stroke-dasharray="4 4" opacity=".5"/>
+        <circle cx="238.47813869930218" cy="198.47813869930215" r="3.6" fill="#6385b9"/>
+        <text x="220.8004691696385" y="184.80046916963846" text-anchor="middle" fill="currentColor" font-size="12">135°</text>
+        <text x="203.82990642116135" y="167.82990642116133" text-anchor="middle" fill="#7499ca" font-size="12">3π/4</text>
+        <text x="164.23192667471469" y="134.59588770539358" text-anchor="middle" fill="currentColor" font-size="10.5">(−√2/2, √2/2)</text>
+      </g>
+    
+      <g>
+        <line x1="370" y1="330" x2="208.9192748960944" y2="237" stroke="#7b91ac" stroke-dasharray="4 4" opacity=".5"/>
+        <circle cx="208.9192748960944" cy="237" r="3.6" fill="#6385b9"/>
+        <text x="187.26863980148343" y="228.5" text-anchor="middle" fill="currentColor" font-size="12">150°</text>
+        <text x="166.4840301106569" y="216.5" text-anchor="middle" fill="#7499ca" font-size="12">5π/6</text>
+        <text x="117.98660749872835" y="193.00000000000003" text-anchor="middle" fill="currentColor" font-size="10.5">(−√3/2, 1/2)</text>
+      </g>
+    
+      <g>
+        <line x1="370" y1="330" x2="184" y2="330" stroke="#7b91ac" stroke-dasharray="4 4" opacity=".5"/>
+        <circle cx="184" cy="330" r="3.6" fill="#6385b9"/>
+        <text x="159" y="334" text-anchor="middle" fill="currentColor" font-size="12">180°</text>
+        <text x="135" y="333.99999999999994" text-anchor="middle" fill="#7499ca" font-size="12">π</text>
+        <text x="79" y="333.99999999999994" text-anchor="middle" fill="currentColor" font-size="10.5">(−1, 0)</text>
+      </g>
+    
+      <g>
+        <line x1="370" y1="330" x2="208.9192748960944" y2="423" stroke="#7b91ac" stroke-dasharray="4 4" opacity=".5"/>
+        <circle cx="208.9192748960944" cy="423" r="3.6" fill="#6385b9"/>
+        <text x="187.26863980148346" y="439.5" text-anchor="middle" fill="currentColor" font-size="12">210°</text>
+        <text x="166.48403011065693" y="451.5" text-anchor="middle" fill="#7499ca" font-size="12">7π/6</text>
+        <text x="117.98660749872838" y="475" text-anchor="middle" fill="currentColor" font-size="10.5">(−√3/2, −1/2)</text>
+      </g>
+    
+      <g>
+        <line x1="370" y1="330" x2="238.47813869930212" y2="461.5218613006978" stroke="#7b91ac" stroke-dasharray="4 4" opacity=".5"/>
+        <circle cx="238.47813869930212" cy="461.5218613006978" r="3.6" fill="#6385b9"/>
+        <text x="220.80046916963843" y="483.1995308303615" text-anchor="middle" fill="currentColor" font-size="12">225°</text>
+        <text x="203.8299064211613" y="500.17009357883865" text-anchor="middle" fill="#7499ca" font-size="12">5π/4</text>
+        <text x="164.23192667471463" y="533.4041122946064" text-anchor="middle" fill="currentColor" font-size="10.5">(−√2/2, −√2/2)</text>
+      </g>
+    
+      <g>
+        <line x1="370" y1="330" x2="276.9999999999999" y2="491.0807251039056" stroke="#7b91ac" stroke-dasharray="4 4" opacity=".5"/>
+        <circle cx="276.9999999999999" cy="491.0807251039056" r="3.6" fill="#6385b9"/>
+        <text x="264.4999999999999" y="516.7313601985165" text-anchor="middle" fill="currentColor" font-size="12">240°</text>
+        <text x="252.4999999999999" y="537.5159698893431" text-anchor="middle" fill="#7499ca" font-size="12">4π/3</text>
+        <text x="224.49999999999986" y="578.2191638672116" text-anchor="middle" fill="currentColor" font-size="10.5">(−1/2, −√3/2)</text>
+      </g>
+    
+      <g>
+        <line x1="370" y1="330" x2="369.99999999999994" y2="516" stroke="#7b91ac" stroke-dasharray="4 4" opacity=".5"/>
+        <circle cx="369.99999999999994" cy="516" r="3.6" fill="#6385b9"/>
+        <text x="369.99999999999994" y="545" text-anchor="middle" fill="currentColor" font-size="12">270°</text>
+        <text x="369.99999999999994" y="569" text-anchor="middle" fill="#7499ca" font-size="12">3π/2</text>
+        <text x="369.99999999999994" y="616" text-anchor="middle" fill="currentColor" font-size="10.5">(0, −1)</text>
+      </g>
+    
+      <g>
+        <line x1="370" y1="330" x2="463" y2="491.0807251039056" stroke="#7b91ac" stroke-dasharray="4 4" opacity=".5"/>
+        <circle cx="463" cy="491.0807251039056" r="3.6" fill="#6385b9"/>
+        <text x="475.5" y="516.7313601985165" text-anchor="middle" fill="currentColor" font-size="12">300°</text>
+        <text x="487.5" y="537.5159698893431" text-anchor="middle" fill="#7499ca" font-size="12">5π/3</text>
+        <text x="515.5" y="578.2191638672117" text-anchor="middle" fill="currentColor" font-size="10.5">(1/2, −√3/2)</text>
+      </g>
+    
+      <g>
+        <line x1="370" y1="330" x2="501.52186130069776" y2="461.5218613006979" stroke="#7b91ac" stroke-dasharray="4 4" opacity=".5"/>
+        <circle cx="501.52186130069776" cy="461.5218613006979" r="3.6" fill="#6385b9"/>
+        <text x="519.1995308303615" y="483.1995308303616" text-anchor="middle" fill="currentColor" font-size="12">315°</text>
+        <text x="536.1700935788386" y="500.1700935788387" text-anchor="middle" fill="#7499ca" font-size="12">7π/4</text>
+        <text x="575.7680733252853" y="533.4041122946064" text-anchor="middle" fill="currentColor" font-size="10.5">(√2/2, −√2/2)</text>
+      </g>
+    
+      <g>
+        <line x1="370" y1="330" x2="531.0807251039055" y2="423.0000000000001" stroke="#7b91ac" stroke-dasharray="4 4" opacity=".5"/>
+        <circle cx="531.0807251039055" cy="423.0000000000001" r="3.6" fill="#6385b9"/>
+        <text x="552.7313601985165" y="439.5000000000001" text-anchor="middle" fill="currentColor" font-size="12">330°</text>
+        <text x="573.5159698893431" y="451.5000000000001" text-anchor="middle" fill="#7499ca" font-size="12">11π/6</text>
+        <text x="622.0133925012716" y="475.0000000000001" text-anchor="middle" fill="currentColor" font-size="10.5">(√3/2, −1/2)</text>
+      </g>
+    
+    <path d="M370 330 L501.5218613006979 330 L501.5218613006979 198.47813869930218Z" fill="#4aa98a" fill-opacity=".15" stroke="none"/>
+    <path d="M370 330 H501.5218613006979" stroke="#e4a245" stroke-width="3"/>
+    <path d="M501.5218613006979 330 V198.47813869930218" stroke="#4aa98a" stroke-width="3"/>
+    <line x1="370" y1="330" x2="501.5218613006979" y2="198.47813869930218" stroke="#d95e77" stroke-width="3"/>
+    <polyline points="410,330 409.99657310296027,329.47641617714623 409.9862929990223,328.95292206768505 409.9691614496289,328.42960736963727 409.94518139018294,327.90656175028226 409.91435692954417,327.3838748307943 409.87669334932514,326.8616361708862 409.83219710298647,326.3399352534639 409.78087581473096,325.81886146929384 409.722738278197,325.2985041016865 409.6577944549524,324.77895231119794 409.5860554727868,324.26029512035285 409.5075336238055,323.7426213983908 409.4222423623231,323.22601984603904 409.3301963025582,322.7105789803141 409.23141121612923,322.1963871193549 409.1259040293522,321.6835323672896 409.0136928203405,321.17210259914 408.89479681590706,320.6621854457638 408.7692363882702,320.15386827884026 408.63703305156275,319.64723819589915 408.4982094581459,319.14238200539705 408.3527893947277,318.6393862118431 408.20079777828744,318.1383370009772 408.04226065180615,317.6393202250021 407.8772051798042,317.1424213878735 407.7056596436871,316.6477256306492 407.52765343689936,316.1553177169003 407.34321705988805,315.665282018188 407.15238211487696,315.17770249960654 406.9551813004515,314.6926627053964 406.75164840595596,314.21024574462933 406.54181830570406,313.730534276968 406.32572695300325,313.2536104985029 406.10341137399445,312.7795561276682 405.8749096613075,312.30845239123994 405.6402609675347,311.84038001041813 405.39950549852165,311.37541918699554 405.15268450647864,310.91364958961566 404.8998402829119,310.4551503401218 404.6410161513775,310 404.37625646005813,309.5482765569179 404.1056065741637,309.10005741136206 403.8291128681589,308.65541936337553 403.54682271781695,308.21443859939893 403.2587844921018,307.7771906792159 402.96504754488063,307.3437505230067 402.6656622064672,306.91419239851064 402.3606797749979,306.4885899083011 402.05015250764245,306.06701597717364 401.7341336116494,305.6495428396512 401.4126772352298,305.23624202760664 401.08583845827883,304.8271843580065 400.7536732829384,304.4224399207766 400.41623862400127,304.02207806679263 400.0735922991591,303.62616739599724 399.72579301909576,303.23477574564566 399.3729003774274,302.8479701786823 399.0149748404915,302.46581697224985 398.65207773698614,302.0883816063328 398.2842712474619,301.7157287525381" fill="none" stroke="#d95e77" stroke-width="2.5"/>
+    <circle cx="501.5218613006979" cy="198.47813869930218" r="6" fill="#d95e77"/>
+    <text x="370" y="347" font-size="12" fill="currentColor">O</text>
+    <text x="682" y="321" font-size="14" fill="currentColor">x</text><text x="380" y="37" font-size="14" fill="currentColor">y</text>
+    <text x="392" y="314" font-size="14" fill="#d95e77">θ</text>
+    <text x="370" y="650" text-anchor="middle" fill="currentColor" font-size="12">360° = 2π radians; radius r = 1</text>
+  </svg>

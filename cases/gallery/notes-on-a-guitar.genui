@@ -1,0 +1,25 @@
+{@body const guitarChromatic=["C","C♯","D","D♯","E","F","F♯","G","G♯","A","A♯","B"]}
+{@body const guitarStrings=[{name:"E₄",n:4,hz:"329.63"},{name:"B₃",n:11,hz:"246.94"},{name:"G₃",n:7,hz:"196.00"},{name:"D₃",n:2,hz:"146.83"},{name:"A₂",n:9,hz:"110.00"},{name:"E₂",n:4,hz:"82.41"}]}
+<svg viewBox="0 0 380 223" width="100%">
+  <defs><linearGradient id="fretwood" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#65442d"/><stop offset=".5" stopColor="#92704d"/><stop offset="1" stopColor="#65442d"/></linearGradient></defs>
+  <rect x="64" y="27" width="309" height="158" rx="4" fill="url(#fretwood)"/>
+  <rect x="62" y="27" width="6" height="158" fill="#e3d9c2"/>
+  {#each Array.from({length:6},(_,i)=>i) as i}
+    <text x={i===0?45:90+(i-1)*57} y="16" fontSize="10" textAnchor="middle" fill="currentColor">{i===0?"Open":i}</text>
+    {#if i>0}
+      <path d={`M${119+(i-1)*57} 27 V185`} stroke="#d3d0c9" strokeWidth="3"/>
+    {/if}
+  {/each}
+  <circle cx="204" cy="106" r="5" fill="#e4d8bf" opacity=".7"/>
+  <circle cx="318" cy="106" r="5" fill="#e4d8bf" opacity=".7"/>
+  {#each guitarStrings as string,i}
+    <path d={`M60 ${40+i*26} H373`} stroke="#eadfca" strokeWidth={.7+i*.38}/>
+    <text x="4" y={44+i*26} fontSize="12" fontWeight="700" fill="currentColor">{string.name}</text>
+    {#each Array.from({length:6},(_,f)=>f) as f}
+      <circle cx={f===0?45:90+(f-1)*57} cy={40+i*26} r={f===0?11:11.5} fill={f===0?"#c7783f":(string.n+f)%12===0?"#6cb6a0":"#f0e5cf"}/>
+      <text x={f===0?45:90+(f-1)*57} y={44+i*26} textAnchor="middle" fontSize="10" fontWeight="700" fill={f===0?"white":"#4b4133"}>{guitarChromatic[(string.n+f)%12]}</text>
+    {/each}
+  {/each}
+  <path d="M7 196 H373" stroke="currentColor" opacity=".15"/>
+  <text x="190" y="210" textAnchor="middle" fontSize="10" fill="currentColor">Standard tuning · Each fret raises pitch by one semitone</text>
+</svg>

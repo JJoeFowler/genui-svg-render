@@ -1,0 +1,12 @@
+<svg viewBox="0 0 260 196" xmlns="http://www.w3.org/2000/svg" color="#1f2937" font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+      <rect width="260" height="196" rx="8" fill="#f2e7db"/>
+      <ellipse cx="130" cy="155" rx="91" ry="9" fill="#8a6f65" opacity=".13"/>
+      <path d="M23 76L97 111 59 23 148 86 237 54 187 132 113 144Z" fill="#bd5f54" stroke="#84453f"/>
+      <path d="M97 111L59 23 148 86Z" fill="#efb2a0"/>
+      <path d="M148 86L237 54 187 132Z" fill="#d88b7d"/>
+      <path d="M97 111L148 86 187 132 113 144Z" fill="#a84640"/>
+      <path d="M97 111L70 56 37 43 54 65 70 63 113 144Z" fill="#d87a69" stroke="#84453f"/>
+      <path d="M98 111L147 86 113 144Z" fill="#f2c5ac"/>
+      <path d="M54 65L70 63M113 144L187 132" fill="none" stroke="#83453b"/>
+      <text x="130" y="182" font-size="14" text-anchor="middle" fill="#725047">Crane</text>
+    </svg>

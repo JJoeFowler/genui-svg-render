@@ -1,0 +1,51 @@
+{@body const atmosphere23=[{n:"Troposphere",lo:0,hi:11,c:"#91c6e4"},{n:"Stratosphere",lo:11,hi:50,c:"#9faee2"},{n:"Mesosphere",lo:50,hi:85,c:"#b3a3dd"},{n:"Thermosphere",lo:85,hi:600,c:"#c19bc9"},{n:"Exosphere",lo:600,hi:10000,c:"#8c91ba"}]}
+{@body const altitude23=h=>h<=100?460-h*3.15:145-105*Math.log10(h/100)/2}
+{@body const temp23=t=>288+(t+100)/1600*355}
+{@body const profile23=[[0,15],[11,-56.5],[20,-56.5],[32,-44.5],[47,-2.5],[50,-2.5],[65,-42.5],[85,-86.2],[100,-65],[120,100],[150,450],[200,800],[300,1000],[600,1200]]}
+<svg viewBox="0 0 720 560" width="100%">
+  {#each atmosphere23 as l}
+    <rect x="65" y={altitude23(l.hi)} width="602" height={altitude23(l.lo)-altitude23(l.hi)} fill={l.c} fillOpacity=".24"/>
+    <path d={`M65 ${altitude23(l.lo)} H667`} stroke={l.c} strokeWidth="1.5"/>
+    <text x="85" y={(altitude23(l.lo)+altitude23(l.hi))/2+4} fontSize="13" fontWeight="bold" fill="currentColor">{l.n}</text>
+  {/each}
+  {#each [0,11,20,32,50,65,85,100,200,600,10000] as h}
+    <path d={`M59 ${altitude23(h)} H65`} stroke="currentColor"/>
+    <text x="54" y={altitude23(h)+4} textAnchor="end" fontSize="10" fill="currentColor">{h>=1000?h.toLocaleString():h}</text>
+  {/each}
+  {#each [-100,0,300,600,900,1200,1500] as t}
+    <path d={`M${temp23(t)} 40 V460`} stroke="#92a2b2" strokeWidth=".6" strokeDasharray="3 4" opacity=".5"/>
+    <text x={temp23(t)} y="482" fill="currentColor" fontSize="10" textAnchor="middle">{t}</text>
+  {/each}
+  <path d="M65 40 V460 H667" fill="none" stroke="currentColor" strokeWidth="1.5"/>
+  <path d={`M65 145 l-5 -5 10 -10 -5 -5`} stroke="currentColor" strokeWidth="1.5" fill="none"/>
+  <polyline points={profile23.map(p=>`${temp23(p[1])},${altitude23(p[0])}`).join(" ")} fill="none" stroke="#d06464" strokeWidth="3"/>
+  {#each [0,1,4,7,13] as i}
+    <circle cx={temp23(profile23[i][1])} cy={altitude23(profile23[i][0])} r="4" fill="#d06464" stroke="#fff"/>
+    <text x={temp23(profile23[i][1])+8} y={altitude23(profile23[i][0])-6} fontSize="11" fill="#d06464">{profile23[i][1]}°C</text>
+  {/each}
+  <g stroke="#7891a3" strokeWidth="1" fill="none">
+    <path d="M160 414 H191 L202 407 218 414 232 414 211 422 H190Z" fill="#9aafc0"/>
+    <ellipse cx="205" cy="355" rx="12" ry="17" fill="#d9c4ab"/>
+    <path d="M199 370 L205 379 211 370 M205 379 V387"/>
+    <path d="M171 258 l21 -18" stroke="#d3a26c" strokeWidth="3"/>
+    <path d="M172 258 L165 266" stroke="#cb7950" strokeWidth="2"/>
+    <g transform="translate(220 80)">
+      <rect x="-11" y="-8" width="22" height="16" fill="#aeb9c5"/>
+      <rect x="-40" y="-13" width="25" height="26" fill="#6b8dbd"/>
+      <rect x="15" y="-13" width="25" height="26" fill="#6b8dbd"/>
+      <path d="M-15 0 H-11 M11 0 H15"/>
+    </g>
+  </g>
+  <path d="M84 448 Q97 425 111 448Z" fill="#789b83" stroke="#648670"/>
+  <g fill="currentColor" fontSize="11">
+    <text x="236" y="415">Jet aircraft</text>
+    <text x="222" y="350">Weather balloon</text>
+    <text x="201" y="245">Meteor ablation</text>
+    <text x="268" y="83">Low Earth orbit</text>
+    <text x="479" y="155" fill="#d06464">Temperature profile</text>
+    <text x="25" y="260" transform="rotate(-90 25 260)" fontSize="13" textAnchor="middle">Altitude (km)</text>
+    <text x="462" y="503" textAnchor="middle" fontSize="13">Temperature (°C)</text>
+    <text x="360" y="530" fontSize="10.5" textAnchor="middle">Altitude scale changes to logarithmic spacing above 100 km.</text>
+    <text x="360" y="546" fontSize="10.5" textAnchor="middle">Upper-atmosphere temperatures vary with solar activity.</text>
+  </g>
+</svg>

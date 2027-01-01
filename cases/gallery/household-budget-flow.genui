@@ -1,0 +1,19 @@
+{@body const budget=[{n:"Housing",v:1900,c:"#6366f1"},{n:"Food",v:700,c:"#14b8a6"},{n:"Transport",v:550,c:"#f59e0b"},{n:"Utilities",v:350,c:"#38bdf8"},{n:"Insurance",v:450,c:"#a855f7"},{n:"Leisure",v:400,c:"#ec4899"},{n:"Savings",v:1150,c:"#22c55e"}]}
+{@body const budgetTotal=budget.reduce((s,b)=>s+b.v,0)}
+{@body const budgetBand=(x,y,X,Y,w)=>`M ${x} ${y} C ${x+125} ${y},${X-125} ${Y},${X} ${Y} L ${X} ${Y+w} C ${X-125} ${Y+w},${x+125} ${y+w},${x} ${y+w} Z`}
+  <svg viewBox="0 0 650 420" width="100%">
+    {#each [{n:"Salary",v:4800,y:42},{n:"Side income",v:700,y:332}] as b,i}
+      <rect x="105" y={b.y} width="13" height={b.v*.046} rx="2" fill="#64748b"/>
+      <path d={budgetBand(118,b.y,275,93+(i===0?0:4800*.046),b.v*.046)} fill="#94a3b8" opacity=".38"/>
+      <text x="96" y={b.y+14} fontSize="12" textAnchor="end" fill="currentColor">{b.n}</text>
+      <text x="96" y={b.y+29} fontSize="11" textAnchor="end" fill="currentColor">${b.v.toLocaleString()}</text>
+    {/each}
+    <rect x="275" y="93" width="16" height={budgetTotal*.046} fill="#64748b" rx="2"/>
+    <text x="283" y="77" textAnchor="middle" fontSize="12" fontWeight="bold" fill="currentColor">${budgetTotal.toLocaleString()}</text>
+    {#each budget as b,i}
+      <path d={budgetBand(291,93+budget.slice(0,i).reduce((s,a)=>s+a.v,0)*.046,486,25+i*17+budget.slice(0,i).reduce((s,a)=>s+a.v,0)*.046,b.v*.046)} fill={b.c} opacity=".55"/>
+      <rect x="486" y={25+i*17+budget.slice(0,i).reduce((s,a)=>s+a.v,0)*.046} width="13" height={b.v*.046} fill={b.c} rx="2"/>
+      <text x="508" y={37+i*17+budget.slice(0,i).reduce((s,a)=>s+a.v,0)*.046} fontSize="12" fill="currentColor">{b.n}</text>
+      <text x="508" y={51+i*17+budget.slice(0,i).reduce((s,a)=>s+a.v,0)*.046} fontSize="10" fill="currentColor">${b.v.toLocaleString()}</text>
+    {/each}
+  </svg>

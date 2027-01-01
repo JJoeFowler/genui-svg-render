@@ -1,0 +1,41 @@
+{@body const range=n=>Array.from({length:n},(_,i)=>i)}
+{@body const noise=i=>{const n=Math.sin(i*127.1+311.7)*43758.5453;return n-Math.floor(n)}}
+{@body const trackData=[{x:45,y:232,h:0},{x:142,y:67,h:50},{x:190,y:88,h:44},{x:272,y:230,h:1},{x:354,y:128,h:32},{x:395,y:143,h:27},{x:461,y:223,h:3},{x:518,y:161,h:22},{x:568,y:189,h:13},{x:605,y:232,h:0},{x:674,y:232,h:0}]}
+{@body const coasterZones=[{x:142,y:67,h:50,r:28,n:"Crest"},{x:272,y:230,h:1,r:24,n:"Valley"},{x:354,y:128,h:32,r:20,n:"Second crest"},{x:461,y:223,h:3,r:30,n:"Valley"},{x:518,y:161,h:22,r:25,n:"Final crest"}]}
+<svg viewBox="0 0 720 485" width="100%">
+  <rect width="720" height="485" fill="#ecede4"/>
+  <rect width="720" height="259" fill="#cde1e5"/>
+  {#each range(8) as i}<g fill="#f0f5ee" opacity=".8"><ellipse cx={noise(i)*720} cy={noise(i+33)*64+10} rx={22+noise(i)*36} ry="12"/><ellipse cx={noise(i)*720+23} cy={noise(i+33)*64+3} rx="18" ry="13"/></g>{/each}
+  <path d="M0 244Q177 232 342 246T720 239V267H0Z" fill="#90ab8e"/>
+  {#each range(6) as i}<g><path d={`M25 ${232-i*33}H697`} stroke="#6f9ca6" strokeDasharray="3 5" opacity=".6"/><text x="20" y={236-i*33} textAnchor="end" fontSize="10" fill="#486877">{i*10}</text></g>{/each}
+  <text x="13" y="44" fontSize="10" fill="#486877">m</text>
+  {#each trackData.slice(1,-1) as p,i}
+    <g stroke="#758484" strokeWidth="2" fill="none"><path d={`M${p.x-8} 244L${p.x} ${p.y+7}L${p.x+8} 244M${p.x-5} ${244-(244-p.y)*.35}l10 -${(244-p.y)*.21}`}/></g>
+  {/each}
+  <path d="M38 232L105 110Q134 55 154 69Q186 72 211 132L246 207Q272 254 298 209L329 148Q354 110 376 127Q393 138 423 190Q461 250 489 194Q516 142 536 168Q565 198 589 224Q603 232 625 232H690" stroke="#384e58" strokeWidth="9" strokeLinecap="round" fill="none"/>
+  <path d="M38 230L105 108Q134 53 154 67Q186 70 211 130L246 205Q272 252 298 207L329 146Q354 108 376 125Q393 136 423 188Q461 248 489 192Q516 140 536 166Q565 196 589 222Q603 230 625 230H690" stroke="#c26348" strokeWidth="4" strokeLinecap="round" fill="none"/>
+  <path d="M46 221L104 114Q133 62 146 64" stroke="#d6d3bd" strokeWidth="1.5" strokeDasharray="3 3" fill="none"/>
+  <g transform="translate(220 148) rotate(64)">
+    {#each range(3) as i}<g transform={`translate(${i*23} 0)`}><path d="M-12 -14H8L12 -3H-12Z" fill="#e1b451" stroke="#674d3b"/><circle cx="-6" cy="1" r="3" fill="#344c54"/><circle cx="8" cy="1" r="3" fill="#344c54"/><circle cx="0" cy="-18" r="4" fill="#80634d"/><path d="M-2 -14V-8L6 -11" stroke="#41696f" strokeWidth="4" fill="none"/></g>{/each}
+  </g>
+  {#each coasterZones as p,i}
+    <g><circle cx={p.x} cy={p.y} r="6" fill="#f5e9bc" stroke="#2d6572" strokeWidth="2"/><path d={`M${p.x} ${p.y-8}V${p.y-25}`} stroke="#41636b"/><rect x={p.x-15} y={p.y-40} width="30" height="17" rx="3" fill="#41636b"/><text x={p.x} y={p.y-28} fill="white" textAnchor="middle" fontSize="10">{["A","B","C","D","E"][i]}</text></g>
+  {/each}
+  <rect x="16" y="274" width="688" height="197" rx="7" fill="#f7f5e8" stroke="#b6b9a6"/>
+  <text x="31" y="298" fontSize="13" fontWeight="bold" fill="#425d60">Idealized energy and vertical-load estimates</text>
+  {#each ["Point","Height","Speed","Apparent load","Local radius"] as h,i}<text x={[36,170,282,428,585][i]} y="324" fill="#718383" fontSize="11">{h}</text>{/each}
+  <line x1="29" y1="332" x2="689" y2="332" stroke="#b7c1b7"/>
+  {#each coasterZones as p,i}
+    <g>
+      <rect x="29" y={338+i*19} width="660" height="19" fill={i%2===0?"#e6e9dc":"#f7f5e8"}/>
+      <text x="36" y={352+i*19} fontSize="11" fill="#40555a">{["A","B","C","D","E"][i]} · {p.n}</text>
+      <text x="170" y={352+i*19} fontSize="11" fill="#40555a">{p.h} m</text>
+      <text x="282" y={352+i*19} fontSize="11" fill="#40555a">{(Math.sqrt(16+2*9.81*(50-p.h))*3.6).toFixed(1)} km/h</text>
+      <rect x="428" y={342+i*19} width={Math.min(72,Math.abs(1+(i%2===0?-1:1)*(16+2*9.81*(50-p.h))/(9.81*p.r))*14)} height="9" rx="2" fill={i%2===0?"#6b9ca6":"#bd7550"}/>
+      <text x="507" y={352+i*19} fontSize="11" fill="#40555a">{(1+(i%2===0?-1:1)*(16+2*9.81*(50-p.h))/(9.81*p.r)).toFixed(2)} g</text>
+      <text x="585" y={352+i*19} fontSize="11" fill="#40555a">{p.r} m</text>
+    </g>
+  {/each}
+  <text x="31" y="456" fontSize="10" fill="#77877e">v² = v₀² + 2g(h₀ − h) · Initial speed 4 m/s · Neglects friction and drag</text>
+  <text x="31" y="467" fontSize="9" fill="#77877e">Illustrative physics diagram, not a ride design or a safety assessment.</text>
+</svg>

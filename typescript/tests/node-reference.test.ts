@@ -7,14 +7,14 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { Script } from "node:vm";
 import { describe, expect, it } from "vitest";
-import { expandTemplate } from "../src/index.js";
+import { expandTemplate, toValidSvg } from "../src/index.js";
 import {
   caseFilePath,
   decode,
   expectedOutcome,
   loadCases,
 } from "./case-format.js";
-import { expandWithNode } from "./node-reference.js";
+import { drawingsWithNode, expandWithNode, PAGE } from "./node-reference.js";
 
 /** The repository's shared cases folder. */
 const CASES_FOLDER = join(import.meta.dirname, "..", "..", "cases");
@@ -31,12 +31,24 @@ const answered = loadCases(CASES_FOLDER).filter(
  * The cases where this library differs from JavaScript on purpose. The first
  * asks for the type of `Array`, which is a function in JavaScript and here an
  * object that holds only the safe functions. The second asks for functions of
- * `Math` that only newer engines have, and that no drawing gets.
+ * `Math` that only newer engines have, and that no drawing gets. JavaScript
+ * refuses the last two, which have a minus right before a power; the second of
+ * them is a drawing ChatGPT made.
  */
 const DIFFERENT_ON_PURPOSE = [
   "names-the-type-of-each-known-name",
   "has-only-the-math-of-es2024",
+  "takes-a-minus-before-a-power-for-one-before-its-result",
+  "gallery-population-pyramid",
 ];
+
+/**
+ * How long one answer may take, in milliseconds, before it counts as stuck. A
+ * picture of a million characters needs between two and three seconds on a
+ * desktop computer, because the reference is written to be simple and not
+ * fast. The usual five would be too close for a slow one.
+ */
+const ONE_ANSWER_TIMEOUT = 30_000;
 
 /** The expressions with a value. */
 const expressions = answered.filter(
@@ -44,9 +56,17 @@ const expressions = answered.filter(
     "expr" in raw && !DIFFERENT_ON_PURPOSE.includes(String(raw["name"])),
 );
 
-/** The whole drawings kept in files. */
+/** The single drawings kept in files. */
 const drawings = answered.filter(
-  ({ raw }) => typeof raw["markupFile"] === "string",
+  ({ raw }) => typeof raw["markupFile"] === "string" && raw["op"] !== "answer",
+);
+
+/** The whole answers kept in files, which ChatGPT wrote. */
+const answers = answered.filter(
+  ({ raw }) =>
+    typeof raw["markupFile"] === "string" &&
+    raw["op"] === "answer" &&
+    !DIFFERENT_ON_PURPOSE.includes(String(raw["name"])),
 );
 
 describe("Node.js on the shared cases", () => {
@@ -59,14 +79,17 @@ describe("Node.js on the shared cases", () => {
     // doesn't matter, but far more than none.
     const fewestExpressions = 100;
     const fewestDrawings = 200;
+    const fewestAnswers = 100;
 
     // Act: count the lists the comparisons below run through.
     const expressionCount = expressions.length;
     const drawingCount = drawings.length;
+    const answerCount = answers.length;
 
-    // Assert: both hold enough to compare.
+    // Assert: all three hold enough to compare.
     expect(expressionCount).toBeGreaterThan(fewestExpressions);
     expect(drawingCount).toBeGreaterThan(fewestDrawings);
+    expect(answerCount).toBeGreaterThan(fewestAnswers);
   });
 
   /**
@@ -75,17 +98,18 @@ describe("Node.js on the shared cases", () => {
    */
   it.each(expressions)("Node.js gives the value of $name", (loaded) => {
     // Arrange: the case's expression as the body of a function whose parameters
-    // are the names in its scope, so Node.js sees the same names.
+    // are the names in its scope, so Node.js sees the same names, and the one
+    // name that only the chat's page has.
     const scope = decode(loaded.raw["scope"] ?? {}) as Record<string, unknown>;
     // loadCases made sure that an expression case's source is a text.
     const source = decode(loaded.raw["expr"]) as string;
     // A script's result has no type; this one is the function written in it.
     const evaluate = new Script(
-      `((${Object.keys(scope).join(", ")}) => (${source}\n))`,
+      `((${["DIL", ...Object.keys(scope)].join(", ")}) => (${source}\n))`,
     ).runInThisContext() as (...values: unknown[]) => unknown;
 
     // Act: let Node.js compute it. The library isn't used at all.
-    const value = evaluate(...Object.values(scope));
+    const value = evaluate(PAGE, ...Object.values(scope));
 
     // Assert: the value the case expects, which the library gives as well.
     expect({ refused: false, output: value }).toStrictEqual(
@@ -112,4 +136,38 @@ describe("Node.js on the shared cases", () => {
     // Assert: the same text to the last digit.
     expect(actual).toBe(expected);
   });
+
+  /**
+   * The expected drawings of an answer were written by this library, so by
+   * themselves they only show that nothing changed. Here Node.js works out the
+   * definitions and loops around the drawings too, and so shows that the
+   * numbers in the pictures are right.
+   */
+  it.each(answers)(
+    "Node.js draws $name the same way",
+    (loaded) => {
+      // Arrange: a whole answer as ChatGPT wrote it. Most of these define names
+      // outside the drawing, which a drawing by itself can't show.
+      const answer = readFileSync(
+        caseFilePath(CASES_FOLDER, loaded, String(loaded.raw["markupFile"])),
+        "utf8",
+      );
+      // checkDrawings made sure that every drawing has its SVG or a refusal, and
+      // no answer kept in a file has a refusal.
+      const expected = expectedOutcome(CASES_FOLDER, loaded) as unknown as {
+        output: { svg: string }[];
+      };
+
+      // Act: let Node.js run the answer. The library only does the last step,
+      // which is about SVG and not about JavaScript.
+      const drawn = drawingsWithNode(answer).map((markup) =>
+        toValidSvg(markup),
+      );
+
+      // Assert: as many drawings as the case expects, in the same order, each the
+      // same to the last digit.
+      expect(drawn).toStrictEqual(expected.output.map(({ svg }) => svg));
+    },
+    ONE_ANSWER_TIMEOUT,
+  );
 });

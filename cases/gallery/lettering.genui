@@ -1,0 +1,17 @@
+<svg viewBox="0 0 640 390" width="100%">
+  <rect width="640" height="390" rx="8" fill="#f1e9da"/>
+  <rect x="22" y="20" width="596" height="350" fill="none" stroke="#243b3b" stroke-width="1"/>
+  <text x="42" y="48" font-size="11" font-family="monospace" letter-spacing="5" fill="#456266">THE LETTERFORM STUDIO</text>
+  <text x="37" y="145" font-family="serif" font-size="93" font-weight="700" fill="#233e40" letter-spacing="-4">Type<tspan font-style="italic" fill="#ae573e">craft</tspan></text>
+  <path d="M42 165 H598" stroke="#456266"/>
+  <text x="42" y="193" font-size="13" font-weight="300" letter-spacing="6" fill="#456266">LIGHT &amp; SPACIOUS</text>
+  <text x="42" y="226" font-size="19" font-weight="900" font-family="sans-serif" word-spacing="5" fill="#233e40">BOLD AND COMPACT</text>
+  <text x="42" y="261" font-family="monospace" font-size="16" fill="#ae573e">H<tspan baseline-shift="sub" font-size="11">2</tspan>O + E = mc<tspan baseline-shift="super" font-size="11">2</tspan></text>
+  <text x="590" y="193" text-anchor="end" font-family="serif" font-size="16" font-style="italic" fill="#456266">Right aligned</text>
+  <text x="590" y="225" text-anchor="end" font-family="monospace" font-size="15" textLength="183" lengthAdjust="spacing" fill="#233e40">SPACED TO FIT</text>
+  <text x="590" y="257" text-anchor="end" font-size="15" textLength="170" lengthAdjust="spacingAndGlyphs" fill="#233e40">STRETCHED GLYPHS</text>
+  <g transform="translate(320 313)">
+    <text x="-155" y="0" font-family="sans-serif" font-weight="800" fill="#b35b43" font-size="44" dx="0 5 -3 6 0 8" dy="0 -12 18 -20 14 0" rotate="-12 8 -8 15 -7 0">BOUNCE</text>
+  </g>
+  <text x="320" y="351" text-anchor="middle" font-family="serif" font-size="14" fill="#456266" letter-spacing="3">Centered · composed · expressive</text>
+</svg>

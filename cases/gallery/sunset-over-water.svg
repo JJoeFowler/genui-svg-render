@@ -1,0 +1,185 @@
+<svg viewBox="0 0 640 320" xmlns="http://www.w3.org/2000/svg" color="#1f2937" font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="sunset-sky" x1="0" y1="0" x2="0" y2="1">
+      
+        <stop offset="0" stop-color="#171c49" stop-opacity="1"/>
+      
+        <stop offset="0.18" stop-color="#4e3974" stop-opacity="1"/>
+      
+        <stop offset="0.38" stop-color="#a84f79" stop-opacity="1"/>
+      
+        <stop offset="0.58" stop-color="#ee8275" stop-opacity="1"/>
+      
+        <stop offset="0.76" stop-color="#ffc17b" stop-opacity="1"/>
+      
+        <stop offset="0.89" stop-color="#ffda9b" stop-opacity="1"/>
+      
+        <stop offset="1" stop-color="#f9ad75" stop-opacity="1"/>
+      
+    </linearGradient>
+    <linearGradient id="sunset-water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d88c83"/>
+      <stop offset=".2" stop-color="#856181"/>
+      <stop offset=".65" stop-color="#423b68"/>
+      <stop offset="1" stop-color="#171f40"/>
+    </linearGradient>
+    <linearGradient id="sunset-sun" x2=".2" y2="1">
+      <stop offset="0" stop-color="#fff8cd"/>
+      <stop offset=".6" stop-color="#ffda80"/>
+      <stop offset="1" stop-color="#ff9870"/>
+    </linearGradient>
+    <linearGradient id="sunset-reflection">
+      <stop offset="0" stop-color="#ffbb80" stop-opacity="0"/>
+      <stop offset=".35" stop-color="#ffd69b" stop-opacity=".55"/>
+      <stop offset=".5" stop-color="#fff0b7" stop-opacity=".95"/>
+      <stop offset=".65" stop-color="#ffd69b" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#ffbb80" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="sunset-cloud">
+      <stop stop-color="#754872" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#754872" stop-opacity=".7"/>
+      <stop offset="1" stop-color="#754872" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="192" fill="url(#sunset-sky)"/>
+  <g fill="url(#sunset-cloud)">
+    <path d="M0 61 Q82 45 139 62 T306 60 Q216 77 137 71 T0 78Z"/>
+    <path d="M360 89 Q432 67 506 89 T640 78 V103 Q520 110 467 100 T360 89Z"/>
+    <path d="M30 120 Q92 108 143 123 T240 121 Q155 139 30 120Z"/>
+  </g>
+  <circle cx="320" cy="165" r="55" fill="url(#sunset-sun)"/>
+  <rect y="192" width="640" height="128" fill="url(#sunset-water)"/>
+  <path d="M0 192 L0 170 34 162 65 174 103 166 147 192Z" fill="#292a47"/>
+  <path d="M459 192 L490 172 519 179 550 155 581 169 604 158 640 180 V192Z" fill="#292a47"/>
+  
+    <rect x="314" y="193" width="12" height="1.1" rx="1" fill="url(#sunset-reflection)" opacity="0.65"/>
+  
+    <rect x="310.6684726791574" y="197.3" width="21.5" height="1.1537500000000003" rx="1" fill="url(#sunset-reflection)" opacity="0.635"/>
+  
+    <rect x="300.31610864288945" y="201.6" width="31" height="1.2075" rx="1" fill="url(#sunset-reflection)" opacity="0.62"/>
+  
+    <rect x="304.7501075422497" y="205.9" width="40.5" height="1.2612500000000002" rx="1" fill="url(#sunset-reflection)" opacity="0.605"/>
+  
+    <rect x="293.535655037727" y="210.2" width="50" height="1.315" rx="1" fill="url(#sunset-reflection)" opacity="0.5900000000000001"/>
+  
+    <rect x="284.6159843609954" y="214.5" width="59.5" height="1.3687500000000001" rx="1" fill="url(#sunset-reflection)" opacity="0.5750000000000001"/>
+  
+    <rect x="297.6672879845209" y="218.8" width="69" height="1.4225000000000003" rx="1" fill="url(#sunset-reflection)" opacity="0.56"/>
+  
+    <rect x="267.7027646063519" y="223.1" width="78.5" height="1.47625" rx="1" fill="url(#sunset-reflection)" opacity="0.545"/>
+  
+    <rect x="281.76769080417426" y="227.4" width="88" height="1.5300000000000002" rx="1" fill="url(#sunset-reflection)" opacity="0.53"/>
+  
+    <rect x="278.45563429227843" y="231.7" width="97.5" height="1.58375" rx="1" fill="url(#sunset-reflection)" opacity="0.515"/>
+  
+    <rect x="247.48285439786088" y="236" width="107" height="1.6375000000000002" rx="1" fill="url(#sunset-reflection)" opacity="0.5"/>
+  
+    <rect x="283.7939856827813" y="240.3" width="116.5" height="1.6912500000000001" rx="1" fill="url(#sunset-reflection)" opacity="0.48500000000000004"/>
+  
+    <rect x="244.3549096142816" y="244.6" width="126" height="1.745" rx="1" fill="url(#sunset-reflection)" opacity="0.47000000000000003"/>
+  
+    <rect x="246.40090564992227" y="248.9" width="135.5" height="1.79875" rx="1" fill="url(#sunset-reflection)" opacity="0.455"/>
+  
+    <rect x="271.5423278830774" y="253.2" width="145" height="1.8525" rx="1" fill="url(#sunset-reflection)" opacity="0.44000000000000006"/>
+  
+    <rect x="211.50896611654184" y="257.5" width="154.5" height="1.90625" rx="1" fill="url(#sunset-reflection)" opacity="0.42500000000000004"/>
+  
+    <rect x="259.66853022694755" y="261.8" width="164" height="1.9600000000000002" rx="1" fill="url(#sunset-reflection)" opacity="0.41000000000000003"/>
+  
+    <rect x="234.7027492873902" y="266.1" width="173.5" height="2.0137500000000004" rx="1" fill="url(#sunset-reflection)" opacity="0.395"/>
+  
+    <rect x="201.85437790574122" y="270.4" width="183" height="2.0675" rx="1" fill="url(#sunset-reflection)" opacity="0.38"/>
+  
+    <rect x="263.6061136207263" y="274.7" width="192.5" height="2.12125" rx="1" fill="url(#sunset-reflection)" opacity="0.36500000000000005"/>
+  
+    <rect x="186.73330422440597" y="279" width="202" height="2.175" rx="1" fill="url(#sunset-reflection)" opacity="0.35000000000000003"/>
+  
+    <rect x="220.16434923917348" y="283.3" width="211.5" height="2.2287500000000002" rx="1" fill="url(#sunset-reflection)" opacity="0.335"/>
+  
+    <rect x="235.85560467404684" y="287.6" width="221" height="2.2825000000000006" rx="1" fill="url(#sunset-reflection)" opacity="0.32000000000000006"/>
+  
+    <rect x="157.6366960514032" y="291.9" width="230.5" height="2.3362499999999997" rx="1" fill="url(#sunset-reflection)" opacity="0.30500000000000005"/>
+  
+    <rect x="243.7515010039731" y="296.2" width="240" height="2.3899999999999997" rx="1" fill="url(#sunset-reflection)" opacity="0.29000000000000004"/>
+  
+    <rect x="179.24744239213362" y="300.5" width="249.5" height="2.44375" rx="1" fill="url(#sunset-reflection)" opacity="0.275"/>
+  
+    <rect x="167.646926237294" y="304.8" width="259" height="2.4975000000000005" rx="1" fill="url(#sunset-reflection)" opacity="0.26"/>
+  
+    <rect x="238.03247377667554" y="309.1" width="268.5" height="2.5512500000000005" rx="1" fill="url(#sunset-reflection)" opacity="0.24500000000000005"/>
+  
+  
+    <path d="M0 210 h18" stroke="#c6b5d3" stroke-opacity=".14" stroke-width="1.2"/>
+  
+    <path d="M113 227 h31" stroke="#c6b5d3" stroke-opacity=".14" stroke-width="1.2"/>
+  
+    <path d="M226 244 h44" stroke="#c6b5d3" stroke-opacity=".14" stroke-width="1.2"/>
+  
+    <path d="M339 261 h57" stroke="#c6b5d3" stroke-opacity=".14" stroke-width="1.2"/>
+  
+    <path d="M452 278 h70" stroke="#c6b5d3" stroke-opacity=".14" stroke-width="1.2"/>
+  
+    <path d="M565 295 h28" stroke="#c6b5d3" stroke-opacity=".14" stroke-width="1.2"/>
+  
+    <path d="M68 312 h41" stroke="#c6b5d3" stroke-opacity=".14" stroke-width="1.2"/>
+  
+    <path d="M181 224 h54" stroke="#c6b5d3" stroke-opacity=".14" stroke-width="1.2"/>
+  
+    <path d="M294 241 h67" stroke="#c6b5d3" stroke-opacity=".14" stroke-width="1.2"/>
+  
+    <path d="M407 258 h25" stroke="#c6b5d3" stroke-opacity=".14" stroke-width="1.2"/>
+  
+    <path d="M520 275 h38" stroke="#c6b5d3" stroke-opacity=".14" stroke-width="1.2"/>
+  
+    <path d="M23 292 h51" stroke="#c6b5d3" stroke-opacity=".14" stroke-width="1.2"/>
+  
+    <path d="M136 309 h64" stroke="#c6b5d3" stroke-opacity=".14" stroke-width="1.2"/>
+  
+    <path d="M249 221 h22" stroke="#c6b5d3" stroke-opacity=".14" stroke-width="1.2"/>
+  
+    <path d="M362 238 h35" stroke="#c6b5d3" stroke-opacity=".14" stroke-width="1.2"/>
+  
+    <path d="M475 255 h48" stroke="#c6b5d3" stroke-opacity=".14" stroke-width="1.2"/>
+  
+    <path d="M588 272 h61" stroke="#c6b5d3" stroke-opacity=".14" stroke-width="1.2"/>
+  
+    <path d="M91 289 h19" stroke="#c6b5d3" stroke-opacity=".14" stroke-width="1.2"/>
+  
+    <path d="M204 306 h32" stroke="#c6b5d3" stroke-opacity=".14" stroke-width="1.2"/>
+  
+    <path d="M317 218 h45" stroke="#c6b5d3" stroke-opacity=".14" stroke-width="1.2"/>
+  
+    <path d="M430 235 h58" stroke="#c6b5d3" stroke-opacity=".14" stroke-width="1.2"/>
+  
+    <path d="M543 252 h71" stroke="#c6b5d3" stroke-opacity=".14" stroke-width="1.2"/>
+  
+    <path d="M46 269 h29" stroke="#c6b5d3" stroke-opacity=".14" stroke-width="1.2"/>
+  
+    <path d="M159 286 h42" stroke="#c6b5d3" stroke-opacity=".14" stroke-width="1.2"/>
+  
+    <path d="M272 303 h55" stroke="#c6b5d3" stroke-opacity=".14" stroke-width="1.2"/>
+  
+    <path d="M385 215 h68" stroke="#c6b5d3" stroke-opacity=".14" stroke-width="1.2"/>
+  
+    <path d="M498 232 h26" stroke="#c6b5d3" stroke-opacity=".14" stroke-width="1.2"/>
+  
+    <path d="M1 249 h39" stroke="#c6b5d3" stroke-opacity=".14" stroke-width="1.2"/>
+  
+    <path d="M114 266 h52" stroke="#c6b5d3" stroke-opacity=".14" stroke-width="1.2"/>
+  
+    <path d="M227 283 h65" stroke="#c6b5d3" stroke-opacity=".14" stroke-width="1.2"/>
+  
+    <path d="M340 300 h23" stroke="#c6b5d3" stroke-opacity=".14" stroke-width="1.2"/>
+  
+    <path d="M453 212 h36" stroke="#c6b5d3" stroke-opacity=".14" stroke-width="1.2"/>
+  
+    <path d="M566 229 h49" stroke="#c6b5d3" stroke-opacity=".14" stroke-width="1.2"/>
+  
+    <path d="M69 246 h62" stroke="#c6b5d3" stroke-opacity=".14" stroke-width="1.2"/>
+  
+  <g fill="none" stroke="#30253e" stroke-width="2" stroke-linecap="round">
+    <path d="M114 95 Q122 88 130 96 Q138 88 146 94"/>
+    <path d="M157 81 Q162 77 168 83 Q174 77 180 81"/>
+    <path d="M490 125 Q496 120 502 126 Q508 120 514 124"/>
+  </g>
+</svg>

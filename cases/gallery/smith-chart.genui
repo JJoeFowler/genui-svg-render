@@ -1,0 +1,47 @@
+{@body const resistance15=[0,.2,.5,1,2,5]}
+{@body const reactance15=[.2,.5,1,2,5]}
+{@body const gamma15=(r,x)=>({re:(r*r+x*x-1)/((r+1)**2+x*x),im:2*x/((r+1)**2+x*x)})}
+{@body const point15=gamma15(1,.5)}
+<svg viewBox="0 0 640 565" width="100%">
+  <defs><clipPath id="smith15"><circle cx="283" cy="270" r="227"/></clipPath></defs>
+  <circle cx="283" cy="270" r="227" fill="#86b3cc" fillOpacity=".025" stroke="#65869e" strokeWidth="2.4"/>
+  <g clipPath="url(#smith15)" fill="none">
+    {#each resistance15 as r}
+      <circle cx={283+227*r/(1+r)} cy="270" r={227/(1+r)} stroke="#568fae" strokeWidth={r===1?1.7:1} opacity=".8"/>
+    {/each}
+    {#each reactance15 as x}
+      {#each [-1,1] as s}
+        <circle cx="510" cy={270-s*227/x} r={227/x} stroke={s===1?"#62a38b":"#ba8b76"} strokeWidth="1.2" opacity=".85"/>
+      {/each}
+    {/each}
+    <path d="M56 270 H510" stroke="#798b9c" strokeWidth="1.2"/>
+    <circle cx="283" cy="270" r={227*Math.hypot(point15.re,point15.im)} stroke="#b48ac8" strokeWidth="1.5" strokeDasharray="5 3"/>
+    <path d={`M283 270 L${283+227*point15.re} ${270-227*point15.im}`} stroke="#a878b9" strokeWidth="2"/>
+  </g>
+  {#each resistance15 as r}
+    <text x={283+227*(r-1)/(r+1)+3} y="265" fontSize="10" fill="#5486ac">{r}</text>
+  {/each}
+  {#each reactance15 as x}
+    {#each [-1,1] as s}
+      <text x={283+243*gamma15(0,s*x).re} y={274-243*gamma15(0,s*x).im} fontSize="11" fill={s===1?"#62a38b":"#ba8b76"} textAnchor="middle">{s===1?"+":"−"}j{x}</text>
+    {/each}
+  {/each}
+  {#each Array.from({length:36},(_,i)=>i*10) as a}
+    <line x1={283+227*Math.cos(a*Math.PI/180)} y1={270-227*Math.sin(a*Math.PI/180)} x2={283+(a%30===0?235:231)*Math.cos(a*Math.PI/180)} y2={270-(a%30===0?235:231)*Math.sin(a*Math.PI/180)} stroke="#7894a7" strokeWidth="1"/>
+  {/each}
+  <circle cx="283" cy="270" r="3" fill="currentColor"/>
+  <circle cx={283+227*point15.re} cy={270-227*point15.im} r="5" fill="#b274cf" stroke="#ffffff"/>
+  <path d={`M${283+227*point15.re} ${270-227*point15.im} L418 98 H525`} stroke="#b274cf" fill="none"/>
+  <g fill="currentColor" fontSize="12">
+    <text x="525" y="81">Example load</text>
+    <text x="525" y="98" fill="#b274cf">z = 1 + j0.5</text>
+    <text x="525" y="115">|Γ| = {Math.hypot(point15.re,point15.im).toFixed(3)}</text>
+    <text x="525" y="132">VSWR = {((1+Math.hypot(point15.re,point15.im))/(1-Math.hypot(point15.re,point15.im))).toFixed(2)}</text>
+    <text x="283" y="288" textAnchor="middle">Matched load</text>
+    <text x="32" y="290">Short</text>
+    <text x="515" y="290">Open</text>
+    <text x="283" y="20" textAnchor="middle">Inductive reactance (+jX)</text>
+    <text x="283" y="535" textAnchor="middle">Capacitive reactance (−jX)</text>
+    <text x="283" y="557" textAnchor="middle" fontSize="13">Γ = (z − 1)/(z + 1)</text>
+  </g>
+</svg>

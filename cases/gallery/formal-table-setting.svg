@@ -1,0 +1,61 @@
+<svg viewBox="0 0 380 310" xmlns="http://www.w3.org/2000/svg" color="#1f2937" font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+  <rect x="6" y="5" width="368" height="300" rx="15" fill="#e6e0d4"/>
+  <rect x="17" y="16" width="346" height="278" rx="10" fill="none" stroke="#bcb4a4" stroke-dasharray="3 3"/>
+  <circle cx="190" cy="175" r="78" fill="#ded0b2" stroke="#b4a27d" stroke-width="2"/>
+  <circle cx="190" cy="175" r="69" fill="#fffdf7" stroke="#aab0ae"/>
+  <circle cx="190" cy="175" r="53" fill="none" stroke="#dddcd6" stroke-width="2"/>
+  <rect x="165" y="130" width="50" height="90" rx="3" transform="rotate(-12 190 175)" fill="#7f9d8a"/>
+  <circle cx="83" cy="59" r="30" fill="#fcfaf4" stroke="#b4a27d"/>
+  <circle cx="83" cy="59" r="24" fill="none" stroke="#ded7ca"/>
+  <g transform="translate(63 50) rotate(10)">
+    <rect x="0" y="0" width="40" height="5" rx="2" fill="#8995a0"/>
+    <path d="M18 0 H42 V7 H18 Z" fill="#c2cad0"/>
+  </g>
+  <text x="83" y="100" text-anchor="middle" font-size="9" fill="#52525b">Bread plate</text>
+  
+    <g transform="translate(63 127)" fill="#8b9ba5" stroke="#8b9ba5" stroke-linecap="round">
+      <path d="M0 25 V93" stroke-width="5"/>
+      <path d="M-7 0 V15 Q-7 25 0 25 Q7 25 7 15 V0 M-2 0 V18 M3 0 V18" fill="none" stroke-width="2.5"/>
+    </g>
+    <text x="63" y="245" font-size="9" text-anchor="end" transform="rotate(-57 63 245)" fill="#52525b">Salad fork</text>
+  
+    <g transform="translate(92 127)" fill="#8b9ba5" stroke="#8b9ba5" stroke-linecap="round">
+      <path d="M0 25 V93" stroke-width="5"/>
+      <path d="M-7 0 V15 Q-7 25 0 25 Q7 25 7 15 V0 M-2 0 V18 M3 0 V18" fill="none" stroke-width="2.5"/>
+    </g>
+    <text x="92" y="245" font-size="9" text-anchor="end" transform="rotate(-57 92 245)" fill="#52525b">Dinner fork</text>
+  
+  <path d="M286 126 Q275 134 275 171 H283 V221 H289 V126Z" fill="#9aa6af"/>
+  <path d="M275 128 V169" stroke="#d1d5db" stroke-width="2"/>
+  
+    <ellipse cx="308" cy="144" rx="7" ry="17" fill="#a2aeb7"/>
+    <ellipse cx="307" cy="143" rx="4" ry="13" fill="#c6d0d6"/>
+    <path d="M308 158 V221" stroke="#99a6af" stroke-width="5" stroke-linecap="round"/>
+  
+    <ellipse cx="334" cy="144" rx="10" ry="17" fill="#a2aeb7"/>
+    <ellipse cx="333" cy="143" rx="7" ry="13" fill="#c6d0d6"/>
+    <path d="M334 158 V221" stroke="#99a6af" stroke-width="5" stroke-linecap="round"/>
+  
+  <g font-size="9" fill="#52525b" text-anchor="end">
+    <text x="288" y="245" transform="rotate(-57 288 245)">Dinner knife</text>
+    <text x="310" y="245" transform="rotate(-57 310 245)">Teaspoon</text>
+    <text x="336" y="245" transform="rotate(-57 336 245)">Soup spoon</text>
+  </g>
+  
+    <circle cx="263" cy="52" r="20" fill="#c4dbe0" fill-opacity=".45" stroke="#849eaa" stroke-width="1.5"/>
+    <circle cx="263" cy="52" r="14" fill="none" stroke="#fcffff" stroke-width="1"/>
+    <text x="263" y="55" font-size="8" text-anchor="middle" fill="#475569">Water</text>
+  
+    <circle cx="309" cy="67" r="18" fill="#c4dbe0" fill-opacity=".45" stroke="#849eaa" stroke-width="1.5"/>
+    <circle cx="309" cy="67" r="12.6" fill="none" stroke="#fcffff" stroke-width="1"/>
+    <text x="309" y="70" font-size="8" text-anchor="middle" fill="#475569">Red wine</text>
+  
+    <circle cx="345" cy="89" r="14" fill="#c4dbe0" fill-opacity=".45" stroke="#849eaa" stroke-width="1.5"/>
+    <circle cx="345" cy="89" r="9.799999999999999" fill="none" stroke="#fcffff" stroke-width="1"/>
+    <text x="345" y="92" font-size="8" text-anchor="middle" fill="#475569">White</text>
+  
+  <path d="M145 65 H214" stroke="#8b9ba5" stroke-width="4" stroke-linecap="round"/>
+  <ellipse cx="221" cy="65" rx="10" ry="6" fill="#a6b2b9"/>
+  <path d="M167 79 H234 M167 75 H153 M167 79 H153 M167 83 H153" stroke="#8b9ba5" stroke-width="2.5" stroke-linecap="round"/>
+  <text x="190" y="49" text-anchor="middle" font-size="10" fill="#52525b">Dessert utensils</text>
+</svg>

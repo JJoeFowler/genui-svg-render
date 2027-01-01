@@ -1,0 +1,101 @@
+<svg viewBox="0 0 720 485" xmlns="http://www.w3.org/2000/svg" color="#1f2937" font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+  <rect width="720" height="485" fill="#ecede4"/>
+  <rect width="720" height="259" fill="#cde1e5"/>
+  <g fill="#f0f5ee" opacity=".8"><ellipse cx="589.9044457045966" cy="33.04069152334705" rx="51.49522228522983" ry="12"/><ellipse cx="612.9044457045966" cy="26.04069152334705" rx="18" ry="13"/></g><g fill="#f0f5ee" opacity=".8"><ellipse cx="75.37134636717383" cy="57.66920765163377" rx="25.76856731835869" ry="12"/><ellipse cx="98.37134636717383" cy="50.66920765163377" rx="18" ry="13"/></g><g fill="#f0f5ee" opacity=".8"><ellipse cx="576.0770993563347" cy="12.4530624889303" rx="50.80385496781673" ry="12"/><ellipse cx="599.0770993563347" cy="5.4530624889303" rx="18" ry="13"/></g><g fill="#f0f5ee" opacity=".8"><ellipse cx="453.38556579023134" cy="73.25770582817495" rx="44.66927828951157" ry="12"/><ellipse cx="476.38556579023134" cy="66.25770582817495" rx="18" ry="13"/></g><g fill="#f0f5ee" opacity=".8"><ellipse cx="560.5220366265712" cy="13.283711317926645" rx="50.02610183132856" ry="12"/><ellipse cx="583.5220366265712" cy="6.283711317926645" rx="18" ry="13"/></g><g fill="#f0f5ee" opacity=".8"><ellipse cx="404.9144890863681" cy="29.629672752227634" rx="42.245724454318406" ry="12"/><ellipse cx="427.9144890863681" cy="22.629672752227634" rx="18" ry="13"/></g><g fill="#f0f5ee" opacity=".8"><ellipse cx="707.001485721994" cy="66.66510875499807" rx="57.3500742860997" ry="12"/><ellipse cx="730.001485721994" cy="59.66510875499807" rx="18" ry="13"/></g><g fill="#f0f5ee" opacity=".8"><ellipse cx="660.8555955102202" cy="18.292072952724993" rx="55.04277977551101" ry="12"/><ellipse cx="683.8555955102202" cy="11.292072952724993" rx="18" ry="13"/></g>
+  <path d="M0 244Q177 232 342 246T720 239V267H0Z" fill="#90ab8e"/>
+  <g><path d="M25 232H697" stroke="#6f9ca6" stroke-dasharray="3 5" opacity=".6"/><text x="20" y="236" text-anchor="end" font-size="10" fill="#486877">0</text></g><g><path d="M25 199H697" stroke="#6f9ca6" stroke-dasharray="3 5" opacity=".6"/><text x="20" y="203" text-anchor="end" font-size="10" fill="#486877">10</text></g><g><path d="M25 166H697" stroke="#6f9ca6" stroke-dasharray="3 5" opacity=".6"/><text x="20" y="170" text-anchor="end" font-size="10" fill="#486877">20</text></g><g><path d="M25 133H697" stroke="#6f9ca6" stroke-dasharray="3 5" opacity=".6"/><text x="20" y="137" text-anchor="end" font-size="10" fill="#486877">30</text></g><g><path d="M25 100H697" stroke="#6f9ca6" stroke-dasharray="3 5" opacity=".6"/><text x="20" y="104" text-anchor="end" font-size="10" fill="#486877">40</text></g><g><path d="M25 67H697" stroke="#6f9ca6" stroke-dasharray="3 5" opacity=".6"/><text x="20" y="71" text-anchor="end" font-size="10" fill="#486877">50</text></g>
+  <text x="13" y="44" font-size="10" fill="#486877">m</text>
+  
+    <g stroke="#758484" stroke-width="2" fill="none"><path d="M134 244L142 74L150 244M137 182.05l10 -37.17"/></g>
+  
+    <g stroke="#758484" stroke-width="2" fill="none"><path d="M182 244L190 95L198 244M185 189.4l10 -32.76"/></g>
+  
+    <g stroke="#758484" stroke-width="2" fill="none"><path d="M264 244L272 237L280 244M267 239.1l10 -2.94"/></g>
+  
+    <g stroke="#758484" stroke-width="2" fill="none"><path d="M346 244L354 135L362 244M349 203.4l10 -24.36"/></g>
+  
+    <g stroke="#758484" stroke-width="2" fill="none"><path d="M387 244L395 150L403 244M390 208.65l10 -21.21"/></g>
+  
+    <g stroke="#758484" stroke-width="2" fill="none"><path d="M453 244L461 230L469 244M456 236.65l10 -4.41"/></g>
+  
+    <g stroke="#758484" stroke-width="2" fill="none"><path d="M510 244L518 168L526 244M513 214.95l10 -17.43"/></g>
+  
+    <g stroke="#758484" stroke-width="2" fill="none"><path d="M560 244L568 196L576 244M563 224.75l10 -11.549999999999999"/></g>
+  
+    <g stroke="#758484" stroke-width="2" fill="none"><path d="M597 244L605 239L613 244M600 239.8l10 -2.52"/></g>
+  
+  <path d="M38 232L105 110Q134 55 154 69Q186 72 211 132L246 207Q272 254 298 209L329 148Q354 110 376 127Q393 138 423 190Q461 250 489 194Q516 142 536 168Q565 198 589 224Q603 232 625 232H690" stroke="#384e58" stroke-width="9" stroke-linecap="round" fill="none"/>
+  <path d="M38 230L105 108Q134 53 154 67Q186 70 211 130L246 205Q272 252 298 207L329 146Q354 108 376 125Q393 136 423 188Q461 248 489 192Q516 140 536 166Q565 196 589 222Q603 230 625 230H690" stroke="#c26348" stroke-width="4" stroke-linecap="round" fill="none"/>
+  <path d="M46 221L104 114Q133 62 146 64" stroke="#d6d3bd" stroke-width="1.5" stroke-dasharray="3 3" fill="none"/>
+  <g transform="translate(220 148) rotate(64)">
+    <g transform="translate(0 0)"><path d="M-12 -14H8L12 -3H-12Z" fill="#e1b451" stroke="#674d3b"/><circle cx="-6" cy="1" r="3" fill="#344c54"/><circle cx="8" cy="1" r="3" fill="#344c54"/><circle cx="0" cy="-18" r="4" fill="#80634d"/><path d="M-2 -14V-8L6 -11" stroke="#41696f" stroke-width="4" fill="none"/></g><g transform="translate(23 0)"><path d="M-12 -14H8L12 -3H-12Z" fill="#e1b451" stroke="#674d3b"/><circle cx="-6" cy="1" r="3" fill="#344c54"/><circle cx="8" cy="1" r="3" fill="#344c54"/><circle cx="0" cy="-18" r="4" fill="#80634d"/><path d="M-2 -14V-8L6 -11" stroke="#41696f" stroke-width="4" fill="none"/></g><g transform="translate(46 0)"><path d="M-12 -14H8L12 -3H-12Z" fill="#e1b451" stroke="#674d3b"/><circle cx="-6" cy="1" r="3" fill="#344c54"/><circle cx="8" cy="1" r="3" fill="#344c54"/><circle cx="0" cy="-18" r="4" fill="#80634d"/><path d="M-2 -14V-8L6 -11" stroke="#41696f" stroke-width="4" fill="none"/></g>
+  </g>
+  
+    <g><circle cx="142" cy="67" r="6" fill="#f5e9bc" stroke="#2d6572" stroke-width="2"/><path d="M142 59V42" stroke="#41636b"/><rect x="127" y="27" width="30" height="17" rx="3" fill="#41636b"/><text x="142" y="39" fill="white" text-anchor="middle" font-size="10">A</text></g>
+  
+    <g><circle cx="272" cy="230" r="6" fill="#f5e9bc" stroke="#2d6572" stroke-width="2"/><path d="M272 222V205" stroke="#41636b"/><rect x="257" y="190" width="30" height="17" rx="3" fill="#41636b"/><text x="272" y="202" fill="white" text-anchor="middle" font-size="10">B</text></g>
+  
+    <g><circle cx="354" cy="128" r="6" fill="#f5e9bc" stroke="#2d6572" stroke-width="2"/><path d="M354 120V103" stroke="#41636b"/><rect x="339" y="88" width="30" height="17" rx="3" fill="#41636b"/><text x="354" y="100" fill="white" text-anchor="middle" font-size="10">C</text></g>
+  
+    <g><circle cx="461" cy="223" r="6" fill="#f5e9bc" stroke="#2d6572" stroke-width="2"/><path d="M461 215V198" stroke="#41636b"/><rect x="446" y="183" width="30" height="17" rx="3" fill="#41636b"/><text x="461" y="195" fill="white" text-anchor="middle" font-size="10">D</text></g>
+  
+    <g><circle cx="518" cy="161" r="6" fill="#f5e9bc" stroke="#2d6572" stroke-width="2"/><path d="M518 153V136" stroke="#41636b"/><rect x="503" y="121" width="30" height="17" rx="3" fill="#41636b"/><text x="518" y="133" fill="white" text-anchor="middle" font-size="10">E</text></g>
+  
+  <rect x="16" y="274" width="688" height="197" rx="7" fill="#f7f5e8" stroke="#b6b9a6"/>
+  <text x="31" y="298" font-size="13" font-weight="bold" fill="#425d60">Idealized energy and vertical-load estimates</text>
+  <text x="36" y="324" fill="#718383" font-size="11">Point</text><text x="170" y="324" fill="#718383" font-size="11">Height</text><text x="282" y="324" fill="#718383" font-size="11">Speed</text><text x="428" y="324" fill="#718383" font-size="11">Apparent load</text><text x="585" y="324" fill="#718383" font-size="11">Local radius</text>
+  <line x1="29" y1="332" x2="689" y2="332" stroke="#b7c1b7"/>
+  
+    <g>
+      <rect x="29" y="338" width="660" height="19" fill="#e6e9dc"/>
+      <text x="36" y="352" font-size="11" fill="#40555a">A · Crest</text>
+      <text x="170" y="352" font-size="11" fill="#40555a">50 m</text>
+      <text x="282" y="352" font-size="11" fill="#40555a">14.4 km/h</text>
+      <rect x="428" y="342" width="13.184505606523954" height="9" rx="2" fill="#6b9ca6"/>
+      <text x="507" y="352" font-size="11" fill="#40555a">0.94 g</text>
+      <text x="585" y="352" font-size="11" fill="#40555a">28 m</text>
+    </g>
+  
+    <g>
+      <rect x="29" y="357" width="660" height="19" fill="#f7f5e8"/>
+      <text x="36" y="371" font-size="11" fill="#40555a">B · Valley</text>
+      <text x="170" y="371" font-size="11" fill="#40555a">1 m</text>
+      <text x="282" y="371" font-size="11" fill="#40555a">112.5 km/h</text>
+      <rect x="428" y="361" width="72" height="9" rx="2" fill="#bd7550"/>
+      <text x="507" y="371" font-size="11" fill="#40555a">5.15 g</text>
+      <text x="585" y="371" font-size="11" fill="#40555a">24 m</text>
+    </g>
+  
+    <g>
+      <rect x="29" y="376" width="660" height="19" fill="#e6e9dc"/>
+      <text x="36" y="390" font-size="11" fill="#40555a">C · Second crest</text>
+      <text x="170" y="390" font-size="11" fill="#40555a">32 m</text>
+      <text x="282" y="390" font-size="11" fill="#40555a">69.2 km/h</text>
+      <rect x="428" y="380" width="12.341692150866463" height="9" rx="2" fill="#6b9ca6"/>
+      <text x="507" y="390" font-size="11" fill="#40555a">-0.88 g</text>
+      <text x="585" y="390" font-size="11" fill="#40555a">20 m</text>
+    </g>
+  
+    <g>
+      <rect x="29" y="395" width="660" height="19" fill="#f7f5e8"/>
+      <text x="36" y="409" font-size="11" fill="#40555a">D · Valley</text>
+      <text x="170" y="409" font-size="11" fill="#40555a">3 m</text>
+      <text x="282" y="409" font-size="11" fill="#40555a">110.3 km/h</text>
+      <rect x="428" y="399" width="58.62779476724432" height="9" rx="2" fill="#bd7550"/>
+      <text x="507" y="409" font-size="11" fill="#40555a">4.19 g</text>
+      <text x="585" y="409" font-size="11" fill="#40555a">30 m</text>
+    </g>
+  
+    <g>
+      <rect x="29" y="414" width="660" height="19" fill="#e6e9dc"/>
+      <text x="36" y="428" font-size="11" fill="#40555a">E · Final crest</text>
+      <text x="170" y="428" font-size="11" fill="#40555a">22 m</text>
+      <text x="282" y="428" font-size="11" fill="#40555a">85.6 km/h</text>
+      <rect x="428" y="418" width="18.27335372069317" height="9" rx="2" fill="#6b9ca6"/>
+      <text x="507" y="428" font-size="11" fill="#40555a">-1.31 g</text>
+      <text x="585" y="428" font-size="11" fill="#40555a">25 m</text>
+    </g>
+  
+  <text x="31" y="456" font-size="10" fill="#77877e">v² = v₀² + 2g(h₀ − h) · Initial speed 4 m/s · Neglects friction and drag</text>
+  <text x="31" y="467" font-size="9" fill="#77877e">Illustrative physics diagram, not a ride design or a safety assessment.</text>
+</svg>

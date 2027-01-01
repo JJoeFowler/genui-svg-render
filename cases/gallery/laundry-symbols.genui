@@ -1,0 +1,30 @@
+{@body const laundrySymbols=[{kind:"wash",name:"Machine wash",detail:"Normal wash cycle"},{kind:"cold",name:"Wash cold",detail:"One temperature dot"},{kind:"hand",name:"Hand wash",detail:"Gentle hand washing"},{kind:"nowash",name:"Do not wash",detail:"Use permitted alternatives"},{kind:"bleach",name:"Bleach allowed",detail:"Any suitable bleach"},{kind:"nonchlorine",name:"Non-chlorine bleach",detail:"No chlorine bleach"},{kind:"nobleach",name:"Do not bleach",detail:"Avoid all bleach"},{kind:"dry",name:"Tumble dry",detail:"Machine drying allowed"},{kind:"drylow",name:"Tumble dry low",detail:"Low heat setting"},{kind:"nodry",name:"Do not tumble dry",detail:"Air dry if permitted"},{kind:"line",name:"Line dry",detail:"Hang to dry"},{kind:"flat",name:"Dry flat",detail:"Lay on a flat surface"},{kind:"iron",name:"Iron",detail:"Ironing permitted"},{kind:"ironlow",name:"Iron on low",detail:"Low temperature"},{kind:"noiron",name:"Do not iron",detail:"Avoid ironing"},{kind:"dryclean",name:"Dry clean",detail:"Professional dry cleaning"},{kind:"nodryclean",name:"Do not dry clean",detail:"Avoid dry cleaning"}]}
+{#each laundrySymbols as symbol}
+        <svg viewBox="0 0 90 72" width="100%">
+          <g stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none">
+            {#if ["wash","cold","hand","nowash"].includes(symbol.kind)}
+              <path d="M15 19 L23 59 H67 L75 19 M18 30 Q25 24 32 30 T46 30 T60 30 T72 30"/>
+              {#if symbol.kind==="cold"}<circle cx="45" cy="44" r="3" fill="currentColor" stroke="none"/>
+              {:else if symbol.kind==="hand"}<path d="M32 42 L24 22 Q23 17 28 17 L36 29 L30 8 Q33 4 36 9 L44 28 L40 5 Q44 2 47 8 L51 27 L51 10 Q55 5 58 11 L59 37 Q56 51 42 51Z" fill="#b1a28b" strokeWidth="2"/>{/if}
+            {:else if ["bleach","nonchlorine","nobleach"].includes(symbol.kind)}
+              <path d="M45 8 L76 61 H14Z"/>
+              {#if symbol.kind==="nonchlorine"}<path d="M46 33 L30 60 M55 45 L46 60"/>{/if}
+            {:else if ["dry","drylow","nodry","line","flat"].includes(symbol.kind)}
+              <rect x="17" y="8" width="56" height="56"/>
+              {#if ["dry","drylow","nodry"].includes(symbol.kind)}
+                <circle cx="45" cy="36" r="25"/>
+                {#if symbol.kind==="drylow"}<circle cx="45" cy="36" r="3.5" fill="currentColor" stroke="none"/>{/if}
+              {:else if symbol.kind==="line"}<path d="M17 10 Q45 35 73 10"/>
+              {:else}<path d="M22 36 H68"/>{/if}
+            {:else if ["iron","ironlow","noiron"].includes(symbol.kind)}
+              <path d="M14 54 Q23 27 56 27 H69 L78 54Z M33 27 L37 13 H67 L69 27"/>
+              {#if symbol.kind==="ironlow"}<circle cx="45" cy="43" r="3" fill="currentColor" stroke="none"/>{/if}
+            {:else}
+              <circle cx="45" cy="36" r="27"/>
+            {/if}
+            {#if ["nowash","nobleach","nodry","noiron","nodryclean"].includes(symbol.kind)}
+              <path d="M10 7 L80 65 M80 7 L10 65" stroke="#c66c64" strokeWidth="3.5"/>
+            {/if}
+          </g>
+        </svg>
+{/each}

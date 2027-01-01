@@ -1,0 +1,40 @@
+{@body const symbols9="H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og".split(" ")}
+{@body const rows9=[[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2],[3,4,0,0,0,0,0,0,0,0,0,0,5,6,7,8,9,10],[11,12,0,0,0,0,0,0,0,0,0,0,13,14,15,16,17,18],Array.from({length:18},(_,i)=>19+i),Array.from({length:18},(_,i)=>37+i),[55,56,-1,...Array.from({length:15},(_,i)=>72+i)],[87,88,-2,...Array.from({length:15},(_,i)=>104+i)]]}
+{@body const families9=[["Alkali metals","#efa6a1"],["Alkaline earths","#f1ca8b"],["Transition metals","#e3cd82"],["Post-transition","#a9cbb9"],["Metalloids","#a8d49a"],["Nonmetals","#9cd5e6"],["Halogens","#8fb2e9"],["Noble gases","#c5b2e9"],["Lanthanides","#e5b5d5"],["Actinides","#cfb8a8"]]}
+{@body const family9=(n,g)=>n>=57&&n<=71?8:n>=89&&n<=103?9:g===18?7:g===17?6:n===1||[6,7,8,15,16,34].includes(n)?5:[5,14,32,33,51,52].includes(n)?4:g===1?0:g===2?1:g>=3&&g<=12?2:3}
+<svg viewBox="0 0 780 488" width="100%">
+  {#each Array.from({length:18}) as _,g}
+    <text x={49+40*g} y="20" fontSize="11" fill="currentColor" textAnchor="middle">{g+1}</text>
+  {/each}
+  {#each rows9 as r,p}
+    <text x="13" y={50+p*42} fontSize="12" fill="currentColor" textAnchor="middle">{p+1}</text>
+    {#each r as n,g}
+      {#if n!==0}
+        <g transform={`translate(${30+40*g} ${27+p*42})`}>
+          <rect width="38" height="40" rx="2" fill={n<0?families9[n===-1?8:9][1]:families9[family9(n,g+1)][1]} stroke="#67727e" strokeWidth=".5"/>
+          {#if n>0}
+            <text x="4" y="10" fontSize="8.5" fill="#344054">{n}</text>
+            <text x="19" y="29" fontSize="17" fontWeight="bold" textAnchor="middle" fill="#243244">{symbols9[n-1]}</text>
+          {:else}
+            <text x="19" y="15" textAnchor="middle" fontSize="8" fill="#344054">{n===-1?"57–71":"89–103"}</text>
+            <text x="19" y="31" textAnchor="middle" fontSize="16" fill="#344054">↓</text>
+          {/if}
+        </g>
+      {/if}
+    {/each}
+  {/each}
+  {#each [57,89] as start,r}
+    <text x="20" y={363+r*42} fill="currentColor" fontSize="10">{r===0?"Ln":"An"}</text>
+    {#each Array.from({length:15},(_,i)=>start+i) as n,i}
+      <g transform={`translate(${150+i*40} ${340+r*42})`}>
+        <rect width="38" height="40" rx="2" fill={families9[r+8][1]} stroke="#67727e" strokeWidth=".5"/>
+        <text x="4" y="10" fontSize="8.5" fill="#344054">{n}</text>
+        <text x="19" y="29" fontSize="17" fontWeight="bold" textAnchor="middle" fill="#243244">{symbols9[n-1]}</text>
+      </g>
+    {/each}
+  {/each}
+  {#each families9 as f,i}
+    <rect x={28+(i%5)*150} y={438+Math.floor(i/5)*23} width="13" height="13" rx="2" fill={f[1]}/>
+    <text x={47+(i%5)*150} y={448+Math.floor(i/5)*23} fontSize="10" fill="currentColor">{f[0]}</text>
+  {/each}
+</svg>

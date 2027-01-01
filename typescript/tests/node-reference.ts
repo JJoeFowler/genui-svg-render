@@ -10,6 +10,33 @@
  */
 import { Script } from "node:vm";
 
+/**
+ * What the chat's page gives a drawing's code and Node.js doesn't have, as a
+ * page does it when it is first shown.
+ */
+export const PAGE = {
+  /**
+   * A state of the page.
+   *
+   * @param initial - Its first value, or a function that gives it.
+   * @returns The value, and a function that would change it.
+   */
+  useState: (initial: unknown) => [
+    // Only a function without parameters is given here, so nothing else about
+    // its type matters.
+    typeof initial === "function" ? (initial as () => unknown)() : initial,
+    () => undefined,
+  ],
+
+  /**
+   * A value worked out once.
+   *
+   * @param make - What works it out.
+   * @returns The value.
+   */
+  useMemo: (make: () => unknown) => make(),
+};
+
 /** Where one piece of a template ends, and the program text it becomes. */
 interface Piece {
   /** The position in the template right after the piece. */
@@ -29,6 +56,22 @@ function isExpression(source: string): boolean {
   try {
     new Script(`(${source}\n)`);
     return source.trim() !== "";
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Whether Node.js accepts this text as statements of their own.
+ *
+ * @param source - The text to try. It is compiled, not run.
+ * @returns True for an empty text too, which no definition is.
+ */
+function isStatement(source: string): boolean {
+  try {
+    // In a block, a name that this process already has can be defined again.
+    new Script(`{${source}\n}`);
+    return true;
   } catch {
     return false;
   }
@@ -81,6 +124,39 @@ function eachAt(template: string, at: number): Piece {
 }
 
 /**
+ * The piece for a definition: `{@body const name = value}`, or the same with
+ * `@module`.
+ *
+ * It becomes a plain `const` in the program. The braces of the loops around it
+ * are the program's own, so JavaScript decides what can see the name. A
+ * definition must come before its first use, as all of these drawings have it;
+ * the library also takes the other order, which its own cases check.
+ *
+ * As for an expression, the right `}` is the first one that leaves something
+ * Node.js accepts, so the braces of a function's body need no rules here.
+ *
+ * @param template - The whole template.
+ * @param at - Where the `{` is.
+ * @returns The piece, or undefined when no definition stands there.
+ * @throws Error when no `}` leaves a definition.
+ */
+function definitionAt(template: string, at: number): Piece | undefined {
+  // The words up to `const`, which stays in the program.
+  const opener = /\{@(?:body|module)\s+(?=const\s)/y;
+  opener.lastIndex = at;
+  if (!opener.test(template)) return undefined;
+  const start = opener.lastIndex;
+
+  let close = template.indexOf("}", start);
+  while (close >= 0) {
+    const source = template.slice(start, close);
+    if (isStatement(source)) return { end: close + 1, code: `${source}\n;` };
+    close = template.indexOf("}", close + 1);
+  }
+  throw new Error(`No definition at ${template.slice(at, at + 60)}`);
+}
+
+/**
  * The piece that starts with the `{` at `at`.
  *
  * @param template - The whole template.
@@ -118,6 +194,9 @@ function pieceAt(template: string, at: number): Piece {
   const comment = /\{\s*\/\*[\s\S]*?\*\/\s*\}/y;
   comment.lastIndex = at;
   if (comment.test(template)) return { end: comment.lastIndex, code: "" };
+
+  const definition = definitionAt(template, at);
+  if (definition) return definition;
 
   const { source, end } = expressionAt(template, at + 1);
   return { end, code: `show((${source}\n));` };
@@ -180,9 +259,9 @@ function nextBrace(template: string, at: number): number {
 }
 
 /**
- * Runs a drawing's template with Node.js.
+ * Runs a drawing's template with Node.js, or a whole answer as if it were one.
  *
- * @param template - A drawing that this repository holds.
+ * @param template - A drawing or an answer that this repository holds.
  * @returns The markup it gives, which `expandTemplate` must give too.
  * @throws Error for template text this reference doesn't know, and whatever the
  *   drawing's own expressions throw.
@@ -228,10 +307,11 @@ export function expandWithNode(template: string): string {
   let output = "";
   // A script's result has no type; this one is the function written in it.
   const run = new Script(
-    `((text, show) => {${program}})`,
+    `((text, show, DIL) => {${program}})`,
   ).runInThisContext() as (
     text: (place: number) => void,
     show: (value: unknown) => void,
+    page: typeof PAGE,
   ) => void;
   run(
     (place) => {
@@ -256,6 +336,41 @@ export function expandWithNode(template: string): string {
       const written = isStyle ? css(value) : shown(value, " ");
       output += `"${escape(written).replaceAll('"', "&quot;")}"`;
     },
+    PAGE,
   );
   return output;
+}
+
+/**
+ * Runs a whole answer with Node.js and cuts the drawings out of what it gives.
+ *
+ * The answer runs as one program, and the drawings are looked for afterwards.
+ * So a loop or a definition around a drawing needs no rules: a drawing in a
+ * loop is simply there once for each round. That is the other way round from
+ * the library, which finds the drawings first.
+ *
+ * @param answer - An answer that this repository holds. Everything in it is
+ *   run, so what stands around its drawings may only use what this reference
+ *   knows.
+ * @returns The markup of each outermost `<svg>`, in order. The step that makes
+ *   an SVG file of it is still to be done.
+ */
+export function drawingsWithNode(answer: string): string[] {
+  const output = expandWithNode(answer);
+  const drawings: string[] = [];
+
+  // An `<svg>` inside another belongs to it, so the open ones are counted.
+  let open = 0;
+  let start = 0;
+  for (const tag of output.matchAll(/<svg[\s>]|<\/svg>/g)) {
+    if (tag[0] !== "</svg>") {
+      if (open === 0) start = tag.index;
+      open += 1;
+      continue;
+    }
+    open -= 1;
+    if (open === 0)
+      drawings.push(output.slice(start, tag.index + "</svg>".length));
+  }
+  return drawings;
 }

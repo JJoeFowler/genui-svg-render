@@ -1,0 +1,41 @@
+<svg viewBox="0 0 380 350" width="100%">
+  <defs>
+    <pattern id="roomfloor" width="28" height="65" patternUnits="userSpaceOnUse"><rect width="28" height="65" fill="#e9d8bc"/><path d="M0 0 V65 M0 33 H28" stroke="#cfb899" strokeWidth="0.8"/></pattern>
+  </defs>
+  <rect x="40" y="35" width="300" height="290" rx="3" fill="url(#roomfloor)" stroke="#52525b" strokeWidth="7"/>
+  <rect x="100" y="91" width="180" height="170" rx="6" fill="#c9d6cf" stroke="#a2b5b0"/>
+  {#each Array.from({length:13},(_,i)=>i) as i}
+    <path d={`M105 ${98+i*12} H275`} stroke="#b4c7c0" strokeDasharray="2 3"/>
+  {/each}
+  <g transform="translate(117 233)">
+    <rect width="150" height="64" rx="12" fill="#647c8a"/>
+    <rect x="9" y="8" width="43" height="35" rx="5" fill="#93a9b6"/>
+    <rect x="54" y="8" width="43" height="35" rx="5" fill="#93a9b6"/>
+    <rect x="99" y="8" width="42" height="35" rx="5" fill="#93a9b6"/>
+    <path d="M7 7 V54 H143 V7" fill="none" stroke="#4d6573" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round"/>
+    <text x="75" y="58" fontSize="10" fill="white" textAnchor="middle">SOFA</text>
+  </g>
+  {#each [{x:77,y:157,a:25},{x:302,y:157,a:-25}] as chair}
+    <g transform={`translate(${chair.x} ${chair.y}) rotate(${chair.a})`}>
+      <rect x="-25" y="-28" width="50" height="56" rx="9" fill="#bb805f"/>
+      <rect x="-18" y="-21" width="36" height="37" rx="6" fill="#d9ab88"/>
+      <path d="M-22 -18 V23 H22 V-18" stroke="#a36b48" strokeWidth="7" fill="none" strokeLinecap="round"/>
+      <text x="0" y="6" fontSize="9" textAnchor="middle" fill="#633e2a">Chair</text>
+    </g>
+  {/each}
+  <rect x="142" y="148" width="97" height="55" rx="15" fill="#9c734c" stroke="#795437" strokeWidth="2"/>
+  <ellipse cx="172" cy="175" rx="12" ry="9" fill="#e8e0d2"/>
+  <rect x="197" y="159" width="25" height="32" rx="2" fill="#566e80"/>
+  <text x="190" y="218" fontSize="10" textAnchor="middle" fill="#475569">Coffee table</text>
+  <rect x="130" y="43" width="120" height="26" rx="3" fill="#8c6b4e"/>
+  <rect x="140" y="47" width="100" height="9" rx="2" fill="#263238"/>
+  <text x="190" y="82" textAnchor="middle" fontSize="11" fill="#334155">Television</text>
+  <circle cx="64" cy="63" r="17" fill="#7d9d75"/><path d="M64 63 l-15 -6 m15 6 l5 -15 m-5 15 l12 7" stroke="#315e40" strokeWidth="3"/>
+  <path d="M40 250 V312" stroke="#e9d8bc" strokeWidth="9"/>
+  <path d="M40 311 L98 311 M40 253 A58 58 0 0 1 98 311" fill="none" stroke="#64748b" strokeWidth="1.5" strokeDasharray="3 2"/>
+  <path d="M62 268 C56 225 57 209 57 195" stroke="#347a66" fill="none" strokeWidth="2" strokeDasharray="4 4"/>
+  <text x="67" y="241" fontSize="9" fill="#347a66" transform="rotate(-90 67 241)">Walkway</text>
+  <path d="M40 22 H340 M40 17 V27 M340 17 V27 M26 35 V325 M21 35 H31 M21 325 H31" stroke="currentColor" strokeWidth="1"/>
+  <text x="190" y="17" textAnchor="middle" fontSize="12" fill="currentColor">5 meters</text>
+  <text x="17" y="180" transform="rotate(-90 17 180)" textAnchor="middle" fontSize="12" fill="currentColor">4 meters</text>
+</svg>

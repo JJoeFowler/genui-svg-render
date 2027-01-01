@@ -1,0 +1,43 @@
+{@module const range=n=>Array.from({length:n},(_,i)=>i)}
+{@module const musicMeasures=[[{p:2,d:"q"},{p:4,d:"e"},{p:5,d:"e"},{p:6,d:"h"}],[{p:7,d:"q"},{p:6,d:"q"},{p:4,d:"q"},{d:"r"}],[{p:3,d:"e"},{p:4,d:"e"},{p:5,d:"q"},{p:8,d:"h"}],[{p:7,d:"q"},{p:5,d:"q"},{p:2,d:"h"}]]}
+{@module const bassMeasures=[[{p:2,d:"h"},{p:6,d:"h"}],[{p:3,d:"h"},{p:7,d:"h"}],[{p:1,d:"h"},{p:5,d:"h"}],[{p:2,d:"h"},{p:2,d:"h"}]]}
+{@module const durationValue={e:.5,q:1,h:2,r:1}}
+<svg viewBox="0 0 640 295" width="100%">
+  <rect width="640" height="295" rx="8" fill="#fffdf5"/>
+  <g fill="#292722" fontFamily="serif">
+    <text x="320" y="31" textAnchor="middle" fontSize="22" fontWeight="bold">Lanterns at Dusk</text>
+    <text x="320" y="48" textAnchor="middle" fontSize="11" fontStyle="italic">Andante luminoso — an original miniature</text>
+    <text x="25" y="72" fontSize="11">♩ = 84</text>
+  </g>
+  {#each [95,190] as y,staff}
+    <g stroke="#332f28" strokeWidth=".8">
+      {#each range(5) as l}<line x1="30" y1={y+l*8} x2="612" y2={y+l*8}/>{/each}
+      <line x1="30" y1={y} x2="30" y2={y+32}/>
+      {#each range(4) as m}<line x1={226+m*126} y1={y} x2={226+m*126} y2={y+32}/>{/each}
+      <line x1="608" y1={y} x2="608" y2={y+32} strokeWidth="2.5"/>
+    </g>
+    <text x="42" y={y+(staff===0?35:27)} fontSize={staff===0?49:38} fill="#292722" fontFamily="serif">{staff===0?"𝄞":"𝄢"}</text>
+    <text x="78" y={y+(staff===0?5:13)} fontSize="23" fill="#292722">♯</text>
+    <text x="95" y={y+14} fontSize="18" fontWeight="bold" fill="#292722">4</text>
+    <text x="95" y={y+30} fontSize="18" fontWeight="bold" fill="#292722">4</text>
+    {#each (staff===0?musicMeasures:bassMeasures) as measure,m}
+      {#each measure as note,i}
+        {#if note.d==="r"}
+          <path d={`M${116+m*126+measure.slice(0,i).reduce((s,v)=>s+durationValue[v.d],0)*27} ${y+6} l6 9 -4 7 7 7 -5 5 1 -6 -6 -6 4 -7Z`} fill="#292722"/>
+        {:else}
+          <g transform={`translate(${116+m*126+measure.slice(0,i).reduce((s,v)=>s+durationValue[v.d],0)*27} ${y+32-note.p*4})`} stroke="#292722" strokeWidth="1">
+            <ellipse rx="6" ry="3.8" transform="rotate(-19)" fill={note.d==="h"?"#fffdf5":"#292722"}/>
+            <line x1="5.4" y1="-1" x2="5.4" y2="-28"/>
+            {#if note.d==="e"}<path d="M5.4 -28 Q8 -21 14 -17 Q18 -12 11 -7 Q15 -14 5.4 -18Z" fill="#292722"/>{/if}
+          </g>
+        {/if}
+      {/each}
+    {/each}
+  {/each}
+  <path d="M25 93 Q14 107 21 143 Q25 157 14 158 Q25 163 21 191 Q14 213 25 224" stroke="#292722" strokeWidth="2" fill="none"/>
+  <path d="M116 72 Q161 43 199 76 M369 70 Q408 43 443 65 M500 139 Q544 155 577 135" fill="none" stroke="#292722" strokeWidth="1.1"/>
+  <path d="M116 154 L196 163 L116 172 M370 163 L448 153 M370 163 L448 173" fill="none" stroke="#292722" strokeWidth=".9"/>
+  <text x="115" y="146" fontFamily="serif" fontSize="15" fontStyle="italic" fontWeight="bold" fill="#292722">p</text>
+  <text x="494" y="153" fontFamily="serif" fontSize="15" fontStyle="italic" fontWeight="bold" fill="#292722">mp</text>
+  <text x="320" y="270" textAnchor="middle" fill="#786f5f" fontSize="10" fontFamily="serif">G major · 4/4 · four measures</text>
+</svg>

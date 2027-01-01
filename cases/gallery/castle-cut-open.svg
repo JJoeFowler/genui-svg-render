@@ -1,0 +1,85 @@
+<svg viewBox="0 0 720 490" xmlns="http://www.w3.org/2000/svg" color="#1f2937" font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <pattern id="castleStone" width="34" height="17" patternUnits="userSpaceOnUse"><rect width="34" height="17" fill="#a9a79f"/><path d="M0 0H34M0 8.5H34M17 0V8.5M0 8.5V17" stroke="#777d7a" stroke-width=".6"/></pattern>
+    <pattern id="castleFloor" width="16" height="10" patternUnits="userSpaceOnUse"><rect width="16" height="10" fill="#886a48"/><path d="M0 0H16M8 0V10" stroke="#5b4835" stroke-width=".6"/></pattern>
+  </defs>
+  <rect width="720" height="490" fill="#e5ece5"/>
+  <path d="M0 411Q94 339 190 390T433 375T720 390V490H0Z" fill="#9baa83"/>
+  <path d="M0 453Q165 431 338 453T720 449V490H0Z" fill="#789ba5"/>
+  <path d="M94 418V146H198V418M499 418V104H610V418M198 418V71H499V418" fill="url(#castleStone)" stroke="#5a605d" stroke-width="2"/>
+  
+    <rect x="84" y="126" width="124" height="24" fill="url(#castleStone)" stroke="#60625d"/>
+    <rect x="84" y="112" width="15" height="17" fill="url(#castleStone)" stroke="#60625d"/><rect x="108" y="112" width="15" height="17" fill="url(#castleStone)" stroke="#60625d"/><rect x="132" y="112" width="15" height="17" fill="url(#castleStone)" stroke="#60625d"/><rect x="156" y="112" width="15" height="17" fill="url(#castleStone)" stroke="#60625d"/><rect x="180" y="112" width="15" height="17" fill="url(#castleStone)" stroke="#60625d"/>
+  
+    <rect x="188" y="49" width="321" height="24" fill="url(#castleStone)" stroke="#60625d"/>
+    <rect x="188" y="35" width="15" height="17" fill="url(#castleStone)" stroke="#60625d"/><rect x="212" y="35" width="15" height="17" fill="url(#castleStone)" stroke="#60625d"/><rect x="236" y="35" width="15" height="17" fill="url(#castleStone)" stroke="#60625d"/><rect x="260" y="35" width="15" height="17" fill="url(#castleStone)" stroke="#60625d"/><rect x="284" y="35" width="15" height="17" fill="url(#castleStone)" stroke="#60625d"/><rect x="308" y="35" width="15" height="17" fill="url(#castleStone)" stroke="#60625d"/><rect x="332" y="35" width="15" height="17" fill="url(#castleStone)" stroke="#60625d"/><rect x="356" y="35" width="15" height="17" fill="url(#castleStone)" stroke="#60625d"/><rect x="380" y="35" width="15" height="17" fill="url(#castleStone)" stroke="#60625d"/><rect x="404" y="35" width="15" height="17" fill="url(#castleStone)" stroke="#60625d"/><rect x="428" y="35" width="15" height="17" fill="url(#castleStone)" stroke="#60625d"/><rect x="452" y="35" width="15" height="17" fill="url(#castleStone)" stroke="#60625d"/><rect x="476" y="35" width="15" height="17" fill="url(#castleStone)" stroke="#60625d"/>
+  
+    <rect x="489" y="84" width="131" height="24" fill="url(#castleStone)" stroke="#60625d"/>
+    <rect x="489" y="70" width="15" height="17" fill="url(#castleStone)" stroke="#60625d"/><rect x="513" y="70" width="15" height="17" fill="url(#castleStone)" stroke="#60625d"/><rect x="537" y="70" width="15" height="17" fill="url(#castleStone)" stroke="#60625d"/><rect x="561" y="70" width="15" height="17" fill="url(#castleStone)" stroke="#60625d"/><rect x="585" y="70" width="15" height="17" fill="url(#castleStone)" stroke="#60625d"/>
+  
+  
+    <rect x="207" y="84" width="283" height="99" fill="#e1cda9" stroke="#605b50"/>
+    <rect x="207" y="176" width="283" height="7" fill="url(#castleFloor)"/>
+  
+    <rect x="207" y="191" width="283" height="101" fill="#ead8b9" stroke="#605b50"/>
+    <rect x="207" y="285" width="283" height="7" fill="url(#castleFloor)"/>
+  
+    <rect x="207" y="300" width="283" height="109" fill="#bca58d" stroke="#605b50"/>
+    <rect x="207" y="402" width="283" height="7" fill="url(#castleFloor)"/>
+  
+    <rect x="103" y="158" width="86" height="112" fill="#c2b8a0" stroke="#605b50"/>
+    <rect x="103" y="263" width="86" height="7" fill="url(#castleFloor)"/>
+  
+    <rect x="103" y="277" width="86" height="132" fill="#9faaa4" stroke="#605b50"/>
+    <rect x="103" y="402" width="86" height="7" fill="url(#castleFloor)"/>
+  
+    <rect x="508" y="116" width="93" height="89" fill="#d5c7b2" stroke="#605b50"/>
+    <rect x="508" y="198" width="93" height="7" fill="url(#castleFloor)"/>
+  
+    <rect x="508" y="214" width="93" height="89" fill="#bdac94" stroke="#605b50"/>
+    <rect x="508" y="296" width="93" height="7" fill="url(#castleFloor)"/>
+  
+    <rect x="508" y="312" width="93" height="97" fill="#887f70" stroke="#605b50"/>
+    <rect x="508" y="402" width="93" height="7" fill="url(#castleFloor)"/>
+  
+  <g stroke="#674a36" stroke-width="2">
+    <rect x="231" y="131" width="82" height="37" fill="#936448"/><rect x="237" y="123" width="22" height="19" fill="#f9e3bf"/><rect x="260" y="123" width="53" height="34" fill="#a44e50"/><path d="M230 106V173M315 106V173M230 106Q273 88 315 106" fill="none" stroke-width="5"/>
+    <rect x="419" y="119" width="53" height="49" fill="#966b45"/><path d="M445 119V168M421 143H470"/>
+    <rect x="247" y="245" width="171" height="13" fill="#835633"/><path d="M260 258V281M406 258V281" stroke-width="5"/><rect x="263" y="266" width="140" height="6" fill="#967354"/>
+    <path d="M445 283V223Q462 201 477 223V283Z" fill="#5e5146"/><path d="M453 277Q444 263 457 248Q457 264 466 256L470 277Z" fill="#e88d44" stroke="#cc642d"/>
+  </g>
+  <g><ellipse cx="268" cy="250" rx="8" ry="3" fill="#ddd1ad"/><circle cx="273" cy="240" r="3" fill="#7c694c"/></g><g><ellipse cx="294" cy="250" rx="8" ry="3" fill="#ddd1ad"/><circle cx="299" cy="240" r="3" fill="#7c694c"/></g><g><ellipse cx="320" cy="250" rx="8" ry="3" fill="#ddd1ad"/><circle cx="325" cy="240" r="3" fill="#7c694c"/></g><g><ellipse cx="346" cy="250" rx="8" ry="3" fill="#ddd1ad"/><circle cx="351" cy="240" r="3" fill="#7c694c"/></g><g><ellipse cx="372" cy="250" rx="8" ry="3" fill="#ddd1ad"/><circle cx="377" cy="240" r="3" fill="#7c694c"/></g><g><ellipse cx="398" cy="250" rx="8" ry="3" fill="#ddd1ad"/><circle cx="403" cy="240" r="3" fill="#7c694c"/></g>
+  <g>
+    <path d="M218 401V350Q243 315 268 350V401Z" fill="#49433e"/><path d="M229 390Q222 369 240 351L243 372 251 358 259 390Z" fill="#f1a342"/>
+    <path d="M228 351H260" stroke="#302d29" stroke-width="3"/><ellipse cx="244" cy="359" rx="17" ry="7" fill="#383a35"/>
+    <rect x="303" y="374" width="90" height="12" fill="#8f6b4b"/><path d="M309 385V403M385 385V403" stroke="#674b36" stroke-width="5"/>
+    <path d="M410 354q-9 20 -7 44h31q2 -24 -7 -44Z" fill="#826044" stroke="#433e32"/><path d="M442 354q-9 20 -7 44h31q2 -24 -7 -44Z" fill="#826044" stroke="#433e32"/>
+    <path d="M412 369H433M410 387H435M444 369H465M442 387H467" stroke="#3c403b" stroke-width="4"/>
+  </g>
+  <g fill="none" stroke="#454e52" stroke-width="3">
+    <path d="M114 188l-4 50m-5 -35h15m-8 113v70"/><path d="M135 188l-4 50m-5 -35h15m-8 113v70"/><path d="M156 188l-4 50m-5 -35h15m-8 113v70"/><path d="M177 188l-4 50m-5 -35h15m-8 113v70"/>
+    <path d="M527 137H581V186H527Z M534 148H574M534 159H574M534 170H574"/>
+  </g>
+  <g fill="#e8d6a6" stroke="#615647"><rect x="528" y="245" width="54" height="43"/><path d="M555 221V263M540 236H570" stroke-width="3"/></g>
+  <g stroke="#4c4842" stroke-width="3"><path d="M531 332V384H580V332Z" fill="#4a4c48"/><path d="M535 332V384" stroke="#a6aaa0"/><path d="M545 332V384" stroke="#a6aaa0"/><path d="M555 332V384" stroke="#a6aaa0"/><path d="M565 332V384" stroke="#a6aaa0"/><path d="M575 332V384" stroke="#a6aaa0"/></g>
+  <path d="M161 412L185 445 257 445 272 418Z" fill="#a08b61" stroke="#5b5849"/>
+  <path d="M336 49V13M337 15L384 23 337 37" fill="#a74649" stroke="#584a45"/>
+  
+    <g><rect x="291" y="86" width="114" height="18" rx="2" fill="#f1e9d7" opacity=".93"/><text x="348" y="99" text-anchor="middle" font-size="11" font-weight="bold" fill="#493d33">Royal chamber</text></g>
+  
+    <g><rect x="291" y="194" width="114" height="18" rx="2" fill="#f1e9d7" opacity=".93"/><text x="348" y="207" text-anchor="middle" font-size="11" font-weight="bold" fill="#493d33">Great hall</text></g>
+  
+    <g><rect x="291" y="304" width="114" height="18" rx="2" fill="#f1e9d7" opacity=".93"/><text x="348" y="317" text-anchor="middle" font-size="11" font-weight="bold" fill="#493d33">Kitchen and pantry</text></g>
+  
+    <g><rect x="89" y="161" width="114" height="18" rx="2" fill="#f1e9d7" opacity=".93"/><text x="146" y="174" text-anchor="middle" font-size="11" font-weight="bold" fill="#493d33">Armory</text></g>
+  
+    <g><rect x="89" y="280" width="114" height="18" rx="2" fill="#f1e9d7" opacity=".93"/><text x="146" y="293" text-anchor="middle" font-size="11" font-weight="bold" fill="#493d33">Gatehouse</text></g>
+  
+    <g><rect x="497" y="118" width="114" height="18" rx="2" fill="#f1e9d7" opacity=".93"/><text x="554" y="131" text-anchor="middle" font-size="11" font-weight="bold" fill="#493d33">Archives</text></g>
+  
+    <g><rect x="497" y="216" width="114" height="18" rx="2" fill="#f1e9d7" opacity=".93"/><text x="554" y="229" text-anchor="middle" font-size="11" font-weight="bold" fill="#493d33">Chapel</text></g>
+  
+    <g><rect x="497" y="314" width="114" height="18" rx="2" fill="#f1e9d7" opacity=".93"/><text x="554" y="327" text-anchor="middle" font-size="11" font-weight="bold" fill="#493d33">Dungeon</text></g>
+  
+  <text x="355" y="472" text-anchor="middle" font-size="13" fill="#254956" letter-spacing="4">DEFENSIVE MOAT</text>
+</svg>

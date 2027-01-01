@@ -1,0 +1,11 @@
+{@body const stepMonths=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]}
+{@body const monthLengths=[31,28,31,30,31,30,31,31,30,31,30,31]}
+{@body const dailySteps=Array.from({length:365},(_,i)=>Math.max(700,Math.round(7100+2400*Math.sin(i*.032)+2100*Math.sin(i*1.73)+1200*Math.cos(i*.91)-((i+3)%13===0?4000:0))))}
+{@body const stepColors=["#e2e8f0","#bbf7d0","#86efac","#4ade80","#16a34a","#166534"]}
+  <svg viewBox="0 0 690 143" width="100%">
+    {#each stepMonths as m,i}<text x={48+Math.floor((3+monthLengths.slice(0,i).reduce((s,d)=>s+d,0))/7)*11.8} y="16" fontSize="10" fill="currentColor">{m}</text>{/each}
+    {#each ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"] as d,i}<text x="2" y={34+i*14} fontSize="9" fill="currentColor">{d}</text>{/each}
+    {#each dailySteps as s,i}
+      <rect x={48+Math.floor((i+3)/7)*11.8} y={25+((i+3)%7)*14} width="9.8" height="11" rx="2" fill={stepColors[Math.min(5,Math.floor(s/2200))]}/>
+    {/each}
+  </svg>

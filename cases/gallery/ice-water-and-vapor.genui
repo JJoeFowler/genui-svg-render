@@ -1,0 +1,39 @@
+{@body const tx19=t=>70+(t+70)/480*580}
+{@body const py19=p=>370-(Math.log10(p)+1)/9.5*320}
+{@body const sat19=[[.01,611.657],[20,2339],[50,12352],[75,38595],[100,101418],[125,232224],[150,476165],[175,892600],[200,1554900],[225,2548000],[250,3976200],[275,5946000],[300,8587900],[325,12051000],[350,16529000],[373.946,22064000]]}
+{@body const sub19=Array.from({length:81},(_,i)=>{let t=-70+70.01*i/80;return [t,611.657*Math.exp(-6139*(1/(t+273.15)-1/273.16))]})}
+<svg viewBox="0 0 700 435" width="100%">
+  <path d={`M70 50 H${tx19(-22)} L${tx19(.01)} ${py19(611.657)} ${sub19.slice().reverse().map(p=>`${tx19(p[0])} ${py19(p[1])}`).join(" L")} H70Z`} fill="#83b6da" opacity=".17"/>
+  <path d={`M${tx19(-22)} 50 H650 V${py19(22064000)} H${tx19(373.946)} ${sat19.slice().reverse().map(p=>`L${tx19(p[0])} ${py19(p[1])}`).join(" ")} L${tx19(-22)} 50Z`} fill="#65bda1" opacity=".16"/>
+  {#each [-1,0,1,2,3,4,5,6,7,8] as p}
+    <path d={`M70 ${py19(10**p)} H650`} stroke="#9eacba" strokeWidth=".6" opacity=".55"/>
+    <text x="62" y={py19(10**p)+4} textAnchor="end" fontSize="11" fill="currentColor">10<tspan baselineShift="super" fontSize="8">{p}</tspan></text>
+  {/each}
+  {#each [-50,0,50,100,150,200,250,300,350,400] as t}
+    <path d={`M${tx19(t)} 50 V370`} stroke="#9eacba" strokeWidth=".6" opacity=".35"/>
+    <text x={tx19(t)} y="388" fontSize="10.5" fill="currentColor" textAnchor="middle">{t}</text>
+  {/each}
+  <path d="M70 50 V370 H650" stroke="currentColor" strokeWidth="1.6" fill="none"/>
+  <polyline points={sub19.map(p=>`${tx19(p[0])},${py19(p[1])}`).join(" ")} stroke="#629fcc" strokeWidth="2.5" fill="none"/>
+  <polyline points={sat19.map(p=>`${tx19(p[0])},${py19(p[1])}`).join(" ")} stroke="#499d83" strokeWidth="2.5" fill="none"/>
+  <path d={`M${tx19(-22)} 50 L${tx19(-7.5)} ${py19(1e8)} L${tx19(-.075)} ${py19(1e6)} L${tx19(.01)} ${py19(611.657)}`} stroke="#806cb2" strokeWidth="2.5" fill="none"/>
+  {#each [[.01,611.657],[373.946,22064000],[100,101325],[0,101325]] as p,i}
+    <circle cx={tx19(p[0])} cy={py19(p[1])} r={i<2?5:3} fill={i<2?"#ce8052":"#637e94"} stroke="#ffffff"/>
+  {/each}
+  <path d={`M70 ${py19(101325)} H${tx19(100)} V370`} stroke="#8695a7" strokeDasharray="4 3" fill="none"/>
+  <g fill="currentColor">
+    <text x="130" y="93" fontSize="20" fontWeight="bold" fill="#629fcc">SOLID</text>
+    <text x="329" y="82" fontSize="20" fontWeight="bold" fill="#499d83">LIQUID</text>
+    <text x="385" y="297" fontSize="23" fontWeight="bold" fill="#b68e5a">VAPOR</text>
+    <text x="584" y="56" fontSize="12" textAnchor="middle">Supercritical</text>
+    <text x="584" y="70" fontSize="12" textAnchor="middle">fluid</text>
+    <text x="177" y="292" fontSize="12">Triple point</text><text x="177" y="308" fontSize="11">0.01°C, 611.657 Pa</text>
+    <path d={`M${tx19(.01)} ${py19(611.657)} L173 279`} stroke="#ce8052" fill="none"/>
+    <text x="470" y="141" fontSize="12">Critical point</text><text x="470" y="157" fontSize="11">373.946°C, 22.064 MPa</text>
+    <path d={`M${tx19(373.946)} ${py19(22064000)} L515 128`} stroke="#ce8052" fill="none"/>
+    <text x="75" y={py19(101325)-6} fontSize="10">1 atm</text>
+    <text x={tx19(100)+8} y={py19(101325)-8} fontSize="11">Normal boiling point</text>
+    <text x="32" y="210" transform="rotate(-90 32 210)" textAnchor="middle" fontSize="12">Pressure (Pa, logarithmic scale)</text>
+    <text x="360" y="418" textAnchor="middle" fontSize="13">Temperature (°C)</text>
+  </g>
+</svg>

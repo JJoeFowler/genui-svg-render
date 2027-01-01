@@ -1,0 +1,380 @@
+<svg viewBox="0 0 640 410" xmlns="http://www.w3.org/2000/svg" color="#1f2937" font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <radialGradient id="s23-sun">
+      <stop stop-color="#fff7bc"/>
+      <stop offset=".5" stop-color="#ffd67a"/>
+      <stop offset=".85" stop-color="#ed9142"/>
+      <stop offset="1" stop-color="#d56334"/>
+    </radialGradient>
+    <radialGradient id="s23-halo">
+      <stop stop-color="#f5b74e" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#f5b74e" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="s23-planet-shade" cx="30%" cy="25%" r="80%">
+      <stop offset="0" stop-color="white" stop-opacity=".5"/>
+      <stop offset=".45" stop-color="white" stop-opacity="0"/>
+      <stop offset="1" stop-color="#06121f" stop-opacity=".6"/>
+    </radialGradient>
+  </defs>
+  <rect width="640" height="410" rx="12" fill="#0b142b"/>
+  
+    <circle cx="10" cy="9" r="1.6" fill="#d8e8ff" opacity="0.2"/>
+  
+    <circle cx="287" cy="166" r="0.65" fill="#d8e8ff" opacity="0.30000000000000004"/>
+  
+    <circle cx="564" cy="323" r="0.65" fill="#d8e8ff" opacity="0.4"/>
+  
+    <circle cx="221" cy="130" r="0.65" fill="#d8e8ff" opacity="0.5"/>
+  
+    <circle cx="498" cy="287" r="0.65" fill="#d8e8ff" opacity="0.6000000000000001"/>
+  
+    <circle cx="155" cy="94" r="0.65" fill="#d8e8ff" opacity="0.7"/>
+  
+    <circle cx="432" cy="251" r="0.65" fill="#d8e8ff" opacity="0.8"/>
+  
+    <circle cx="89" cy="58" r="0.65" fill="#d8e8ff" opacity="0.2"/>
+  
+    <circle cx="366" cy="215" r="0.65" fill="#d8e8ff" opacity="0.30000000000000004"/>
+  
+    <circle cx="23" cy="22" r="0.65" fill="#d8e8ff" opacity="0.4"/>
+  
+    <circle cx="300" cy="179" r="0.65" fill="#d8e8ff" opacity="0.5"/>
+  
+    <circle cx="577" cy="336" r="1.6" fill="#d8e8ff" opacity="0.6000000000000001"/>
+  
+    <circle cx="234" cy="143" r="0.65" fill="#d8e8ff" opacity="0.7"/>
+  
+    <circle cx="511" cy="300" r="0.65" fill="#d8e8ff" opacity="0.8"/>
+  
+    <circle cx="168" cy="107" r="0.65" fill="#d8e8ff" opacity="0.2"/>
+  
+    <circle cx="445" cy="264" r="0.65" fill="#d8e8ff" opacity="0.30000000000000004"/>
+  
+    <circle cx="102" cy="71" r="0.65" fill="#d8e8ff" opacity="0.4"/>
+  
+    <circle cx="379" cy="228" r="0.65" fill="#d8e8ff" opacity="0.5"/>
+  
+    <circle cx="36" cy="35" r="0.65" fill="#d8e8ff" opacity="0.6000000000000001"/>
+  
+    <circle cx="313" cy="192" r="0.65" fill="#d8e8ff" opacity="0.7"/>
+  
+    <circle cx="590" cy="349" r="0.65" fill="#d8e8ff" opacity="0.8"/>
+  
+    <circle cx="247" cy="156" r="0.65" fill="#d8e8ff" opacity="0.2"/>
+  
+    <circle cx="524" cy="313" r="1.6" fill="#d8e8ff" opacity="0.30000000000000004"/>
+  
+    <circle cx="181" cy="120" r="0.65" fill="#d8e8ff" opacity="0.4"/>
+  
+    <circle cx="458" cy="277" r="0.65" fill="#d8e8ff" opacity="0.5"/>
+  
+    <circle cx="115" cy="84" r="0.65" fill="#d8e8ff" opacity="0.6000000000000001"/>
+  
+    <circle cx="392" cy="241" r="0.65" fill="#d8e8ff" opacity="0.7"/>
+  
+    <circle cx="49" cy="48" r="0.65" fill="#d8e8ff" opacity="0.8"/>
+  
+    <circle cx="326" cy="205" r="0.65" fill="#d8e8ff" opacity="0.2"/>
+  
+    <circle cx="603" cy="12" r="0.65" fill="#d8e8ff" opacity="0.30000000000000004"/>
+  
+    <circle cx="260" cy="169" r="0.65" fill="#d8e8ff" opacity="0.4"/>
+  
+    <circle cx="537" cy="326" r="0.65" fill="#d8e8ff" opacity="0.5"/>
+  
+    <circle cx="194" cy="133" r="0.65" fill="#d8e8ff" opacity="0.6000000000000001"/>
+  
+    <circle cx="471" cy="290" r="1.6" fill="#d8e8ff" opacity="0.7"/>
+  
+    <circle cx="128" cy="97" r="0.65" fill="#d8e8ff" opacity="0.8"/>
+  
+    <circle cx="405" cy="254" r="0.65" fill="#d8e8ff" opacity="0.2"/>
+  
+    <circle cx="62" cy="61" r="0.65" fill="#d8e8ff" opacity="0.30000000000000004"/>
+  
+    <circle cx="339" cy="218" r="0.65" fill="#d8e8ff" opacity="0.4"/>
+  
+    <circle cx="616" cy="25" r="0.65" fill="#d8e8ff" opacity="0.5"/>
+  
+    <circle cx="273" cy="182" r="0.65" fill="#d8e8ff" opacity="0.6000000000000001"/>
+  
+    <circle cx="550" cy="339" r="0.65" fill="#d8e8ff" opacity="0.7"/>
+  
+    <circle cx="207" cy="146" r="0.65" fill="#d8e8ff" opacity="0.8"/>
+  
+    <circle cx="484" cy="303" r="0.65" fill="#d8e8ff" opacity="0.2"/>
+  
+    <circle cx="141" cy="110" r="0.65" fill="#d8e8ff" opacity="0.30000000000000004"/>
+  
+    <circle cx="418" cy="267" r="1.6" fill="#d8e8ff" opacity="0.4"/>
+  
+    <circle cx="75" cy="74" r="0.65" fill="#d8e8ff" opacity="0.5"/>
+  
+    <circle cx="352" cy="231" r="0.65" fill="#d8e8ff" opacity="0.6000000000000001"/>
+  
+    <circle cx="629" cy="38" r="0.65" fill="#d8e8ff" opacity="0.7"/>
+  
+    <circle cx="286" cy="195" r="0.65" fill="#d8e8ff" opacity="0.8"/>
+  
+    <circle cx="563" cy="352" r="0.65" fill="#d8e8ff" opacity="0.2"/>
+  
+    <circle cx="220" cy="159" r="0.65" fill="#d8e8ff" opacity="0.30000000000000004"/>
+  
+    <circle cx="497" cy="316" r="0.65" fill="#d8e8ff" opacity="0.4"/>
+  
+    <circle cx="154" cy="123" r="0.65" fill="#d8e8ff" opacity="0.5"/>
+  
+    <circle cx="431" cy="280" r="0.65" fill="#d8e8ff" opacity="0.6000000000000001"/>
+  
+    <circle cx="88" cy="87" r="0.65" fill="#d8e8ff" opacity="0.7"/>
+  
+    <circle cx="365" cy="244" r="1.6" fill="#d8e8ff" opacity="0.8"/>
+  
+    <circle cx="22" cy="51" r="0.65" fill="#d8e8ff" opacity="0.2"/>
+  
+    <circle cx="299" cy="208" r="0.65" fill="#d8e8ff" opacity="0.30000000000000004"/>
+  
+    <circle cx="576" cy="15" r="0.65" fill="#d8e8ff" opacity="0.4"/>
+  
+    <circle cx="233" cy="172" r="0.65" fill="#d8e8ff" opacity="0.5"/>
+  
+    <circle cx="510" cy="329" r="0.65" fill="#d8e8ff" opacity="0.6000000000000001"/>
+  
+    <circle cx="167" cy="136" r="0.65" fill="#d8e8ff" opacity="0.7"/>
+  
+    <circle cx="444" cy="293" r="0.65" fill="#d8e8ff" opacity="0.8"/>
+  
+    <circle cx="101" cy="100" r="0.65" fill="#d8e8ff" opacity="0.2"/>
+  
+    <circle cx="378" cy="257" r="0.65" fill="#d8e8ff" opacity="0.30000000000000004"/>
+  
+    <circle cx="35" cy="64" r="0.65" fill="#d8e8ff" opacity="0.4"/>
+  
+    <circle cx="312" cy="221" r="1.6" fill="#d8e8ff" opacity="0.5"/>
+  
+    <circle cx="589" cy="28" r="0.65" fill="#d8e8ff" opacity="0.6000000000000001"/>
+  
+    <circle cx="246" cy="185" r="0.65" fill="#d8e8ff" opacity="0.7"/>
+  
+    <circle cx="523" cy="342" r="0.65" fill="#d8e8ff" opacity="0.8"/>
+  
+    <circle cx="180" cy="149" r="0.65" fill="#d8e8ff" opacity="0.2"/>
+  
+    <circle cx="457" cy="306" r="0.65" fill="#d8e8ff" opacity="0.30000000000000004"/>
+  
+    <circle cx="114" cy="113" r="0.65" fill="#d8e8ff" opacity="0.4"/>
+  
+    <circle cx="391" cy="270" r="0.65" fill="#d8e8ff" opacity="0.5"/>
+  
+    <circle cx="48" cy="77" r="0.65" fill="#d8e8ff" opacity="0.6000000000000001"/>
+  
+    <circle cx="325" cy="234" r="0.65" fill="#d8e8ff" opacity="0.7"/>
+  
+    <circle cx="602" cy="41" r="0.65" fill="#d8e8ff" opacity="0.8"/>
+  
+    <circle cx="259" cy="198" r="1.6" fill="#d8e8ff" opacity="0.2"/>
+  
+    <circle cx="536" cy="355" r="0.65" fill="#d8e8ff" opacity="0.30000000000000004"/>
+  
+    <circle cx="193" cy="162" r="0.65" fill="#d8e8ff" opacity="0.4"/>
+  
+    <circle cx="470" cy="319" r="0.65" fill="#d8e8ff" opacity="0.5"/>
+  
+    <circle cx="127" cy="126" r="0.65" fill="#d8e8ff" opacity="0.6000000000000001"/>
+  
+    <circle cx="404" cy="283" r="0.65" fill="#d8e8ff" opacity="0.7"/>
+  
+    <circle cx="61" cy="90" r="0.65" fill="#d8e8ff" opacity="0.8"/>
+  
+    <circle cx="338" cy="247" r="0.65" fill="#d8e8ff" opacity="0.2"/>
+  
+    <circle cx="615" cy="54" r="0.65" fill="#d8e8ff" opacity="0.30000000000000004"/>
+  
+    <circle cx="272" cy="211" r="0.65" fill="#d8e8ff" opacity="0.4"/>
+  
+    <circle cx="549" cy="18" r="0.65" fill="#d8e8ff" opacity="0.5"/>
+  
+    <circle cx="206" cy="175" r="1.6" fill="#d8e8ff" opacity="0.6000000000000001"/>
+  
+    <circle cx="483" cy="332" r="0.65" fill="#d8e8ff" opacity="0.7"/>
+  
+    <circle cx="140" cy="139" r="0.65" fill="#d8e8ff" opacity="0.8"/>
+  
+    <circle cx="417" cy="296" r="0.65" fill="#d8e8ff" opacity="0.2"/>
+  
+    <circle cx="74" cy="103" r="0.65" fill="#d8e8ff" opacity="0.30000000000000004"/>
+  
+    <circle cx="351" cy="260" r="0.65" fill="#d8e8ff" opacity="0.4"/>
+  
+    <circle cx="628" cy="67" r="0.65" fill="#d8e8ff" opacity="0.5"/>
+  
+    <circle cx="285" cy="224" r="0.65" fill="#d8e8ff" opacity="0.6000000000000001"/>
+  
+    <circle cx="562" cy="31" r="0.65" fill="#d8e8ff" opacity="0.7"/>
+  
+    <circle cx="219" cy="188" r="0.65" fill="#d8e8ff" opacity="0.8"/>
+  
+    <circle cx="496" cy="345" r="0.65" fill="#d8e8ff" opacity="0.2"/>
+  
+    <circle cx="153" cy="152" r="1.6" fill="#d8e8ff" opacity="0.30000000000000004"/>
+  
+  <g transform="translate(320 185)">
+    
+      <ellipse rx="50" ry="24" fill="none" stroke="#8baddd" stroke-opacity=".25" stroke-width="1"/>
+    
+      <ellipse rx="82" ry="40" fill="none" stroke="#8baddd" stroke-opacity=".25" stroke-width="1"/>
+    
+      <ellipse rx="116" ry="57" fill="none" stroke="#8baddd" stroke-opacity=".25" stroke-width="1"/>
+    
+      <ellipse rx="151" ry="75" fill="none" stroke="#8baddd" stroke-opacity=".25" stroke-width="1"/>
+    
+      <ellipse rx="197" ry="97" fill="none" stroke="#8baddd" stroke-opacity=".25" stroke-width="1"/>
+    
+      <ellipse rx="241" ry="119" fill="none" stroke="#8baddd" stroke-opacity=".25" stroke-width="1"/>
+    
+      <ellipse rx="274" ry="141" fill="none" stroke="#8baddd" stroke-opacity=".25" stroke-width="1"/>
+    
+      <ellipse rx="302" ry="164" fill="none" stroke="#8baddd" stroke-opacity=".25" stroke-width="1"/>
+    
+    <circle r="43" fill="url(#s23-halo)">
+      <animate attributeName="opacity" values=".55;1;.55" dur="4s" repeatCount="indefinite"/>
+      <animate attributeName="r" values="40;48;40" dur="4s" repeatCount="indefinite"/>
+    </circle>
+    <circle r="24" fill="url(#s23-sun)"/>
+    
+      <g transform="translate(18.117887723833682 22.36893806321343)">
+        <g>
+          <animateMotion path="M0 0 A50 24 0 0 1 -36.235775447667365 -44.73787612642686 A50 24 0 0 1 0 0" dur="4s" repeatCount="indefinite" calcMode="paced"/>
+          <circle r="3" fill="#c5b6a0"/>
+          
+          
+          <circle r="3" fill="url(#s23-planet-shade)"/>
+          
+          <text x="8" y="3" font-size="9" fill="#b4c7e5">Mercury</text>
+        </g>
+      </g>
+    
+      <g transform="translate(-70.26487777625368 20.620054872858567)">
+        <g>
+          <animateMotion path="M0 0 A82 40 0 0 1 140.52975555250737 -41.240109745717135 A82 40 0 0 1 0 0" dur="7s" repeatCount="indefinite" calcMode="paced"/>
+          <circle r="6" fill="#e5b16a"/>
+          
+          
+          <circle r="6" fill="url(#s23-planet-shade)"/>
+          
+          <text x="11" y="3" font-size="9" fill="#b4c7e5">Venus</text>
+        </g>
+      </g>
+    
+      <g transform="translate(106.84307530433468 22.19684551159308)">
+        <g>
+          <animateMotion path="M0 0 A116 57 0 0 1 -213.68615060866935 -44.39369102318616 A116 57 0 0 1 0 0" dur="10s" repeatCount="indefinite" calcMode="paced"/>
+          <circle r="7" fill="#4a98df"/>
+          
+            <path d="M-5 -3 L-1 -5 3 -2 1 1 4 4 0 6 -3 2Z" fill="#80c08c"/>
+            <g>
+              <circle cx="13" r="1.8" fill="#bfc6d5"/>
+              <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="2.2s" repeatCount="indefinite"/>
+            </g>
+          
+          
+          <circle r="7" fill="url(#s23-planet-shade)"/>
+          
+          <text x="12" y="3" font-size="9" fill="#b4c7e5">Earth</text>
+        </g>
+      </g>
+    
+      <g transform="translate(-98.70018675040541 -56.760187148094616)">
+        <g>
+          <animateMotion path="M0 0 A151 75 0 0 1 197.40037350081082 113.52037429618923 A151 75 0 0 1 0 0" dur="15s" repeatCount="indefinite" calcMode="paced"/>
+          <circle r="5" fill="#d67855"/>
+          
+          
+          <circle r="5" fill="url(#s23-planet-shade)"/>
+          
+          <text x="10" y="3" font-size="9" fill="#b4c7e5">Mars</text>
+        </g>
+      </g>
+    
+      <g transform="translate(125.03449656069903 -74.95815529293075)">
+        <g>
+          <animateMotion path="M0 0 A197 97 0 0 1 -250.06899312139805 149.9163105858615 A197 97 0 0 1 0 0" dur="23s" repeatCount="indefinite" calcMode="paced"/>
+          <circle r="13" fill="#ddae8f"/>
+          
+          
+            <path d="M-10 -7 Q0 -3 10 -7 M-12 1 Q0 5 12 1 M-8 8 Q0 5 8 8" fill="none" stroke="#a46e61" stroke-width="2.5"/>
+            <ellipse cx="5" cy="3" rx="3.7" ry="2.1" fill="#ad685a"/>
+          
+          <circle r="13" fill="url(#s23-planet-shade)"/>
+          
+          <text x="18" y="3" font-size="9" fill="#b4c7e5">Jupiter</text>
+        </g>
+      </g>
+    
+      <g transform="translate(-141.82876925853833 96.21107205453121)">
+        <g>
+          <animateMotion path="M0 0 A241 119 0 0 1 283.65753851707666 -192.42214410906243 A241 119 0 0 1 0 0" dur="32s" repeatCount="indefinite" calcMode="paced"/>
+          <circle r="10" fill="#d8c28c"/>
+          
+          
+          <circle r="10" fill="url(#s23-planet-shade)"/>
+          
+            <ellipse rx="18" ry="5.7" transform="rotate(-25)" fill="none" stroke="#e7d3a2" stroke-width="3.2"/>
+            <ellipse rx="21" ry="7" transform="rotate(-25)" fill="none" stroke="#b5a480" stroke-width="1"/>
+          
+          <text x="15" y="3" font-size="9" fill="#b4c7e5">Saturn</text>
+        </g>
+      </g>
+    
+      <g transform="translate(-270.56945695502895 -22.242142874198)">
+        <g>
+          <animateMotion path="M0 0 A274 141 0 0 1 541.1389139100579 44.484285748396 A274 141 0 0 1 0 0" dur="44s" repeatCount="indefinite" calcMode="paced"/>
+          <circle r="7" fill="#8ed0d4"/>
+          
+          
+          <circle r="7" fill="url(#s23-planet-shade)"/>
+          
+          <text x="12" y="3" font-size="9" fill="#b4c7e5">Uranus</text>
+        </g>
+      </g>
+    
+      <g transform="translate(220.97003839989392 111.7887566438268)">
+        <g>
+          <animateMotion path="M0 0 A302 164 0 0 1 -441.94007679978785 -223.5775132876536 A302 164 0 0 1 0 0" dur="57s" repeatCount="indefinite" calcMode="paced"/>
+          <circle r="7" fill="#617ccf"/>
+          
+          
+          <circle r="7" fill="url(#s23-planet-shade)"/>
+          
+          <text x="12" y="3" font-size="9" fill="#b4c7e5">Neptune</text>
+        </g>
+      </g>
+    
+  </g>
+  
+    <circle cx="20" cy="379" r="3.8" fill="#c5b6a0"/>
+    <text x="28" y="382" font-size="9" fill="#b4c7e5">Mercury</text>
+  
+    <circle cx="98" cy="379" r="3.8" fill="#e5b16a"/>
+    <text x="106" y="382" font-size="9" fill="#b4c7e5">Venus</text>
+  
+    <circle cx="176" cy="379" r="3.8" fill="#4a98df"/>
+    <text x="184" y="382" font-size="9" fill="#b4c7e5">Earth</text>
+  
+    <circle cx="254" cy="379" r="3.8" fill="#d67855"/>
+    <text x="262" y="382" font-size="9" fill="#b4c7e5">Mars</text>
+  
+    <circle cx="332" cy="379" r="3.8" fill="#ddae8f"/>
+    <text x="340" y="382" font-size="9" fill="#b4c7e5">Jupiter</text>
+  
+    <circle cx="410" cy="379" r="3.8" fill="#d8c28c"/>
+    <text x="418" y="382" font-size="9" fill="#b4c7e5">Saturn</text>
+  
+    <circle cx="488" cy="379" r="3.8" fill="#8ed0d4"/>
+    <text x="496" y="382" font-size="9" fill="#b4c7e5">Uranus</text>
+  
+    <circle cx="566" cy="379" r="3.8" fill="#617ccf"/>
+    <text x="574" y="382" font-size="9" fill="#b4c7e5">Neptune</text>
+  
+  <text x="320" y="400" text-anchor="middle" font-size="10" letter-spacing="2" fill="#8497b9">ORBITAL MOTION · SCHEMATIC</text>
+</svg>

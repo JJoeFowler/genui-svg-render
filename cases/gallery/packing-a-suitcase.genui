@@ -1,0 +1,52 @@
+<svg viewBox="0 0 380 385" width="100%">
+  <defs>
+    <pattern id="suitcaselining" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#b8c4ca"/><path d="M0 0 L10 10 M-5 5 L5 15 M5 -5 L15 5" stroke="#a7b6bd" strokeWidth=".7"/></pattern>
+    <pattern id="suitcaseshirt" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#b8ced8"/><path d="M0 4 H8" stroke="#8faebc" strokeWidth="1.7"/></pattern>
+  </defs>
+  <path d="M151 24 V9 Q151 3 158 3 H222 Q229 3 229 9 V24" fill="none" stroke="#65727b" strokeWidth="6"/>
+  <rect x="22" y="23" width="336" height="337" rx="25" fill="#4c697b" stroke="#304c60" strokeWidth="3"/>
+  <rect x="34" y="36" width="312" height="311" rx="19" fill="url(#suitcaselining)" stroke="#d5dfe3" strokeWidth="3"/>
+  <rect x="45" y="48" width="290" height="288" rx="13" stroke="#657e8b" strokeWidth="1.5" strokeDasharray="3 3" fill="#c3cdd1" fillOpacity=".4"/>
+  {#each [{x:53,y:58,w:153,h:108,c:"#b8d3ca",t:"Rolled shirts"},{x:53,y:174,w:153,h:151,c:"#b8c5d5",t:"Trousers and layers"}] as cube}
+    <rect x={cube.x} y={cube.y} width={cube.w} height={cube.h} rx="9" fill={cube.c} stroke="#728b98" strokeWidth="1.5"/>
+    <rect x={cube.x+5} y={cube.y+5} width={cube.w-10} height={cube.h-10} rx="6" stroke="#7b99a0" strokeDasharray="2 2" fill="none"/>
+    <rect x={cube.x+cube.w/2-8} y={cube.y-3} width="16" height="6" rx="3" fill="#687f86"/>
+    <text x={cube.x+cube.w/2} y={cube.y+cube.h-10} textAnchor="middle" fontSize="10" fontWeight="700" fill="#4c6b75">{cube.t}</text>
+  {/each}
+  {#each Array.from({length:4},(_,i)=>i) as i}
+    <g transform={`translate(${63+i*33} 71)`}>
+      <rect width="28" height="73" rx="9" fill={["#ddc7a6","#718fa5","url(#suitcaseshirt)","#ce9e9d"][i]} stroke="#7a8e95" strokeWidth=".8"/>
+      <ellipse cx="14" cy="12" rx="9" ry="7" fill="none" stroke="#536d79" strokeWidth="1" opacity=".6"/>
+      <path d="M14 12 Q8 5 6 12 Q7 19 18 16" stroke="#536d79" strokeWidth=".8" fill="none" opacity=".7"/>
+    </g>
+  {/each}
+  {#each [0,1,2] as i}
+    <rect x={63+i*3} y={190+i*34} width={132-i*6} height="48" rx="5" fill={["#7494a9","#65728d","#998b7e"][i]} stroke="#586a76"/>
+    <path d={`M${76+i*3} ${198+i*34} H${182-i*3} M${132} ${199+i*34} V${229+i*34}`} stroke="#d0dce1" strokeWidth=".9" opacity=".55"/>
+  {/each}
+  {#each [0,1] as i}
+    <g transform={`translate(${240+i*51} 109) rotate(${i===0?-9:9})`}>
+      <path d="M-20 48 Q-25 30 -15 5 L-18 -17 Q-23 -49 0 -59 Q23 -55 21 -27 L16 1 Q28 31 22 49Z" fill="#e5dfd1" stroke="#6f8290" strokeWidth="2"/>
+      <path d="M-12 33 Q-15 12 -7 -1 H7 Q17 17 12 34Z" fill="#8fa8b5" stroke="#6a8494"/>
+      <path d="M-9 -27 H9 M-10 -20 H10 M-9 -13 H9 M-7 -6 H7" stroke="#899da7" strokeWidth="2.5"/>
+      <rect x="-9" y="23" width="18" height="16" rx="6" fill={i===0?"#e3c397":"#b7acbb"}/>
+    </g>
+  {/each}
+  <text x="271" y="172" fontSize="9" textAnchor="middle" fontWeight="700" fill="#4d6570">Shoes with socks inside</text>
+  <rect x="214" y="184" width="112" height="65" rx="9" fill="#d7e0dc" fillOpacity=".8" stroke="#8fa39f"/>
+  <path d="M219 192 H321" stroke="#758c8d" strokeWidth="2" strokeDasharray="3 2"/>
+  {#each [{x:222,y:199,w:20,h:37,c:"#94b6c1"},{x:248,y:205,w:23,h:30,c:"#d9b883"},{x:277,y:199,w:18,h:37,c:"#b8adc5"},{x:301,y:209,w:17,h:27,c:"#87aa97"}] as bottle}
+    <rect x={bottle.x} y={bottle.y} width={bottle.w} height={bottle.h} rx="4" fill={bottle.c} stroke="#6a8b8d" strokeWidth=".6"/>
+    <rect x={bottle.x+4} y={bottle.y-3} width={bottle.w-8} height="4" rx="1" fill="#71878c"/>
+  {/each}
+  <text x="270" y="246" fontSize="9" textAnchor="middle" fill="#4c6b75">Toiletries in sealed bag</text>
+  <rect x="214" y="258" width="112" height="67" rx="8" fill="#b0abbc" stroke="#888098"/>
+  <path d="M221 272 H319" stroke="#756f83" strokeWidth="2" strokeDasharray="2 2"/>
+  <path d="M246 281 C220 283 234 303 260 300 S284 281 301 287" stroke="#625e72" strokeWidth="2" fill="none"/>
+  <rect x="278" y="287" width="19" height="17" rx="3" fill="#e1dfdd"/>
+  <path d="M283 287 V279 M291 287 V279" stroke="#7e7e83" strokeWidth="2"/>
+  <text x="270" y="318" fontSize="9" fill="#4e485f" textAnchor="middle">Accessories pouch</text>
+  <rect x="48" y="354" width="28" height="13" rx="5" fill="#354a58"/>
+  <rect x="304" y="354" width="28" height="13" rx="5" fill="#354a58"/>
+  <text x="190" y="380" fontSize="10" fill="currentColor" textAnchor="middle">Wheel end · Position heavier articles toward this end</text>
+</svg>

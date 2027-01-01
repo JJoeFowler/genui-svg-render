@@ -83,9 +83,10 @@ def only_case(folder: Path, files: dict[str, str]) -> LoadedCase:
 ECHO = Implementation(
     undefined=UNDEFINED,
     evaluate=lambda source, scope, budget: [source, scope, budget],
-    expand=lambda markup, budget: [markup, budget],
+    expand=lambda markup, scope, budget: [markup, scope, budget],
     make_valid=lambda markup, options: [markup, options],
-    draw=lambda markup, options: f"{markup} {options['ink']}",
+    draw=lambda markup, _scope, options: f"{markup} {options['ink']}",
+    find_drawings=lambda answer, scope, options: [answer, scope, options],
 )
 
 
@@ -222,6 +223,38 @@ def test_load_cases_with_a_line_separator_in_a_string_reads_one_case(
         pytest.param(
             {
                 "a.jsonl": lines(
+                    {
+                        "name": "b",
+                        "guards": "g",
+                        "op": "drawing",
+                        "markup": "<svg/>",
+                        "options": {"maxSteps": "5"},
+                        "refuses": "syntax",
+                    }
+                )
+            },
+            "bad option maxSteps",
+            id="limit-on-steps-written-as-a-text",
+        ),
+        pytest.param(
+            {
+                "a.jsonl": lines(
+                    {
+                        "name": "b",
+                        "guards": "g",
+                        "op": "valid",
+                        "markup": "<svg/>",
+                        "options": {"maxSteps": 5},
+                        "refuses": "syntax",
+                    }
+                )
+            },
+            "bad option maxSteps",
+            id="limit-on-steps-for-literal-markup",
+        ),
+        pytest.param(
+            {
+                "a.jsonl": lines(
                     {"name": "c", "guards": "g", "expr": "1", "refuses": "no"}
                 )
             },
@@ -243,6 +276,85 @@ def test_load_cases_with_a_line_separator_in_a_string_reads_one_case(
             },
             "budget is for expand only",
             id="budget-on-a-drawing",
+        ),
+        pytest.param(
+            {
+                "a.jsonl": lines(
+                    {
+                        "name": "e",
+                        "guards": "g",
+                        "op": "answer",
+                        "markup": "<svg/>",
+                        "svg": "<svg/>",
+                    }
+                )
+            },
+            "an answer, and nothing else, gives drawings",
+            id="answer-that-expects-one-svg",
+        ),
+        pytest.param(
+            {
+                "a.jsonl": lines(
+                    {
+                        "name": "f",
+                        "guards": "g",
+                        "op": "answer",
+                        "markup": "<svg/>",
+                        "drawings": [{"start": 0, "end": 6}],
+                    }
+                )
+            },
+            "needs svg or refuses",
+            id="drawing-of-an-answer-without-a-result",
+        ),
+        pytest.param(
+            {
+                "a.jsonl": lines(
+                    {
+                        "name": "i",
+                        "guards": "g",
+                        "op": "answer",
+                        "markup": "<svg/>",
+                        "drawings": [
+                            {"start": 0, "end": 6, "svg": "<svg/>", "svgFile": "i.svg"}
+                        ],
+                    }
+                ),
+                "i.svg": "<svg/>",
+            },
+            "needs svg or refuses",
+            id="drawing-of-an-answer-with-two-results",
+        ),
+        pytest.param(
+            {
+                "a.jsonl": lines(
+                    {
+                        "name": "j",
+                        "guards": "g",
+                        "op": "answer",
+                        "markup": "<svg/>",
+                        "drawings": [{"start": 0, "end": 6, "svgFile": "j.svg"}],
+                    }
+                )
+            },
+            "j.svg does not exist",
+            id="drawing-of-an-answer-whose-file-is-missing",
+        ),
+        pytest.param(
+            {
+                "a.jsonl": lines(
+                    {
+                        "name": "h",
+                        "guards": "g",
+                        "op": "valid",
+                        "markup": "<svg/>",
+                        "scope": {"x": 1},
+                        "svg": "<svg/>",
+                    }
+                )
+            },
+            "literal markup has no scope",
+            id="scope-for-literal-markup",
         ),
         pytest.param({}, "No cases found", id="no-file-at-all"),
     ],
@@ -310,6 +422,51 @@ def test_decode_with_a_bad_tag_raises(tagged: dict[str, object]) -> None:
         decode(tagged, undefined=UNDEFINED)
 
 
+def test_run_case_with_an_answer_in_files_reads_its_markup_and_drawings(
+    tmp_path: Path,
+) -> None:
+    """A whole answer and the drawings in it can be files of their own.
+
+    Both are too long for one line of a case file.
+    """
+    # Arrange: an answer in a file, with a line break around it that isn't part of it,
+    # and two drawings, of which only the first is in a file.
+    loaded = only_case(
+        tmp_path,
+        {
+            "a.jsonl": lines(
+                {
+                    "name": "a",
+                    "guards": "g",
+                    "op": "answer",
+                    "markupFile": "a.genui",
+                    "reviewed": True,
+                    "drawings": [
+                        {"start": 0, "end": 2, "svgFile": "a-1.svg"},
+                        {"start": 2, "end": 4, "refuses": "syntax"},
+                    ],
+                }
+            ),
+            "a.genui": "\n<svg/>\n",
+            "a-1.svg": "<svg/>",
+        },
+    )
+
+    # Act: run it with the stand-in, which answers with what it was given, and read what
+    # the case expects.
+    output = run_case(tmp_path, loaded, ECHO)
+    expected = expected_outcome(tmp_path, loaded, UNDEFINED)
+
+    # Assert: the library gets the answer without the line breaks, and the first drawing
+    # has the text of its file in place of the file's name. Loading it at all shows that
+    # both files count as named by a case.
+    assert output == ["<svg/>", {}, {}]
+    assert expected == [
+        {"start": 0, "end": 2, "svg": "<svg/>"},
+        {"start": 2, "end": 4, "refuses": "syntax"},
+    ]
+
+
 def test_run_case_with_an_expression_passes_its_decoded_parts_on(
     tmp_path: Path,
 ) -> None:
@@ -341,7 +498,7 @@ def test_run_case_with_an_expression_passes_its_decoded_parts_on(
 
     # Assert: the source was written out, the tag became the library's own undefined,
     # and the budget has the case's size and the usual steps.
-    assert output == ["xx", {"x": UNDEFINED}, {"steps": 2_000_000, "size": 5}]
+    assert output == ["xx", {"x": UNDEFINED}, {"steps": 8_000_000, "size": 5}]
 
 
 def test_run_case_with_a_drawing_in_a_file_trims_it_and_passes_the_options(
@@ -362,7 +519,7 @@ def test_run_case_with_a_drawing_in_a_file_trims_it_and_passes_the_options(
                     "guards": "g",
                     "op": "drawing",
                     "markupFile": "a.genui",
-                    "options": {"ink": "red"},
+                    "options": {"ink": "red", "maxSteps": 5},
                     "svgFile": "a.svg",
                 }
             ),

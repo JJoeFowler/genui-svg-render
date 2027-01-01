@@ -1,0 +1,44 @@
+{@body const bases13=["A","C","G","T","A","G","C","T","T","G","A","C","G","A","T","C","A","G","T","C"]}
+{@body const complement13={A:"T",T:"A",G:"C",C:"G"}}
+{@body const color13={A:"#e9a64c",T:"#d76e83",G:"#65b99b",C:"#679bd4"}}
+{@body const helix13=(t,side)=>({x:250+side*83*Math.sin(t),y:40+t*34,z:side*Math.cos(t)})}
+    <svg viewBox="0 0 480 515" width="100%">
+      {#each Array.from({length:200},(_,i)=>i) as i}
+        {#each [-1,1] as s}
+          {#if helix13(i/199*4*Math.PI,s).z<0}
+            <line x1={helix13(i/199*4*Math.PI,s).x} y1={helix13(i/199*4*Math.PI,s).y} x2={helix13((i+1)/199*4*Math.PI,s).x} y2={helix13((i+1)/199*4*Math.PI,s).y} stroke={s===1?"#7792b1":"#a88fbf"} strokeWidth="8" opacity=".48" strokeLinecap="round"/>
+          {/if}
+        {/each}
+      {/each}
+      {#each bases13 as b,i}
+        <g>
+          <line x1={helix13((i+.5)*4*Math.PI/20,1).x} y1={helix13((i+.5)*4*Math.PI/20,1).y} x2="247" y2={helix13((i+.5)*4*Math.PI/20,1).y} stroke={color13[b]} strokeWidth="11" strokeLinecap="round"/>
+          <line x1="253" y1={helix13((i+.5)*4*Math.PI/20,1).y} x2={helix13((i+.5)*4*Math.PI/20,-1).x} y2={helix13((i+.5)*4*Math.PI/20,-1).y} stroke={color13[complement13[b]]} strokeWidth="11" strokeLinecap="round"/>
+          <line x1="247" y1={helix13((i+.5)*4*Math.PI/20,1).y} x2="253" y2={helix13((i+.5)*4*Math.PI/20,1).y} stroke="#79828c" strokeDasharray="1.2 1.4" strokeWidth="2"/>
+          {#if Math.abs(Math.sin((i+.5)*4*Math.PI/20))>.4}
+            <text x={(helix13((i+.5)*4*Math.PI/20,1).x+250)/2} y={helix13((i+.5)*4*Math.PI/20,1).y+3} fill="#173044" fontSize="9" fontWeight="bold" textAnchor="middle">{b}</text>
+            <text x={(helix13((i+.5)*4*Math.PI/20,-1).x+250)/2} y={helix13((i+.5)*4*Math.PI/20,-1).y+3} fill="#173044" fontSize="9" fontWeight="bold" textAnchor="middle">{complement13[b]}</text>
+          {/if}
+        </g>
+      {/each}
+      {#each Array.from({length:200},(_,i)=>i) as i}
+        {#each [-1,1] as s}
+          {#if helix13(i/199*4*Math.PI,s).z>=0}
+            <line x1={helix13(i/199*4*Math.PI,s).x} y1={helix13(i/199*4*Math.PI,s).y} x2={helix13((i+1)/199*4*Math.PI,s).x} y2={helix13((i+1)/199*4*Math.PI,s).y} stroke={s===1?"#527da9":"#946aad"} strokeWidth="10" strokeLinecap="round"/>
+          {/if}
+        {/each}
+      {/each}
+      <g fontSize="12" fill="currentColor">
+        <text x="214" y="23">5′</text><text x="276" y="23">3′</text>
+        <text x="214" y="490">3′</text><text x="276" y="490">5′</text>
+        <text x="3" y="100">Sugar-phosphate</text><text x="3" y="115">backbone</text>
+        <text x="352" y="202">Base pair</text>
+        <text x="351" y="317">Major groove</text>
+        <text x="2" y="386">Hydrogen bonds</text>
+      </g>
+      <g fill="none" stroke="currentColor" strokeWidth=".8">
+        <path d="M101 108 H135 L177 96 M337 206 L278 210 M345 320 L310 329 M111 382 L244 381"/>
+        <path d="M403 40 H416 V254 H403 M403 254 H416 V467 H403"/>
+      </g>
+      <text x="432" y="148" transform="rotate(90 432 148)" textAnchor="middle" fill="currentColor" fontSize="11">One helical turn ≈ 3.4 nm</text>
+    </svg>
