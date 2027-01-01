@@ -1,0 +1,25 @@
+{@body const sleepStages=[[0,0],[12,1],[26,2],[42,3],[78,2],[92,1],[98,4],[115,2],[134,3],[160,2],[174,4],[194,1],[206,2],[225,3],[245,2],[268,4],[290,1],[307,2],[329,3],[343,2],[365,4],[391,1],[403,2],[426,4],[460,2],[474,1],[480,0]]}
+{@body const sleepLevel=s=>[29,85,124,164,53][s]}
+<svg viewBox="0 0 380 290" width="100%">
+  {#each [{s:0,t:"Awake",c:"#d2d7da"},{s:4,t:"REM",c:"#e1b6df"},{s:1,t:"N1",c:"#b1c8d9"},{s:2,t:"N2",c:"#91b4d0"},{s:3,t:"N3",c:"#6d92b4"}] as stage}
+    <rect x="45" y={sleepLevel(stage.s)-10} width="321" height="20" fill={stage.c} opacity=".25"/>
+    <text x="37" y={sleepLevel(stage.s)+4} textAnchor="end" fontSize="10" fill="currentColor">{stage.t}</text>
+  {/each}
+  {#each Array.from({length:9},(_,i)=>i) as i}
+    <path d={`M45 ${25} V177`} transform={`translate(${i*40} 0)`} stroke="currentColor" strokeDasharray="2 3" opacity=".14"/>
+    <text x={45+i*40} y="190" fontSize="9" textAnchor="middle" fill="currentColor">{i}</text>
+  {/each}
+  <path d={sleepStages.map((p,i)=>i===0?`M45 ${sleepLevel(p[1])}`:`H${45+p[0]*320/480} V${sleepLevel(p[1])}`).join(" ")} fill="none" stroke="#587c9f" strokeWidth="2.5" strokeLinejoin="round"/>
+  {#each sleepStages.slice(0,-1) as p,i}
+    {#if p[1]===4}
+      <rect x={45+p[0]*320/480} y={sleepLevel(4)-5} width={(sleepStages[i+1][0]-p[0])*320/480} height="10" rx="4" fill="#a86ba8"/>
+    {/if}
+  {/each}
+  <text x="205" y="204" fontSize="10" textAnchor="middle" fill="currentColor">Hours since falling asleep</text>
+  {#each [{x:64,y:240,c:"#90aabf",title:"Early night",a:"More deep sleep",b:"Slower heart rate"},{x:190,y:240,c:"#a86ba8",title:"Later night",a:"More REM sleep",b:"Active dreaming"},{x:316,y:240,c:"#81a28d",title:"Throughout",a:"Memory processing",b:"Physical restoration"}] as phase}
+    <circle cx={phase.x} cy={phase.y-18} r="5" fill={phase.c}/>
+    <text x={phase.x} y={phase.y} fontSize="11" fontWeight="700" textAnchor="middle" fill="currentColor">{phase.title}</text>
+    <text x={phase.x} y={phase.y+16} fontSize="10" textAnchor="middle" fill="currentColor" opacity=".75">{phase.a}</text>
+    <text x={phase.x} y={phase.y+29} fontSize="10" textAnchor="middle" fill="currentColor" opacity=".75">{phase.b}</text>
+  {/each}
+</svg>

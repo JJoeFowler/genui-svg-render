@@ -1,0 +1,85 @@
+{@module const noise=n=>{const v=Math.sin(n*127.1+311.7)*43758.5453123;return v-Math.floor(v)}}
+{@module const range=n=>Array.from({length:n},(_,i)=>i)}
+{@body const [musicTheme,setMusicTheme]=DIL.useState("violet")}
+{@body const [musicVolume,setMusicVolume]=DIL.useState(72)}
+{@body const [musicProgress,setMusicProgress]=DIL.useState(36)}
+{@body const [musicTrack,setMusicTrack]=DIL.useState("0")}
+{@module const playerThemes={violet:{accent:"#b694fb",secondary:"#6656aa",bg:"#171526",panel:"#252239"},ocean:{accent:"#67d8e5",secondary:"#347e98",bg:"#102b37",panel:"#1c3c49"},amber:{accent:"#f3c47f",secondary:"#ad743f",bg:"#2b211b",panel:"#403027"}}}
+{@module const playerTracks=[{name:"Chromatic Tides",artist:"Astral Survey",time:"4:32",color:"#8d70cd"},{name:"The Copper Horizon",artist:"Glass Observatory",time:"5:18",color:"#d48c54"},{name:"Nocturnal Gardens",artist:"Fern & Frequency",time:"3:47",color:"#66ae8e"},{name:"Satellite Reverie",artist:"Astral Survey",time:"6:04",color:"#518fbc"},{name:"A City Made of Rain",artist:"Soft Mechanics",time:"4:12",color:"#a780a9"}]}
+{@body const theme=playerThemes[musicTheme]}
+{@body const selectedTrack=playerTracks[Number(musicTrack)]}
+{@body const equalizerBars=range(64).map(i=>10+48*musicVolume/100*(.25+.75*Math.abs(Math.sin(i*.31+Number(musicTrack))*Math.cos(i*.14)))*(.45+noise(i+Number(musicTrack)*64)*.55))}
+  <svg viewBox="0 0 640 455" width="100%">
+    <defs>
+      <linearGradient id="resonance-album" x1="0" x2="1" y1="1" y2="0"><stop stopColor={theme.bg}/><stop offset=".5" stopColor={selectedTrack.color}/><stop offset="1" stopColor={theme.accent}/></linearGradient>
+      <clipPath id="resonance-art-clip"><rect x="147" y="62" width="184" height="184" rx="9"/></clipPath>
+    </defs>
+    <rect width="640" height="455" rx="12" fill={theme.bg}/>
+    <rect width="120" height="455" rx="12" fill={theme.panel}/>
+    <circle cx="22" cy="25" r="9" fill={theme.accent}/>
+    <path d="M17 25 H20 L22 20 L25 30 L27 25 H30" fill="none" stroke={theme.bg} strokeWidth="1.4"/>
+    <text x="38" y="29" fontSize="11" fill="#f3effb" fontWeight="bold">resonance</text>
+    <g fontSize="10" fill="#d9d4e2">
+      {#each ["Discover","Your library","Favorites","Collections","Downloads"] as item,i}
+        <rect x="8" y={58+i*32} width="104" height="26" rx="5" fill={i===1?theme.secondary:"transparent"} opacity=".65"/>
+        <g transform={`translate(21 ${71+i*32})`} stroke={i===1?theme.accent:"#b1abbf"} fill="none" strokeWidth="1.3">
+          {#if i===0}<circle r="5"/><path d="M-2 2 L2 -3 L3 1Z"/>{:else if i===1}<rect x="-5" y="-5" width="4" height="10"/><rect x="1" y="-5" width="4" height="10"/>{:else if i===2}<path d="M0 5 Q-10 -2 -4 -5 Q0 -8 0 -2 Q5 -8 7 -4 Q10 -1 0 5Z"/>{:else if i===3}<rect x="-5" y="-5" width="10" height="10" rx="2"/><path d="M-3 -1 H3 M-3 2 H3"/>{:else}<path d="M0 -6 V4 M-4 0 L0 4 L4 0 M-5 6 H5"/>{/if}
+        </g>
+        <text x="35" y={75+i*32}>{item}</text>
+      {/each}
+      <text x="15" y="259" fontSize="8" fill={theme.accent}>YOUR PLAYLISTS</text>
+      <text x="15" y="279">Late-night focus</text>
+      <text x="15" y="299">Orbital journeys</text>
+      <text x="15" y="319">Quiet machinery</text>
+    </g>
+    <text x="147" y="31" fontSize="18" fontWeight="bold" fill="#f2eef9">Now playing</text>
+    <rect x="493" y="16" width="128" height="21" rx="10" fill={theme.panel}/>
+    <circle cx="504" cy="25" r="4" stroke="#a7a7b8" fill="none"/>
+    <path d="M507 28 L510 31" stroke="#a7a7b8"/>
+    <text x="516" y="29" fontSize="9" fill="#b9b2c4">Search library</text>
+    <rect x="147" y="62" width="184" height="184" rx="9" fill="url(#resonance-album)"/>
+    <g clipPath="url(#resonance-art-clip)">
+      {#each range(20) as i}
+        <ellipse cx="239" cy="154" rx={24+i*8} ry={12+i*4} transform={`rotate(${i*9+Number(musicTrack)*17} 239 154)`} fill="none" stroke={i%2===0?theme.accent:"#ecdeed"} strokeWidth=".7" opacity=".36"/>
+      {/each}
+      <circle cx="239" cy="154" r="39" fill={theme.bg} fillOpacity=".83" stroke={theme.accent}/>
+      <circle cx="239" cy="154" r="12" fill={theme.accent}/>
+      <text x="159" y="232" fontSize="9" fill="#fff" letterSpacing="1.7">RESONANCE RECORDS</text>
+    </g>
+    <text x="147" y="269" fontSize="16" fontWeight="bold" fill="#f5f2fc">{selectedTrack.name}</text>
+    <text x="147" y="285" fontSize="11" fill="#b8b2c7">{selectedTrack.artist}</text>
+    <text x="354" y="76" fontSize="13" fontWeight="bold" fill="#f0edf6">Up next</text>
+    {#each playerTracks as track,i}
+      <g transform={`translate(345 ${88+i*41})`}>
+        <rect width="277" height="37" rx="5" fill={i===Number(musicTrack)?theme.panel:"transparent"}/>
+        <rect x="7" y="4" width="29" height="29" rx="4" fill={track.color}/>
+        {#each range(4) as j}
+          <circle cx="21.5" cy="18.5" r={3+j*3} stroke="#fff" fill="none" strokeWidth=".55" opacity=".55"/>
+        {/each}
+        <text x="44" y="15" fontSize="10.5" fill={i===Number(musicTrack)?theme.accent:"#eeeaf4"}>{track.name}</text>
+        <text x="44" y="28" fontSize="8.5" fill="#aaa4bc">{track.artist}</text>
+        <text x="267" y="22" textAnchor="end" fontSize="10" fill="#c7c2cf">{track.time}</text>
+      </g>
+    {/each}
+    <rect x="147" y="300" width="475" height="67" rx="7" fill={theme.panel}/>
+    {#each equalizerBars as h,i}
+      <rect x={157+i*7.1} y={359-h} width="4.4" height={h} rx="1.4" fill={`hsl(${185+i*1.9+Number(musicTrack)*19},65%,${51+i*.25}%)`}/>
+    {/each}
+    <rect x="132" y="383" width="496" height="60" rx="7" fill={theme.panel}/>
+    <rect x="148" y="396" width="461" height="3.5" rx="2" fill="#7d778a" opacity=".5"/>
+    <rect x="148" y="396" width={461*musicProgress/100} height="3.5" rx="2" fill={theme.accent}/>
+    <circle cx={148+461*musicProgress/100} cy="397.75" r="3.7" fill={theme.accent}/>
+    <text x="148" y="412" fontSize="8" fill="#d4cde0">{Math.floor((Number(selectedTrack.time.split(":")[0])*60+Number(selectedTrack.time.split(":")[1]))*musicProgress/100/60)}:{String(Math.floor((Number(selectedTrack.time.split(":")[0])*60+Number(selectedTrack.time.split(":")[1]))*musicProgress/100)%60).padStart(2,"0")}</text>
+    <text x="609" y="412" textAnchor="end" fontSize="8" fill="#d4cde0">{selectedTrack.time}</text>
+    <g transform="translate(380 422)">
+      <circle r="15" fill={theme.accent}/>
+      <path d="M-4 -7 L8 0 L-4 7Z" fill={theme.bg}/>
+      <path d="M-29 -5 L-37 0 L-29 5Z M-39 -5 V5 M29 -5 L37 0 L29 5Z M39 -5 V5" fill="#d9d2e6" stroke="#d9d2e6" strokeWidth="1.3"/>
+    </g>
+    <g transform="translate(512 423)" fill={theme.accent}>
+      <path d="M-10 -4 H-6 L0 -8 V8 L-6 4 H-10Z"/>
+      <path d="M3 -5 Q9 0 3 5" fill="none" stroke={theme.accent} strokeWidth="1.5"/>
+      <rect x="17" y="-1.5" width="76" height="3" rx="2" fill="#81788d"/>
+      <rect x="17" y="-1.5" width={76*musicVolume/100} height="3" rx="2"/>
+    </g>
+  </svg>

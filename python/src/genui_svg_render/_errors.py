@@ -37,6 +37,12 @@ class RefusalCode(StrEnum):
     NATIVE_ERROR = "native-error"
 
 
+# How many characters of a refusal's message are kept. It can quote a name that the
+# drawing made a million characters long, and an answer keeps the refusal of each of its
+# drawings.
+_MAX_MESSAGE = 200
+
+
 class ExprError(Exception):
     """A drawing that is broken, unsupported or over the limits.
 
@@ -52,10 +58,13 @@ class ExprError(Exception):
         """Make the error.
 
         Args:
-            message: What was wrong, for a person.
+            message: What was wrong, for a person. Only the start of a long one is
+                kept.
             code: The same, for a program.
 
         """
+        if len(message) > _MAX_MESSAGE:
+            message = f"{message[:_MAX_MESSAGE]}…"
         super().__init__(message)
         self.code = code
 
@@ -72,17 +81,36 @@ class ExprError(Exception):
         return type(self), (str(self), self.code)
 
 
-def refuses_deep_recursion[**P, R](function: Callable[P, R]) -> Callable[P, R]:
-    """Make a public function refuse a drawing when Python's own stack runs out.
+def as_refusal(error: ExprError | RecursionError) -> ExprError:
+    """Make a refusal that can be kept.
 
-    The limits on nesting fit in Python's stack several times over. A caller that has
-    used most of it already must still get the one error it expects.
+    Args:
+        error: What was raised while a drawing was read or run.
+
+    Returns:
+        The same refusal, without the frames a raised one holds on to, and with them
+        everything the drawing had made.
+
+    """
+    if isinstance(error, RecursionError):
+        return too_deep_for_python()
+    return ExprError(str(error), error.code)
+
+
+def refusing[**P, R](function: Callable[P, R]) -> Callable[P, R]:
+    """Make a public function give each refusal as an error of its own.
+
+    A program may keep the error for a report, and it must not keep the drawing's values
+    alive (``as_refusal``). The same goes for when Python's own stack runs out. The
+    limits on nesting fit in it several times over, but a caller that has used most of
+    it already must still get the one error it expects.
 
     Args:
         function: The function.
 
     Returns:
-        The same function, with ``RecursionError`` turned into ``ExprError``.
+        The same function, with every ``ExprError`` made anew and ``RecursionError``
+        turned into one.
 
     """
 
@@ -99,13 +127,25 @@ def refuses_deep_recursion[**P, R](function: Callable[P, R]) -> Callable[P, R]:
         """
         try:
             return function(*args, **kwargs)
-        except RecursionError as error:
-            raise ExprError(
-                "The drawing is nested too deeply for what is left of the stack",
-                RefusalCode.TOO_DEEP,
-            ) from error
+        except (ExprError, RecursionError) as error:
+            refusal = as_refusal(error)
+        # Not raised above: there it would keep the old error as its context.
+        raise refusal
 
     return run
+
+
+def too_deep_for_python() -> ExprError:
+    """Make the error for when Python's own stack runs out.
+
+    Returns:
+        The error, to be raised.
+
+    """
+    return ExprError(
+        "The drawing is nested too deeply for what is left of the stack",
+        RefusalCode.TOO_DEEP,
+    )
 
 
 def native_error(message: str) -> ExprError:

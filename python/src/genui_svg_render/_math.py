@@ -22,8 +22,8 @@ One thing differs from the original on purpose: where it takes a number apart in
 pieces of 24 bits to work out a large angle's remainder, these use Python's whole
 numbers of any size. The pieces come out the same.
 
-``power`` uses the computer's C library, because V8 does too. Its last digit can differ
-between computers, in about one value in ten thousand.
+``Math.pow`` and ``**`` are not here but in ``_power``: V8 leaves those to the
+computer's C library, so there is no one last digit to match.
 
 Chrome is built with another ``sin`` and ``cos`` than Node.js, so those two can differ
 in the last digit between JavaScript programs as well. These match Node.js.
@@ -1236,7 +1236,7 @@ def atanh(x: float) -> float:
     return math.copysign(t, x)
 
 
-# ---------- roots and powers ----------
+# ---------- roots ----------
 
 
 def cbrt(x: float) -> float:
@@ -1275,37 +1275,6 @@ def cbrt(x: float) -> float:
     w = t + t
     r = (r - t) / (w + r)
     return math.copysign(t + t * r, x)
-
-
-def power(base: float, exponent: float) -> float:
-    """Raise a number to a power, as ``**`` and ``Math.pow`` do.
-
-    Args:
-        base: Any number.
-        exponent: Any number.
-
-    Returns:
-        The power; NaN where there is none, never an error. Unlike in Python, a base of
-        1 or -1 with an infinite exponent gives NaN.
-
-    """
-    if math.isnan(exponent) or (math.isinf(exponent) and abs(base) == 1):
-        return _NAN
-    # V8 takes these two without its power function, which can round differently.
-    if exponent == 2:
-        return base * base
-    if exponent == 0.5:
-        return sqrt(base + 0.0) if base != -_INFINITY else _INFINITY
-    is_odd = math.isfinite(exponent) and abs(math.fmod(exponent, 2.0)) == 1.0
-    try:
-        return math.pow(base, exponent)
-    except OverflowError:
-        return -_INFINITY if base < 0 and is_odd else _INFINITY
-    except ValueError:
-        # Zero to a negative power, or a negative base to a fraction.
-        if base != 0:
-            return _NAN
-        return math.copysign(_INFINITY, base) if is_odd else _INFINITY
 
 
 def sqrt(x: float) -> float:

@@ -1,0 +1,535 @@
+<svg viewBox="0 0 264 200" xmlns="http://www.w3.org/2000/svg" color="#1f2937" font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+          <defs>
+            <clipPath id="wallpaper-clip-2"><rect width="264" height="200" rx="6"/></clipPath>
+            <g id="wallpaper-motif-2">
+              <path d="M-12 11 Q-11 -17 15 -12 Q6 -4 8 3 L-3 0 Q-5 10 -12 11Z" fill="#dd9ac6"/>
+              <circle cx="12" cy="-14" r="2.7" fill="#dd9ac6"/>
+              <path d="M-10 10 Q-4 -2 10 -11" fill="none" stroke="#442d49" stroke-width="1.2"/>
+              <circle cx="-9" cy="13" r="2" fill="#dd9ac6"/>
+            </g>
+          </defs>
+          <rect width="264" height="200" rx="6" fill="#442d49"/>
+          <g clip-path="url(#wallpaper-clip-2)">
+            
+              
+                <g transform="translate(-32 -32)">
+                  
+                    <use href="#wallpaper-motif-2" transform="translate(-10 0) scale(.65)"/>
+                    <use href="#wallpaper-motif-2" transform="scale(-1 1) translate(-10 0) scale(.65)"/>
+                  
+                </g>
+              
+                <g transform="translate(12 -32)">
+                  
+                    <use href="#wallpaper-motif-2" transform="translate(-10 0) scale(.65)"/>
+                    <use href="#wallpaper-motif-2" transform="scale(-1 1) translate(-10 0) scale(.65)"/>
+                  
+                </g>
+              
+                <g transform="translate(56 -32)">
+                  
+                    <use href="#wallpaper-motif-2" transform="translate(-10 0) scale(.65)"/>
+                    <use href="#wallpaper-motif-2" transform="scale(-1 1) translate(-10 0) scale(.65)"/>
+                  
+                </g>
+              
+                <g transform="translate(100 -32)">
+                  
+                    <use href="#wallpaper-motif-2" transform="translate(-10 0) scale(.65)"/>
+                    <use href="#wallpaper-motif-2" transform="scale(-1 1) translate(-10 0) scale(.65)"/>
+                  
+                </g>
+              
+                <g transform="translate(144 -32)">
+                  
+                    <use href="#wallpaper-motif-2" transform="translate(-10 0) scale(.65)"/>
+                    <use href="#wallpaper-motif-2" transform="scale(-1 1) translate(-10 0) scale(.65)"/>
+                  
+                </g>
+              
+                <g transform="translate(188 -32)">
+                  
+                    <use href="#wallpaper-motif-2" transform="translate(-10 0) scale(.65)"/>
+                    <use href="#wallpaper-motif-2" transform="scale(-1 1) translate(-10 0) scale(.65)"/>
+                  
+                </g>
+              
+                <g transform="translate(232 -32)">
+                  
+                    <use href="#wallpaper-motif-2" transform="translate(-10 0) scale(.65)"/>
+                    <use href="#wallpaper-motif-2" transform="scale(-1 1) translate(-10 0) scale(.65)"/>
+                  
+                </g>
+              
+                <g transform="translate(276 -32)">
+                  
+                    <use href="#wallpaper-motif-2" transform="translate(-10 0) scale(.65)"/>
+                    <use href="#wallpaper-motif-2" transform="scale(-1 1) translate(-10 0) scale(.65)"/>
+                  
+                </g>
+              
+                <g transform="translate(320 -32)">
+                  
+                    <use href="#wallpaper-motif-2" transform="translate(-10 0) scale(.65)"/>
+                    <use href="#wallpaper-motif-2" transform="scale(-1 1) translate(-10 0) scale(.65)"/>
+                  
+                </g>
+              
+            
+              
+                <g transform="translate(-32 12)">
+                  
+                    <use href="#wallpaper-motif-2" transform="translate(-10 0) scale(.65)"/>
+                    <use href="#wallpaper-motif-2" transform="scale(-1 1) translate(-10 0) scale(.65)"/>
+                  
+                </g>
+              
+                <g transform="translate(12 12)">
+                  
+                    <use href="#wallpaper-motif-2" transform="translate(-10 0) scale(.65)"/>
+                    <use href="#wallpaper-motif-2" transform="scale(-1 1) translate(-10 0) scale(.65)"/>
+                  
+                </g>
+              
+                <g transform="translate(56 12)">
+                  
+                    <use href="#wallpaper-motif-2" transform="translate(-10 0) scale(.65)"/>
+                    <use href="#wallpaper-motif-2" transform="scale(-1 1) translate(-10 0) scale(.65)"/>
+                  
+                </g>
+              
+                <g transform="translate(100 12)">
+                  
+                    <use href="#wallpaper-motif-2" transform="translate(-10 0) scale(.65)"/>
+                    <use href="#wallpaper-motif-2" transform="scale(-1 1) translate(-10 0) scale(.65)"/>
+                  
+                </g>
+              
+                <g transform="translate(144 12)">
+                  
+                    <use href="#wallpaper-motif-2" transform="translate(-10 0) scale(.65)"/>
+                    <use href="#wallpaper-motif-2" transform="scale(-1 1) translate(-10 0) scale(.65)"/>
+                  
+                </g>
+              
+                <g transform="translate(188 12)">
+                  
+                    <use href="#wallpaper-motif-2" transform="translate(-10 0) scale(.65)"/>
+                    <use href="#wallpaper-motif-2" transform="scale(-1 1) translate(-10 0) scale(.65)"/>
+                  
+                </g>
+              
+                <g transform="translate(232 12)">
+                  
+                    <use href="#wallpaper-motif-2" transform="translate(-10 0) scale(.65)"/>
+                    <use href="#wallpaper-motif-2" transform="scale(-1 1) translate(-10 0) scale(.65)"/>
+                  
+                </g>
+              
+                <g transform="translate(276 12)">
+                  
+                    <use href="#wallpaper-motif-2" transform="translate(-10 0) scale(.65)"/>
+                    <use href="#wallpaper-motif-2" transform="scale(-1 1) translate(-10 0) scale(.65)"/>
+                  
+                </g>
+              
+                <g transform="translate(320 12)">
+                  
+                    <use href="#wallpaper-motif-2" transform="translate(-10 0) scale(.65)"/>
+                    <use href="#wallpaper-motif-2" transform="scale(-1 1) translate(-10 0) scale(.65)"/>
+                  
+                </g>
+              
+            
+              
+                <g transform="translate(-32 56)">
+                  
+                    <use href="#wallpaper-motif-2" transform="translate(-10 0) scale(.65)"/>
+                    <use href="#wallpaper-motif-2" transform="scale(-1 1) translate(-10 0) scale(.65)"/>
+                  
+                </g>
+              
+                <g transform="translate(12 56)">
+                  
+                    <use href="#wallpaper-motif-2" transform="translate(-10 0) scale(.65)"/>
+                    <use href="#wallpaper-motif-2" transform="scale(-1 1) translate(-10 0) scale(.65)"/>
+                  
+                </g>
+              
+                <g transform="translate(56 56)">
+                  
+                    <use href="#wallpaper-motif-2" transform="translate(-10 0) scale(.65)"/>
+                    <use href="#wallpaper-motif-2" transform="scale(-1 1) translate(-10 0) scale(.65)"/>
+                  
+                </g>
+              
+                <g transform="translate(100 56)">
+                  
+                    <use href="#wallpaper-motif-2" transform="translate(-10 0) scale(.65)"/>
+                    <use href="#wallpaper-motif-2" transform="scale(-1 1) translate(-10 0) scale(.65)"/>
+                  
+                </g>
+              
+                <g transform="translate(144 56)">
+                  
+                    <use href="#wallpaper-motif-2" transform="translate(-10 0) scale(.65)"/>
+                    <use href="#wallpaper-motif-2" transform="scale(-1 1) translate(-10 0) scale(.65)"/>
+                  
+                </g>
+              
+                <g transform="translate(188 56)">
+                  
+                    <use href="#wallpaper-motif-2" transform="translate(-10 0) scale(.65)"/>
+                    <use href="#wallpaper-motif-2" transform="scale(-1 1) translate(-10 0) scale(.65)"/>
+                  
+                </g>
+              
+                <g transform="translate(232 56)">
+                  
+                    <use href="#wallpaper-motif-2" transform="translate(-10 0) scale(.65)"/>
+                    <use href="#wallpaper-motif-2" transform="scale(-1 1) translate(-10 0) scale(.65)"/>
+                  
+                </g>
+              
+                <g transform="translate(276 56)">
+                  
+                    <use href="#wallpaper-motif-2" transform="translate(-10 0) scale(.65)"/>
+                    <use href="#wallpaper-motif-2" transform="scale(-1 1) translate(-10 0) scale(.65)"/>
+                  
+                </g>
+              
+                <g transform="translate(320 56)">
+                  
+                    <use href="#wallpaper-motif-2" transform="translate(-10 0) scale(.65)"/>
+                    <use href="#wallpaper-motif-2" transform="scale(-1 1) translate(-10 0) scale(.65)"/>
+                  
+                </g>
+              
+            
+              
+                <g transform="translate(-32 100)">
+                  
+                    <use href="#wallpaper-motif-2" transform="translate(-10 0) scale(.65)"/>
+                    <use href="#wallpaper-motif-2" transform="scale(-1 1) translate(-10 0) scale(.65)"/>
+                  
+                </g>
+              
+                <g transform="translate(12 100)">
+                  
+                    <use href="#wallpaper-motif-2" transform="translate(-10 0) scale(.65)"/>
+                    <use href="#wallpaper-motif-2" transform="scale(-1 1) translate(-10 0) scale(.65)"/>
+                  
+                </g>
+              
+                <g transform="translate(56 100)">
+                  
+                    <use href="#wallpaper-motif-2" transform="translate(-10 0) scale(.65)"/>
+                    <use href="#wallpaper-motif-2" transform="scale(-1 1) translate(-10 0) scale(.65)"/>
+                  
+                </g>
+              
+                <g transform="translate(100 100)">
+                  
+                    <use href="#wallpaper-motif-2" transform="translate(-10 0) scale(.65)"/>
+                    <use href="#wallpaper-motif-2" transform="scale(-1 1) translate(-10 0) scale(.65)"/>
+                  
+                </g>
+              
+                <g transform="translate(144 100)">
+                  
+                    <use href="#wallpaper-motif-2" transform="translate(-10 0) scale(.65)"/>
+                    <use href="#wallpaper-motif-2" transform="scale(-1 1) translate(-10 0) scale(.65)"/>
+                  
+                </g>
+              
+                <g transform="translate(188 100)">
+                  
+                    <use href="#wallpaper-motif-2" transform="translate(-10 0) scale(.65)"/>
+                    <use href="#wallpaper-motif-2" transform="scale(-1 1) translate(-10 0) scale(.65)"/>
+                  
+                </g>
+              
+                <g transform="translate(232 100)">
+                  
+                    <use href="#wallpaper-motif-2" transform="translate(-10 0) scale(.65)"/>
+                    <use href="#wallpaper-motif-2" transform="scale(-1 1) translate(-10 0) scale(.65)"/>
+                  
+                </g>
+              
+                <g transform="translate(276 100)">
+                  
+                    <use href="#wallpaper-motif-2" transform="translate(-10 0) scale(.65)"/>
+                    <use href="#wallpaper-motif-2" transform="scale(-1 1) translate(-10 0) scale(.65)"/>
+                  
+                </g>
+              
+                <g transform="translate(320 100)">
+                  
+                    <use href="#wallpaper-motif-2" transform="translate(-10 0) scale(.65)"/>
+                    <use href="#wallpaper-motif-2" transform="scale(-1 1) translate(-10 0) scale(.65)"/>
+                  
+                </g>
+              
+            
+              
+                <g transform="translate(-32 144)">
+                  
+                    <use href="#wallpaper-motif-2" transform="translate(-10 0) scale(.65)"/>
+                    <use href="#wallpaper-motif-2" transform="scale(-1 1) translate(-10 0) scale(.65)"/>
+                  
+                </g>
+              
+                <g transform="translate(12 144)">
+                  
+                    <use href="#wallpaper-motif-2" transform="translate(-10 0) scale(.65)"/>
+                    <use href="#wallpaper-motif-2" transform="scale(-1 1) translate(-10 0) scale(.65)"/>
+                  
+                </g>
+              
+                <g transform="translate(56 144)">
+                  
+                    <use href="#wallpaper-motif-2" transform="translate(-10 0) scale(.65)"/>
+                    <use href="#wallpaper-motif-2" transform="scale(-1 1) translate(-10 0) scale(.65)"/>
+                  
+                </g>
+              
+                <g transform="translate(100 144)">
+                  
+                    <use href="#wallpaper-motif-2" transform="translate(-10 0) scale(.65)"/>
+                    <use href="#wallpaper-motif-2" transform="scale(-1 1) translate(-10 0) scale(.65)"/>
+                  
+                </g>
+              
+                <g transform="translate(144 144)">
+                  
+                    <use href="#wallpaper-motif-2" transform="translate(-10 0) scale(.65)"/>
+                    <use href="#wallpaper-motif-2" transform="scale(-1 1) translate(-10 0) scale(.65)"/>
+                  
+                </g>
+              
+                <g transform="translate(188 144)">
+                  
+                    <use href="#wallpaper-motif-2" transform="translate(-10 0) scale(.65)"/>
+                    <use href="#wallpaper-motif-2" transform="scale(-1 1) translate(-10 0) scale(.65)"/>
+                  
+                </g>
+              
+                <g transform="translate(232 144)">
+                  
+                    <use href="#wallpaper-motif-2" transform="translate(-10 0) scale(.65)"/>
+                    <use href="#wallpaper-motif-2" transform="scale(-1 1) translate(-10 0) scale(.65)"/>
+                  
+                </g>
+              
+                <g transform="translate(276 144)">
+                  
+                    <use href="#wallpaper-motif-2" transform="translate(-10 0) scale(.65)"/>
+                    <use href="#wallpaper-motif-2" transform="scale(-1 1) translate(-10 0) scale(.65)"/>
+                  
+                </g>
+              
+                <g transform="translate(320 144)">
+                  
+                    <use href="#wallpaper-motif-2" transform="translate(-10 0) scale(.65)"/>
+                    <use href="#wallpaper-motif-2" transform="scale(-1 1) translate(-10 0) scale(.65)"/>
+                  
+                </g>
+              
+            
+              
+                <g transform="translate(-32 188)">
+                  
+                    <use href="#wallpaper-motif-2" transform="translate(-10 0) scale(.65)"/>
+                    <use href="#wallpaper-motif-2" transform="scale(-1 1) translate(-10 0) scale(.65)"/>
+                  
+                </g>
+              
+                <g transform="translate(12 188)">
+                  
+                    <use href="#wallpaper-motif-2" transform="translate(-10 0) scale(.65)"/>
+                    <use href="#wallpaper-motif-2" transform="scale(-1 1) translate(-10 0) scale(.65)"/>
+                  
+                </g>
+              
+                <g transform="translate(56 188)">
+                  
+                    <use href="#wallpaper-motif-2" transform="translate(-10 0) scale(.65)"/>
+                    <use href="#wallpaper-motif-2" transform="scale(-1 1) translate(-10 0) scale(.65)"/>
+                  
+                </g>
+              
+                <g transform="translate(100 188)">
+                  
+                    <use href="#wallpaper-motif-2" transform="translate(-10 0) scale(.65)"/>
+                    <use href="#wallpaper-motif-2" transform="scale(-1 1) translate(-10 0) scale(.65)"/>
+                  
+                </g>
+              
+                <g transform="translate(144 188)">
+                  
+                    <use href="#wallpaper-motif-2" transform="translate(-10 0) scale(.65)"/>
+                    <use href="#wallpaper-motif-2" transform="scale(-1 1) translate(-10 0) scale(.65)"/>
+                  
+                </g>
+              
+                <g transform="translate(188 188)">
+                  
+                    <use href="#wallpaper-motif-2" transform="translate(-10 0) scale(.65)"/>
+                    <use href="#wallpaper-motif-2" transform="scale(-1 1) translate(-10 0) scale(.65)"/>
+                  
+                </g>
+              
+                <g transform="translate(232 188)">
+                  
+                    <use href="#wallpaper-motif-2" transform="translate(-10 0) scale(.65)"/>
+                    <use href="#wallpaper-motif-2" transform="scale(-1 1) translate(-10 0) scale(.65)"/>
+                  
+                </g>
+              
+                <g transform="translate(276 188)">
+                  
+                    <use href="#wallpaper-motif-2" transform="translate(-10 0) scale(.65)"/>
+                    <use href="#wallpaper-motif-2" transform="scale(-1 1) translate(-10 0) scale(.65)"/>
+                  
+                </g>
+              
+                <g transform="translate(320 188)">
+                  
+                    <use href="#wallpaper-motif-2" transform="translate(-10 0) scale(.65)"/>
+                    <use href="#wallpaper-motif-2" transform="scale(-1 1) translate(-10 0) scale(.65)"/>
+                  
+                </g>
+              
+            
+              
+                <g transform="translate(-32 232)">
+                  
+                    <use href="#wallpaper-motif-2" transform="translate(-10 0) scale(.65)"/>
+                    <use href="#wallpaper-motif-2" transform="scale(-1 1) translate(-10 0) scale(.65)"/>
+                  
+                </g>
+              
+                <g transform="translate(12 232)">
+                  
+                    <use href="#wallpaper-motif-2" transform="translate(-10 0) scale(.65)"/>
+                    <use href="#wallpaper-motif-2" transform="scale(-1 1) translate(-10 0) scale(.65)"/>
+                  
+                </g>
+              
+                <g transform="translate(56 232)">
+                  
+                    <use href="#wallpaper-motif-2" transform="translate(-10 0) scale(.65)"/>
+                    <use href="#wallpaper-motif-2" transform="scale(-1 1) translate(-10 0) scale(.65)"/>
+                  
+                </g>
+              
+                <g transform="translate(100 232)">
+                  
+                    <use href="#wallpaper-motif-2" transform="translate(-10 0) scale(.65)"/>
+                    <use href="#wallpaper-motif-2" transform="scale(-1 1) translate(-10 0) scale(.65)"/>
+                  
+                </g>
+              
+                <g transform="translate(144 232)">
+                  
+                    <use href="#wallpaper-motif-2" transform="translate(-10 0) scale(.65)"/>
+                    <use href="#wallpaper-motif-2" transform="scale(-1 1) translate(-10 0) scale(.65)"/>
+                  
+                </g>
+              
+                <g transform="translate(188 232)">
+                  
+                    <use href="#wallpaper-motif-2" transform="translate(-10 0) scale(.65)"/>
+                    <use href="#wallpaper-motif-2" transform="scale(-1 1) translate(-10 0) scale(.65)"/>
+                  
+                </g>
+              
+                <g transform="translate(232 232)">
+                  
+                    <use href="#wallpaper-motif-2" transform="translate(-10 0) scale(.65)"/>
+                    <use href="#wallpaper-motif-2" transform="scale(-1 1) translate(-10 0) scale(.65)"/>
+                  
+                </g>
+              
+                <g transform="translate(276 232)">
+                  
+                    <use href="#wallpaper-motif-2" transform="translate(-10 0) scale(.65)"/>
+                    <use href="#wallpaper-motif-2" transform="scale(-1 1) translate(-10 0) scale(.65)"/>
+                  
+                </g>
+              
+                <g transform="translate(320 232)">
+                  
+                    <use href="#wallpaper-motif-2" transform="translate(-10 0) scale(.65)"/>
+                    <use href="#wallpaper-motif-2" transform="scale(-1 1) translate(-10 0) scale(.65)"/>
+                  
+                </g>
+              
+            
+              
+                <g transform="translate(-32 276)">
+                  
+                    <use href="#wallpaper-motif-2" transform="translate(-10 0) scale(.65)"/>
+                    <use href="#wallpaper-motif-2" transform="scale(-1 1) translate(-10 0) scale(.65)"/>
+                  
+                </g>
+              
+                <g transform="translate(12 276)">
+                  
+                    <use href="#wallpaper-motif-2" transform="translate(-10 0) scale(.65)"/>
+                    <use href="#wallpaper-motif-2" transform="scale(-1 1) translate(-10 0) scale(.65)"/>
+                  
+                </g>
+              
+                <g transform="translate(56 276)">
+                  
+                    <use href="#wallpaper-motif-2" transform="translate(-10 0) scale(.65)"/>
+                    <use href="#wallpaper-motif-2" transform="scale(-1 1) translate(-10 0) scale(.65)"/>
+                  
+                </g>
+              
+                <g transform="translate(100 276)">
+                  
+                    <use href="#wallpaper-motif-2" transform="translate(-10 0) scale(.65)"/>
+                    <use href="#wallpaper-motif-2" transform="scale(-1 1) translate(-10 0) scale(.65)"/>
+                  
+                </g>
+              
+                <g transform="translate(144 276)">
+                  
+                    <use href="#wallpaper-motif-2" transform="translate(-10 0) scale(.65)"/>
+                    <use href="#wallpaper-motif-2" transform="scale(-1 1) translate(-10 0) scale(.65)"/>
+                  
+                </g>
+              
+                <g transform="translate(188 276)">
+                  
+                    <use href="#wallpaper-motif-2" transform="translate(-10 0) scale(.65)"/>
+                    <use href="#wallpaper-motif-2" transform="scale(-1 1) translate(-10 0) scale(.65)"/>
+                  
+                </g>
+              
+                <g transform="translate(232 276)">
+                  
+                    <use href="#wallpaper-motif-2" transform="translate(-10 0) scale(.65)"/>
+                    <use href="#wallpaper-motif-2" transform="scale(-1 1) translate(-10 0) scale(.65)"/>
+                  
+                </g>
+              
+                <g transform="translate(276 276)">
+                  
+                    <use href="#wallpaper-motif-2" transform="translate(-10 0) scale(.65)"/>
+                    <use href="#wallpaper-motif-2" transform="scale(-1 1) translate(-10 0) scale(.65)"/>
+                  
+                </g>
+              
+                <g transform="translate(320 276)">
+                  
+                    <use href="#wallpaper-motif-2" transform="translate(-10 0) scale(.65)"/>
+                    <use href="#wallpaper-motif-2" transform="scale(-1 1) translate(-10 0) scale(.65)"/>
+                  
+                </g>
+              
+            
+          </g>
+        </svg>

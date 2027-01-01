@@ -1,0 +1,47 @@
+<svg viewBox="0 0 640 330" xmlns="http://www.w3.org/2000/svg" color="#1f2937" font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="s3-source">
+      <stop offset="0" stop-color="#202958"/>
+      <stop offset=".33" stop-color="#387cbb"/>
+      <stop offset=".66" stop-color="#5ae1ca"/>
+      <stop offset="1" stop-color="#f8e8a8"/>
+    </linearGradient>
+    <linearGradient id="s3-repeat" href="#s3-source" x1="0" x2=".25" y1="0" y2="0" spreadMethod="repeat"/>
+    <linearGradient id="s3-reflect" href="#s3-source" x1="0" x2=".25" y1="0" y2="0" spreadMethod="reflect"/>
+    <linearGradient id="s3-rotated" href="#s3-repeat" gradientTransform="rotate(35 .5 .5)"/>
+    <linearGradient id="s3-pad" href="#s3-source" x1=".25" x2=".75" spreadMethod="pad"/>
+    <radialGradient id="s3-radial" href="#s3-source" r="16%" spreadMethod="reflect" gradientTransform="translate(.5 .5) scale(1 .65) translate(-.5 -.5)"/>
+  </defs>
+  <rect width="640" height="330" rx="12" fill="#121b2e"/>
+  
+    <g transform="translate(20 18)">
+      <rect width="186" height="112" rx="8" fill="url(#s3-source)" stroke="#ffffff" stroke-opacity=".2"/>
+      <text x="93" y="135" font-size="12" fill="#dce7f5" text-anchor="middle">Original stops</text>
+    </g>
+  
+    <g transform="translate(227 18)">
+      <rect width="186" height="112" rx="8" fill="url(#s3-repeat)" stroke="#ffffff" stroke-opacity=".2"/>
+      <text x="93" y="135" font-size="12" fill="#dce7f5" text-anchor="middle">Repeat</text>
+    </g>
+  
+    <g transform="translate(434 18)">
+      <rect width="186" height="112" rx="8" fill="url(#s3-reflect)" stroke="#ffffff" stroke-opacity=".2"/>
+      <text x="93" y="135" font-size="12" fill="#dce7f5" text-anchor="middle">Reflect</text>
+    </g>
+  
+    <g transform="translate(20 176)">
+      <rect width="186" height="112" rx="8" fill="url(#s3-rotated)" stroke="#ffffff" stroke-opacity=".2"/>
+      <text x="93" y="135" font-size="12" fill="#dce7f5" text-anchor="middle">Repeat · rotated 35°</text>
+    </g>
+  
+    <g transform="translate(227 176)">
+      <rect width="186" height="112" rx="8" fill="url(#s3-pad)" stroke="#ffffff" stroke-opacity=".2"/>
+      <text x="93" y="135" font-size="12" fill="#dce7f5" text-anchor="middle">Pad</text>
+    </g>
+  
+    <g transform="translate(434 176)">
+      <rect width="186" height="112" rx="8" fill="url(#s3-radial)" stroke="#ffffff" stroke-opacity=".2"/>
+      <text x="93" y="135" font-size="12" fill="#dce7f5" text-anchor="middle">Radial reflect · ellipse</text>
+    </g>
+  
+</svg>

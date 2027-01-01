@@ -1,0 +1,55 @@
+<svg viewBox="0 0 720 405" width="100%">
+  <defs>
+    <linearGradient id="sky14" x2="0" y2="1"><stop stopColor="#85c8ed"/><stop offset="1" stopColor="#e9f5fb"/></linearGradient>
+    <linearGradient id="sea14" x2="0" y2="1"><stop stopColor="#469dcc"/><stop offset="1" stopColor="#256caa"/></linearGradient>
+    <marker id="a14" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 0 10Z" fill="#3786b7"/></marker>
+  </defs>
+  <rect width="720" height="405" rx="8" fill="url(#sky14)"/>
+  <circle cx="625" cy="62" r="32" fill="#ffe287" stroke="#eab745" strokeWidth="2"/>
+  {#each Array.from({length:12}) as _,i}
+    <line x1={625+40*Math.cos(i*Math.PI/6)} y1={62+40*Math.sin(i*Math.PI/6)} x2={625+50*Math.cos(i*Math.PI/6)} y2={62+50*Math.sin(i*Math.PI/6)} stroke="#efbd4c" strokeWidth="2"/>
+  {/each}
+  <path d="M0 268 L117 87 157 144 221 64 337 244 373 280 0 330Z" fill="#879da9"/>
+  <path d="M117 87 L85 137 120 127 139 152 157 144Z M221 64 L185 119 221 102 243 133 259 122Z" fill="#f8fcff"/>
+  <path d="M0 277 Q92 239 161 265 Q230 210 310 256 Q394 254 475 295 L570 324 V405 H0Z" fill="#79a868"/>
+  <path d="M0 339 Q140 318 245 346 T490 337 L570 324 V405 H0Z" fill="#ac8760"/>
+  <path d="M0 361 Q164 346 285 370 T540 355 L570 378 V405 H0Z" fill="#bd9e78"/>
+  <path d="M257 180 Q216 234 271 256 T340 277 Q372 280 399 309 T506 319 L582 312 V344 Q495 352 444 335 T368 318 Q335 291 306 285 T251 265 Q210 246 228 219Z" fill="#589fcd"/>
+  <path d="M472 319 Q540 308 601 302 H720 V405 H536 Q556 373 520 355Z" fill="url(#sea14)"/>
+  {#each [[80,255],[112,266],[170,257],[193,281],[75,295],[131,291]] as p}
+    <path d={`M${p[0]} ${p[1]+20} V${p[1]-12}`} stroke="#765d46" strokeWidth="5"/>
+    <path d={`M${p[0]} ${p[1]-32} l-16 26 h10 l-14 18 h40 l-14 -18 h10Z`} fill="#447c53"/>
+  {/each}
+  {#each [[170,44],[318,61],[468,43]] as p}
+    <g transform={`translate(${p[0]} ${p[1]})`} fill="#ffffff" stroke="#c3d7e1" strokeWidth="1">
+      <ellipse cx="0" cy="12" rx="53" ry="18"/><circle cx="-22" cy="1" r="22"/><circle cx="4" cy="-10" r="29"/><circle cx="30" cy="4" r="23"/>
+    </g>
+  {/each}
+  {#each Array.from({length:11}) as _,i}
+    <path d={`M${122+i*11} 67 l-12 ${25+(i%3)*12}`} stroke="#3786b7" strokeWidth="1.8" opacity=".8"/>
+  {/each}
+  <g fill="none" stroke="#3786b7" strokeWidth="2.4" markerEnd="url(#a14)">
+    <path d="M615 296 C602 245 625 197 612 147"/>
+    <path d="M668 292 C653 242 686 209 663 169"/>
+    <path d="M607 138 Q569 67 509 58"/>
+    <path d="M420 52 Q370 25 347 45"/>
+    <path d="M270 48 Q236 21 211 38"/>
+    <path d="M154 204 Q152 161 163 125"/>
+    <path d="M265 228 Q275 249 300 261"/>
+    <path d="M330 282 Q355 287 380 306"/>
+    <path d="M211 326 V358"/>
+    <path d="M319 323 V359"/>
+    <path d="M230 376 Q379 390 519 369" strokeDasharray="6 3"/>
+  </g>
+  <g fill="#224c66" fontSize="12" fontWeight="bold">
+    <text x="308" y="18" textAnchor="middle">Condensation</text>
+    <text x="113" y="121" textAnchor="end">Precipitation</text>
+    <text x="561" y="214">Evaporation</text>
+    <text x="35" y="186">Transpiration</text>
+    <text x="274" y="214">Snowmelt</text>
+    <text x="354" y="278">Surface runoff</text>
+    <text x="219" y="349">Infiltration</text>
+    <text x="338" y="398" textAnchor="middle" fill="#39566e">Groundwater flow</text>
+    <text x="626" y="364" fill="#ffffff" fontSize="16">Ocean</text>
+  </g>
+</svg>

@@ -1,0 +1,45 @@
+{@body const [pendLength,setPendLength]=DIL.useState(0.8)}
+{@body const [pendPhase,setPendPhase]=DIL.useState(38)}
+{@body const range=n=>Array.from({length:n},(_,i)=>i)}
+{@body const rad=a=>a*Math.PI/180}
+{@body const polar=(x,y,r,a)=>[x+r*Math.cos(rad(a)),y+r*Math.sin(rad(a))]}
+{@body const pointsPath=pts=>pts.map((p,i)=>(i?"L":"M")+p[0].toFixed(2)+","+p[1].toFixed(2)).join(" ")}
+{@body const pendPeriod=2*Math.PI*Math.sqrt(pendLength/9.81)}
+{@body const pendAngle=19*Math.cos(pendPhase*Math.PI*2/100)}
+{@body const pendBob=polar(190,164,pendLength*128,90+pendAngle)}
+  <svg viewBox="0 0 620 455" width="100%">
+    <defs><linearGradient id="clockWood"><stop stopColor="#62402d"/><stop offset=".5" stopColor="#9b6e48"/><stop offset="1" stopColor="#4f3227"/></linearGradient><radialGradient id="clockBrass"><stop stopColor="#ffecac"/><stop offset=".7" stopColor="#c8a15a"/><stop offset="1" stopColor="#8b6833"/></radialGradient></defs>
+    <rect width="620" height="455" rx="8" fill="#e8dfcf"/>
+    <path d="M98 427V75Q98 21 190 12Q282 21 282 75V427Z" fill="url(#clockWood)" stroke="#4a3023" strokeWidth="3"/>
+    <path d="M112 415V80Q112 35 190 28Q268 35 268 80V415Z" fill="#382d28" stroke="#b48a55" strokeWidth="2"/>
+    <circle cx="190" cy="100" r="73" fill="url(#clockBrass)" stroke="#5e482d" strokeWidth="4"/>
+    <circle cx="190" cy="100" r="64" fill="#f2e4bd" stroke="#967947"/>
+    {#each range(60) as i}<line x1={polar(190,100,i%5===0?55:59,i*6)[0]} y1={polar(190,100,i%5===0?55:59,i*6)[1]} x2={polar(190,100,62,i*6)[0]} y2={polar(190,100,62,i*6)[1]} stroke="#514431" strokeWidth={i%5===0?1.8:.7}/>{/each}
+    {#each range(12) as i}<text x={polar(190,100,44,i*30-90)[0]} y={polar(190,100,44,i*30-90)[1]+4} textAnchor="middle" fill="#433b2b" fontFamily="Georgia,serif" fontSize="13">{["XII","I","II","III","IV","V","VI","VII","VIII","IX","X","XI"][i]}</text>{/each}
+    <path d="M190 100L163 80M190 100L225 62" stroke="#383529" strokeWidth="4" strokeLinecap="round"/>
+    <circle cx="190" cy="100" r="5" fill="#887044"/>
+    <rect x="125" y="181" width="130" height="218" rx="62" fill="#242e2d" stroke="#b68b54" strokeWidth="5"/>
+    {#each [132,248] as x}<rect x={x-4} y="188" width="8" height="195" rx="4" fill="#91784c" opacity=".5"/>{/each}
+    <line x1="190" y1="164" x2="190" y2="355" stroke="#bbad86" strokeDasharray="3 5" opacity=".5"/>
+    <path d={pointsPath(range(41).map(i=>polar(190,164,pendLength*128,71+i*38/40)))} stroke="#cebd8c" strokeDasharray="4 4" fill="none"/>
+    <line x1="190" y1="164" x2={pendBob[0]} y2={pendBob[1]} stroke="#d1b478" strokeWidth="4"/>
+    <circle cx="190" cy="164" r="5" fill="#f4d085"/>
+    <circle cx={pendBob[0]} cy={pendBob[1]} r="24" fill="url(#clockBrass)" stroke="#72572d" strokeWidth="2"/>
+    <circle cx={pendBob[0]} cy={pendBob[1]} r="17" fill="none" stroke="#eacb83"/>
+    <path d="M87 427H293V442H87Z" fill="url(#clockWood)" stroke="#4a3023"/>
+    <g transform="translate(318 30)">
+      <rect width="280" height="177" rx="7" fill="#f6efdf" stroke="#c1b59e"/>
+      <text x="14" y="25" fill="#6c5a43" fontSize="13" fontWeight="bold">Length and period</text>
+      <text x="140" y="66" fill="#493b2e" fontSize="27" textAnchor="middle" fontFamily="Georgia,serif">T = 2π√(L/g)</text>
+      <text x="18" y="103" fill="#8c765c" fontSize="12">Pendulum length</text><text x="262" y="103" textAnchor="end" fill="#493b2e" fontSize="16">{pendLength.toFixed(2)} m</text>
+      <text x="18" y="132" fill="#8c765c" fontSize="12">Full swing period</text><text x="262" y="132" textAnchor="end" fill="#493b2e" fontSize="16">{pendPeriod.toFixed(2)} s</text>
+      <text x="18" y="156" fill="#8c765c" fontSize="11">Small-angle approximation; g = 9.81 m/s²</text>
+    </g>
+    <g transform="translate(330 245)">
+      <text x="0" y="-10" fill="#6c5a43" fontSize="12">Angular displacement over time</text>
+      <path d="M0 10V140H253M0 75H253" fill="none" stroke="#9a8b79"/>
+      <path d={pointsPath(range(251).map(i=>[i,75-54*Math.cos(i/250*6/pendPeriod*2*Math.PI)]))} fill="none" stroke="#9d5943" strokeWidth="2"/>
+      <circle cx={pendPhase/100*pendPeriod/6*250} cy={75-54*Math.cos(pendPhase/100*2*Math.PI)} r="4" fill="#b83f35"/>
+      <text x="0" y="156" fontSize="11" fill="#6c5a43">0 s</text><text x="253" y="156" textAnchor="end" fontSize="11" fill="#6c5a43">6 s</text>
+    </g>
+  </svg>

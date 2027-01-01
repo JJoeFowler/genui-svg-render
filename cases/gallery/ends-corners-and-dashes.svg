@@ -1,0 +1,106 @@
+<svg viewBox="0 0 640 445" xmlns="http://www.w3.org/2000/svg" color="#1f2937" font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+    <rect width="640" height="445" rx="12" fill="#edf0e9"/>
+    <g fill="#2d4b4d" font-size="14" font-weight="700">
+      <text x="20" y="27">Linecap</text>
+      <text x="20" y="120">Linejoin</text>
+      <text x="20" y="244">Miter limit</text>
+      <text x="20" y="336">Dash arrays and offset</text>
+    </g>
+    
+      <g transform="translate(24 0)">
+        <path d="M15 55 H174" stroke="#428b86" stroke-width="12" stroke-linecap="butt"/>
+        <path d="M15 37 V73 M174 37 V73" stroke="#be705c" stroke-width="1" stroke-dasharray="3 2"/>
+        <text x="94" y="89" font-size="11" text-anchor="middle" fill="#354b50">butt</text>
+      </g>
+    
+      <g transform="translate(231 0)">
+        <path d="M15 55 H174" stroke="#428b86" stroke-width="12" stroke-linecap="round"/>
+        <path d="M15 37 V73 M174 37 V73" stroke="#be705c" stroke-width="1" stroke-dasharray="3 2"/>
+        <text x="94" y="89" font-size="11" text-anchor="middle" fill="#354b50">round</text>
+      </g>
+    
+      <g transform="translate(438 0)">
+        <path d="M15 55 H174" stroke="#428b86" stroke-width="12" stroke-linecap="square"/>
+        <path d="M15 37 V73 M174 37 V73" stroke="#be705c" stroke-width="1" stroke-dasharray="3 2"/>
+        <text x="94" y="89" font-size="11" text-anchor="middle" fill="#354b50">square</text>
+      </g>
+    
+    
+      <g transform="translate(11 0)">
+        <path d="M16 195 L60 140 102 195" stroke="#546b9c" stroke-width="12" stroke-linejoin="miter" stroke-miterlimit="3" fill="none"/>
+        <path d="M16 195 L60 140 102 195" stroke="#fff" stroke-opacity=".55" stroke-width="1" fill="none"/>
+        <text x="60" y="218" font-size="10.5" text-anchor="middle" fill="#354b50">miter</text>
+      </g>
+    
+      <g transform="translate(138 0)">
+        <path d="M16 195 L60 140 102 195" stroke="#546b9c" stroke-width="12" stroke-linejoin="round" stroke-miterlimit="3" fill="none"/>
+        <path d="M16 195 L60 140 102 195" stroke="#fff" stroke-opacity=".55" stroke-width="1" fill="none"/>
+        <text x="60" y="218" font-size="10.5" text-anchor="middle" fill="#354b50">round</text>
+      </g>
+    
+      <g transform="translate(265 0)">
+        <path d="M16 195 L60 140 102 195" stroke="#546b9c" stroke-width="12" stroke-linejoin="bevel" stroke-miterlimit="3" fill="none"/>
+        <path d="M16 195 L60 140 102 195" stroke="#fff" stroke-opacity=".55" stroke-width="1" fill="none"/>
+        <text x="60" y="218" font-size="10.5" text-anchor="middle" fill="#354b50">bevel</text>
+      </g>
+    
+      <g transform="translate(392 0)">
+        <path d="M16 195 L60 140 102 195" stroke="#546b9c" stroke-width="12" stroke-linejoin="miter-clip" stroke-miterlimit="3" fill="none"/>
+        <path d="M16 195 L60 140 102 195" stroke="#fff" stroke-opacity=".55" stroke-width="1" fill="none"/>
+        <text x="60" y="218" font-size="10.5" text-anchor="middle" fill="#354b50">miter-clip</text>
+      </g>
+    
+      <g transform="translate(519 0)">
+        <path d="M16 195 L60 140 102 195" stroke="#546b9c" stroke-width="12" stroke-linejoin="arcs" stroke-miterlimit="3" fill="none"/>
+        <path d="M16 195 L60 140 102 195" stroke="#fff" stroke-opacity=".55" stroke-width="1" fill="none"/>
+        <text x="60" y="218" font-size="10.5" text-anchor="middle" fill="#354b50">arcs</text>
+      </g>
+    
+    
+      <g transform="translate(30 0)">
+        <path d="M12 302 L60 258 74 302" stroke="#b77154" stroke-width="12" stroke-linejoin="miter" stroke-miterlimit="1" fill="none"/>
+        <text x="44" y="321" font-size="10" fill="#354b50" text-anchor="middle">Limit 1</text>
+      </g>
+    
+      <g transform="translate(187 0)">
+        <path d="M12 302 L60 258 74 302" stroke="#b77154" stroke-width="12" stroke-linejoin="miter" stroke-miterlimit="2" fill="none"/>
+        <text x="44" y="321" font-size="10" fill="#354b50" text-anchor="middle">Limit 2</text>
+      </g>
+    
+      <g transform="translate(344 0)">
+        <path d="M12 302 L60 258 74 302" stroke="#b77154" stroke-width="12" stroke-linejoin="miter" stroke-miterlimit="4" fill="none"/>
+        <text x="44" y="321" font-size="10" fill="#354b50" text-anchor="middle">Limit 4</text>
+      </g>
+    
+      <g transform="translate(501 0)">
+        <path d="M12 302 L60 258 74 302" stroke="#b77154" stroke-width="12" stroke-linejoin="miter" stroke-miterlimit="10" fill="none"/>
+        <text x="44" y="321" font-size="10" fill="#354b50" text-anchor="middle">Limit 10</text>
+      </g>
+    
+    
+      <g transform="translate(0 352)">
+        <text x="20" y="4" font-size="10.5" fill="#354b50">Solid</text>
+        <path d="M145 0 H610" stroke="#428b86" stroke-width="12" stroke-linecap="butt" stroke-dasharray="none" stroke-dashoffset="0"/>
+      </g>
+    
+      <g transform="translate(0 371)">
+        <text x="20" y="4" font-size="10.5" fill="#354b50">Uniform</text>
+        <path d="M145 0 H610" stroke="#546b9c" stroke-width="12" stroke-linecap="butt" stroke-dasharray="12 8" stroke-dashoffset="0"/>
+      </g>
+    
+      <g transform="translate(0 390)">
+        <text x="20" y="4" font-size="10.5" fill="#354b50">Dash-dot</text>
+        <path d="M145 0 H610" stroke="#b77154" stroke-width="12" stroke-linecap="butt" stroke-dasharray="18 6 2 6" stroke-dashoffset="0"/>
+      </g>
+    
+      <g transform="translate(0 409)">
+        <text x="20" y="4" font-size="10.5" fill="#354b50">Odd-length array</text>
+        <path d="M145 0 H610" stroke="#7662a0" stroke-width="12" stroke-linecap="butt" stroke-dasharray="14 5 3" stroke-dashoffset="0"/>
+      </g>
+    
+      <g transform="translate(0 428)">
+        <text x="20" y="4" font-size="10.5" fill="#354b50">Dotted</text>
+        <path d="M145 0 H610" stroke="#32887e" stroke-width="12" stroke-linecap="round" stroke-dasharray="0 14" stroke-dashoffset="0"/>
+      </g>
+    
+  </svg>

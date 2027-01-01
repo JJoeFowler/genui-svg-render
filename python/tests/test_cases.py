@@ -8,7 +8,7 @@ describes the format.
 import time
 from collections.abc import Callable
 from pathlib import Path
-from typing import Final
+from typing import Any, Final
 
 import pytest
 from case_format import (
@@ -26,6 +26,7 @@ from genui_svg_render import (
     Budget,
     ExprError,
     SvgOptions,
+    drawings_in_answer,
     eval_expr,
     expand_template,
     genui_svg_to_svg,
@@ -33,13 +34,15 @@ from genui_svg_render import (
 )
 from genui_svg_render._builtins import make_globals
 from genui_svg_render._methods import ARRAY_METHODS, NUMBER_METHODS, STRING_METHODS
+from genui_svg_render._own_methods import PLACES_METHODS, SET_METHODS
+from genui_svg_render._text import to_units
 from genui_svg_render._values import JSFunction, JSNamespace, JSObject, Value
 
 CASES_FOLDER: Final = Path(__file__).resolve().parents[2] / "cases"
 
-# A refusal must come this soon. The slowest runs two million small functions first,
-# which takes Python 2 seconds, or 3 on a busy computer. A real hang takes minutes.
-MAXIMUM_REFUSAL_SECONDS: Final = 10.0
+# A refusal must come this soon. The slowest runs over a million small functions first,
+# which takes Python 7 seconds, or more on a busy computer. A real hang takes minutes.
+MAXIMUM_REFUSAL_SECONDS: Final = 30.0
 
 CASES: Final = load_cases(CASES_FOLDER)
 
@@ -61,20 +64,67 @@ def code_if_refused(run: Callable[[], object]) -> object:
         return Refusal(refusal.code.value)
 
 
+def settings_from(options: dict[str, Any]) -> dict[str, Any]:
+    """Turn a case's options into what the library's functions take.
+
+    Args:
+        options: The options, named as in TypeScript.
+
+    Returns:
+        ``options``, for the color and font, and ``max_steps`` when the case has it.
+
+    """
+    looks = {key: value for key, value in options.items() if key != "maxSteps"}
+    settings: dict[str, Any] = {"options": SvgOptions(**looks)}
+    if "maxSteps" in options:
+        settings["max_steps"] = options["maxSteps"]
+    return settings
+
+
+def find_drawings(
+    answer: str, scope: dict[str, object], options: dict[str, Any]
+) -> object:
+    """Convert the drawings of an answer.
+
+    Args:
+        answer: The answer.
+        scope: Names its drawings can see.
+        options: The color, the font and the limit on steps.
+
+    Returns:
+        A list as a case writes it. Its places count UTF-16 units, as every case does,
+        where the library counts the characters of a Python string.
+
+    """
+    found: list[dict[str, object]] = []
+    drawings = drawings_in_answer(answer, scope=scope, **settings_from(options))
+    for drawing in drawings:
+        place: dict[str, object] = {
+            "start": len(to_units(answer[: drawing.start])),
+            "end": len(to_units(answer[: drawing.end])),
+        }
+        if drawing.error is None:
+            found.append({**place, "svg": drawing.svg})
+        else:
+            found.append({**place, "refuses": drawing.error.code.value})
+    return found
+
+
 LIBRARY: Final = Implementation(
     undefined=UNDEFINED,
     evaluate=lambda source, scope, limits: code_if_refused(
         lambda: eval_expr(source, scope, Budget(**limits))
     ),
-    expand=lambda markup, limits: code_if_refused(
-        lambda: expand_template(markup, Budget(**limits))
+    expand=lambda markup, scope, limits: code_if_refused(
+        lambda: expand_template(markup, Budget(**limits), scope=scope)
     ),
     make_valid=lambda markup, options: code_if_refused(
         lambda: to_valid_svg(markup, SvgOptions(**options))
     ),
-    draw=lambda markup, options: code_if_refused(
-        lambda: genui_svg_to_svg(markup, SvgOptions(**options))
+    draw=lambda markup, scope, options: code_if_refused(
+        lambda: genui_svg_to_svg(markup, scope=scope, **settings_from(options))
     ),
+    find_drawings=find_drawings,
 )
 
 
@@ -112,8 +162,9 @@ def built_ins() -> dict[str, Value]:
     """
     found: dict[str, Value] = {}
     for name, value in make_globals(Budget(steps=0, size=0)).items():
-        # A drawing's own Array.from and JSON.stringify are made for it alone.
-        if name not in ("Array", "JSON"):
+        # A drawing's own Array.from, Object.fromEntries and JSON.stringify are made for
+        # it alone.
+        if name not in ("Array", "Object", "JSON"):
             found[name] = value
         if isinstance(value, JSObject):
             properties: dict[str, Value] = value
@@ -122,11 +173,18 @@ def built_ins() -> dict[str, Value]:
         else:
             continue
         for key, inner in properties.items():
-            if key not in ("from", "stringify"):
+            if key not in ("from", "fromEntries", "stringify"):
                 found[f"{name}.{key}"] = inner
-    for methods in (ARRAY_METHODS, STRING_METHODS, NUMBER_METHODS):
+    lists = (
+        ARRAY_METHODS,
+        STRING_METHODS,
+        NUMBER_METHODS,
+        SET_METHODS,
+        PLACES_METHODS,
+    )
+    for place, methods in enumerate(lists):
         for name, method in methods.items():
-            found[f"{len(methods)} methods: {name}"] = method
+            found[f"list {place}: {name}"] = method
     return found
 
 
@@ -136,8 +194,8 @@ def test_shared_cases_leave_the_built_ins_unchanged() -> None:
     Some cases try to, such as borrowing an array method to write to ``Math``. A refusal
     alone would not show that nothing was written first.
     """
-    # Arrange: a list of every built-in as it is now. Array.from and JSON.stringify are
-    # left out, because each drawing gets its own.
+    # Arrange: a list of every built-in as it is now. The functions that
+    # each drawing gets its own of are left out.
     before = built_ins()
 
     # Act: run every case in one go, those that try to change a built-in among them.

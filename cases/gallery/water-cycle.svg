@@ -1,0 +1,120 @@
+<svg viewBox="0 0 720 405" xmlns="http://www.w3.org/2000/svg" color="#1f2937" font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="sky14" x2="0" y2="1"><stop stop-color="#85c8ed"/><stop offset="1" stop-color="#e9f5fb"/></linearGradient>
+    <linearGradient id="sea14" x2="0" y2="1"><stop stop-color="#469dcc"/><stop offset="1" stop-color="#256caa"/></linearGradient>
+    <marker id="a14" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 0 10Z" fill="#3786b7"/></marker>
+  </defs>
+  <rect width="720" height="405" rx="8" fill="url(#sky14)"/>
+  <circle cx="625" cy="62" r="32" fill="#ffe287" stroke="#eab745" stroke-width="2"/>
+  
+    <line x1="665" y1="62" x2="675" y2="62" stroke="#efbd4c" stroke-width="2"/>
+  
+    <line x1="659.6410161513776" y1="82" x2="668.3012701892219" y2="87" stroke="#efbd4c" stroke-width="2"/>
+  
+    <line x1="645" y1="96.64101615137754" x2="650" y2="105.30127018922192" stroke="#efbd4c" stroke-width="2"/>
+  
+    <line x1="625" y1="102" x2="625" y2="112" stroke="#efbd4c" stroke-width="2"/>
+  
+    <line x1="605" y1="96.64101615137756" x2="600" y2="105.30127018922194" stroke="#efbd4c" stroke-width="2"/>
+  
+    <line x1="590.3589838486224" y1="82" x2="581.6987298107781" y2="87" stroke="#efbd4c" stroke-width="2"/>
+  
+    <line x1="585" y1="62.00000000000001" x2="575" y2="62.00000000000001" stroke="#efbd4c" stroke-width="2"/>
+  
+    <line x1="590.3589838486224" y1="42.000000000000014" x2="581.6987298107781" y2="37.000000000000014" stroke="#efbd4c" stroke-width="2"/>
+  
+    <line x1="605" y1="27.358983848622458" x2="600" y2="18.698729810778076" stroke="#efbd4c" stroke-width="2"/>
+  
+    <line x1="625" y1="22" x2="625" y2="12" stroke="#efbd4c" stroke-width="2"/>
+  
+    <line x1="645" y1="27.358983848622458" x2="650" y2="18.69872981077807" stroke="#efbd4c" stroke-width="2"/>
+  
+    <line x1="659.6410161513776" y1="41.999999999999986" x2="668.3012701892219" y2="36.99999999999998" stroke="#efbd4c" stroke-width="2"/>
+  
+  <path d="M0 268 L117 87 157 144 221 64 337 244 373 280 0 330Z" fill="#879da9"/>
+  <path d="M117 87 L85 137 120 127 139 152 157 144Z M221 64 L185 119 221 102 243 133 259 122Z" fill="#f8fcff"/>
+  <path d="M0 277 Q92 239 161 265 Q230 210 310 256 Q394 254 475 295 L570 324 V405 H0Z" fill="#79a868"/>
+  <path d="M0 339 Q140 318 245 346 T490 337 L570 324 V405 H0Z" fill="#ac8760"/>
+  <path d="M0 361 Q164 346 285 370 T540 355 L570 378 V405 H0Z" fill="#bd9e78"/>
+  <path d="M257 180 Q216 234 271 256 T340 277 Q372 280 399 309 T506 319 L582 312 V344 Q495 352 444 335 T368 318 Q335 291 306 285 T251 265 Q210 246 228 219Z" fill="#589fcd"/>
+  <path d="M472 319 Q540 308 601 302 H720 V405 H536 Q556 373 520 355Z" fill="url(#sea14)"/>
+  
+    <path d="M80 275 V243" stroke="#765d46" stroke-width="5"/>
+    <path d="M80 223 l-16 26 h10 l-14 18 h40 l-14 -18 h10Z" fill="#447c53"/>
+  
+    <path d="M112 286 V254" stroke="#765d46" stroke-width="5"/>
+    <path d="M112 234 l-16 26 h10 l-14 18 h40 l-14 -18 h10Z" fill="#447c53"/>
+  
+    <path d="M170 277 V245" stroke="#765d46" stroke-width="5"/>
+    <path d="M170 225 l-16 26 h10 l-14 18 h40 l-14 -18 h10Z" fill="#447c53"/>
+  
+    <path d="M193 301 V269" stroke="#765d46" stroke-width="5"/>
+    <path d="M193 249 l-16 26 h10 l-14 18 h40 l-14 -18 h10Z" fill="#447c53"/>
+  
+    <path d="M75 315 V283" stroke="#765d46" stroke-width="5"/>
+    <path d="M75 263 l-16 26 h10 l-14 18 h40 l-14 -18 h10Z" fill="#447c53"/>
+  
+    <path d="M131 311 V279" stroke="#765d46" stroke-width="5"/>
+    <path d="M131 259 l-16 26 h10 l-14 18 h40 l-14 -18 h10Z" fill="#447c53"/>
+  
+  
+    <g transform="translate(170 44)" fill="#ffffff" stroke="#c3d7e1" stroke-width="1">
+      <ellipse cx="0" cy="12" rx="53" ry="18"/><circle cx="-22" cy="1" r="22"/><circle cx="4" cy="-10" r="29"/><circle cx="30" cy="4" r="23"/>
+    </g>
+  
+    <g transform="translate(318 61)" fill="#ffffff" stroke="#c3d7e1" stroke-width="1">
+      <ellipse cx="0" cy="12" rx="53" ry="18"/><circle cx="-22" cy="1" r="22"/><circle cx="4" cy="-10" r="29"/><circle cx="30" cy="4" r="23"/>
+    </g>
+  
+    <g transform="translate(468 43)" fill="#ffffff" stroke="#c3d7e1" stroke-width="1">
+      <ellipse cx="0" cy="12" rx="53" ry="18"/><circle cx="-22" cy="1" r="22"/><circle cx="4" cy="-10" r="29"/><circle cx="30" cy="4" r="23"/>
+    </g>
+  
+  
+    <path d="M122 67 l-12 25" stroke="#3786b7" stroke-width="1.8" opacity=".8"/>
+  
+    <path d="M133 67 l-12 37" stroke="#3786b7" stroke-width="1.8" opacity=".8"/>
+  
+    <path d="M144 67 l-12 49" stroke="#3786b7" stroke-width="1.8" opacity=".8"/>
+  
+    <path d="M155 67 l-12 25" stroke="#3786b7" stroke-width="1.8" opacity=".8"/>
+  
+    <path d="M166 67 l-12 37" stroke="#3786b7" stroke-width="1.8" opacity=".8"/>
+  
+    <path d="M177 67 l-12 49" stroke="#3786b7" stroke-width="1.8" opacity=".8"/>
+  
+    <path d="M188 67 l-12 25" stroke="#3786b7" stroke-width="1.8" opacity=".8"/>
+  
+    <path d="M199 67 l-12 37" stroke="#3786b7" stroke-width="1.8" opacity=".8"/>
+  
+    <path d="M210 67 l-12 49" stroke="#3786b7" stroke-width="1.8" opacity=".8"/>
+  
+    <path d="M221 67 l-12 25" stroke="#3786b7" stroke-width="1.8" opacity=".8"/>
+  
+    <path d="M232 67 l-12 37" stroke="#3786b7" stroke-width="1.8" opacity=".8"/>
+  
+  <g fill="none" stroke="#3786b7" stroke-width="2.4" marker-end="url(#a14)">
+    <path d="M615 296 C602 245 625 197 612 147"/>
+    <path d="M668 292 C653 242 686 209 663 169"/>
+    <path d="M607 138 Q569 67 509 58"/>
+    <path d="M420 52 Q370 25 347 45"/>
+    <path d="M270 48 Q236 21 211 38"/>
+    <path d="M154 204 Q152 161 163 125"/>
+    <path d="M265 228 Q275 249 300 261"/>
+    <path d="M330 282 Q355 287 380 306"/>
+    <path d="M211 326 V358"/>
+    <path d="M319 323 V359"/>
+    <path d="M230 376 Q379 390 519 369" stroke-dasharray="6 3"/>
+  </g>
+  <g fill="#224c66" font-size="12" font-weight="bold">
+    <text x="308" y="18" text-anchor="middle">Condensation</text>
+    <text x="113" y="121" text-anchor="end">Precipitation</text>
+    <text x="561" y="214">Evaporation</text>
+    <text x="35" y="186">Transpiration</text>
+    <text x="274" y="214">Snowmelt</text>
+    <text x="354" y="278">Surface runoff</text>
+    <text x="219" y="349">Infiltration</text>
+    <text x="338" y="398" text-anchor="middle" fill="#39566e">Groundwater flow</text>
+    <text x="626" y="364" fill="#ffffff" font-size="16">Ocean</text>
+  </g>
+</svg>

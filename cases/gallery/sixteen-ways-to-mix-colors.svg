@@ -1,0 +1,147 @@
+<svg viewBox="0 0 640 490" xmlns="http://www.w3.org/2000/svg" color="#1f2937" font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+    
+      <g transform="translate(8 8)">
+        <rect width="148" height="112" rx="9" fill="#e5e8e9"/>
+        <g style="isolation:isolate">
+          <circle cx="53" cy="45" r="30" fill="#f4776d"/>
+          <circle cx="95" cy="45" r="30" fill="#3b82e4" opacity="1" style="mix-blend-mode:normal"/>
+        </g>
+        <text x="74" y="98" fill="#263646" text-anchor="middle" font-size="11.5" font-family="monospace">normal</text>
+      </g>
+    
+      <g transform="translate(166 8)">
+        <rect width="148" height="112" rx="9" fill="#e5e8e9"/>
+        <g style="isolation:isolate">
+          <circle cx="53" cy="45" r="30" fill="#f4776d"/>
+          <circle cx="95" cy="45" r="30" fill="#3b82e4" opacity="1" style="mix-blend-mode:multiply"/>
+        </g>
+        <text x="74" y="98" fill="#263646" text-anchor="middle" font-size="11.5" font-family="monospace">multiply</text>
+      </g>
+    
+      <g transform="translate(324 8)">
+        <rect width="148" height="112" rx="9" fill="#e5e8e9"/>
+        <g style="isolation:isolate">
+          <circle cx="53" cy="45" r="30" fill="#f4776d"/>
+          <circle cx="95" cy="45" r="30" fill="#3b82e4" opacity="1" style="mix-blend-mode:screen"/>
+        </g>
+        <text x="74" y="98" fill="#263646" text-anchor="middle" font-size="11.5" font-family="monospace">screen</text>
+      </g>
+    
+      <g transform="translate(482 8)">
+        <rect width="148" height="112" rx="9" fill="#e5e8e9"/>
+        <g style="isolation:isolate">
+          <circle cx="53" cy="45" r="30" fill="#f4776d"/>
+          <circle cx="95" cy="45" r="30" fill="#3b82e4" opacity="1" style="mix-blend-mode:overlay"/>
+        </g>
+        <text x="74" y="98" fill="#263646" text-anchor="middle" font-size="11.5" font-family="monospace">overlay</text>
+      </g>
+    
+      <g transform="translate(8 128)">
+        <rect width="148" height="112" rx="9" fill="#e5e8e9"/>
+        <g style="isolation:isolate">
+          <circle cx="53" cy="45" r="30" fill="#f4776d"/>
+          <circle cx="95" cy="45" r="30" fill="#3b82e4" opacity="1" style="mix-blend-mode:darken"/>
+        </g>
+        <text x="74" y="98" fill="#263646" text-anchor="middle" font-size="11.5" font-family="monospace">darken</text>
+      </g>
+    
+      <g transform="translate(166 128)">
+        <rect width="148" height="112" rx="9" fill="#e5e8e9"/>
+        <g style="isolation:isolate">
+          <circle cx="53" cy="45" r="30" fill="#f4776d"/>
+          <circle cx="95" cy="45" r="30" fill="#3b82e4" opacity="1" style="mix-blend-mode:lighten"/>
+        </g>
+        <text x="74" y="98" fill="#263646" text-anchor="middle" font-size="11.5" font-family="monospace">lighten</text>
+      </g>
+    
+      <g transform="translate(324 128)">
+        <rect width="148" height="112" rx="9" fill="#e5e8e9"/>
+        <g style="isolation:isolate">
+          <circle cx="53" cy="45" r="30" fill="#f4776d"/>
+          <circle cx="95" cy="45" r="30" fill="#3b82e4" opacity="1" style="mix-blend-mode:color-dodge"/>
+        </g>
+        <text x="74" y="98" fill="#263646" text-anchor="middle" font-size="11.5" font-family="monospace">color-dodge</text>
+      </g>
+    
+      <g transform="translate(482 128)">
+        <rect width="148" height="112" rx="9" fill="#e5e8e9"/>
+        <g style="isolation:isolate">
+          <circle cx="53" cy="45" r="30" fill="#f4776d"/>
+          <circle cx="95" cy="45" r="30" fill="#3b82e4" opacity="1" style="mix-blend-mode:color-burn"/>
+        </g>
+        <text x="74" y="98" fill="#263646" text-anchor="middle" font-size="11.5" font-family="monospace">color-burn</text>
+      </g>
+    
+      <g transform="translate(8 248)">
+        <rect width="148" height="112" rx="9" fill="#e5e8e9"/>
+        <g style="isolation:isolate">
+          <circle cx="53" cy="45" r="30" fill="#f4776d"/>
+          <circle cx="95" cy="45" r="30" fill="#3b82e4" opacity="1" style="mix-blend-mode:hard-light"/>
+        </g>
+        <text x="74" y="98" fill="#263646" text-anchor="middle" font-size="11.5" font-family="monospace">hard-light</text>
+      </g>
+    
+      <g transform="translate(166 248)">
+        <rect width="148" height="112" rx="9" fill="#e5e8e9"/>
+        <g style="isolation:isolate">
+          <circle cx="53" cy="45" r="30" fill="#f4776d"/>
+          <circle cx="95" cy="45" r="30" fill="#3b82e4" opacity="1" style="mix-blend-mode:soft-light"/>
+        </g>
+        <text x="74" y="98" fill="#263646" text-anchor="middle" font-size="11.5" font-family="monospace">soft-light</text>
+      </g>
+    
+      <g transform="translate(324 248)">
+        <rect width="148" height="112" rx="9" fill="#e5e8e9"/>
+        <g style="isolation:isolate">
+          <circle cx="53" cy="45" r="30" fill="#f4776d"/>
+          <circle cx="95" cy="45" r="30" fill="#3b82e4" opacity="1" style="mix-blend-mode:difference"/>
+        </g>
+        <text x="74" y="98" fill="#263646" text-anchor="middle" font-size="11.5" font-family="monospace">difference</text>
+      </g>
+    
+      <g transform="translate(482 248)">
+        <rect width="148" height="112" rx="9" fill="#e5e8e9"/>
+        <g style="isolation:isolate">
+          <circle cx="53" cy="45" r="30" fill="#f4776d"/>
+          <circle cx="95" cy="45" r="30" fill="#3b82e4" opacity="1" style="mix-blend-mode:exclusion"/>
+        </g>
+        <text x="74" y="98" fill="#263646" text-anchor="middle" font-size="11.5" font-family="monospace">exclusion</text>
+      </g>
+    
+      <g transform="translate(8 368)">
+        <rect width="148" height="112" rx="9" fill="#e5e8e9"/>
+        <g style="isolation:isolate">
+          <circle cx="53" cy="45" r="30" fill="#f4776d"/>
+          <circle cx="95" cy="45" r="30" fill="#3b82e4" opacity="1" style="mix-blend-mode:hue"/>
+        </g>
+        <text x="74" y="98" fill="#263646" text-anchor="middle" font-size="11.5" font-family="monospace">hue</text>
+      </g>
+    
+      <g transform="translate(166 368)">
+        <rect width="148" height="112" rx="9" fill="#e5e8e9"/>
+        <g style="isolation:isolate">
+          <circle cx="53" cy="45" r="30" fill="#f4776d"/>
+          <circle cx="95" cy="45" r="30" fill="#3b82e4" opacity="1" style="mix-blend-mode:saturation"/>
+        </g>
+        <text x="74" y="98" fill="#263646" text-anchor="middle" font-size="11.5" font-family="monospace">saturation</text>
+      </g>
+    
+      <g transform="translate(324 368)">
+        <rect width="148" height="112" rx="9" fill="#e5e8e9"/>
+        <g style="isolation:isolate">
+          <circle cx="53" cy="45" r="30" fill="#f4776d"/>
+          <circle cx="95" cy="45" r="30" fill="#3b82e4" opacity="1" style="mix-blend-mode:color"/>
+        </g>
+        <text x="74" y="98" fill="#263646" text-anchor="middle" font-size="11.5" font-family="monospace">color</text>
+      </g>
+    
+      <g transform="translate(482 368)">
+        <rect width="148" height="112" rx="9" fill="#e5e8e9"/>
+        <g style="isolation:isolate">
+          <circle cx="53" cy="45" r="30" fill="#f4776d"/>
+          <circle cx="95" cy="45" r="30" fill="#3b82e4" opacity="1" style="mix-blend-mode:luminosity"/>
+        </g>
+        <text x="74" y="98" fill="#263646" text-anchor="middle" font-size="11.5" font-family="monospace">luminosity</text>
+      </g>
+    
+  </svg>

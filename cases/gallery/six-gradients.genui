@@ -1,0 +1,22 @@
+<svg viewBox="0 0 640 330" width="100%">
+  <defs>
+    <linearGradient id="s3-source">
+      <stop offset="0" stop-color="#202958"/>
+      <stop offset=".33" stop-color="#387cbb"/>
+      <stop offset=".66" stop-color="#5ae1ca"/>
+      <stop offset="1" stop-color="#f8e8a8"/>
+    </linearGradient>
+    <linearGradient id="s3-repeat" href="#s3-source" x1="0" x2=".25" y1="0" y2="0" spreadMethod="repeat"/>
+    <linearGradient id="s3-reflect" href="#s3-source" x1="0" x2=".25" y1="0" y2="0" spreadMethod="reflect"/>
+    <linearGradient id="s3-rotated" href="#s3-repeat" gradientTransform="rotate(35 .5 .5)"/>
+    <linearGradient id="s3-pad" href="#s3-source" x1=".25" x2=".75" spreadMethod="pad"/>
+    <radialGradient id="s3-radial" href="#s3-source" r="16%" spreadMethod="reflect" gradientTransform="translate(.5 .5) scale(1 .65) translate(-.5 -.5)"/>
+  </defs>
+  <rect width="640" height="330" rx="12" fill="#121b2e"/>
+  {#each [{id:"s3-source",label:"Original stops"},{id:"s3-repeat",label:"Repeat"},{id:"s3-reflect",label:"Reflect"},{id:"s3-rotated",label:"Repeat · rotated 35°"},{id:"s3-pad",label:"Pad"},{id:"s3-radial",label:"Radial reflect · ellipse"}] as tile,i}
+    <g transform={`translate(${20+(i%3)*207} ${18+Math.floor(i/3)*158})`}>
+      <rect width="186" height="112" rx="8" fill={`url(#${tile.id})`} stroke="#ffffff" stroke-opacity=".2"/>
+      <text x="93" y="135" font-size="12" fill="#dce7f5" text-anchor="middle">{tile.label}</text>
+    </g>
+  {/each}
+</svg>

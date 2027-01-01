@@ -1,0 +1,83 @@
+{@module const noise=n=>{const v=Math.sin(n*127.1+311.7)*43758.5453123;return v-Math.floor(v)}}
+{@module const range=n=>Array.from({length:n},(_,i)=>i)}
+{@module const comicPanels=[{title:"The invention",speech:"I have perfected the treat dispenser.",reply:"Have you tested it?",effect:"CLICK!",sky:"#f1dfbc",action:0},{title:"The experiment",speech:"One button. One treat.",reply:"Allow me.",effect:"BEEP!",sky:"#dfebdf",action:1},{title:"The unexpected result",speech:"That was NOT in the specification!",reply:"MORE!",effect:"KRRR-CHUNK!",sky:"#f3d2ad",action:2},{title:"The review",speech:"We should probably fix that bug.",reply:"I approve this feature.",effect:"MUNCH!",sky:"#dedcef",action:3}]}
+{#each comicPanels as panel,i}
+      <svg viewBox="0 0 320 278" width="100%">
+        <defs>
+          <g id={`comic-dog-${i}`} stroke="#493b32" strokeWidth="1.5" strokeLinejoin="round">
+            <path d="M-18 30 Q-41 8 -26 -3 Q-16 -8 -15 4 Q-28 10 -9 17" fill="#d99b49"/>
+            <ellipse cy="25" rx="26" ry="25" fill="#d99b49"/>
+            <path d="M-20 -8 L-24 -37 L-3 -20 L17 -36 L23 -8Z" fill="#dc9a47"/>
+            <path d="M-20 -29 L-17 -10 L-7 -17Z M15 -29 L7 -17 L18 -10Z" fill="#b97156" strokeWidth=".8"/>
+            <path d="M-27 0 L-19 -5 L-24 -16 L-10 -13 L0 -20 L10 -13 L24 -16 L19 -6 L27 0 L19 7 L25 13 L10 17 L0 23 L-10 17 L-25 13 L-19 7Z" fill="#f2cc89"/>
+            <ellipse cx="-9" cy="-5" rx="4" ry="5.4" fill="#443932"/>
+            <ellipse cx="9" cy="-5" rx="4" ry="5.4" fill="#443932"/>
+            <circle cx="-8" cy="-7" r="1.3" fill="white" stroke="none"/><circle cx="10" cy="-7" r="1.3" fill="white" stroke="none"/>
+            <ellipse cy="9" rx="12" ry="8" fill="#fce4ba" strokeWidth=".7"/>
+            <ellipse cy="4" rx="4.6" ry="3" fill="#413930"/>
+            <path d="M-4 12 Q0 15 4 12" fill="none" strokeWidth="1.1"/>
+            <ellipse cx="-14" cy="45" rx="10" ry="6" fill="#e5b46d"/>
+            <ellipse cx="14" cy="45" rx="10" ry="6" fill="#e5b46d"/>
+          </g>
+        </defs>
+        <rect x="2" y="2" width="316" height="274" rx="6" fill={panel.sky} stroke="#403a36" strokeWidth="3"/>
+        <path d="M4 226 H316 V274 H4Z" fill="#b4b3a3"/>
+        {#each range(6) as j}
+          <line x1={j*64-32} y1="274" x2={90+j*24} y2="226" stroke="#7e8277" strokeWidth=".8"/>
+        {/each}
+        <rect x="10" y="9" width="123" height="18" rx="2" fill="#454249"/>
+        <text x="16" y="22" fontSize="10" fontWeight="bold" fill="#fff7e7">{panel.title.toUpperCase()}</text>
+        <path d="M13 43 Q13 34 23 34 H185 Q195 34 195 43 V85 Q195 94 185 94 H69 L58 113 L54 94 H23 Q13 94 13 85Z" fill="#fffdf5" stroke="#453f3b" strokeWidth="1.6"/>
+        {#if i===0}
+          <text x="104" y="57" textAnchor="middle" fontSize="12" fill="#302d2c"><tspan x="104">I have perfected the</tspan><tspan x="104" dy="17">treat dispenser.</tspan></text>
+        {:else if i===2}
+          <text x="104" y="57" textAnchor="middle" fontSize="11.5" fill="#302d2c"><tspan x="104">That was NOT in</tspan><tspan x="104" dy="17">the specification!</tspan></text>
+        {:else if i===3}
+          <text x="104" y="57" textAnchor="middle" fontSize="12" fill="#302d2c"><tspan x="104">We should probably</tspan><tspan x="104" dy="17">fix that bug.</tspan></text>
+        {:else}
+          <text x="104" y="67" textAnchor="middle" fontSize="12" fill="#302d2c">{panel.speech}</text>
+        {/if}
+        <path d="M202 91 Q202 82 212 82 H303 Q310 82 310 91 V126 Q310 134 303 134 H265 L249 148 L251 134 H212 Q202 134 202 126Z" fill="#fffdf5" stroke="#453f3b" strokeWidth="1.5"/>
+        {#if i===3}
+          <text x="256" y="103" textAnchor="middle" fontSize="12" fill="#302d2c"><tspan x="256">I approve</tspan><tspan x="256" dy="15">this feature.</tspan></text>
+        {:else if i===0}
+          <text x="256" y="103" textAnchor="middle" fontSize="11" fill="#302d2c"><tspan x="256">Have you</tspan><tspan x="256" dy="15">tested it?</tspan></text>
+        {:else}
+          <text x="256" y="111" textAnchor="middle" fontSize="13" fontWeight={i===2?"bold":"normal"} fill="#302d2c">{panel.reply}</text>
+        {/if}
+        <g transform="translate(146 134)" stroke="#454e51" strokeWidth="1.6">
+          <rect x="-35" y="6" width="70" height="91" rx="7" fill="#768d91"/>
+          <rect x="-24" y="-17" width="48" height="37" rx="7" fill="#e5eee7"/>
+          {#each range(i===3?3:12) as j}
+            <g transform={`translate(${noise(j+41)*32-16} ${noise(j+88)*25-12})`} fill="#c88e43" stroke="#885e35" strokeWidth=".6">
+              <rect x="-5" y="-2" width="10" height="4"/><circle cx="-5" cy="-2" r="2.7"/><circle cx="-5" cy="2" r="2.7"/><circle cx="5" cy="-2" r="2.7"/><circle cx="5" cy="2" r="2.7"/>
+            </g>
+          {/each}
+          <rect x="-23" y="31" width="46" height="20" rx="3" fill="#32474b"/>
+          <text x="0" y="44" textAnchor="middle" fontFamily="monospace" fontSize="10" stroke="none" fill={i===2?"#ff8c69":"#b8e3ab"}>{["READY","0001","9999","EMPTY"][i]}</text>
+          <circle cx="0" cy="65" r="8" fill="#cf6551"/>
+          <path d="M-19 97 V83 H19 V97Z" fill="#35464a"/>
+        </g>
+        <g transform="translate(58 195)">
+          <use href={`#comic-dog-${i}`}/>
+          <path d="M-31 -12 H31 M-13 -7 H-3 M3 -7 H13" stroke="#475563" strokeWidth="2" fill="none"/>
+          <rect x="-18" y="-13" width="15" height="12" rx="4" fill="#9fc1cb" fillOpacity=".3" stroke="#475563"/>
+          <rect x="3" y="-13" width="15" height="12" rx="4" fill="#9fc1cb" fillOpacity=".3" stroke="#475563"/>
+        </g>
+        <g transform={`translate(${i===1?220:251} ${i===2?211:205}) scale(${i===2?1.06:.88})`}>
+          <use href={`#comic-dog-${i}`}/>
+          <path d="M-16 20 Q0 25 16 20" stroke="#628baa" strokeWidth="5" fill="none"/>
+          <circle cy="27" r="3.5" fill="#ead392" stroke="#8b7045"/>
+          {#if i===1}<path d="M-19 25 Q-53 8 -76 -5" stroke="#d99b49" strokeWidth="12" strokeLinecap="round" fill="none"/>{/if}
+        </g>
+        {#each range(i===2?40:i===3?14:i===1?1:0) as j}
+          <g transform={`translate(${i===2?83+noise(j+150)*175:101+noise(j+200)*140} ${i===2?230+noise(j+220)*35:244+noise(j+320)*20}) rotate(${noise(j)*180})`} fill="#c68b45" stroke="#835e36" strokeWidth=".8">
+            <rect x="-5" y="-2.2" width="10" height="4.4" rx="1"/>
+            {#each [-1,1] as a}
+              <circle cx={a*5} cy="-2" r="2.5"/><circle cx={a*5} cy="2" r="2.5"/>
+            {/each}
+          </g>
+        {/each}
+        <text x={i===2?163:153} y={i===2?108:116} transform={`rotate(${i===2?-7:9} 153 110)`} textAnchor="middle" fontSize={i===2?18:13} fontWeight="bold" fontStyle="italic" stroke="#fff2b9" strokeWidth="3" paintOrder="stroke" fill="#a7523d">{panel.effect}</text>
+      </svg>
+{/each}

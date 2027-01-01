@@ -1,0 +1,25 @@
+{@body const [histMean,setHistMean]=DIL.useState(100)}
+{@body const [histSD,setHistSD]=DIL.useState(15)}
+{@body const [histBin,setHistBin]=DIL.useState("10")}
+{@body const histValues=Array.from({length:240},(_,i)=>histMean+histSD*Math.sqrt(-2*Math.log((i+.5)/240))*Math.cos(i*2.39996323))}
+{@body const histWidth=Number(histBin)}
+{@body const histBins=Array.from({length:Math.ceil(150/histWidth)},(_,i)=>{const start=25+i*histWidth;return{start,count:histValues.filter(v=>v>=start&&v<start+histWidth).length}})}
+{@body const histX=v=>49+(v-25)*3.83}
+{@body const histMax=Math.max(...histBins.map(b=>b.count),240*histWidth/(histSD*Math.sqrt(2*Math.PI)))*1.12}
+{@body const histY=v=>254-v/histMax*217}
+  <svg viewBox="0 0 650 325" width="100%">
+    {#each [-3,-2,-1,0,1,2] as k}
+      <rect x={histX(Math.max(25,histMean+k*histSD))} y="36" width={Math.max(0,histX(Math.min(175,histMean+(k+1)*histSD))-histX(Math.max(25,histMean+k*histSD)))} height="218" fill="#8b5cf6" opacity={Math.abs(k+.5)<1?.16:Math.abs(k+.5)<2?.10:.05}/>
+    {/each}
+    {#each [0,.25,.5,.75,1] as f}<line x1="49" x2="623" y1={histY(histMax*f)} y2={histY(histMax*f)} stroke="currentColor" opacity=".1"/><text x="40" y={histY(histMax*f)+4} textAnchor="end" fontSize="10" fill="currentColor">{Math.round(histMax*f)}</text>{/each}
+    {#each histBins as b}
+      <rect x={histX(b.start)+1} y={histY(b.count)} width={histWidth*3.83-2} height={254-histY(b.count)} fill="#8b5cf6" fillOpacity=".55" stroke="#7c3aed" strokeWidth=".8" rx="1"/>
+    {/each}
+    <path d={"M "+Array.from({length:151},(_,i)=>`${histX(i+25)},${histY(240*histWidth/(histSD*Math.sqrt(2*Math.PI))*Math.exp(-.5*((i+25-histMean)/histSD)**2))}`).join(" L ")} fill="none" stroke="#d97706" strokeWidth="2.8" strokeLinejoin="round"/>
+    {#each [-2,-1,0,1,2] as k}
+      <line x1={histX(histMean+k*histSD)} x2={histX(histMean+k*histSD)} y1="30" y2="254" stroke={k===0?"#7c3aed":"currentColor"} strokeWidth={k===0?1.8:.9} opacity=".55" strokeDasharray="4 4"/>
+      <text x={histX(histMean+k*histSD)} y="24" fontSize="9" textAnchor="middle" fill="currentColor">{k===0?"μ":`${k>0?"+":""}${k}σ`}</text>
+    {/each}
+    {#each [25,50,75,100,125,150,175] as v}<text x={histX(v)} y="273" fontSize="10" textAnchor="middle" fill="currentColor">{v}</text>{/each}
+    <text x="336" y="306" textAnchor="middle" fontSize="11" fill="currentColor">Measurement value</text>
+  </svg>

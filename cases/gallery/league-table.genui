@@ -1,0 +1,31 @@
+{@body const league=[{n:"Harbor FC",w:18,d:5,l:3,gd:37,prev:2,form:"WWDWW",c:"#2563eb"},{n:"Ironwood United",w:17,d:6,l:3,gd:29,prev:1,form:"WDWLW",c:"#dc2626"},{n:"Summit City",w:16,d:4,l:6,gd:22,prev:3,form:"LWWDW",c:"#9333ea"},{n:"Desert Athletic",w:14,d:7,l:5,gd:18,prev:6,form:"WWDWD",c:"#d97706"},{n:"Riverside Rovers",w:13,d:7,l:6,gd:13,prev:4,form:"DLWWD",c:"#0891b2"},{n:"Oakfield Town",w:12,d:7,l:7,gd:8,prev:5,form:"WLDLW",c:"#16a34a"},{n:"Northgate FC",w:11,d:6,l:9,gd:2,prev:8,form:"WLDDW",c:"#475569"},{n:"Valley Wanderers",w:9,d:8,l:9,gd:-4,prev:7,form:"LDWDL",c:"#db2777"},{n:"Canyon Sporting",w:8,d:6,l:12,gd:-13,prev:9,form:"LLWDW",c:"#ea580c"},{n:"Eastbridge",w:6,d:7,l:13,gd:-21,prev:11,form:"LDLWD",c:"#0d9488"},{n:"Westmoor",w:5,d:6,l:15,gd:-31,prev:10,form:"LLDLL",c:"#6366f1"},{n:"Pinecrest FC",w:3,d:7,l:16,gd:-40,prev:12,form:"LDLLD",c:"#84cc16"}]}
+{@body const leagueTrend=t=>[...t.form].reduce((a,v,i)=>[...a,a[i]+(v==="W"?3:v==="D"?1:0)],[0])}
+  <svg viewBox="0 0 720 570" width="100%">
+    <rect x="0" y="0" width="720" height="35" rx="5" fill="currentColor" opacity=".06"/>
+    {#each [["Pos",24],["Club",82],["P",260],["W",293],["D",325],["L",357],["GD",397],["Pts",443],["Trend",516],["Last 5",649]] as h}<text x={h[1]} y="23" fontSize="11" textAnchor={h[0]==="Club"?"start":"middle"} fontWeight="600" fill="currentColor">{h[0]}</text>{/each}
+    {#each league as t,i}
+      <rect x="0" y={38+i*42} width="720" height="40" rx="3" fill={i<4?"#22c55e":i>=10?"#ef4444":"currentColor"} opacity={i<4?.07:i>=10?.065:i%2===0?.035:0}/>
+      {#if i<4||i>=10}<rect x="1" y={40+i*42} width="3" height="36" rx="1.5" fill={i<4?"#22c55e":"#ef4444"}/>{/if}
+      <text x="24" y={62+i*42} fontSize="12" textAnchor="middle" fontWeight="600" fill="currentColor">{i+1}</text>
+      {#if t.prev>i+1}
+        <path d={`M 42 ${56+i*42} L 48 ${50+i*42} L 54 ${56+i*42} H 50 V ${66+i*42} H 46 V ${56+i*42} Z`} fill="#16a34a"/>
+      {:else if t.prev<i+1}
+        <path d={`M 42 ${61+i*42} L 48 ${67+i*42} L 54 ${61+i*42} H 50 V ${51+i*42} H 46 V ${61+i*42} Z`} fill="#dc2626"/>
+      {:else}
+        <line x1="44" x2="52" y1={58+i*42} y2={58+i*42} stroke="#94a3b8" strokeWidth="2"/>
+      {/if}
+      <path d={`M 65 ${46+i*42} L 79 ${49+i*42} V ${61+i*42} Q 78 ${67+i*42} 72 ${71+i*42} Q 66 ${67+i*42} 65 ${61+i*42} Z`} fill={t.c}/>
+      <path d={`M 69 ${54+i*42} L 72 ${51+i*42} L 75 ${54+i*42} L 72 ${65+i*42} Z`} fill="#fff" opacity=".8"/>
+      <text x="87" y={62+i*42} fontSize="12" fill="currentColor">{t.n}</text>
+      {#each [[t.w+t.d+t.l,260],[t.w,293],[t.d,325],[t.l,357],[t.gd>0?`+${t.gd}`:t.gd,397]] as stat}<text x={stat[1]} y={62+i*42} fontSize="11" textAnchor="middle" fill="currentColor">{stat[0]}</text>{/each}
+      <text x="443" y={62+i*42} fontSize="13" fontWeight="bold" textAnchor="middle" fill="currentColor">{3*t.w+t.d}</text>
+      <path d={"M "+leagueTrend(t).map((v,j)=>`${482+j*13},${71+i*42-v*1.65}`).join(" L ")+" L 547 "+(72+i*42)+" L 482 "+(72+i*42)+" Z"} fill={t.c} fillOpacity=".12"/>
+      <polyline points={leagueTrend(t).map((v,j)=>`${482+j*13},${71+i*42-v*1.65}`).join(" ")} stroke={t.c} fill="none" strokeWidth="1.8" strokeLinejoin="round"/>
+      {#each [...t.form] as f,j}
+        <rect x={586+j*24} y={48+i*42} width="20" height="20" rx="4" fill={f==="W"?"#16a34a":f==="D"?"#94a3b8":"#dc2626"}/>
+        <text x={596+j*24} y={62+i*42} fontSize="10" fontWeight="bold" textAnchor="middle" fill="#fff">{f}</text>
+      {/each}
+    {/each}
+    <line x1="0" x2="720" y1="206" y2="206" stroke="#16a34a" strokeOpacity=".4" strokeDasharray="4 3"/>
+    <line x1="0" x2="720" y1="458" y2="458" stroke="#dc2626" strokeOpacity=".4" strokeDasharray="4 3"/>
+  </svg>

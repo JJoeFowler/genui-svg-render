@@ -11,12 +11,21 @@ from collections.abc import Callable
 from random import Random
 from typing import Final
 
-from genui_svg_render import _math
+from genui_svg_render import _math, _power
 from genui_svg_render._budget import Budget, out_of_budget, spend
 from genui_svg_render._calls import charged_function
+from genui_svg_render._containers import (
+    ArrayNamespace,
+    EmptyPlaces,
+    JSONNamespace,
+    JSSet,
+    ListIterator,
+    items_of,
+    refused_places,
+    spread_items,
+)
 from genui_svg_render._errors import ExprError, RefusalCode, native_error
 from genui_svg_render._json import stringify
-from genui_svg_render._methods import argument
 from genui_svg_render._numbers import (
     parse_float,
     parse_int,
@@ -24,7 +33,15 @@ from genui_svg_render._numbers import (
     to_integer,
     to_uint32,
 )
-from genui_svg_render._text import split_code_points, to_units
+from genui_svg_render._own_methods import argument, object_from
+from genui_svg_render._prices import (
+    price_of_angle,
+    price_of_power,
+    price_of_reading,
+    price_of_series,
+)
+from genui_svg_render._properties import refuse_key
+from genui_svg_render._text import to_units
 from genui_svg_render._values import (
     UNDEFINED,
     JSArray,
@@ -32,6 +49,7 @@ from genui_svg_render._values import (
     JSNamespace,
     JSObject,
     NativeCode,
+    Price,
     Value,
     is_true,
     to_number,
@@ -57,6 +75,7 @@ def _built_in(
     *,
     properties: dict[str, Value] | None = None,
     is_variadic: bool = False,
+    price: Price | None = None,
 ) -> JSFunction:
     """Make a function that an expression can name.
 
@@ -66,6 +85,7 @@ def _built_in(
         run: What it does, given ``this`` and the arguments.
         properties: Its own properties beyond ``name`` and ``length``.
         is_variadic: Whether it uses every argument it is given.
+        price: For a slow one, what gives the steps of a call besides one.
 
     Returns:
         The function.
@@ -78,18 +98,22 @@ def _built_in(
         properties=properties,
         is_built_in=True,
         is_variadic=is_variadic,
+        price=price,
     )
 
 
 # ---------- Math ----------
 
 
-def _of_one_number(name: str, function: _NumberFunction) -> JSFunction:
+def _of_one_number(
+    name: str, function: _NumberFunction, price: Price | None = None
+) -> JSFunction:
     """Make a ``Math`` function that takes one number.
 
     Args:
         name: Its name.
         function: What it does.
+        price: For a slow one, what gives the steps of a call besides one.
 
     Returns:
         The function, which turns its argument into a number first.
@@ -99,15 +123,19 @@ def _of_one_number(name: str, function: _NumberFunction) -> JSFunction:
         name,
         1,
         lambda _this, arguments: function(to_number(argument(arguments, 0))),
+        price=price,
     )
 
 
-def _of_two_numbers(name: str, function: Callable[[float, float], float]) -> JSFunction:
+def _of_two_numbers(
+    name: str, function: Callable[[float, float], float], price: Price | None = None
+) -> JSFunction:
     """Make a ``Math`` function that takes two numbers.
 
     Args:
         name: Its name.
         function: What it does.
+        price: For a slow one, what gives the steps of a call besides one.
 
     Returns:
         The function, which turns its arguments into numbers first.
@@ -119,6 +147,7 @@ def _of_two_numbers(name: str, function: Callable[[float, float], float]) -> JSF
         lambda _this, arguments: function(
             to_number(argument(arguments, 0)), to_number(argument(arguments, 1))
         ),
+        price=price,
     )
 
 
@@ -171,6 +200,19 @@ _MATH_FUNCTIONS = (
         _of_one_number(name, function)
         for name, function in (
             ("abs", abs),
+            ("ceil", _math.ceil),
+            ("clz32", lambda x: _math.count_leading_zeros(to_uint32(x))),
+            ("floor", _math.floor),
+            ("fround", _math.to_single),
+            ("round", _math.round_half_up),
+            ("sign", _math.sign),
+            ("sqrt", _math.sqrt),
+            ("trunc", _math.trunc),
+        )
+    ),
+    *(
+        _of_one_number(name, function, price_of_series)
+        for name, function in (
             ("acos", _math.acos),
             ("acosh", _math.acosh),
             ("asin", _math.asin),
@@ -178,33 +220,25 @@ _MATH_FUNCTIONS = (
             ("atan", _math.atan),
             ("atanh", _math.atanh),
             ("cbrt", _math.cbrt),
-            ("ceil", _math.ceil),
-            ("clz32", lambda x: _math.count_leading_zeros(to_uint32(x))),
-            ("cos", _math.cos),
             ("cosh", _math.cosh),
             ("exp", _math.exp),
             ("expm1", _math.expm1),
-            ("floor", _math.floor),
-            ("fround", _math.to_single),
             ("log", _math.log),
             ("log10", _math.log10),
             ("log1p", _math.log1p),
             ("log2", _math.log2),
-            ("round", _math.round_half_up),
-            ("sign", _math.sign),
-            ("sin", _math.sin),
             ("sinh", _math.sinh),
-            ("sqrt", _math.sqrt),
-            ("tan", _math.tan),
             ("tanh", _math.tanh),
-            ("trunc", _math.trunc),
         )
     ),
-    _of_two_numbers("atan2", _math.atan2),
+    _of_one_number("cos", _math.cos, price_of_angle),
+    _of_one_number("sin", _math.sin, price_of_angle),
+    _of_one_number("tan", _math.tan, price_of_angle),
+    _of_two_numbers("atan2", _math.atan2, price_of_series),
     _of_two_numbers(
         "imul", lambda a, b: _math.multiply_int32(to_int32(a), to_int32(b))
     ),
-    _of_two_numbers("pow", _math.power),
+    _of_two_numbers("pow", _power.power, price_of_power),
     _of_many_numbers("hypot", _math.hypot),
     _of_many_numbers("max", _largest),
     _of_many_numbers("min", _smallest),
@@ -289,8 +323,13 @@ def _parse_int(_this: Value, arguments: list[Value]) -> Value:
     return parse_int(text, to_int32(to_number(argument(arguments, 1))))
 
 
-_PARSE_INT = _built_in("parseInt", 2, _parse_int)
-_PARSE_FLOAT = _of_any_value("parseFloat", lambda value: parse_float(to_text(value)))
+_PARSE_INT = _built_in("parseInt", 2, _parse_int, price=price_of_reading)
+_PARSE_FLOAT = _built_in(
+    "parseFloat",
+    1,
+    lambda _this, arguments: parse_float(to_text(argument(arguments, 0))),
+    price=price_of_reading,
+)
 
 _NUMBER = _built_in(
     "Number",
@@ -355,7 +394,7 @@ def _from_code_point(_this: Value, arguments: list[Value]) -> Value:
     for value in arguments:
         code = to_number(value)
         if not (code.is_integer() and 0 <= code <= _LAST_CODE_POINT):
-            raise native_error(f"Invalid code point {to_text(value)}")
+            raise native_error(f"Invalid code point {to_text(code)}")
         characters.append(chr(int(code)))
     return to_units("".join(characters))
 
@@ -388,9 +427,11 @@ def _own_properties(value: Value) -> list[tuple[str, Value]]:
         and none for a number, a boolean, a function or ``Math``.
 
     Raises:
-        ExprError: If the value is null or undefined.
+        ExprError: If the value is null or undefined, or empty places.
 
     """
+    if isinstance(value, EmptyPlaces):
+        raise refused_places()
     if value is None or value is UNDEFINED:
         raise native_error("Cannot convert undefined or null to object")
     if isinstance(value, JSObject):
@@ -417,7 +458,26 @@ _OBJECT = JSObject(
     }
 )
 
-_IS_ARRAY = _of_any_value("isArray", lambda value: isinstance(value, JSArray))
+
+def _is_array(value: Value) -> bool:
+    """``Array.isArray``: whether a value is an array.
+
+    Args:
+        value: Any value.
+
+    Returns:
+        Whether it is.
+
+    Raises:
+        ExprError: If it is an ``Array(n)``, which is one in JavaScript and not here.
+
+    """
+    if isinstance(value, EmptyPlaces):
+        raise refused_places()
+    return isinstance(value, JSArray)
+
+
+_IS_ARRAY = _of_any_value("isArray", _is_array)
 _ARRAY_OF = _built_in(
     "of", 0, lambda _this, arguments: JSArray(arguments), is_variadic=True
 )
@@ -431,7 +491,8 @@ def array_from(budget: Budget, value: Value, function: Value = UNDEFINED) -> JSA
 
     Args:
         budget: The drawing's budget.
-        value: An array, a text, or an object with a ``length`` and items by position.
+        value: An array, a set, a text, or an object with a ``length`` and items by
+            position.
         function: Called with each item and its position to give the item to hold;
             undefined for none.
 
@@ -447,30 +508,34 @@ def array_from(budget: Budget, value: Value, function: Value = UNDEFINED) -> JSA
     # A function has a length, but one that says nothing about the drawing's own.
     if value is None or value is UNDEFINED or isinstance(value, JSFunction):
         raise ExprError("Array.from needs a list", RefusalCode.BAD_TYPE)
-    # JavaScript rounds a length down, and takes NaN or a negative one as 0.
-    length = max(0.0, to_integer(_length_of(value)))
-    if math.isinf(length):
-        raise out_of_budget()
-    spend(budget, int(length))
-    if isinstance(value, JSArray):
-        items = JSArray(value)
-    elif isinstance(value, str):
-        items = JSArray(split_code_points(value))
+    if isinstance(value, str | JSArray | JSSet | ListIterator | EmptyPlaces):
+        if function is UNDEFINED:
+            return JSArray(spread_items(budget, value))
+        items = items_of(budget, value)
+        # What the function adds meanwhile is paid for where it is added.
+        spend(budget, items.left)
     else:
+        # JavaScript rounds a length down, and takes NaN or a negative one as 0.
+        length = max(0.0, to_integer(_length_of(value)))
+        if math.isinf(length):
+            raise out_of_budget(budget)
+        spend(budget, int(length))
         # Only an object of the drawing's can have items; the rest have a length at
         # most.
         properties = value if isinstance(value, JSObject) else {}
-        items = JSArray(
+        made = JSArray(
             properties.get(str(index), UNDEFINED) for index in range(int(length))
         )
-    if function is UNDEFINED:
-        return items
+        if function is UNDEFINED:
+            return made
+        items = ListIterator(made)
     if not isinstance(function, JSFunction):
         raise ExprError("Array.from needs a function", RefusalCode.BAD_TYPE)
     paying = charged_function(budget, function)
-    return JSArray(
-        paying.run(UNDEFINED, [item, float(index)]) for index, item in enumerate(items)
-    )
+    results = JSArray()
+    while (item := items.next(budget)) is not None:
+        results.append(paying.run(UNDEFINED, [*item, float(len(results))]))
+    return results
 
 
 def _length_of(value: Value) -> float:
@@ -494,6 +559,56 @@ def _length_of(value: Value) -> float:
     return 0.0 if length is None or length is UNDEFINED else to_number(length)
 
 
+# ---------- the state of a page ----------
+
+
+def _use_state(_this: Value, arguments: list[Value]) -> Value:
+    """``useState``: a state and the function that changes it.
+
+    A picture has no reader who could choose something, so it shows the first state.
+
+    Args:
+        arguments: The first value, or a function that gives it.
+
+    Returns:
+        The first value, and a function that does nothing.
+
+    """
+    initial = argument(arguments, 0)
+    if isinstance(initial, JSFunction):
+        initial = initial.run(UNDEFINED, [])
+    return JSArray((initial, _IGNORE_CHANGE))
+
+
+_IGNORE_CHANGE = JSFunction(lambda _this, _arguments: UNDEFINED)
+
+
+def _use_memo(_this: Value, arguments: list[Value]) -> Value:
+    """``useMemo``: a value the page works out again only when something else changes.
+
+    Args:
+        arguments: The function that gives the value, and what it depends on.
+
+    Returns:
+        The value.
+
+    Raises:
+        ExprError: If there is no function.
+
+    """
+    make = argument(arguments, 0)
+    if not isinstance(make, JSFunction):
+        raise ExprError("useMemo needs a function", RefusalCode.BAD_TYPE)
+    return make.run(UNDEFINED, [])
+
+
+_PAGE_STATE = JSObject(
+    {
+        "useState": _built_in("useState", 1, _use_state),
+        "useMemo": _built_in("useMemo", 1, _use_memo),
+    }
+)
+
 # ---------- all of them ----------
 
 _SHARED: Final[dict[str, Value]] = {
@@ -510,16 +625,21 @@ _SHARED: Final[dict[str, Value]] = {
     "Infinity": math.inf,
     "NaN": math.nan,
     "undefined": UNDEFINED,
-    "Object": _OBJECT,
+    "DIL": _PAGE_STATE,
 }
+_PAGE_STATE.is_shared = True
 
 
 def make_globals(budget: Budget) -> dict[str, Value]:
     """Give the global names of one drawing.
 
+    Most are the same for every drawing and are made once. The three that charge a
+    budget need that of the drawing, so they and the objects that hold them are made
+    anew. All are marked as shared, so a drawing can't change them.
+
     Args:
-        budget: The drawing's budget, which its ``Array.from`` and ``JSON.stringify``
-            charge as they go.
+        budget: The drawing's budget, which its ``Array.from``, ``Object.fromEntries``
+            and ``JSON.stringify`` charge as they go.
 
     Returns:
         Each name with its value.
@@ -540,8 +660,11 @@ def make_globals(budget: Budget) -> dict[str, Value]:
         ),
         length=3,
     )
-    return {
-        **_SHARED,
-        "Array": JSObject({"from": make_array, "isArray": _IS_ARRAY, "of": _ARRAY_OF}),
-        "JSON": JSObject({"stringify": write_json}),
-    }
+    make_object = JSFunction(
+        lambda _this, arguments: object_from(argument(arguments, 0), budget, refuse_key)
+    )
+    objects = JSObject({**_OBJECT, "fromEntries": make_object})
+    arrays = ArrayNamespace({"from": make_array, "isArray": _IS_ARRAY, "of": _ARRAY_OF})
+    json = JSONNamespace({"stringify": write_json})
+    arrays.is_shared = objects.is_shared = json.is_shared = True
+    return {**_SHARED, "Array": arrays, "Object": objects, "JSON": json}

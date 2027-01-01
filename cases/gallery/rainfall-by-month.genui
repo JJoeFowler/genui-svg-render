@@ -1,0 +1,13 @@
+{@body const rainfall=[76,64,82,97,112,84,41,38,67,109,118,92]}
+{@body const rainPolar=(r,a)=>`${80+r*Math.cos(a)},${76+r*Math.sin(a)}`}
+{@body const rainSector=(i,r)=>`M 80 76 L ${rainPolar(r,i*Math.PI/6-Math.PI/2-.23)} A ${r} ${r} 0 0 1 ${rainPolar(r,i*Math.PI/6-Math.PI/2+.23)} Z`}
+{#each rainfall as mm,i}
+        <svg viewBox="0 0 160 150" width="100%">
+          {#each [20,40,60] as r}<circle cx="80" cy="76" r={r} fill="none" stroke="currentColor" opacity=".13"/>{/each}
+          {#each rainfall as v,j}
+            <path d={rainSector(j,v/2)} fill={i===j?"#0284c7":"#94a3b8"} opacity={i===j?1:.12}/>
+          {/each}
+          <circle cx="80" cy="76" r="2.5" fill="#0369a1"/>
+          <text x="80" y="10" textAnchor="middle" fontSize="8" fill="currentColor">120 mm</text>
+        </svg>
+{/each}

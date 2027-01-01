@@ -1,0 +1,170 @@
+<svg viewBox="0 0 360 265" xmlns="http://www.w3.org/2000/svg" color="#1f2937" font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="lockmetal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e2e8f0"/><stop offset="0.5" stop-color="#94a3b8"/><stop offset="1" stop-color="#d1d5db"/></linearGradient>
+  </defs>
+  <path d="M76 105 V60 A47 47 0 0 1 170 60 V98" stroke="#526171" stroke-width="18" fill="none"/>
+  <path d="M76 105 V60 A47 47 0 0 1 170 60 V98" stroke="#cbd5e1" stroke-width="11" fill="none"/>
+  <rect x="43" y="93" width="162" height="155" rx="15" fill="url(#lockmetal)" stroke="#64748b" stroke-width="2"/>
+  <rect x="59" y="107" width="130" height="123" rx="8" fill="#344155"/>
+  
+    <g transform="translate(0 0)">
+      <path d="M165 174 A46 46 0 1 1 159 151 L144 158 L144 173 Z" fill="#b78947" stroke="#674624" stroke-width="1.5"/>
+      <circle cx="119" cy="174" r="12" fill="#748292" stroke="#3e4d5d" stroke-width="2"/>
+      
+        <path d="M119 132 V137" transform="rotate(0 119 174)" stroke="#896538" stroke-width="1"/>
+      
+        <path d="M119 132 V137" transform="rotate(18 119 174)" stroke="#896538" stroke-width="1"/>
+      
+        <path d="M119 132 V137" transform="rotate(36 119 174)" stroke="#896538" stroke-width="1"/>
+      
+        <path d="M119 132 V137" transform="rotate(54 119 174)" stroke="#896538" stroke-width="1"/>
+      
+        <path d="M119 132 V137" transform="rotate(72 119 174)" stroke="#896538" stroke-width="1"/>
+      
+        <path d="M119 132 V137" transform="rotate(90 119 174)" stroke="#896538" stroke-width="1"/>
+      
+        <path d="M119 132 V137" transform="rotate(108 119 174)" stroke="#896538" stroke-width="1"/>
+      
+        <path d="M119 132 V137" transform="rotate(126 119 174)" stroke="#896538" stroke-width="1"/>
+      
+        <path d="M119 132 V137" transform="rotate(144 119 174)" stroke="#896538" stroke-width="1"/>
+      
+        <path d="M119 132 V137" transform="rotate(162 119 174)" stroke="#896538" stroke-width="1"/>
+      
+        <path d="M119 132 V137" transform="rotate(180 119 174)" stroke="#896538" stroke-width="1"/>
+      
+        <path d="M119 132 V137" transform="rotate(198 119 174)" stroke="#896538" stroke-width="1"/>
+      
+        <path d="M119 132 V137" transform="rotate(216 119 174)" stroke="#896538" stroke-width="1"/>
+      
+        <path d="M119 132 V137" transform="rotate(234 119 174)" stroke="#896538" stroke-width="1"/>
+      
+        <path d="M119 132 V137" transform="rotate(252 119 174)" stroke="#896538" stroke-width="1"/>
+      
+        <path d="M119 132 V137" transform="rotate(270 119 174)" stroke="#896538" stroke-width="1"/>
+      
+        <path d="M119 132 V137" transform="rotate(288 119 174)" stroke="#896538" stroke-width="1"/>
+      
+        <path d="M119 132 V137" transform="rotate(306 119 174)" stroke="#896538" stroke-width="1"/>
+      
+        <path d="M119 132 V137" transform="rotate(324 119 174)" stroke="#896538" stroke-width="1"/>
+      
+        <path d="M119 132 V137" transform="rotate(342 119 174)" stroke="#896538" stroke-width="1"/>
+      
+    </g>
+  
+    <g transform="translate(12 -13)">
+      <path d="M165 174 A46 46 0 1 1 159 151 L144 158 L144 173 Z" fill="#d3aa69" stroke="#674624" stroke-width="1.5"/>
+      <circle cx="119" cy="174" r="12" fill="#748292" stroke="#3e4d5d" stroke-width="2"/>
+      
+        <path d="M119 132 V137" transform="rotate(0 119 174)" stroke="#896538" stroke-width="1"/>
+      
+        <path d="M119 132 V137" transform="rotate(18 119 174)" stroke="#896538" stroke-width="1"/>
+      
+        <path d="M119 132 V137" transform="rotate(36 119 174)" stroke="#896538" stroke-width="1"/>
+      
+        <path d="M119 132 V137" transform="rotate(54 119 174)" stroke="#896538" stroke-width="1"/>
+      
+        <path d="M119 132 V137" transform="rotate(72 119 174)" stroke="#896538" stroke-width="1"/>
+      
+        <path d="M119 132 V137" transform="rotate(90 119 174)" stroke="#896538" stroke-width="1"/>
+      
+        <path d="M119 132 V137" transform="rotate(108 119 174)" stroke="#896538" stroke-width="1"/>
+      
+        <path d="M119 132 V137" transform="rotate(126 119 174)" stroke="#896538" stroke-width="1"/>
+      
+        <path d="M119 132 V137" transform="rotate(144 119 174)" stroke="#896538" stroke-width="1"/>
+      
+        <path d="M119 132 V137" transform="rotate(162 119 174)" stroke="#896538" stroke-width="1"/>
+      
+        <path d="M119 132 V137" transform="rotate(180 119 174)" stroke="#896538" stroke-width="1"/>
+      
+        <path d="M119 132 V137" transform="rotate(198 119 174)" stroke="#896538" stroke-width="1"/>
+      
+        <path d="M119 132 V137" transform="rotate(216 119 174)" stroke="#896538" stroke-width="1"/>
+      
+        <path d="M119 132 V137" transform="rotate(234 119 174)" stroke="#896538" stroke-width="1"/>
+      
+        <path d="M119 132 V137" transform="rotate(252 119 174)" stroke="#896538" stroke-width="1"/>
+      
+        <path d="M119 132 V137" transform="rotate(270 119 174)" stroke="#896538" stroke-width="1"/>
+      
+        <path d="M119 132 V137" transform="rotate(288 119 174)" stroke="#896538" stroke-width="1"/>
+      
+        <path d="M119 132 V137" transform="rotate(306 119 174)" stroke="#896538" stroke-width="1"/>
+      
+        <path d="M119 132 V137" transform="rotate(324 119 174)" stroke="#896538" stroke-width="1"/>
+      
+        <path d="M119 132 V137" transform="rotate(342 119 174)" stroke="#896538" stroke-width="1"/>
+      
+    </g>
+  
+    <g transform="translate(24 -26)">
+      <path d="M165 174 A46 46 0 1 1 159 151 L144 158 L144 173 Z" fill="#ecd1a0" stroke="#674624" stroke-width="1.5"/>
+      <circle cx="119" cy="174" r="12" fill="#748292" stroke="#3e4d5d" stroke-width="2"/>
+      
+        <path d="M119 132 V137" transform="rotate(0 119 174)" stroke="#896538" stroke-width="1"/>
+      
+        <path d="M119 132 V137" transform="rotate(18 119 174)" stroke="#896538" stroke-width="1"/>
+      
+        <path d="M119 132 V137" transform="rotate(36 119 174)" stroke="#896538" stroke-width="1"/>
+      
+        <path d="M119 132 V137" transform="rotate(54 119 174)" stroke="#896538" stroke-width="1"/>
+      
+        <path d="M119 132 V137" transform="rotate(72 119 174)" stroke="#896538" stroke-width="1"/>
+      
+        <path d="M119 132 V137" transform="rotate(90 119 174)" stroke="#896538" stroke-width="1"/>
+      
+        <path d="M119 132 V137" transform="rotate(108 119 174)" stroke="#896538" stroke-width="1"/>
+      
+        <path d="M119 132 V137" transform="rotate(126 119 174)" stroke="#896538" stroke-width="1"/>
+      
+        <path d="M119 132 V137" transform="rotate(144 119 174)" stroke="#896538" stroke-width="1"/>
+      
+        <path d="M119 132 V137" transform="rotate(162 119 174)" stroke="#896538" stroke-width="1"/>
+      
+        <path d="M119 132 V137" transform="rotate(180 119 174)" stroke="#896538" stroke-width="1"/>
+      
+        <path d="M119 132 V137" transform="rotate(198 119 174)" stroke="#896538" stroke-width="1"/>
+      
+        <path d="M119 132 V137" transform="rotate(216 119 174)" stroke="#896538" stroke-width="1"/>
+      
+        <path d="M119 132 V137" transform="rotate(234 119 174)" stroke="#896538" stroke-width="1"/>
+      
+        <path d="M119 132 V137" transform="rotate(252 119 174)" stroke="#896538" stroke-width="1"/>
+      
+        <path d="M119 132 V137" transform="rotate(270 119 174)" stroke="#896538" stroke-width="1"/>
+      
+        <path d="M119 132 V137" transform="rotate(288 119 174)" stroke="#896538" stroke-width="1"/>
+      
+        <path d="M119 132 V137" transform="rotate(306 119 174)" stroke="#896538" stroke-width="1"/>
+      
+        <path d="M119 132 V137" transform="rotate(324 119 174)" stroke="#896538" stroke-width="1"/>
+      
+        <path d="M119 132 V137" transform="rotate(342 119 174)" stroke="#896538" stroke-width="1"/>
+      
+    </g>
+  
+  <path d="M185 118 V147 H161 V168 H183 V199" fill="none" stroke="#e2e8f0" stroke-width="8" stroke-linejoin="round"/>
+  
+    <path d="M173 60 L221 36" stroke="#64748b" stroke-width="1" fill="none"/>
+    <circle cx="173" cy="60" r="2.5" fill="#475569"/>
+    <text x="227" y="40" font-size="11" fill="currentColor">Shackle</text>
+  
+    <path d="M178 122 L226 97" stroke="#64748b" stroke-width="1" fill="none"/>
+    <circle cx="178" cy="122" r="2.5" fill="#475569"/>
+    <text x="232" y="101" font-size="11" fill="currentColor">Locking lever</text>
+  
+    <path d="M160 151 L228 141" stroke="#64748b" stroke-width="1" fill="none"/>
+    <circle cx="160" cy="151" r="2.5" fill="#475569"/>
+    <text x="234" y="145" font-size="11" fill="currentColor">Wheel gates</text>
+  
+    <path d="M123 169 L229 185" stroke="#64748b" stroke-width="1" fill="none"/>
+    <circle cx="123" cy="169" r="2.5" fill="#475569"/>
+    <text x="235" y="189" font-size="11" fill="currentColor">Central spindle</text>
+  
+    <path d="M97 207 L221 231" stroke="#64748b" stroke-width="1" fill="none"/>
+    <circle cx="97" cy="207" r="2.5" fill="#475569"/>
+    <text x="227" y="235" font-size="11" fill="currentColor">Combination wheels</text>
+  
+</svg>

@@ -1,0 +1,51 @@
+{@module const tau=Math.PI*2}
+{@module const polar=(x,y,r,a)=>[x+r*Math.cos(a),y+r*Math.sin(a)]}
+{@module const pointString=points=>points.map(p=>p.map(n=>Number(n.toFixed(3))).join(",")).join(" ")}
+{@module const range=n=>Array.from({length:n},(_,i)=>i)}
+{@module const gearAssembly=[{x:300,y:222,r:76,teeth:48},...range(11).map(i=>{const r=15+i*1.4;const [x,y]=polar(300,222,76+r+1,i*tau/11-Math.PI/2);return{x,y,r,teeth:Math.round(r*.63)}})]}
+{@module const gearOutline=(r,t)=>range(t*4).map(i=>polar(0,0,i%4===1||i%4===2?r+2.4:r-2.4,i*tau/(t*4)))}
+<svg viewBox="0 0 600 445" width="100%">
+  <defs>
+    <radialGradient id="brass-gear"><stop stopColor="#f1d79a"/><stop offset=".55" stopColor="#bb8440"/><stop offset="1" stopColor="#765026"/></radialGradient>
+    <linearGradient id="clock-frame" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#b38b50"/><stop offset=".3" stopColor="#53422f"/><stop offset=".7" stopColor="#d4ad6a"/><stop offset="1" stopColor="#765331"/></linearGradient>
+    <radialGradient id="clock-face"><stop stopColor="#fff4d5"/><stop offset="1" stopColor="#c6a46a"/></radialGradient>
+    <pattern id="clock-copper" width="15" height="15" patternUnits="userSpaceOnUse"><rect width="15" height="15" fill="#372e29"/><path d="M0 15 L15 0" stroke="#4b3b2c" strokeWidth=".5"/></pattern>
+  </defs>
+  <rect width="600" height="445" rx="20" fill="url(#clock-frame)"/>
+  <rect x="13" y="13" width="574" height="419" rx="15" fill="url(#clock-copper)" stroke="#d5ab65" strokeWidth="2"/>
+  {#each [[29,29],[571,29],[29,416],[571,416],[76,222],[524,222]] as p}
+    <g transform={`translate(${p[0]} ${p[1]})`}>
+      <circle r="7" fill="url(#brass-gear)" stroke="#1e1a17"/><path d="M-4 2 L4 -2" stroke="#3d321e" strokeWidth="1.5"/>
+    </g>
+  {/each}
+  {#each gearAssembly as g,i}
+    <g transform={`translate(${g.x} ${g.y}) rotate(${i*19})`}>
+      <polygon points={pointString(gearOutline(g.r,g.teeth))} fill="url(#brass-gear)" stroke="#342719" strokeWidth="1"/>
+      <circle r={g.r*.80} fill="#503d29" stroke="#f7d898" strokeWidth="1"/>
+      {#each range(i===0?12:5) as spoke}
+        <rect x={-g.r*.09} y={-g.r*.79} width={g.r*.18} height={g.r*.64} rx="2" transform={`rotate(${spoke*360/(i===0?12:5)})`} fill="url(#brass-gear)" stroke="#bd975c" strokeWidth=".65"/>
+      {/each}
+      <circle r={g.r*.26} fill="url(#brass-gear)" stroke="#3d2d21" strokeWidth="1.4"/>
+      <circle r={g.r*.09} fill="#453a30" stroke="#ead49b" strokeWidth=".8"/>
+    </g>
+  {/each}
+  <g transform="translate(300 222)">
+    <circle r="48" fill="url(#clock-face)" stroke="#3c2b1d" strokeWidth="3"/>
+    <circle r="43" fill="none" stroke="#9a743b" strokeWidth=".8"/>
+    {#each range(60) as i}
+      <line x1="0" y1="-40" x2="0" y2={i%5===0?-33:-37} transform={`rotate(${i*6})`} stroke="#57472e" strokeWidth={i%5===0?1.4:.7}/>
+    {/each}
+    {#each range(12) as i}
+      <text x={polar(0,0,28,i*tau/12-Math.PI/2)[0]} y={polar(0,0,28,i*tau/12-Math.PI/2)[1]+3.5} fontSize="9" textAnchor="middle" fill="#443623" fontFamily="serif">{i===0?12:i}</text>
+    {/each}
+    <path d="M-3 7 L-1 -23 L0 -29 L2 -23 L3 7Z" transform="rotate(310)" fill="#332e26"/>
+    <path d="M-2 8 L0 -38 L2 8Z" transform="rotate(70)" fill="#332e26"/>
+    <line y1="10" y2="-38" x1="0" x2="0" transform="rotate(166)" stroke="#a04631" strokeWidth="1"/>
+    <circle r="3.5" fill="#ad7531" stroke="#423123"/>
+  </g>
+  <g fill="#d6b77d" fontFamily="serif" textAnchor="middle">
+    <text x="300" y="43" fontSize="17" letterSpacing="5">AETHER &amp; BRASS</text>
+    <text x="300" y="401" fontSize="12" letterSpacing="3">MECHANICAL CHRONOMETER</text>
+    <text x="300" y="415" fontSize="9">{gearAssembly.length} WHEELS · No. XII</text>
+  </g>
+</svg>

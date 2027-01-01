@@ -1,0 +1,13 @@
+<svg viewBox="0 0 260 196" xmlns="http://www.w3.org/2000/svg" color="#1f2937" font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+      <rect width="260" height="196" rx="8" fill="#f2e7db"/>
+      <ellipse cx="127" cy="155" rx="88" ry="8" fill="#8a6f65" opacity=".13"/>
+      <path d="M35 34L109 65 164 64 221 29 232 103 130 151 25 104Z" fill="#d28b47" stroke="#9c603b"/>
+      <path d="M35 34L78 86 109 65Z" fill="#f3bd7e"/><path d="M221 29L186 86 164 64Z" fill="#f3bd7e"/>
+      <path d="M25 104L78 86 130 151Z" fill="#b86c38"/>
+      <path d="M232 103L186 86 130 151Z" fill="#bc6a36"/>
+      <path d="M78 86L130 114 186 86 130 151Z" fill="#f8e6cc"/>
+      <path d="M109 65L130 114 164 64" fill="none" stroke="#b77949"/>
+      <path d="M91 98l15 5M170 98l-15 5" stroke="#72503a" stroke-width="3"/>
+      <path d="M121 139H140L130 150Z" fill="#685042"/>
+      <text x="130" y="182" font-size="14" text-anchor="middle" fill="#725047">Fox</text>
+    </svg>

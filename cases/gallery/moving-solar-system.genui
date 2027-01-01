@@ -1,0 +1,65 @@
+{@body const solarPlanets = [{name:"Mercury",rx:50,ry:24,r:3,c:"#c5b6a0",period:4,angle:1.2},{name:"Venus",rx:82,ry:40,r:6,c:"#e5b16a",period:7,angle:2.6},{name:"Earth",rx:116,ry:57,r:7,c:"#4a98df",period:10,angle:.4},{name:"Mars",rx:151,ry:75,r:5,c:"#d67855",period:15,angle:4.0},{name:"Jupiter",rx:197,ry:97,r:13,c:"#ddae8f",period:23,angle:5.4},{name:"Saturn",rx:241,ry:119,r:10,c:"#d8c28c",period:32,angle:2.2},{name:"Uranus",rx:274,ry:141,r:7,c:"#8ed0d4",period:44,angle:3.3},{name:"Neptune",rx:302,ry:164,r:7,c:"#617ccf",period:57,angle:.75}]}
+{@body const orbitMotionPath = p=>{const dx=-2*p.rx*Math.cos(p.angle);const dy=-2*p.ry*Math.sin(p.angle);return `M0 0 A${p.rx} ${p.ry} 0 0 1 ${dx} ${dy} A${p.rx} ${p.ry} 0 0 1 0 0`}}
+<svg viewBox="0 0 640 410" width="100%">
+  <defs>
+    <radialGradient id="s23-sun">
+      <stop stop-color="#fff7bc"/>
+      <stop offset=".5" stop-color="#ffd67a"/>
+      <stop offset=".85" stop-color="#ed9142"/>
+      <stop offset="1" stop-color="#d56334"/>
+    </radialGradient>
+    <radialGradient id="s23-halo">
+      <stop stop-color="#f5b74e" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#f5b74e" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="s23-planet-shade" cx="30%" cy="25%" r="80%">
+      <stop offset="0" stop-color="white" stop-opacity=".5"/>
+      <stop offset=".45" stop-color="white" stop-opacity="0"/>
+      <stop offset="1" stop-color="#06121f" stop-opacity=".6"/>
+    </radialGradient>
+  </defs>
+  <rect width="640" height="410" rx="12" fill="#0b142b"/>
+  {#each Array.from({length:100},(_,i)=>i) as i}
+    <circle cx={10+(i*277)%620} cy={9+(i*157)%350} r={i%11===0?1.6:.65} fill="#d8e8ff" opacity={.2+(i%7)*.1}/>
+  {/each}
+  <g transform="translate(320 185)">
+    {#each solarPlanets as p}
+      <ellipse rx={p.rx} ry={p.ry} fill="none" stroke="#8baddd" stroke-opacity=".25" stroke-width="1"/>
+    {/each}
+    <circle r="43" fill="url(#s23-halo)">
+      <animate attributeName="opacity" values=".55;1;.55" dur="4s" repeatCount="indefinite"/>
+      <animate attributeName="r" values="40;48;40" dur="4s" repeatCount="indefinite"/>
+    </circle>
+    <circle r="24" fill="url(#s23-sun)"/>
+    {#each solarPlanets as p}
+      <g transform={`translate(${p.rx*Math.cos(p.angle)} ${p.ry*Math.sin(p.angle)})`}>
+        <g>
+          <animateMotion path={orbitMotionPath(p)} dur={`${p.period}s`} repeatCount="indefinite" calcMode="paced"/>
+          <circle r={p.r} fill={p.c}/>
+          {#if p.name==="Earth"}
+            <path d="M-5 -3 L-1 -5 3 -2 1 1 4 4 0 6 -3 2Z" fill="#80c08c"/>
+            <g>
+              <circle cx="13" r="1.8" fill="#bfc6d5"/>
+              <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="2.2s" repeatCount="indefinite"/>
+            </g>
+          {/if}
+          {#if p.name==="Jupiter"}
+            <path d="M-10 -7 Q0 -3 10 -7 M-12 1 Q0 5 12 1 M-8 8 Q0 5 8 8" fill="none" stroke="#a46e61" stroke-width="2.5"/>
+            <ellipse cx="5" cy="3" rx="3.7" ry="2.1" fill="#ad685a"/>
+          {/if}
+          <circle r={p.r} fill="url(#s23-planet-shade)"/>
+          {#if p.name==="Saturn"}
+            <ellipse rx="18" ry="5.7" transform="rotate(-25)" fill="none" stroke="#e7d3a2" stroke-width="3.2"/>
+            <ellipse rx="21" ry="7" transform="rotate(-25)" fill="none" stroke="#b5a480" stroke-width="1"/>
+          {/if}
+          <text x={p.r+5} y="3" font-size="9" fill="#b4c7e5">{p.name}</text>
+        </g>
+      </g>
+    {/each}
+  </g>
+  {#each solarPlanets as p,i}
+    <circle cx={20+i*78} cy="379" r="3.8" fill={p.c}/>
+    <text x={28+i*78} y="382" font-size="9" fill="#b4c7e5">{p.name}</text>
+  {/each}
+  <text x="320" y="400" text-anchor="middle" font-size="10" letter-spacing="2" fill="#8497b9">ORBITAL MOTION · SCHEMATIC</text>
+</svg>

@@ -1,0 +1,81 @@
+<svg viewBox="0 0 244 208" xmlns="http://www.w3.org/2000/svg" color="#1f2937" font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+          
+            <line x1="122" y1="27" x2="62" y2="82" stroke="#8899aa" stroke-width="1.8"/>
+          
+            <line x1="122" y1="27" x2="182" y2="82" stroke="#8899aa" stroke-width="1.8"/>
+          
+            <line x1="62" y1="82" x2="30" y2="139" stroke="#8899aa" stroke-width="1.8"/>
+          
+            <line x1="62" y1="82" x2="94" y2="139" stroke="#8899aa" stroke-width="1.8"/>
+          
+            <line x1="182" y1="82" x2="150" y2="139" stroke="#8899aa" stroke-width="1.8"/>
+          
+            <line x1="182" y1="82" x2="214" y2="139" stroke="#8899aa" stroke-width="1.8"/>
+          
+          
+            
+              
+                <line x1="30" y1="139" x2="18" y2="181" stroke="#8899aa" stroke-width="1"/>
+                <rect x="11" y="174" width="14" height="14" rx="2" fill="#354151"/>
+                <text x="18" y="184" font-size="6" fill="#fff" text-anchor="middle">NIL</text>
+              
+                <line x1="30" y1="139" x2="42" y2="181" stroke="#8899aa" stroke-width="1"/>
+                <rect x="35" y="174" width="14" height="14" rx="2" fill="#354151"/>
+                <text x="42" y="184" font-size="6" fill="#fff" text-anchor="middle">NIL</text>
+              
+            
+              
+                <line x1="94" y1="139" x2="82" y2="181" stroke="#8899aa" stroke-width="1"/>
+                <rect x="75" y="174" width="14" height="14" rx="2" fill="#354151"/>
+                <text x="82" y="184" font-size="6" fill="#fff" text-anchor="middle">NIL</text>
+              
+                <line x1="94" y1="139" x2="106" y2="181" stroke="#8899aa" stroke-width="1"/>
+                <rect x="99" y="174" width="14" height="14" rx="2" fill="#354151"/>
+                <text x="106" y="184" font-size="6" fill="#fff" text-anchor="middle">NIL</text>
+              
+            
+              
+                <line x1="150" y1="139" x2="138" y2="181" stroke="#8899aa" stroke-width="1"/>
+                <rect x="131" y="174" width="14" height="14" rx="2" fill="#354151"/>
+                <text x="138" y="184" font-size="6" fill="#fff" text-anchor="middle">NIL</text>
+              
+                <line x1="150" y1="139" x2="162" y2="181" stroke="#8899aa" stroke-width="1"/>
+                <rect x="155" y="174" width="14" height="14" rx="2" fill="#354151"/>
+                <text x="162" y="184" font-size="6" fill="#fff" text-anchor="middle">NIL</text>
+              
+            
+              
+                <line x1="214" y1="139" x2="202" y2="181" stroke="#8899aa" stroke-width="1"/>
+                <rect x="195" y="174" width="14" height="14" rx="2" fill="#354151"/>
+                <text x="202" y="184" font-size="6" fill="#fff" text-anchor="middle">NIL</text>
+              
+                <line x1="214" y1="139" x2="226" y2="181" stroke="#8899aa" stroke-width="1"/>
+                <rect x="219" y="174" width="14" height="14" rx="2" fill="#354151"/>
+                <text x="226" y="184" font-size="6" fill="#fff" text-anchor="middle">NIL</text>
+              
+            
+          
+          
+            <circle cx="122" cy="27" r="19" fill="#354151" stroke="#354151" stroke-width="1.7"/>
+            <text x="122" y="32" text-anchor="middle" fill="white" font-size="15" font-weight="bold">8</text>
+          
+            <circle cx="62" cy="82" r="19" fill="#ca5965" stroke="#ca5965" stroke-width="1.7"/>
+            <text x="62" y="87" text-anchor="middle" fill="white" font-size="15" font-weight="bold">4</text>
+          
+            <circle cx="182" cy="82" r="19" fill="#ca5965" stroke="#ca5965" stroke-width="1.7"/>
+            <text x="182" y="87" text-anchor="middle" fill="white" font-size="15" font-weight="bold">12</text>
+          
+            <circle cx="30" cy="139" r="19" fill="#354151" stroke="#354151" stroke-width="1.7"/>
+            <text x="30" y="144" text-anchor="middle" fill="white" font-size="15" font-weight="bold">2</text>
+          
+            <circle cx="94" cy="139" r="19" fill="#354151" stroke="#354151" stroke-width="1.7"/>
+            <text x="94" y="144" text-anchor="middle" fill="white" font-size="15" font-weight="bold">6</text>
+          
+            <circle cx="150" cy="139" r="19" fill="#354151" stroke="#354151" stroke-width="1.7"/>
+            <text x="150" y="144" text-anchor="middle" fill="white" font-size="15" font-weight="bold">10</text>
+          
+            <circle cx="214" cy="139" r="19" fill="#354151" stroke="#354151" stroke-width="1.7"/>
+            <text x="214" y="144" text-anchor="middle" fill="white" font-size="15" font-weight="bold">14</text>
+          
+          
+        </svg>

@@ -1,0 +1,54 @@
+{@body const bridge12={L:600,sag:60,load:180}}
+{@body const cable12=x=>bridge12.sag*(Math.pow(2*x/bridge12.L-1,2))}
+{@body const H12=bridge12.load*bridge12.L**2/(8*bridge12.sag)}
+{@body const V12=bridge12.load*bridge12.L/2}
+    <svg viewBox="0 0 710 190" width="100%">
+      <path d="M0 157 Q35 151 70 157 T140 157 T210 157 T280 157 T350 157 T420 157 T490 157 T560 157 T630 157 T710 157 V190 H0Z" fill="#76b9d4" opacity=".45"/>
+      <g fill="#a2aab3" stroke="#61717e" strokeWidth="2">
+        <path d="M139 25 H158 L164 170 H130Z M552 25 H571 L580 170 H546Z"/>
+        <path d="M122 170 H172 V181 H122Z M536 170 H589 V181 H536Z"/>
+      </g>
+      <path d="M18 126 H692 V137 H18Z" fill="#8998a8" stroke="#5d6b79" strokeWidth="1.5"/>
+      <path d="M20 135 L147 30 M563 30 L690 135" fill="none" stroke="#697684" strokeWidth="3"/>
+      <polyline points={Array.from({length:101},(_,i)=>`${147+416*i/100},${90-cable12(bridge12.L*i/100)}`).join(" ")} stroke="#ce9744" strokeWidth="3.5" fill="none"/>
+      {#each Array.from({length:15},(_,i)=>i+1) as n}
+        <line x1={147+n*416/16} y1={90-cable12(bridge12.L*n/16)} x2={147+n*416/16} y2="126" stroke="#798898" strokeWidth="1.5"/>
+      {/each}
+      <path d="M147 14 H563 M147 9 V19 M563 9 V19" stroke="currentColor" strokeWidth="1"/>
+      <text x="355" y="11" textAnchor="middle" fill="currentColor" fontSize="11">L = 600 m</text>
+      <path d="M355 30 V90 M349 30 H361 M349 90 H361" stroke="currentColor" strokeDasharray="3 3"/>
+      <text x="363" y="58" fontSize="11" fill="currentColor">f = 60 m</text>
+      <text x="76" y="152" fontSize="11" fill="currentColor" textAnchor="middle">Anchorage</text>
+      <text x="355" y="151" fontSize="11" fill="currentColor" textAnchor="middle">Stiffened deck</text>
+    </svg>
+    <svg viewBox="0 0 710 140" width="100%">
+      <defs><marker id="a12" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 0 10Z" fill="#d46a55"/></marker><marker id="b12" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 0 10Z" fill="#438fbc"/></marker></defs>
+      <path d="M147 65 H563" stroke="#8896a4" strokeWidth="6"/>
+      {#each Array.from({length:15},(_,i)=>i) as n}
+        <path d={`M${152+n*29} 26 V58`} stroke="#d46a55" strokeWidth="1.7" markerEnd="url(#a12)"/>
+      {/each}
+      <path d="M147 117 V73 M563 117 V73" stroke="#438fbc" strokeWidth="2.5" markerEnd="url(#b12)"/>
+      <g fill="currentColor" fontSize="12" textAnchor="middle">
+        <text x="355" y="18">Uniform vertical load w = {bridge12.load} kN/m</text>
+        <text x="147" y="135">Vₐ = {(V12/1000).toFixed(1)} MN</text>
+        <text x="563" y="135">Vᵦ = {(V12/1000).toFixed(1)} MN</text>
+      </g>
+    </svg>
+    <svg viewBox="0 0 710 172" width="100%">
+      <path d="M200 40 Q330 92 460 92" stroke="#ce9744" strokeWidth="4" fill="none"/>
+      <path d="M200 40 H330 V92Z" fill="#6799c5" fillOpacity=".12" stroke="#6799c5" strokeWidth="1.5"/>
+      <path d="M200 40 L330 92" stroke="#b56357" strokeWidth="3"/>
+      <path d="M330 92 L319 80 M330 92 L314 92" stroke="#b56357" strokeWidth="2"/>
+      <path d="M200 40 L330 40 L320 35 M330 40 L320 45 M330 40 V92 L324 82 M330 92 L336 82" fill="none" stroke="#6799c5" strokeWidth="2"/>
+      <path d="M235 40 A35 35 0 0 1 232.5 53" stroke="#b28b4a" fill="none" strokeWidth="2"/>
+      <g fontSize="12" fill="currentColor">
+        <text x="265" y="29" textAnchor="middle">H = {(H12/1000).toFixed(1)} MN</text>
+        <text x="343" y="68">V = {(V12/1000).toFixed(1)} MN</text>
+        <text x="237" y="77">T = {(Math.hypot(H12,V12)/1000).toFixed(1)} MN</text>
+        <text x="238" y="51" fill="#b28b4a">θ</text>
+        <text x="475" y="47">H = wL²/(8f)</text>
+        <text x="475" y="69">V = wL/2</text>
+        <text x="475" y="91">T = √(H² + V²)</text>
+        <text x="475" y="113">θ = {(Math.atan2(V12,H12)*180/Math.PI).toFixed(2)}°</text>
+      </g>
+    </svg>

@@ -1,0 +1,283 @@
+<svg viewBox="0 0 750 470" xmlns="http://www.w3.org/2000/svg" color="#1f2937" font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <radialGradient id="cyto3"><stop stop-color="#e4f9ec"/><stop offset="1" stop-color="#9bd4c2"/></radialGradient>
+    <radialGradient id="nuc3"><stop stop-color="#ded1fa"/><stop offset="1" stop-color="#9a92d5"/></radialGradient>
+  </defs>
+  <path d="M119 120 C163 41 292 41 413 71 C517 98 544 183 522 289 C503 385 410 422 284 410 C159 398 86 326 99 233 C104 181 99 156 119 120Z" fill="url(#cyto3)" stroke="#329d87" stroke-width="8"/>
+  <path d="M127 124 C171 52 290 51 411 80 C508 105 533 185 513 288 C493 375 410 412 285 401 C167 391 96 323 108 234 C114 182 108 160 127 124Z" fill="none" stroke="#c9f5e9" stroke-width="2.5"/>
+  
+    <path d="M146 120 Q260 85 482 110" stroke="#5c9f90" opacity="0.46" stroke-width="1.6" fill="none"/>
+  
+    <path d="M151 149 Q268 132 477 143" stroke="#5c9f90" opacity="0.46" stroke-width="1.6" fill="none"/>
+  
+    <path d="M156 178 Q276 179 472 176" stroke="#5c9f90" opacity="0.46" stroke-width="1.6" fill="none"/>
+  
+    <path d="M161 207 Q284 226 467 209" stroke="#5c9f90" opacity="0.46" stroke-width="1.6" fill="none"/>
+  
+    <path d="M166 236 Q292 273 462 242" stroke="#5c9f90" opacity="0.46" stroke-width="1.6" fill="none"/>
+  
+    <path d="M171 265 Q300 320 457 275" stroke="#5c9f90" opacity="0.46" stroke-width="1.6" fill="none"/>
+  
+    <path d="M176 294 Q308 367 452 308" stroke="#5c9f90" opacity="0.46" stroke-width="1.6" fill="none"/>
+  
+    <path d="M181 323 Q316 414 447 341" stroke="#5c9f90" opacity="0.46" stroke-width="1.6" fill="none"/>
+  
+  <ellipse cx="366" cy="198" rx="77" ry="80" fill="url(#nuc3)" stroke="#7a67bd" stroke-width="5"/>
+  <ellipse cx="366" cy="198" rx="69" ry="72" fill="none" stroke="#ece3ff" stroke-width="2"/>
+  
+    <circle cx="440" cy="198" r="4.5" fill="#f2e8ff" stroke="#8070b9"/>
+  
+    <circle cx="430.0858798800485" cy="236.5" r="4.5" fill="#f2e8ff" stroke="#8070b9"/>
+  
+    <circle cx="403" cy="264.6839560914018" r="4.5" fill="#f2e8ff" stroke="#8070b9"/>
+  
+    <circle cx="366" cy="275" r="4.5" fill="#f2e8ff" stroke="#8070b9"/>
+  
+    <circle cx="329" cy="264.6839560914018" r="4.5" fill="#f2e8ff" stroke="#8070b9"/>
+  
+    <circle cx="301.9141201199515" cy="236.5" r="4.5" fill="#f2e8ff" stroke="#8070b9"/>
+  
+    <circle cx="292" cy="198" r="4.5" fill="#f2e8ff" stroke="#8070b9"/>
+  
+    <circle cx="301.9141201199515" cy="159.50000000000003" r="4.5" fill="#f2e8ff" stroke="#8070b9"/>
+  
+    <circle cx="328.99999999999994" cy="131.31604390859823" r="4.5" fill="#f2e8ff" stroke="#8070b9"/>
+  
+    <circle cx="366" cy="121" r="4.5" fill="#f2e8ff" stroke="#8070b9"/>
+  
+    <circle cx="403" cy="131.31604390859823" r="4.5" fill="#f2e8ff" stroke="#8070b9"/>
+  
+    <circle cx="430.0858798800484" cy="159.49999999999997" r="4.5" fill="#f2e8ff" stroke="#8070b9"/>
+  
+  
+    <path d="M320 164 q20 -23 30 0 t6 18 q-19 29 -35 8 t14 22" stroke="#7260aa" stroke-width="2" fill="none" opacity="0.8"/>
+  
+    <path d="M334 169 q20 -23 30 0 t6 18 q-19 29 -35 8 t14 22" stroke="#7260aa" stroke-width="2" fill="none" opacity="0.8"/>
+  
+    <path d="M348 174 q20 -23 30 0 t6 18 q-19 29 -35 8 t14 22" stroke="#7260aa" stroke-width="2" fill="none" opacity="0.8"/>
+  
+    <path d="M362 179 q20 -23 30 0 t6 18 q-19 29 -35 8 t14 22" stroke="#7260aa" stroke-width="2" fill="none" opacity="0.8"/>
+  
+    <path d="M376 184 q20 -23 30 0 t6 18 q-19 29 -35 8 t14 22" stroke="#7260aa" stroke-width="2" fill="none" opacity="0.8"/>
+  
+  <circle cx="378" cy="213" r="24" fill="#865bb4" stroke="#62498c" stroke-width="2"/>
+  
+    <path d="M273 126 Q194 107 181 144 T269 175" fill="none" stroke="#5c80b8" stroke-width="7" stroke-linecap="round"/>
+    
+      <circle cx="190" cy="137" r="2.4" fill="#384963"/>
+    
+      <circle cx="201" cy="143.73176787846316" r="2.4" fill="#384963"/>
+    
+      <circle cx="212" cy="144.27437941460545" r="2.4" fill="#384963"/>
+    
+      <circle cx="223" cy="138.12896006447895" r="2.4" fill="#384963"/>
+    
+      <circle cx="234" cy="130.9455800375366" r="2.4" fill="#384963"/>
+    
+      <circle cx="245" cy="129.32860580269488" r="2.4" fill="#384963"/>
+    
+      <circle cx="256" cy="134.7646760144086" r="2.4" fill="#384963"/>
+    
+  
+    <path d="M267 143 Q190 125 178 161 T265 192" fill="none" stroke="#5c80b8" stroke-width="7" stroke-linecap="round"/>
+    
+      <circle cx="187" cy="154" r="2.4" fill="#384963"/>
+    
+      <circle cx="198" cy="160.73176787846316" r="2.4" fill="#384963"/>
+    
+      <circle cx="209" cy="161.27437941460545" r="2.4" fill="#384963"/>
+    
+      <circle cx="220" cy="155.12896006447895" r="2.4" fill="#384963"/>
+    
+      <circle cx="231" cy="147.9455800375366" r="2.4" fill="#384963"/>
+    
+      <circle cx="242" cy="146.32860580269488" r="2.4" fill="#384963"/>
+    
+      <circle cx="253" cy="151.7646760144086" r="2.4" fill="#384963"/>
+    
+  
+    <path d="M261 160 Q186 143 175 178 T261 209" fill="none" stroke="#5c80b8" stroke-width="7" stroke-linecap="round"/>
+    
+      <circle cx="184" cy="171" r="2.4" fill="#384963"/>
+    
+      <circle cx="195" cy="177.73176787846316" r="2.4" fill="#384963"/>
+    
+      <circle cx="206" cy="178.27437941460545" r="2.4" fill="#384963"/>
+    
+      <circle cx="217" cy="172.12896006447895" r="2.4" fill="#384963"/>
+    
+      <circle cx="228" cy="164.9455800375366" r="2.4" fill="#384963"/>
+    
+      <circle cx="239" cy="163.32860580269488" r="2.4" fill="#384963"/>
+    
+      <circle cx="250" cy="168.7646760144086" r="2.4" fill="#384963"/>
+    
+  
+    <path d="M255 177 Q182 161 172 195 T257 226" fill="none" stroke="#5c80b8" stroke-width="7" stroke-linecap="round"/>
+    
+      <circle cx="181" cy="188" r="2.4" fill="#384963"/>
+    
+      <circle cx="192" cy="194.73176787846316" r="2.4" fill="#384963"/>
+    
+      <circle cx="203" cy="195.27437941460545" r="2.4" fill="#384963"/>
+    
+      <circle cx="214" cy="189.12896006447895" r="2.4" fill="#384963"/>
+    
+      <circle cx="225" cy="181.9455800375366" r="2.4" fill="#384963"/>
+    
+      <circle cx="236" cy="180.32860580269488" r="2.4" fill="#384963"/>
+    
+      <circle cx="247" cy="185.7646760144086" r="2.4" fill="#384963"/>
+    
+  
+    <path d="M249 194 Q178 179 169 212 T253 243" fill="none" stroke="#5c80b8" stroke-width="7" stroke-linecap="round"/>
+    
+      <circle cx="178" cy="205" r="2.4" fill="#384963"/>
+    
+      <circle cx="189" cy="211.73176787846316" r="2.4" fill="#384963"/>
+    
+      <circle cx="200" cy="212.27437941460545" r="2.4" fill="#384963"/>
+    
+      <circle cx="211" cy="206.12896006447895" r="2.4" fill="#384963"/>
+    
+      <circle cx="222" cy="198.9455800375366" r="2.4" fill="#384963"/>
+    
+      <circle cx="233" cy="197.32860580269488" r="2.4" fill="#384963"/>
+    
+      <circle cx="244" cy="202.7646760144086" r="2.4" fill="#384963"/>
+    
+  
+    <path d="M243 211 Q174 197 166 229 T249 260" fill="none" stroke="#5c80b8" stroke-width="7" stroke-linecap="round"/>
+    
+      <circle cx="175" cy="222" r="2.4" fill="#384963"/>
+    
+      <circle cx="186" cy="228.73176787846316" r="2.4" fill="#384963"/>
+    
+      <circle cx="197" cy="229.27437941460545" r="2.4" fill="#384963"/>
+    
+      <circle cx="208" cy="223.12896006447895" r="2.4" fill="#384963"/>
+    
+      <circle cx="219" cy="215.9455800375366" r="2.4" fill="#384963"/>
+    
+      <circle cx="230" cy="214.32860580269488" r="2.4" fill="#384963"/>
+    
+      <circle cx="241" cy="219.7646760144086" r="2.4" fill="#384963"/>
+    
+  
+  <path d="M160 221 Q120 210 132 244 T177 263 Q203 242 162 238 T159 217 M140 258 Q153 286 187 277 M165 238 Q185 218 200 241" stroke="#70a7c7" stroke-width="6" fill="none" stroke-linecap="round"/>
+  
+    <g transform="translate(202 307) rotate(-27)">
+      <ellipse rx="44" ry="22" fill="#ffc88d" stroke="#cf7f4a" stroke-width="3"/>
+      <path d="M-34 0 Q-27 -27 -20 0 T-6 0 T8 0 T22 0 T35 0" fill="none" stroke="#b65e42" stroke-width="4"/>
+    </g>
+  
+    <g transform="translate(452 106) rotate(16)">
+      <ellipse rx="44" ry="22" fill="#ffc88d" stroke="#cf7f4a" stroke-width="3"/>
+      <path d="M-34 0 Q-27 -27 -20 0 T-6 0 T8 0 T22 0 T35 0" fill="none" stroke="#b65e42" stroke-width="4"/>
+    </g>
+  
+  
+    <path d="M426 239 Q469 262 499 240" fill="none" stroke="#d19b40" stroke-width="7" stroke-linecap="round"/>
+  
+    <path d="M423 249 Q474 273 501 250" fill="none" stroke="#d19b40" stroke-width="7" stroke-linecap="round"/>
+  
+    <path d="M420 259 Q479 284 503 260" fill="none" stroke="#d19b40" stroke-width="7" stroke-linecap="round"/>
+  
+    <path d="M417 269 Q484 295 505 270" fill="none" stroke="#d19b40" stroke-width="7" stroke-linecap="round"/>
+  
+    <path d="M414 279 Q489 306 507 280" fill="none" stroke="#d19b40" stroke-width="7" stroke-linecap="round"/>
+  
+  
+    <circle cx="283" cy="343" r="17" fill="#e9ba65" stroke="#79948e" stroke-width="1.6"/>
+    <circle cx="280" cy="339" r="3.74" fill="#ffffff" opacity="0.6"/>
+  
+    <circle cx="445" cy="350" r="19" fill="#93c4d7" stroke="#79948e" stroke-width="1.6"/>
+    <circle cx="442" cy="346" r="4.18" fill="#ffffff" opacity="0.6"/>
+  
+    <circle cx="493" cy="314" r="9" fill="#e1b252" stroke="#79948e" stroke-width="1.6"/>
+    <circle cx="490" cy="310" r="1.98" fill="#ffffff" opacity="0.6"/>
+  
+    <circle cx="470" cy="333" r="7" fill="#d6b15e" stroke="#79948e" stroke-width="1.6"/>
+    <circle cx="467" cy="329" r="1.54" fill="#ffffff" opacity="0.6"/>
+  
+    <circle cx="505" cy="288" r="8" fill="#d6b15e" stroke="#79948e" stroke-width="1.6"/>
+    <circle cx="502" cy="284" r="1.76" fill="#ffffff" opacity="0.6"/>
+  
+    <circle cx="264" cy="102" r="11" fill="#ddb56f" stroke="#79948e" stroke-width="1.6"/>
+    <circle cx="261" cy="98" r="2.42" fill="#ffffff" opacity="0.6"/>
+  
+  <g transform="translate(341 292) rotate(-20)">
+    <rect x="-25" y="-7" width="41" height="13" rx="4" fill="#e3ac64" stroke="#aa783d"/>
+    <rect x="7" y="-17" width="13" height="37" rx="4" fill="#ffc780" stroke="#aa783d"/>
+    <path d="M-19 -6 V5" stroke="#aa783d"/><path d="M-12 -6 V5" stroke="#aa783d"/><path d="M-5 -6 V5" stroke="#aa783d"/><path d="M2 -6 V5" stroke="#aa783d"/>
+  </g>
+  
+    <path d="M127 108 L82 42 H18" fill="none" stroke="currentColor" stroke-width="0.8" opacity="0.8"/>
+    <circle cx="127" cy="108" r="2.4" fill="currentColor"/>
+    <text x="18" y="38" font-size="10.8" fill="currentColor">Plasma membrane</text>
+  
+    <path d="M210 99 L82 79 H18" fill="none" stroke="currentColor" stroke-width="0.8" opacity="0.8"/>
+    <circle cx="210" cy="99" r="2.4" fill="currentColor"/>
+    <text x="18" y="75" font-size="10.8" fill="currentColor">Cytoplasm</text>
+  
+    <path d="M203 167 L82 116 H18" fill="none" stroke="currentColor" stroke-width="0.8" opacity="0.8"/>
+    <circle cx="203" cy="167" r="2.4" fill="currentColor"/>
+    <text x="18" y="112" font-size="10.8" fill="currentColor">Rough endoplasmic reticulum</text>
+  
+    <path d="M183 196 L82 153 H18" fill="none" stroke="currentColor" stroke-width="0.8" opacity="0.8"/>
+    <circle cx="183" cy="196" r="2.4" fill="currentColor"/>
+    <text x="18" y="149" font-size="10.8" fill="currentColor">Ribosomes</text>
+  
+    <path d="M166 236 L82 190 H18" fill="none" stroke="currentColor" stroke-width="0.8" opacity="0.8"/>
+    <circle cx="166" cy="236" r="2.4" fill="currentColor"/>
+    <text x="18" y="186" font-size="10.8" fill="currentColor">Smooth endoplasmic reticulum</text>
+  
+    <path d="M202 307 L82 351 H18" fill="none" stroke="currentColor" stroke-width="0.8" opacity="0.8"/>
+    <circle cx="202" cy="307" r="2.4" fill="currentColor"/>
+    <text x="18" y="347" font-size="10.8" fill="currentColor">Mitochondrion</text>
+  
+    <path d="M283 343 L82 388 H18" fill="none" stroke="currentColor" stroke-width="0.8" opacity="0.8"/>
+    <circle cx="283" cy="343" r="2.4" fill="currentColor"/>
+    <text x="18" y="384" font-size="10.8" fill="currentColor">Lysosome</text>
+  
+    <path d="M345 360 L82 425 H18" fill="none" stroke="currentColor" stroke-width="0.8" opacity="0.8"/>
+    <circle cx="345" cy="360" r="2.4" fill="currentColor"/>
+    <text x="18" y="421" font-size="10.8" fill="currentColor">Cytoskeleton</text>
+  
+    <path d="M310 147 L515 42 H522" fill="none" stroke="currentColor" stroke-width="0.8" opacity="0.8"/>
+    <circle cx="310" cy="147" r="2.4" fill="currentColor"/>
+    <text x="522" y="38" font-size="10.8" fill="currentColor">Nuclear envelope</text>
+  
+    <path d="M342 126 L515 79 H522" fill="none" stroke="currentColor" stroke-width="0.8" opacity="0.8"/>
+    <circle cx="342" cy="126" r="2.4" fill="currentColor"/>
+    <text x="522" y="75" font-size="10.8" fill="currentColor">Nuclear pore</text>
+  
+    <path d="M353 194 L515 116 H522" fill="none" stroke="currentColor" stroke-width="0.8" opacity="0.8"/>
+    <circle cx="353" cy="194" r="2.4" fill="currentColor"/>
+    <text x="522" y="112" font-size="10.8" fill="currentColor">Chromatin</text>
+  
+    <path d="M378 213 L515 153 H522" fill="none" stroke="currentColor" stroke-width="0.8" opacity="0.8"/>
+    <circle cx="378" cy="213" r="2.4" fill="currentColor"/>
+    <text x="522" y="149" font-size="10.8" fill="currentColor">Nucleolus</text>
+  
+    <path d="M410 181 L515 190 H522" fill="none" stroke="currentColor" stroke-width="0.8" opacity="0.8"/>
+    <circle cx="410" cy="181" r="2.4" fill="currentColor"/>
+    <text x="522" y="186" font-size="10.8" fill="currentColor">Nucleoplasm</text>
+  
+    <path d="M461 271 L515 264 H522" fill="none" stroke="currentColor" stroke-width="0.8" opacity="0.8"/>
+    <circle cx="461" cy="271" r="2.4" fill="currentColor"/>
+    <text x="522" y="260" font-size="10.8" fill="currentColor">Golgi apparatus</text>
+  
+    <path d="M493 314 L515 301 H522" fill="none" stroke="currentColor" stroke-width="0.8" opacity="0.8"/>
+    <circle cx="493" cy="314" r="2.4" fill="currentColor"/>
+    <text x="522" y="297" font-size="10.8" fill="currentColor">Secretory vesicle</text>
+  
+    <path d="M341 292 L515 375 H522" fill="none" stroke="currentColor" stroke-width="0.8" opacity="0.8"/>
+    <circle cx="341" cy="292" r="2.4" fill="currentColor"/>
+    <text x="522" y="371" font-size="10.8" fill="currentColor">Centrosome</text>
+  
+    <path d="M445 350 L515 412 H522" fill="none" stroke="currentColor" stroke-width="0.8" opacity="0.8"/>
+    <circle cx="445" cy="350" r="2.4" fill="currentColor"/>
+    <text x="522" y="408" font-size="10.8" fill="currentColor">Peroxisome</text>
+  
+</svg>

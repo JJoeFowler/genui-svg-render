@@ -1,0 +1,39 @@
+{@body const frameAlignments = ["xMinYMin","xMidYMin","xMaxYMin","xMinYMid","xMidYMid","xMaxYMid","xMinYMax","xMidYMax","xMaxYMax"]}
+<svg viewBox="0 0 640 540" width="100%">
+  <defs>
+    <g id="s16-landscape">
+      <rect width="120" height="75" fill="#abdce5"/>
+      <circle cx="94" cy="17" r="11" fill="#ffce66"/>
+      <path d="M0 56 L28 18 61 57 82 25 120 57 V75 H0Z" fill="#527f86"/>
+      <path d="M17 33 L28 18 40 32 28 28Z" fill="#fff"/>
+      <path d="M0 64 Q45 49 90 63 T120 60 V75 H0Z" fill="#76a888"/>
+      <path d="M12 69 L17 43 22 69Z" fill="#285b56"/>
+      <rect x="96" y="54" width="14" height="12" fill="#f4e7b6"/>
+      <path d="M92 54 L103 45 114 54Z" fill="#b06652"/>
+      <path d="M0 0 H120 V75 H0Z" fill="none" stroke="#274954" stroke-width="1.2"/>
+    </g>
+  </defs>
+  <rect width="640" height="540" rx="10" fill="#223847"/>
+  {#each frameAlignments as align,i}
+    <g transform={`translate(${12+(i%3)*209} ${11+Math.floor(i/3)*175})`}>
+      <rect width="198" height="165" rx="8" fill="#354d5c" stroke="#65818b"/>
+      <text x="99" y="20" fill="#e2efed" font-size="11" text-anchor="middle" font-family="monospace">{align}</text>
+      {#each ["meet","slice"] as mode,j}
+        <g transform={`translate(${14+j*88} 28)`}>
+          <rect width="82" height="90" fill="#9baaad"/>
+          <svg x="1" y="1" width="80" height="88" viewBox="0 0 120 75" preserveAspectRatio={`${align} ${mode}`} overflow="hidden">
+            <use href="#s16-landscape"/>
+          </svg>
+          <rect width="82" height="90" fill="none" stroke="#e3eced"/>
+          <text x="41" y="105" text-anchor="middle" font-size="10" fill="#dce9eb">{mode}</text>
+        </g>
+      {/each}
+      {#if i===4}
+        <svg x="67" y="137" width="64" height="22" viewBox="0 0 120 75" preserveAspectRatio="none">
+          <use href="#s16-landscape"/>
+        </svg>
+        <text x="55" y="151" font-size="9" text-anchor="end" fill="#dce9eb">none</text>
+      {/if}
+    </g>
+  {/each}
+</svg>

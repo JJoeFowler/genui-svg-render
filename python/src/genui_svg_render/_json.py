@@ -6,9 +6,22 @@ import math
 import re
 from dataclasses import dataclass, field
 
-from genui_svg_render._budget import Budget, charge_names, spend
+from genui_svg_render._budget import (
+    EVERYTHING,
+    Budget,
+    charge_places,
+    spend,
+    while_walking,
+)
+from genui_svg_render._containers import (
+    EmptyPlaces,
+    JSSet,
+    ListIterator,
+    refused_places,
+)
 from genui_svg_render._errors import ExprError, RefusalCode, native_error
 from genui_svg_render._numbers import number_to_text
+from genui_svg_render._prices import NUMBER_TEXT_COST
 from genui_svg_render._properties import BLOCKED_NAMES
 from genui_svg_render._values import (
     UNDEFINED,
@@ -22,6 +35,10 @@ from genui_svg_render._walk import Walk, run_walk
 
 # The most spaces or characters it indents by, whatever it is asked for.
 _MAX_INDENT = 10
+
+# How deep JSON may be nested when a function replaces its values. One that wraps every
+# value would go on in the TypeScript package until the call stack is full.
+_MAX_DEPTH = 500
 
 # What JSON writes as an escape: quotes, backslashes, control characters, and half of a
 # surrogate pair on its own.
@@ -51,7 +68,8 @@ def stringify(budget: Budget, value: Value, replacer: Value, space: Value) -> Va
     replacer that returns the same long text for every item, a long key on an object
     that appears many times, indentation, which grows with the depth, and a long list of
     keys, each looked up in every object. So each piece is charged just before it is
-    written.
+    written. Each call costs ``NUMBER_TEXT_COST`` steps as well, since a method can call
+    it for every item of a list.
 
     Args:
         budget: The drawing's budget.
@@ -64,10 +82,11 @@ def stringify(budget: Budget, value: Value, replacer: Value, space: Value) -> Va
         The JSON text; undefined for undefined and for a function.
 
     Raises:
-        ExprError: If the budget runs out, a value holds itself, or the list of keys has
-            one that an expression may never read.
+        ExprError: If the budget runs out, a value holds itself or is nested too deeply,
+            or the list of keys has one that an expression may never read.
 
     """
+    spend(budget, steps=NUMBER_TEXT_COST)
     if isinstance(space, float):
         # NaN counts as 0.
         width = 0 if math.isnan(space) else min(_MAX_INDENT, max(0.0, space))
@@ -86,7 +105,8 @@ def stringify(budget: Budget, value: Value, replacer: Value, space: Value) -> Va
         _Writer(indent, budget=budget, listed_keys=len(replacer)).text(value)
         text = _Writer(indent, keys=names).text(value)
     elif isinstance(replacer, JSFunction):
-        text = _Writer(indent, budget=budget, replacer=replacer).text(value)
+        with while_walking(budget, EVERYTHING):
+            text = _Writer(indent, budget=budget, replacer=replacer).text(value)
     else:
         text = _Writer(indent, budget=budget).text(value)
     return UNDEFINED if text is None else text
@@ -142,7 +162,8 @@ class _Writer:
             The text, or None when JSON has no way to write the value.
 
         Raises:
-            ExprError: If the budget runs out, or a value holds itself.
+            ExprError: If the budget runs out, or a value holds itself or is nested too
+                deeply.
 
         """
         return run_walk(self._write("", value, depth=0, key_length=0))
@@ -151,6 +172,12 @@ class _Writer:
         self, key: str, value: Value, *, depth: int, key_length: int
     ) -> Walk[str | None, str | None]:
         """Write one value, asking for each value inside it (see ``_walk``).
+
+        The replacer comes first, as in JavaScript, and what it gives is written in
+        place of the value. It can wrap every value in another one without end, so with
+        a replacer there is a limit on the depth. Without one, only the value's own
+        depth counts, and that has an end. Each value is charged before its text is
+        made. A value inside itself is refused, as in JavaScript.
 
         Args:
             key: The key or position the value is held under, for the replacer.
@@ -162,11 +189,20 @@ class _Writer:
             The text, or None when JSON has no way to write the value.
 
         Raises:
-            ExprError: If the budget runs out, or a value holds itself.
+            ExprError: If the budget runs out, or a value holds itself or is nested too
+                deeply.
 
         """
+        if isinstance(value, EmptyPlaces):
+            raise refused_places()
+        if isinstance(value, JSSet | ListIterator):
+            value = JSObject()  # JSON shows nothing of these
         if self.replacer is not None:
             value = self.replacer.run(UNDEFINED, [key, value])
+            if isinstance(value, EmptyPlaces):
+                raise refused_places()
+            if depth > _MAX_DEPTH:
+                raise ExprError("JSON nested too deeply", RefusalCode.TOO_DEEP)
         if self.budget is not None:
             self._charge(value, depth, key_length, self.budget)
 
@@ -207,6 +243,9 @@ class _Writer:
     ) -> None:
         """Charge for a value before it is written.
 
+        JSON repeats what is inside a value, its key and the space before it, so all of
+        it is counted before the text is made.
+
         Args:
             value: The value, as the replacer gave it.
             depth: How many arrays and objects it is inside.
@@ -222,7 +261,7 @@ class _Writer:
         indent_length = 2 * len(self.indent or "") * depth
         spend(budget, key_length + text_length + indent_length)
         if isinstance(value, JSArray | JSObject | JSNamespace):
-            charge_names(budget, self.listed_keys)
+            charge_places(budget, self.listed_keys)
         if isinstance(value, JSNamespace) and value.name == "Math" and self.listed_keys:
             # Its constants are written only when they are listed.
             spend(budget, _MATH_ITEM_LENGTH * self.listed_keys)

@@ -18,6 +18,21 @@ const CASES_FOLDER = join(import.meta.dirname, "..", "..", "cases");
  */
 const MAXIMUM_REFUSAL_MILLISECONDS = 3000;
 
+/**
+ * How long one case may take, in milliseconds, before it counts as stuck. The
+ * slowest is a drawing that works out thousands of points. It needs about two
+ * seconds on a desktop computer, and the usual five would be too close for a
+ * slow one. How soon a refusal must come is checked by itself.
+ */
+const ONE_CASE_TIMEOUT = 30_000;
+
+/**
+ * How long all cases together may take, in milliseconds. They need about ten
+ * seconds on a desktop computer, most of it for the large drawings in
+ * `cases/gallery/`.
+ */
+const ALL_CASES_TIMEOUT = 120_000;
+
 /** Every shared case; loading throws on any case that would be skipped. */
 const cases = loadCases(CASES_FOLDER);
 
@@ -71,6 +86,7 @@ describe("shared cases", () => {
       if (actual.refused)
         expect(elapsedMilliseconds).toBeLessThan(MAXIMUM_REFUSAL_MILLISECONDS);
     },
+    ONE_CASE_TIMEOUT,
   );
 
   /**
@@ -78,17 +94,21 @@ describe("shared cases", () => {
    * write to `Math`. A refusal alone would not show that nothing was written
    * first.
    */
-  it("runCase with every case leaves the built-in objects unchanged", () => {
-    // Arrange: every property of the built-ins as it is now. They belong to the
-    // whole page, so a change would reach far beyond the drawing.
-    const before = builtInProperties();
+  it(
+    "runCase with every case leaves the built-in objects unchanged",
+    () => {
+      // Arrange: every property of the built-ins as it is now. They belong to the
+      // whole page, so a change would reach far beyond the drawing.
+      const before = builtInProperties();
 
-    // Act: run every case in one go, those that try to change a built-in among
-    // them. Their results are checked by the test above.
-    for (const loaded of cases) runCase(CASES_FOLDER, loaded, library);
+      // Act: run every case in one go, those that try to change a built-in among
+      // them. Their results are checked by the test above.
+      for (const loaded of cases) runCase(CASES_FOLDER, loaded, library);
 
-    // Assert: the same properties with the same values, so nothing was added,
-    // removed, or replaced.
-    expect(builtInProperties()).toStrictEqual(before);
-  });
+      // Assert: the same properties with the same values, so nothing was added,
+      // removed, or replaced.
+      expect(builtInProperties()).toStrictEqual(before);
+    },
+    ALL_CASES_TIMEOUT,
+  );
 });

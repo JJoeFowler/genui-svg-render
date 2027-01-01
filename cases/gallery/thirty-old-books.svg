@@ -1,0 +1,391 @@
+<svg viewBox="0 0 720 480" xmlns="http://www.w3.org/2000/svg" color="#1f2937" font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bookcaseWood" x2="0" y2="1"><stop stop-color="#9a704c"/><stop offset=".5" stop-color="#664532"/><stop offset="1" stop-color="#483326"/></linearGradient>
+    <linearGradient id="bookSpineShade"><stop stop-color="#1c1715" stop-opacity=".4"/><stop offset=".18" stop-color="#fff" stop-opacity=".17"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#17110e" stop-opacity=".35"/></linearGradient>
+  </defs>
+  <rect width="720" height="480" fill="#b7a58b"/>
+  <rect x="18" y="12" width="684" height="456" rx="3" fill="url(#bookcaseWood)" stroke="#4d3525" stroke-width="3"/>
+  <rect x="32" y="29" width="656" height="422" fill="#342d27"/>
+  
+    <g>
+      <rect x="39" y="38" width="642" height="188" fill="#4a382b"/>
+      <path d="M39 40q160 -6 320 1t322 0" stroke="#aa8056" stroke-width=".75" opacity=".14" fill="none"/><path d="M39 48.4q160 -6 320 1t322 0" stroke="#aa8056" stroke-width=".75" opacity=".14" fill="none"/><path d="M39 56.8q160 -6 320 1t322 0" stroke="#aa8056" stroke-width=".75" opacity=".14" fill="none"/><path d="M39 65.2q160 -6 320 1t322 0" stroke="#aa8056" stroke-width=".75" opacity=".14" fill="none"/><path d="M39 73.6q160 -6 320 1t322 0" stroke="#aa8056" stroke-width=".75" opacity=".14" fill="none"/><path d="M39 82q160 -6 320 1t322 0" stroke="#aa8056" stroke-width=".75" opacity=".14" fill="none"/><path d="M39 90.4q160 -6 320 1t322 0" stroke="#aa8056" stroke-width=".75" opacity=".14" fill="none"/><path d="M39 98.80000000000001q160 -6 320 1t322 0" stroke="#aa8056" stroke-width=".75" opacity=".14" fill="none"/><path d="M39 107.2q160 -6 320 1t322 0" stroke="#aa8056" stroke-width=".75" opacity=".14" fill="none"/><path d="M39 115.60000000000001q160 -6 320 1t322 0" stroke="#aa8056" stroke-width=".75" opacity=".14" fill="none"/><path d="M39 124q160 -6 320 1t322 0" stroke="#aa8056" stroke-width=".75" opacity=".14" fill="none"/><path d="M39 132.4q160 -6 320 1t322 0" stroke="#aa8056" stroke-width=".75" opacity=".14" fill="none"/><path d="M39 140.8q160 -6 320 1t322 0" stroke="#aa8056" stroke-width=".75" opacity=".14" fill="none"/><path d="M39 149.2q160 -6 320 1t322 0" stroke="#aa8056" stroke-width=".75" opacity=".14" fill="none"/><path d="M39 157.60000000000002q160 -6 320 1t322 0" stroke="#aa8056" stroke-width=".75" opacity=".14" fill="none"/><path d="M39 166q160 -6 320 1t322 0" stroke="#aa8056" stroke-width=".75" opacity=".14" fill="none"/><path d="M39 174.4q160 -6 320 1t322 0" stroke="#aa8056" stroke-width=".75" opacity=".14" fill="none"/><path d="M39 182.8q160 -6 320 1t322 0" stroke="#aa8056" stroke-width=".75" opacity=".14" fill="none"/><path d="M39 191.20000000000002q160 -6 320 1t322 0" stroke="#aa8056" stroke-width=".75" opacity=".14" fill="none"/><path d="M39 199.6q160 -6 320 1t322 0" stroke="#aa8056" stroke-width=".75" opacity=".14" fill="none"/><path d="M39 208q160 -6 320 1t322 0" stroke="#aa8056" stroke-width=".75" opacity=".14" fill="none"/><path d="M39 216.4q160 -6 320 1t322 0" stroke="#aa8056" stroke-width=".75" opacity=".14" fill="none"/>
+      
+        
+          <g transform="translate(48 225)">
+            <rect x="2" y="-173.8938859197333" width="39.554493841162184" height="173.8938859197333" rx="2.5" fill="#733d3e" stroke="#302b23" stroke-width="1.3"/>
+            <rect x="2" y="-173.8938859197333" width="39.554493841162184" height="173.8938859197333" rx="2.5" fill="url(#bookSpineShade)"/>
+            <path d="M5 -162.8938859197333H36.554493841162184" stroke="#d9bf8e" stroke-width="0.65" opacity=".85"/><path d="M5 -157.8938859197333H36.554493841162184" stroke="#d9bf8e" stroke-width="1.5" opacity=".85"/><path d="M5 -141.8938859197333H36.554493841162184" stroke="#d9bf8e" stroke-width="0.65" opacity=".85"/>
+            <path d="M5 -11H36.554493841162184" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/><path d="M5 -16H36.554493841162184" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/><path d="M5 -28H36.554493841162184" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/>
+            <polygon points="21.277246920581092,-153.8938859197333 22.55003912671688,-151.16667812586908 25.277246920581092,-149.8938859197333 22.55003912671688,-148.6210937135975 21.277246920581092,-145.8938859197333 20.004454714445306,-148.6210937135975 17.277246920581092,-149.8938859197333 20.004454714445306,-151.16667812586908" fill="#e5c993"/>
+            <text transform="translate(25.277246920581092 -91.94694295986665) rotate(-90)" text-anchor="middle" font-size="10" font-family="Georgia,serif" font-weight="bold" fill="#f2e0bd">The Amber Sea</text>
+            <text x="21.277246920581092" y="-18" text-anchor="middle" font-size="8" font-family="Georgia,serif" fill="#ddc99e">01</text>
+          </g>
+        
+      
+        
+          <g transform="translate(90 225)">
+            <rect x="2" y="-126.01372250916756" width="33.83745940407971" height="126.01372250916756" rx="2.5" fill="#4b607b" stroke="#302b23" stroke-width="1.3"/>
+            <rect x="2" y="-126.01372250916756" width="33.83745940407971" height="126.01372250916756" rx="2.5" fill="url(#bookSpineShade)"/>
+            <path d="M5 -115.01372250916756H30.83745940407971" stroke="#d9bf8e" stroke-width="0.65" opacity=".85"/><path d="M5 -110.01372250916756H30.83745940407971" stroke="#d9bf8e" stroke-width="1.5" opacity=".85"/><path d="M5 -94.01372250916756H30.83745940407971" stroke="#d9bf8e" stroke-width="0.65" opacity=".85"/>
+            <path d="M5 -11H30.83745940407971" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/><path d="M5 -16H30.83745940407971" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/><path d="M5 -28H30.83745940407971" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/>
+            <polygon points="18.418729702039855,-106.01372250916756 19.69152190817564,-103.28651471530335 22.418729702039855,-102.01372250916756 19.69152190817564,-100.74093030303177 18.418729702039855,-98.01372250916756 17.145937495904068,-100.74093030303177 14.418729702039855,-102.01372250916756 17.145937495904068,-103.28651471530335" fill="#e5c993"/>
+            <text transform="translate(22.418729702039855 -68.00686125458378) rotate(-90)" text-anchor="middle" font-size="10" font-family="Georgia,serif" font-weight="bold" fill="#f2e0bd">Wild Geometry</text>
+            <text x="18.418729702039855" y="-18" text-anchor="middle" font-size="8" font-family="Georgia,serif" fill="#ddc99e">02</text>
+          </g>
+        
+      
+        
+          <g transform="translate(132 225)">
+            <rect x="2" y="-172.6071745234367" width="39.40085665951483" height="172.6071745234367" rx="2.5" fill="#5c475f" stroke="#302b23" stroke-width="1.3"/>
+            <rect x="2" y="-172.6071745234367" width="39.40085665951483" height="172.6071745234367" rx="2.5" fill="url(#bookSpineShade)"/>
+            <path d="M5 -161.6071745234367H36.40085665951483" stroke="#d9bf8e" stroke-width="0.65" opacity=".85"/><path d="M5 -156.6071745234367H36.40085665951483" stroke="#d9bf8e" stroke-width="1.5" opacity=".85"/><path d="M5 -140.6071745234367H36.40085665951483" stroke="#d9bf8e" stroke-width="0.65" opacity=".85"/>
+            <path d="M5 -11H36.40085665951483" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/><path d="M5 -16H36.40085665951483" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/><path d="M5 -28H36.40085665951483" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/>
+            <polygon points="21.200428329757415,-152.6071745234367 22.4732205358932,-149.8799667295725 25.200428329757415,-148.6071745234367 22.4732205358932,-147.3343823173009 21.200428329757415,-144.6071745234367 19.927636123621628,-147.3343823173009 17.200428329757415,-148.6071745234367 19.927636123621628,-149.8799667295725" fill="#e5c993"/>
+            <text transform="translate(25.200428329757415 -91.30358726171835) rotate(-90)" text-anchor="middle" font-size="10" font-family="Georgia,serif" font-weight="bold" fill="#f2e0bd">Collected Fables</text>
+            <text x="21.200428329757415" y="-18" text-anchor="middle" font-size="8" font-family="Georgia,serif" fill="#ddc99e">03</text>
+          </g>
+        
+      
+        
+          <g transform="translate(174 225)">
+            <rect x="2" y="-161.19004570547986" width="38.03761739766924" height="161.19004570547986" rx="2.5" fill="#3f615c" stroke="#302b23" stroke-width="1.3"/>
+            <rect x="2" y="-161.19004570547986" width="38.03761739766924" height="161.19004570547986" rx="2.5" fill="url(#bookSpineShade)"/>
+            <path d="M5 -150.19004570547986H35.03761739766924" stroke="#d9bf8e" stroke-width="0.65" opacity=".85"/><path d="M5 -145.19004570547986H35.03761739766924" stroke="#d9bf8e" stroke-width="1.5" opacity=".85"/><path d="M5 -129.19004570547986H35.03761739766924" stroke="#d9bf8e" stroke-width="0.65" opacity=".85"/>
+            <path d="M5 -11H35.03761739766924" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/><path d="M5 -16H35.03761739766924" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/><path d="M5 -28H35.03761739766924" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/>
+            <polygon points="20.51880869883462,-141.19004570547986 21.791600904970405,-138.46283791161565 24.51880869883462,-137.19004570547986 21.791600904970405,-135.91725349934407 20.51880869883462,-133.19004570547986 19.246016492698832,-135.91725349934407 16.51880869883462,-137.19004570547986 19.246016492698832,-138.46283791161565" fill="#e5c993"/>
+            <text transform="translate(24.51880869883462 -85.59502285273993) rotate(-90)" text-anchor="middle" font-size="10" font-family="Georgia,serif" font-weight="bold" fill="#f2e0bd">Winter Letters</text>
+            <text x="20.51880869883462" y="-18" text-anchor="middle" font-size="8" font-family="Georgia,serif" fill="#ddc99e">04</text>
+          </g>
+        
+      
+        
+          <g transform="translate(216 225)">
+            <rect x="2" y="-171.15968951941704" width="39.228022629184125" height="171.15968951941704" rx="2.5" fill="#8e6050" stroke="#302b23" stroke-width="1.3"/>
+            <rect x="2" y="-171.15968951941704" width="39.228022629184125" height="171.15968951941704" rx="2.5" fill="url(#bookSpineShade)"/>
+            <path d="M5 -160.15968951941704H36.228022629184125" stroke="#d9bf8e" stroke-width="0.65" opacity=".85"/><path d="M5 -155.15968951941704H36.228022629184125" stroke="#d9bf8e" stroke-width="1.5" opacity=".85"/><path d="M5 -139.15968951941704H36.228022629184125" stroke="#d9bf8e" stroke-width="0.65" opacity=".85"/>
+            <path d="M5 -11H36.228022629184125" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/><path d="M5 -16H36.228022629184125" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/><path d="M5 -28H36.228022629184125" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/>
+            <polygon points="21.114011314592062,-151.15968951941704 22.38680352072785,-148.43248172555283 25.114011314592062,-147.15968951941704 22.38680352072785,-145.88689731328125 21.114011314592062,-143.15968951941704 19.841219108456276,-145.88689731328125 17.114011314592062,-147.15968951941704 19.841219108456276,-148.43248172555283" fill="#e5c993"/>
+            <text transform="translate(25.114011314592062 -90.57984475970852) rotate(-90)" text-anchor="middle" font-size="10" font-family="Georgia,serif" font-weight="bold" fill="#f2e0bd">The Moon Garden</text>
+            <text x="21.114011314592062" y="-18" text-anchor="middle" font-size="8" font-family="Georgia,serif" fill="#ddc99e">05</text>
+          </g>
+        
+      
+        
+          <g transform="translate(258 225)">
+            <rect x="2" y="-156.67954273442592" width="37.499049878737424" height="156.67954273442592" rx="2.5" fill="#305762" stroke="#302b23" stroke-width="1.3"/>
+            <rect x="2" y="-156.67954273442592" width="37.499049878737424" height="156.67954273442592" rx="2.5" fill="url(#bookSpineShade)"/>
+            <path d="M5 -145.67954273442592H34.499049878737424" stroke="#d9bf8e" stroke-width="0.65" opacity=".85"/><path d="M5 -140.67954273442592H34.499049878737424" stroke="#d9bf8e" stroke-width="1.5" opacity=".85"/><path d="M5 -124.67954273442592H34.499049878737424" stroke="#d9bf8e" stroke-width="0.65" opacity=".85"/>
+            <path d="M5 -11H34.499049878737424" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/><path d="M5 -16H34.499049878737424" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/><path d="M5 -28H34.499049878737424" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/>
+            <polygon points="20.249524939368712,-136.67954273442592 21.5223171455045,-133.9523349405617 24.249524939368712,-132.67954273442592 21.5223171455045,-131.40675052829013 20.249524939368712,-128.67954273442592 18.976732733232925,-131.40675052829013 16.249524939368712,-132.67954273442592 18.976732733232925,-133.9523349405617" fill="#e5c993"/>
+            <text transform="translate(24.249524939368712 -83.33977136721296) rotate(-90)" text-anchor="middle" font-size="10" font-family="Georgia,serif" font-weight="bold" fill="#f2e0bd">Atlas of Stars</text>
+            <text x="20.249524939368712" y="-18" text-anchor="middle" font-size="8" font-family="Georgia,serif" fill="#ddc99e">06</text>
+          </g>
+        
+      
+        
+          <g transform="translate(300 225)">
+            <rect x="2" y="-184.79041603246333" width="40.85557206357771" height="184.79041603246333" rx="2.5" fill="#a98046" stroke="#302b23" stroke-width="1.3"/>
+            <rect x="2" y="-184.79041603246333" width="40.85557206357771" height="184.79041603246333" rx="2.5" fill="url(#bookSpineShade)"/>
+            <path d="M5 -173.79041603246333H37.85557206357771" stroke="#d9bf8e" stroke-width="0.65" opacity=".85"/><path d="M5 -168.79041603246333H37.85557206357771" stroke="#d9bf8e" stroke-width="1.5" opacity=".85"/><path d="M5 -152.79041603246333H37.85557206357771" stroke="#d9bf8e" stroke-width="0.65" opacity=".85"/>
+            <path d="M5 -11H37.85557206357771" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/><path d="M5 -16H37.85557206357771" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/><path d="M5 -28H37.85557206357771" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/>
+            <polygon points="21.927786031788855,-164.79041603246333 23.200578237924642,-162.06320823859912 25.927786031788855,-160.79041603246333 23.200578237924642,-159.51762382632754 21.927786031788855,-156.79041603246333 20.65499382565307,-159.51762382632754 17.927786031788855,-160.79041603246333 20.65499382565307,-162.06320823859912" fill="#e5c993"/>
+            <text transform="translate(25.927786031788855 -97.39520801623166) rotate(-90)" text-anchor="middle" font-size="10" font-family="Georgia,serif" font-weight="bold" fill="#f2e0bd">Paper Kingdoms</text>
+            <text x="21.927786031788855" y="-18" text-anchor="middle" font-size="8" font-family="Georgia,serif" fill="#ddc99e">07</text>
+          </g>
+        
+      
+        
+          <g transform="translate(342 225)">
+            <rect x="2" y="-180.49628458220104" width="40.34283995011356" height="180.49628458220104" rx="2.5" fill="#626b45" stroke="#302b23" stroke-width="1.3"/>
+            <rect x="2" y="-180.49628458220104" width="40.34283995011356" height="180.49628458220104" rx="2.5" fill="url(#bookSpineShade)"/>
+            <path d="M5 -169.49628458220104H37.34283995011356" stroke="#d9bf8e" stroke-width="0.65" opacity=".85"/><path d="M5 -164.49628458220104H37.34283995011356" stroke="#d9bf8e" stroke-width="1.5" opacity=".85"/><path d="M5 -148.49628458220104H37.34283995011356" stroke="#d9bf8e" stroke-width="0.65" opacity=".85"/>
+            <path d="M5 -11H37.34283995011356" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/><path d="M5 -16H37.34283995011356" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/><path d="M5 -28H37.34283995011356" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/>
+            <polygon points="21.67141997505678,-160.49628458220104 22.944212181192565,-157.76907678833683 25.67141997505678,-156.49628458220104 22.944212181192565,-155.22349237606525 21.67141997505678,-152.49628458220104 20.398627768920992,-155.22349237606525 17.67141997505678,-156.49628458220104 20.398627768920992,-157.76907678833683" fill="#e5c993"/>
+            <text transform="translate(25.67141997505678 -95.24814229110052) rotate(-90)" text-anchor="middle" font-size="10" font-family="Georgia,serif" font-weight="bold" fill="#f2e0bd">The Hidden Gate</text>
+            <text x="21.67141997505678" y="-18" text-anchor="middle" font-size="8" font-family="Georgia,serif" fill="#ddc99e">08</text>
+          </g>
+        
+      
+        
+          <g transform="translate(384 225)">
+            <rect x="2" y="-174.09472976870893" width="39.57847519626375" height="174.09472976870893" rx="2.5" fill="#733d3e" stroke="#302b23" stroke-width="1.3"/>
+            <rect x="2" y="-174.09472976870893" width="39.57847519626375" height="174.09472976870893" rx="2.5" fill="url(#bookSpineShade)"/>
+            <path d="M5 -163.09472976870893H36.57847519626375" stroke="#d9bf8e" stroke-width="0.65" opacity=".85"/><path d="M5 -158.09472976870893H36.57847519626375" stroke="#d9bf8e" stroke-width="1.5" opacity=".85"/><path d="M5 -142.09472976870893H36.57847519626375" stroke="#d9bf8e" stroke-width="0.65" opacity=".85"/>
+            <path d="M5 -11H36.57847519626375" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/><path d="M5 -16H36.57847519626375" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/><path d="M5 -28H36.57847519626375" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/>
+            <polygon points="21.289237598131876,-154.09472976870893 22.562029804267663,-151.36752197484472 25.289237598131876,-150.09472976870893 22.562029804267663,-148.82193756257314 21.289237598131876,-146.09472976870893 20.01644539199609,-148.82193756257314 17.289237598131876,-150.09472976870893 20.01644539199609,-151.36752197484472" fill="#e5c993"/>
+            <text transform="translate(25.289237598131876 -92.04736488435447) rotate(-90)" text-anchor="middle" font-size="10" font-family="Georgia,serif" font-weight="bold" fill="#f2e0bd">A History of Rain</text>
+            <text x="21.289237598131876" y="-18" text-anchor="middle" font-size="8" font-family="Georgia,serif" fill="#ddc99e">09</text>
+          </g>
+        
+      
+        
+          <g transform="translate(426 225)">
+            <rect x="2" y="-182.56714776805165" width="40.59010719618527" height="182.56714776805165" rx="2.5" fill="#4b607b" stroke="#302b23" stroke-width="1.3"/>
+            <rect x="2" y="-182.56714776805165" width="40.59010719618527" height="182.56714776805165" rx="2.5" fill="url(#bookSpineShade)"/>
+            <path d="M5 -171.56714776805165H37.59010719618527" stroke="#d9bf8e" stroke-width="0.65" opacity=".85"/><path d="M5 -166.56714776805165H37.59010719618527" stroke="#d9bf8e" stroke-width="1.5" opacity=".85"/><path d="M5 -150.56714776805165H37.59010719618527" stroke="#d9bf8e" stroke-width="0.65" opacity=".85"/>
+            <path d="M5 -11H37.59010719618527" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/><path d="M5 -16H37.59010719618527" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/><path d="M5 -28H37.59010719618527" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/>
+            <polygon points="21.795053598092636,-162.56714776805165 23.067845804228423,-159.83993997418744 25.795053598092636,-158.56714776805165 23.067845804228423,-157.29435556191586 21.795053598092636,-154.56714776805165 20.52226139195685,-157.29435556191586 17.795053598092636,-158.56714776805165 20.52226139195685,-159.83993997418744" fill="#e5c993"/>
+            <text transform="translate(25.795053598092636 -96.28357388402583) rotate(-90)" text-anchor="middle" font-size="10" font-family="Georgia,serif" font-weight="bold" fill="#f2e0bd">Quiet Revolutions</text>
+            <text x="21.795053598092636" y="-18" text-anchor="middle" font-size="8" font-family="Georgia,serif" fill="#ddc99e">10</text>
+          </g>
+        
+      
+        
+          <g transform="translate(468 225)">
+            <rect x="2" y="-169.2283024675744" width="38.99740924985963" height="169.2283024675744" rx="2.5" fill="#5c475f" stroke="#302b23" stroke-width="1.3"/>
+            <rect x="2" y="-169.2283024675744" width="38.99740924985963" height="169.2283024675744" rx="2.5" fill="url(#bookSpineShade)"/>
+            <path d="M5 -158.2283024675744H35.99740924985963" stroke="#d9bf8e" stroke-width="0.65" opacity=".85"/><path d="M5 -153.2283024675744H35.99740924985963" stroke="#d9bf8e" stroke-width="1.5" opacity=".85"/><path d="M5 -137.2283024675744H35.99740924985963" stroke="#d9bf8e" stroke-width="0.65" opacity=".85"/>
+            <path d="M5 -11H35.99740924985963" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/><path d="M5 -16H35.99740924985963" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/><path d="M5 -28H35.99740924985963" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/>
+            <polygon points="20.998704624929815,-149.2283024675744 22.2714968310656,-146.50109467371018 24.998704624929815,-145.2283024675744 22.2714968310656,-143.9555102614386 20.998704624929815,-141.2283024675744 19.725912418794028,-143.9555102614386 16.998704624929815,-145.2283024675744 19.725912418794028,-146.50109467371018" fill="#e5c993"/>
+            <text transform="translate(24.998704624929815 -89.6141512337872) rotate(-90)" text-anchor="middle" font-size="10" font-family="Georgia,serif" font-weight="bold" fill="#f2e0bd">Seven Valleys</text>
+            <text x="20.998704624929815" y="-18" text-anchor="middle" font-size="8" font-family="Georgia,serif" fill="#ddc99e">11</text>
+          </g>
+        
+      
+        
+          <g transform="translate(510 225)">
+            <rect x="2" y="-162.51860801497605" width="38.19625170328072" height="162.51860801497605" rx="2.5" fill="#3f615c" stroke="#302b23" stroke-width="1.3"/>
+            <rect x="2" y="-162.51860801497605" width="38.19625170328072" height="162.51860801497605" rx="2.5" fill="url(#bookSpineShade)"/>
+            <path d="M5 -151.51860801497605H35.19625170328072" stroke="#d9bf8e" stroke-width="0.65" opacity=".85"/><path d="M5 -146.51860801497605H35.19625170328072" stroke="#d9bf8e" stroke-width="1.5" opacity=".85"/><path d="M5 -130.51860801497605H35.19625170328072" stroke="#d9bf8e" stroke-width="0.65" opacity=".85"/>
+            <path d="M5 -11H35.19625170328072" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/><path d="M5 -16H35.19625170328072" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/><path d="M5 -28H35.19625170328072" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/>
+            <polygon points="20.59812585164036,-142.51860801497605 21.870918057776148,-139.79140022111184 24.59812585164036,-138.51860801497605 21.870918057776148,-137.24581580884026 20.59812585164036,-134.51860801497605 19.325333645504575,-137.24581580884026 16.59812585164036,-138.51860801497605 19.325333645504575,-139.79140022111184" fill="#e5c993"/>
+            <text transform="translate(24.59812585164036 -86.25930400748803) rotate(-90)" text-anchor="middle" font-size="10" font-family="Georgia,serif" font-weight="bold" fill="#f2e0bd">Birdsong</text>
+            <text x="20.59812585164036" y="-18" text-anchor="middle" font-size="8" font-family="Georgia,serif" fill="#ddc99e">12</text>
+          </g>
+        
+      
+        
+          <g transform="translate(552 225)">
+            <rect x="2" y="-132.78272096772707" width="34.64569802599726" height="132.78272096772707" rx="2.5" fill="#8e6050" stroke="#302b23" stroke-width="1.3"/>
+            <rect x="2" y="-132.78272096772707" width="34.64569802599726" height="132.78272096772707" rx="2.5" fill="url(#bookSpineShade)"/>
+            <path d="M5 -121.78272096772707H31.645698025997262" stroke="#d9bf8e" stroke-width="0.65" opacity=".85"/><path d="M5 -116.78272096772707H31.645698025997262" stroke="#d9bf8e" stroke-width="1.5" opacity=".85"/><path d="M5 -100.78272096772707H31.645698025997262" stroke="#d9bf8e" stroke-width="0.65" opacity=".85"/>
+            <path d="M5 -11H31.645698025997262" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/><path d="M5 -16H31.645698025997262" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/><path d="M5 -28H31.645698025997262" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/>
+            <polygon points="18.82284901299863,-112.78272096772707 20.095641219134418,-110.05551317386286 22.82284901299863,-108.78272096772707 20.095641219134418,-107.50992876159128 18.82284901299863,-104.78272096772707 17.550056806862845,-107.50992876159128 14.822849012998631,-108.78272096772707 17.550056806862845,-110.05551317386286" fill="#e5c993"/>
+            <text transform="translate(22.82284901299863 -71.39136048386354) rotate(-90)" text-anchor="middle" font-size="10" font-family="Georgia,serif" font-weight="bold" fill="#f2e0bd">The Glass Tower</text>
+            <text x="18.82284901299863" y="-18" text-anchor="middle" font-size="8" font-family="Georgia,serif" fill="#ddc99e">13</text>
+          </g>
+        
+      
+        
+          <g transform="translate(594 225)">
+            <rect x="2" y="-181.6980336740453" width="40.48633237899048" height="181.6980336740453" rx="2.5" fill="#305762" stroke="#302b23" stroke-width="1.3"/>
+            <rect x="2" y="-181.6980336740453" width="40.48633237899048" height="181.6980336740453" rx="2.5" fill="url(#bookSpineShade)"/>
+            <path d="M5 -170.6980336740453H37.48633237899048" stroke="#d9bf8e" stroke-width="0.65" opacity=".85"/><path d="M5 -165.6980336740453H37.48633237899048" stroke="#d9bf8e" stroke-width="1.5" opacity=".85"/><path d="M5 -149.6980336740453H37.48633237899048" stroke="#d9bf8e" stroke-width="0.65" opacity=".85"/>
+            <path d="M5 -11H37.48633237899048" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/><path d="M5 -16H37.48633237899048" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/><path d="M5 -28H37.48633237899048" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/>
+            <polygon points="21.74316618949524,-161.6980336740453 23.015958395631028,-158.97082588018108 25.74316618949524,-157.6980336740453 23.015958395631028,-156.4252414679095 21.74316618949524,-153.6980336740453 20.470373983359455,-156.4252414679095 17.74316618949524,-157.6980336740453 20.470373983359455,-158.97082588018108" fill="#e5c993"/>
+            <text transform="translate(25.74316618949524 -95.84901683702265) rotate(-90)" text-anchor="middle" font-size="10" font-family="Georgia,serif" font-weight="bold" fill="#f2e0bd">The Clockmaker</text>
+            <text x="21.74316618949524" y="-18" text-anchor="middle" font-size="8" font-family="Georgia,serif" fill="#ddc99e">14</text>
+          </g>
+        
+      
+        
+          <g transform="translate(636 225)">
+            <rect x="2" y="-127.08416782894346" width="33.965273770620115" height="127.08416782894346" rx="2.5" fill="#a98046" stroke="#302b23" stroke-width="1.3"/>
+            <rect x="2" y="-127.08416782894346" width="33.965273770620115" height="127.08416782894346" rx="2.5" fill="url(#bookSpineShade)"/>
+            <path d="M5 -116.08416782894346H30.965273770620115" stroke="#d9bf8e" stroke-width="0.65" opacity=".85"/><path d="M5 -111.08416782894346H30.965273770620115" stroke="#d9bf8e" stroke-width="1.5" opacity=".85"/><path d="M5 -95.08416782894346H30.965273770620115" stroke="#d9bf8e" stroke-width="0.65" opacity=".85"/>
+            <path d="M5 -11H30.965273770620115" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/><path d="M5 -16H30.965273770620115" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/><path d="M5 -28H30.965273770620115" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/>
+            <polygon points="18.482636885310058,-107.08416782894346 19.755429091445844,-104.35696003507925 22.482636885310058,-103.08416782894346 19.755429091445844,-101.81137562280767 18.482636885310058,-99.08416782894346 17.20984467917427,-101.81137562280767 14.482636885310058,-103.08416782894346 17.20984467917427,-104.35696003507925" fill="#e5c993"/>
+            <text transform="translate(22.482636885310058 -68.54208391447173) rotate(-90)" text-anchor="middle" font-size="10" font-family="Georgia,serif" font-weight="bold" fill="#f2e0bd">Field Notes</text>
+            <text x="18.482636885310058" y="-18" text-anchor="middle" font-size="8" font-family="Georgia,serif" fill="#ddc99e">15</text>
+          </g>
+        
+      
+      <path d="M28 226H692V242H28Z" fill="url(#bookcaseWood)" stroke="#493426" stroke-width="2"/>
+      <path d="M33 229H687" stroke="#b78d60" stroke-width="1.5"/>
+    </g>
+  
+    <g>
+      <rect x="39" y="248" width="642" height="188" fill="#4a382b"/>
+      <path d="M39 250q160 -6 320 1t322 0" stroke="#aa8056" stroke-width=".75" opacity=".14" fill="none"/><path d="M39 258.4q160 -6 320 1t322 0" stroke="#aa8056" stroke-width=".75" opacity=".14" fill="none"/><path d="M39 266.8q160 -6 320 1t322 0" stroke="#aa8056" stroke-width=".75" opacity=".14" fill="none"/><path d="M39 275.2q160 -6 320 1t322 0" stroke="#aa8056" stroke-width=".75" opacity=".14" fill="none"/><path d="M39 283.6q160 -6 320 1t322 0" stroke="#aa8056" stroke-width=".75" opacity=".14" fill="none"/><path d="M39 292q160 -6 320 1t322 0" stroke="#aa8056" stroke-width=".75" opacity=".14" fill="none"/><path d="M39 300.4q160 -6 320 1t322 0" stroke="#aa8056" stroke-width=".75" opacity=".14" fill="none"/><path d="M39 308.8q160 -6 320 1t322 0" stroke="#aa8056" stroke-width=".75" opacity=".14" fill="none"/><path d="M39 317.2q160 -6 320 1t322 0" stroke="#aa8056" stroke-width=".75" opacity=".14" fill="none"/><path d="M39 325.6q160 -6 320 1t322 0" stroke="#aa8056" stroke-width=".75" opacity=".14" fill="none"/><path d="M39 334q160 -6 320 1t322 0" stroke="#aa8056" stroke-width=".75" opacity=".14" fill="none"/><path d="M39 342.4q160 -6 320 1t322 0" stroke="#aa8056" stroke-width=".75" opacity=".14" fill="none"/><path d="M39 350.8q160 -6 320 1t322 0" stroke="#aa8056" stroke-width=".75" opacity=".14" fill="none"/><path d="M39 359.2q160 -6 320 1t322 0" stroke="#aa8056" stroke-width=".75" opacity=".14" fill="none"/><path d="M39 367.6q160 -6 320 1t322 0" stroke="#aa8056" stroke-width=".75" opacity=".14" fill="none"/><path d="M39 376q160 -6 320 1t322 0" stroke="#aa8056" stroke-width=".75" opacity=".14" fill="none"/><path d="M39 384.4q160 -6 320 1t322 0" stroke="#aa8056" stroke-width=".75" opacity=".14" fill="none"/><path d="M39 392.8q160 -6 320 1t322 0" stroke="#aa8056" stroke-width=".75" opacity=".14" fill="none"/><path d="M39 401.20000000000005q160 -6 320 1t322 0" stroke="#aa8056" stroke-width=".75" opacity=".14" fill="none"/><path d="M39 409.6q160 -6 320 1t322 0" stroke="#aa8056" stroke-width=".75" opacity=".14" fill="none"/><path d="M39 418q160 -6 320 1t322 0" stroke="#aa8056" stroke-width=".75" opacity=".14" fill="none"/><path d="M39 426.4q160 -6 320 1t322 0" stroke="#aa8056" stroke-width=".75" opacity=".14" fill="none"/>
+      
+        
+          <g transform="translate(48 435)">
+            <rect x="2" y="-132.33916534612945" width="39.64281011123967" height="132.33916534612945" rx="2.5" fill="#626b45" stroke="#302b23" stroke-width="1.3"/>
+            <rect x="2" y="-132.33916534612945" width="39.64281011123967" height="132.33916534612945" rx="2.5" fill="url(#bookSpineShade)"/>
+            <path d="M5 -121.33916534612945H36.64281011123967" stroke="#d9bf8e" stroke-width="0.65" opacity=".85"/><path d="M5 -116.33916534612945H36.64281011123967" stroke="#d9bf8e" stroke-width="1.5" opacity=".85"/><path d="M5 -100.33916534612945H36.64281011123967" stroke="#d9bf8e" stroke-width="0.65" opacity=".85"/>
+            <path d="M5 -11H36.64281011123967" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/><path d="M5 -16H36.64281011123967" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/><path d="M5 -28H36.64281011123967" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/>
+            <polygon points="21.321405055619834,-112.33916534612945 22.59419726175562,-109.61195755226524 25.321405055619834,-108.33916534612945 22.59419726175562,-107.06637313999366 21.321405055619834,-104.33916534612945 20.048612849484048,-107.06637313999366 17.321405055619834,-108.33916534612945 20.048612849484048,-109.61195755226524" fill="#e5c993"/>
+            <text transform="translate(25.321405055619834 -71.16958267306472) rotate(-90)" text-anchor="middle" font-size="10" font-family="Georgia,serif" font-weight="bold" fill="#f2e0bd">The Copper Road</text>
+            <text x="21.321405055619834" y="-18" text-anchor="middle" font-size="8" font-family="Georgia,serif" fill="#ddc99e">16</text>
+          </g>
+        
+      
+        
+          <g transform="translate(90 435)">
+            <rect x="2" y="-167.7876505504246" width="34.386519916704856" height="167.7876505504246" rx="2.5" fill="#733d3e" stroke="#302b23" stroke-width="1.3"/>
+            <rect x="2" y="-167.7876505504246" width="34.386519916704856" height="167.7876505504246" rx="2.5" fill="url(#bookSpineShade)"/>
+            <path d="M5 -156.7876505504246H31.386519916704856" stroke="#d9bf8e" stroke-width="0.65" opacity=".85"/><path d="M5 -151.7876505504246H31.386519916704856" stroke="#d9bf8e" stroke-width="1.5" opacity=".85"/><path d="M5 -135.7876505504246H31.386519916704856" stroke="#d9bf8e" stroke-width="0.65" opacity=".85"/>
+            <path d="M5 -11H31.386519916704856" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/><path d="M5 -16H31.386519916704856" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/><path d="M5 -28H31.386519916704856" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/>
+            <polygon points="18.693259958352428,-147.7876505504246 19.966052164488215,-145.06044275656038 22.693259958352428,-143.7876505504246 19.966052164488215,-142.5148583442888 18.693259958352428,-139.7876505504246 17.42046775221664,-142.5148583442888 14.693259958352428,-143.7876505504246 17.42046775221664,-145.06044275656038" fill="#e5c993"/>
+            <text transform="translate(22.693259958352428 -88.8938252752123) rotate(-90)" text-anchor="middle" font-size="10" font-family="Georgia,serif" font-weight="bold" fill="#f2e0bd">Ancient Histories</text>
+            <text x="18.693259958352428" y="-18" text-anchor="middle" font-size="8" font-family="Georgia,serif" fill="#ddc99e">17</text>
+          </g>
+        
+      
+        
+          <g transform="translate(132 435)">
+            <rect x="2" y="-126.15837934373485" width="33.538493401527376" height="126.15837934373485" rx="2.5" fill="#4b607b" stroke="#302b23" stroke-width="1.3"/>
+            <rect x="2" y="-126.15837934373485" width="33.538493401527376" height="126.15837934373485" rx="2.5" fill="url(#bookSpineShade)"/>
+            <path d="M5 -115.15837934373485H30.538493401527376" stroke="#d9bf8e" stroke-width="0.65" opacity=".85"/><path d="M5 -110.15837934373485H30.538493401527376" stroke="#d9bf8e" stroke-width="1.5" opacity=".85"/><path d="M5 -94.15837934373485H30.538493401527376" stroke="#d9bf8e" stroke-width="0.65" opacity=".85"/>
+            <path d="M5 -11H30.538493401527376" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/><path d="M5 -16H30.538493401527376" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/><path d="M5 -28H30.538493401527376" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/>
+            <polygon points="18.269246700763688,-106.15837934373485 19.542038906899474,-103.43117154987064 22.269246700763688,-102.15837934373485 19.542038906899474,-100.88558713759906 18.269246700763688,-98.15837934373485 16.9964544946279,-100.88558713759906 14.269246700763688,-102.15837934373485 16.9964544946279,-103.43117154987064" fill="#e5c993"/>
+            <text transform="translate(22.269246700763688 -68.07918967186743) rotate(-90)" text-anchor="middle" font-size="10" font-family="Georgia,serif" font-weight="bold" fill="#f2e0bd">Islands of Mist</text>
+            <text x="18.269246700763688" y="-18" text-anchor="middle" font-size="8" font-family="Georgia,serif" fill="#ddc99e">18</text>
+          </g>
+        
+      
+        
+          <g transform="translate(174 435)">
+            <rect x="2" y="-145.36363395004446" width="40.56174652243499" height="145.36363395004446" rx="2.5" fill="#5c475f" stroke="#302b23" stroke-width="1.3"/>
+            <rect x="2" y="-145.36363395004446" width="40.56174652243499" height="145.36363395004446" rx="2.5" fill="url(#bookSpineShade)"/>
+            <path d="M5 -134.36363395004446H37.56174652243499" stroke="#d9bf8e" stroke-width="0.65" opacity=".85"/><path d="M5 -129.36363395004446H37.56174652243499" stroke="#d9bf8e" stroke-width="1.5" opacity=".85"/><path d="M5 -113.36363395004446H37.56174652243499" stroke="#d9bf8e" stroke-width="0.65" opacity=".85"/>
+            <path d="M5 -11H37.56174652243499" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/><path d="M5 -16H37.56174652243499" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/><path d="M5 -28H37.56174652243499" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/>
+            <polygon points="21.780873261217494,-125.36363395004446 23.05366546735328,-122.63642615618025 25.780873261217494,-121.36363395004446 23.05366546735328,-120.09084174390867 21.780873261217494,-117.36363395004446 20.508081055081707,-120.09084174390867 17.780873261217494,-121.36363395004446 20.508081055081707,-122.63642615618025" fill="#e5c993"/>
+            <text transform="translate(25.780873261217494 -77.68181697502223) rotate(-90)" text-anchor="middle" font-size="10" font-family="Georgia,serif" font-weight="bold" fill="#f2e0bd">Forest Lore</text>
+            <text x="21.780873261217494" y="-18" text-anchor="middle" font-size="8" font-family="Georgia,serif" fill="#ddc99e">19</text>
+          </g>
+        
+      
+        
+          <g transform="translate(216 435)">
+            <rect x="2" y="-176.00852911454422" width="34.592736160731874" height="176.00852911454422" rx="2.5" fill="#3f615c" stroke="#302b23" stroke-width="1.3"/>
+            <rect x="2" y="-176.00852911454422" width="34.592736160731874" height="176.00852911454422" rx="2.5" fill="url(#bookSpineShade)"/>
+            <path d="M5 -165.00852911454422H31.592736160731874" stroke="#d9bf8e" stroke-width="0.65" opacity=".85"/><path d="M5 -160.00852911454422H31.592736160731874" stroke="#d9bf8e" stroke-width="1.5" opacity=".85"/><path d="M5 -144.00852911454422H31.592736160731874" stroke="#d9bf8e" stroke-width="0.65" opacity=".85"/>
+            <path d="M5 -11H31.592736160731874" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/><path d="M5 -16H31.592736160731874" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/><path d="M5 -28H31.592736160731874" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/>
+            <polygon points="18.796368080365937,-156.00852911454422 20.069160286501724,-153.28132132068 22.796368080365937,-152.00852911454422 20.069160286501724,-150.73573690840843 18.796368080365937,-148.00852911454422 17.52357587423015,-150.73573690840843 14.796368080365937,-152.00852911454422 17.52357587423015,-153.28132132068" fill="#e5c993"/>
+            <text transform="translate(22.796368080365937 -93.00426455727211) rotate(-90)" text-anchor="middle" font-size="10" font-family="Georgia,serif" font-weight="bold" fill="#f2e0bd">A Small Infinity</text>
+            <text x="18.796368080365937" y="-18" text-anchor="middle" font-size="8" font-family="Georgia,serif" fill="#ddc99e">20</text>
+          </g>
+        
+      
+        
+          <g transform="translate(258 435)">
+            <rect x="2" y="-134.25513398119074" width="38.82539111049846" height="134.25513398119074" rx="2.5" fill="#8e6050" stroke="#302b23" stroke-width="1.3"/>
+            <rect x="2" y="-134.25513398119074" width="38.82539111049846" height="134.25513398119074" rx="2.5" fill="url(#bookSpineShade)"/>
+            <path d="M5 -123.25513398119074H35.82539111049846" stroke="#d9bf8e" stroke-width="0.65" opacity=".85"/><path d="M5 -118.25513398119074H35.82539111049846" stroke="#d9bf8e" stroke-width="1.5" opacity=".85"/><path d="M5 -102.25513398119074H35.82539111049846" stroke="#d9bf8e" stroke-width="0.65" opacity=".85"/>
+            <path d="M5 -11H35.82539111049846" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/><path d="M5 -16H35.82539111049846" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/><path d="M5 -28H35.82539111049846" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/>
+            <polygon points="20.91269555524923,-114.25513398119074 22.185487761385016,-111.52792618732653 24.91269555524923,-110.25513398119074 22.185487761385016,-108.98234177505495 20.91269555524923,-106.25513398119074 19.639903349113442,-108.98234177505495 16.91269555524923,-110.25513398119074 19.639903349113442,-111.52792618732653" fill="#e5c993"/>
+            <text transform="translate(24.91269555524923 -72.12756699059537) rotate(-90)" text-anchor="middle" font-size="10" font-family="Georgia,serif" font-weight="bold" fill="#f2e0bd">Maps of Memory</text>
+            <text x="20.91269555524923" y="-18" text-anchor="middle" font-size="8" font-family="Georgia,serif" fill="#ddc99e">21</text>
+          </g>
+        
+      
+        
+          <g transform="translate(300 435)">
+            <rect x="2" y="-154.6953325202776" width="33.85473186193849" height="154.6953325202776" rx="2.5" fill="#305762" stroke="#302b23" stroke-width="1.3"/>
+            <rect x="2" y="-154.6953325202776" width="33.85473186193849" height="154.6953325202776" rx="2.5" fill="url(#bookSpineShade)"/>
+            <path d="M5 -143.6953325202776H30.85473186193849" stroke="#d9bf8e" stroke-width="0.65" opacity=".85"/><path d="M5 -138.6953325202776H30.85473186193849" stroke="#d9bf8e" stroke-width="1.5" opacity=".85"/><path d="M5 -122.69533252027759H30.85473186193849" stroke="#d9bf8e" stroke-width="0.65" opacity=".85"/>
+            <path d="M5 -11H30.85473186193849" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/><path d="M5 -16H30.85473186193849" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/><path d="M5 -28H30.85473186193849" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/>
+            <polygon points="18.427365930969245,-134.6953325202776 19.70015813710503,-131.96812472641338 22.427365930969245,-130.6953325202776 19.70015813710503,-129.4225403141418 18.427365930969245,-126.69533252027759 17.154573724833458,-129.4225403141418 14.427365930969245,-130.6953325202776 17.154573724833458,-131.96812472641338" fill="#e5c993"/>
+            <text transform="translate(22.427365930969245 -82.3476662601388) rotate(-90)" text-anchor="middle" font-size="10" font-family="Georgia,serif" font-weight="bold" fill="#f2e0bd">Blackwater</text>
+            <text x="18.427365930969245" y="-18" text-anchor="middle" font-size="8" font-family="Georgia,serif" fill="#ddc99e">22</text>
+          </g>
+        
+      
+        
+          <g transform="translate(342 435)">
+            <rect x="2" y="-158.0979174593176" width="36.147896591050085" height="158.0979174593176" rx="2.5" fill="#a98046" stroke="#302b23" stroke-width="1.3"/>
+            <rect x="2" y="-158.0979174593176" width="36.147896591050085" height="158.0979174593176" rx="2.5" fill="url(#bookSpineShade)"/>
+            <path d="M5 -147.0979174593176H33.147896591050085" stroke="#d9bf8e" stroke-width="0.65" opacity=".85"/><path d="M5 -142.0979174593176H33.147896591050085" stroke="#d9bf8e" stroke-width="1.5" opacity=".85"/><path d="M5 -126.09791745931761H33.147896591050085" stroke="#d9bf8e" stroke-width="0.65" opacity=".85"/>
+            <path d="M5 -11H33.147896591050085" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/><path d="M5 -16H33.147896591050085" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/><path d="M5 -28H33.147896591050085" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/>
+            <polygon points="19.573948295525042,-138.0979174593176 20.84674050166083,-135.3707096654534 23.573948295525042,-134.0979174593176 20.84674050166083,-132.82512525318182 19.573948295525042,-130.0979174593176 18.301156089389256,-132.82512525318182 15.573948295525042,-134.0979174593176 18.301156089389256,-135.3707096654534" fill="#e5c993"/>
+            <text transform="translate(23.573948295525042 -84.0489587296588) rotate(-90)" text-anchor="middle" font-size="10" font-family="Georgia,serif" font-weight="bold" fill="#f2e0bd">The Silver Fox</text>
+            <text x="19.573948295525042" y="-18" text-anchor="middle" font-size="8" font-family="Georgia,serif" fill="#ddc99e">23</text>
+          </g>
+        
+      
+        
+          <g transform="translate(384 435)">
+            <rect x="2" y="-151.81959619974077" width="39.806988550990354" height="151.81959619974077" rx="2.5" fill="#626b45" stroke="#302b23" stroke-width="1.3"/>
+            <rect x="2" y="-151.81959619974077" width="39.806988550990354" height="151.81959619974077" rx="2.5" fill="url(#bookSpineShade)"/>
+            <path d="M5 -140.81959619974077H36.806988550990354" stroke="#d9bf8e" stroke-width="0.65" opacity=".85"/><path d="M5 -135.81959619974077H36.806988550990354" stroke="#d9bf8e" stroke-width="1.5" opacity=".85"/><path d="M5 -119.81959619974077H36.806988550990354" stroke="#d9bf8e" stroke-width="0.65" opacity=".85"/>
+            <path d="M5 -11H36.806988550990354" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/><path d="M5 -16H36.806988550990354" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/><path d="M5 -28H36.806988550990354" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/>
+            <polygon points="21.403494275495177,-131.81959619974077 22.676286481630964,-129.09238840587656 25.403494275495177,-127.81959619974077 22.676286481630964,-126.54680399360498 21.403494275495177,-123.81959619974077 20.13070206935939,-126.54680399360498 17.403494275495177,-127.81959619974077 20.13070206935939,-129.09238840587656" fill="#e5c993"/>
+            <text transform="translate(25.403494275495177 -80.90979809987039) rotate(-90)" text-anchor="middle" font-size="10" font-family="Georgia,serif" font-weight="bold" fill="#f2e0bd">Celestial Hours</text>
+            <text x="21.403494275495177" y="-18" text-anchor="middle" font-size="8" font-family="Georgia,serif" fill="#ddc99e">24</text>
+          </g>
+        
+      
+        
+          <g transform="translate(426 435)">
+            <rect x="2" y="-122.62362245851955" width="34.82150853506755" height="122.62362245851955" rx="2.5" fill="#733d3e" stroke="#302b23" stroke-width="1.3"/>
+            <rect x="2" y="-122.62362245851955" width="34.82150853506755" height="122.62362245851955" rx="2.5" fill="url(#bookSpineShade)"/>
+            <path d="M5 -111.62362245851955H31.82150853506755" stroke="#d9bf8e" stroke-width="0.65" opacity=".85"/><path d="M5 -106.62362245851955H31.82150853506755" stroke="#d9bf8e" stroke-width="1.5" opacity=".85"/><path d="M5 -90.62362245851955H31.82150853506755" stroke="#d9bf8e" stroke-width="0.65" opacity=".85"/>
+            <path d="M5 -11H31.82150853506755" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/><path d="M5 -16H31.82150853506755" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/><path d="M5 -28H31.82150853506755" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/>
+            <polygon points="18.910754267533775,-102.62362245851955 20.183546473669562,-99.89641466465534 22.910754267533775,-98.62362245851955 20.183546473669562,-97.35083025238376 18.910754267533775,-94.62362245851955 17.63796206139799,-97.35083025238376 14.910754267533775,-98.62362245851955 17.63796206139799,-99.89641466465534" fill="#e5c993"/>
+            <text transform="translate(22.910754267533775 -66.31181122925977) rotate(-90)" text-anchor="middle" font-size="10" font-family="Georgia,serif" font-weight="bold" fill="#f2e0bd">Anatomy of Light</text>
+            <text x="18.910754267533775" y="-18" text-anchor="middle" font-size="8" font-family="Georgia,serif" fill="#ddc99e">25</text>
+          </g>
+        
+      
+        
+          <g transform="translate(468 435)">
+            <rect x="2" y="-122.81604256418359" width="37.26212925615255" height="122.81604256418359" rx="2.5" fill="#4b607b" stroke="#302b23" stroke-width="1.3"/>
+            <rect x="2" y="-122.81604256418359" width="37.26212925615255" height="122.81604256418359" rx="2.5" fill="url(#bookSpineShade)"/>
+            <path d="M5 -111.81604256418359H34.26212925615255" stroke="#d9bf8e" stroke-width="0.65" opacity=".85"/><path d="M5 -106.81604256418359H34.26212925615255" stroke="#d9bf8e" stroke-width="1.5" opacity=".85"/><path d="M5 -90.81604256418359H34.26212925615255" stroke="#d9bf8e" stroke-width="0.65" opacity=".85"/>
+            <path d="M5 -11H34.26212925615255" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/><path d="M5 -16H34.26212925615255" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/><path d="M5 -28H34.26212925615255" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/>
+            <polygon points="20.131064628076274,-102.81604256418359 21.40385683421206,-100.08883477031938 24.131064628076274,-98.81604256418359 21.40385683421206,-97.5432503580478 20.131064628076274,-94.81604256418359 18.858272421940487,-97.5432503580478 16.131064628076274,-98.81604256418359 18.858272421940487,-100.08883477031938" fill="#e5c993"/>
+            <text transform="translate(24.131064628076274 -66.4080212820918) rotate(-90)" text-anchor="middle" font-size="10" font-family="Georgia,serif" font-weight="bold" fill="#f2e0bd">Songs for Autumn</text>
+            <text x="20.131064628076274" y="-18" text-anchor="middle" font-size="8" font-family="Georgia,serif" fill="#ddc99e">26</text>
+          </g>
+        
+      
+        
+          <g transform="translate(510 435)">
+            <rect x="2" y="-138.48745386997507" width="37.668408054843894" height="138.48745386997507" rx="2.5" fill="#5c475f" stroke="#302b23" stroke-width="1.3"/>
+            <rect x="2" y="-138.48745386997507" width="37.668408054843894" height="138.48745386997507" rx="2.5" fill="url(#bookSpineShade)"/>
+            <path d="M5 -127.48745386997507H34.668408054843894" stroke="#d9bf8e" stroke-width="0.65" opacity=".85"/><path d="M5 -122.48745386997507H34.668408054843894" stroke="#d9bf8e" stroke-width="1.5" opacity=".85"/><path d="M5 -106.48745386997507H34.668408054843894" stroke="#d9bf8e" stroke-width="0.65" opacity=".85"/>
+            <path d="M5 -11H34.668408054843894" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/><path d="M5 -16H34.668408054843894" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/><path d="M5 -28H34.668408054843894" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/>
+            <polygon points="20.334204027421947,-118.48745386997507 21.606996233557734,-115.76024607611086 24.334204027421947,-114.48745386997507 21.606996233557734,-113.21466166383928 20.334204027421947,-110.48745386997507 19.06141182128616,-113.21466166383928 16.334204027421947,-114.48745386997507 19.06141182128616,-115.76024607611086" fill="#e5c993"/>
+            <text transform="translate(24.334204027421947 -74.24372693498754) rotate(-90)" text-anchor="middle" font-size="10" font-family="Georgia,serif" font-weight="bold" fill="#f2e0bd">Collected Poems</text>
+            <text x="20.334204027421947" y="-18" text-anchor="middle" font-size="8" font-family="Georgia,serif" fill="#ddc99e">27</text>
+          </g>
+        
+      
+        
+          <g transform="translate(552 435)">
+            <rect x="2" y="-161.44941250845295" width="36.91875775519293" height="161.44941250845295" rx="2.5" fill="#3f615c" stroke="#302b23" stroke-width="1.3"/>
+            <rect x="2" y="-161.44941250845295" width="36.91875775519293" height="161.44941250845295" rx="2.5" fill="url(#bookSpineShade)"/>
+            <path d="M5 -150.44941250845295H33.91875775519293" stroke="#d9bf8e" stroke-width="0.65" opacity=".85"/><path d="M5 -145.44941250845295H33.91875775519293" stroke="#d9bf8e" stroke-width="1.5" opacity=".85"/><path d="M5 -129.44941250845295H33.91875775519293" stroke="#d9bf8e" stroke-width="0.65" opacity=".85"/>
+            <path d="M5 -11H33.91875775519293" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/><path d="M5 -16H33.91875775519293" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/><path d="M5 -28H33.91875775519293" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/>
+            <polygon points="19.959378877596464,-141.44941250845295 21.23217108373225,-138.72220471458874 23.959378877596464,-137.44941250845295 21.23217108373225,-136.17662030231716 19.959378877596464,-133.44941250845295 18.686586671460677,-136.17662030231716 15.959378877596464,-137.44941250845295 18.686586671460677,-138.72220471458874" fill="#e5c993"/>
+            <text transform="translate(23.959378877596464 -85.72470625422648) rotate(-90)" text-anchor="middle" font-size="10" font-family="Georgia,serif" font-weight="bold" fill="#f2e0bd">The Northern Wind</text>
+            <text x="19.959378877596464" y="-18" text-anchor="middle" font-size="8" font-family="Georgia,serif" fill="#ddc99e">28</text>
+          </g>
+        
+      
+        
+          <g transform="translate(594 435)">
+            <rect x="2" y="-121.67178349701135" width="33.43267133833069" height="121.67178349701135" rx="2.5" fill="#8e6050" stroke="#302b23" stroke-width="1.3"/>
+            <rect x="2" y="-121.67178349701135" width="33.43267133833069" height="121.67178349701135" rx="2.5" fill="url(#bookSpineShade)"/>
+            <path d="M5 -110.67178349701135H30.432671338330692" stroke="#d9bf8e" stroke-width="0.65" opacity=".85"/><path d="M5 -105.67178349701135H30.432671338330692" stroke="#d9bf8e" stroke-width="1.5" opacity=".85"/><path d="M5 -89.67178349701135H30.432671338330692" stroke="#d9bf8e" stroke-width="0.65" opacity=".85"/>
+            <path d="M5 -11H30.432671338330692" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/><path d="M5 -16H30.432671338330692" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/><path d="M5 -28H30.432671338330692" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/>
+            <polygon points="18.216335669165346,-101.67178349701135 19.489127875301133,-98.94457570314714 22.216335669165346,-97.67178349701135 19.489127875301133,-96.39899129087556 18.216335669165346,-93.67178349701135 16.94354346302956,-96.39899129087556 14.216335669165346,-97.67178349701135 16.94354346302956,-98.94457570314714" fill="#e5c993"/>
+            <text transform="translate(22.216335669165346 -65.83589174850567) rotate(-90)" text-anchor="middle" font-size="10" font-family="Georgia,serif" font-weight="bold" fill="#f2e0bd">Forgotten Cities</text>
+            <text x="18.216335669165346" y="-18" text-anchor="middle" font-size="8" font-family="Georgia,serif" fill="#ddc99e">29</text>
+          </g>
+        
+      
+        
+          <g transform="translate(636 435)">
+            <rect x="2" y="-143.12072393850394" width="33.455646873335354" height="143.12072393850394" rx="2.5" fill="#305762" stroke="#302b23" stroke-width="1.3"/>
+            <rect x="2" y="-143.12072393850394" width="33.455646873335354" height="143.12072393850394" rx="2.5" fill="url(#bookSpineShade)"/>
+            <path d="M5 -132.12072393850394H30.455646873335354" stroke="#d9bf8e" stroke-width="0.65" opacity=".85"/><path d="M5 -127.12072393850394H30.455646873335354" stroke="#d9bf8e" stroke-width="1.5" opacity=".85"/><path d="M5 -111.12072393850394H30.455646873335354" stroke="#d9bf8e" stroke-width="0.65" opacity=".85"/>
+            <path d="M5 -11H30.455646873335354" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/><path d="M5 -16H30.455646873335354" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/><path d="M5 -28H30.455646873335354" stroke="#d9bf8e" stroke-width=".8" opacity=".85"/>
+            <polygon points="18.227823436667677,-123.12072393850394 19.500615642803464,-120.39351614463973 22.227823436667677,-119.12072393850394 19.500615642803464,-117.84793173236815 18.227823436667677,-115.12072393850394 16.95503123053189,-117.84793173236815 14.227823436667677,-119.12072393850394 16.95503123053189,-120.39351614463973" fill="#e5c993"/>
+            <text transform="translate(22.227823436667677 -76.56036196925197) rotate(-90)" text-anchor="middle" font-size="10" font-family="Georgia,serif" font-weight="bold" fill="#f2e0bd">The Last Lantern</text>
+            <text x="18.227823436667677" y="-18" text-anchor="middle" font-size="8" font-family="Georgia,serif" fill="#ddc99e">30</text>
+          </g>
+        
+      
+      <path d="M28 436H692V452H28Z" fill="url(#bookcaseWood)" stroke="#493426" stroke-width="2"/>
+      <path d="M33 439H687" stroke="#b78d60" stroke-width="1.5"/>
+    </g>
+  
+  <rect x="12" y="10" width="28" height="458" fill="url(#bookcaseWood)" stroke="#5a3d2a"/>
+  <rect x="680" y="10" width="28" height="458" fill="url(#bookcaseWood)" stroke="#5a3d2a"/>
+  <path d="M17 19q2 150 0 222t0 215" stroke="#b18b63" stroke-width=".6" fill="none" opacity=".28"/><path d="M20 19q2 150 0 222t0 215" stroke="#b18b63" stroke-width=".6" fill="none" opacity=".28"/><path d="M23 19q2 150 0 222t0 215" stroke="#b18b63" stroke-width=".6" fill="none" opacity=".28"/><path d="M26 19q2 150 0 222t0 215" stroke="#b18b63" stroke-width=".6" fill="none" opacity=".28"/><path d="M29 19q2 150 0 222t0 215" stroke="#b18b63" stroke-width=".6" fill="none" opacity=".28"/><path d="M32 19q2 150 0 222t0 215" stroke="#b18b63" stroke-width=".6" fill="none" opacity=".28"/><path d="M35 19q2 150 0 222t0 215" stroke="#b18b63" stroke-width=".6" fill="none" opacity=".28"/><path d="M685 19q2 150 0 222t0 215" stroke="#b18b63" stroke-width=".6" fill="none" opacity=".28"/><path d="M688 19q2 150 0 222t0 215" stroke="#b18b63" stroke-width=".6" fill="none" opacity=".28"/><path d="M691 19q2 150 0 222t0 215" stroke="#b18b63" stroke-width=".6" fill="none" opacity=".28"/><path d="M694 19q2 150 0 222t0 215" stroke="#b18b63" stroke-width=".6" fill="none" opacity=".28"/><path d="M697 19q2 150 0 222t0 215" stroke="#b18b63" stroke-width=".6" fill="none" opacity=".28"/><path d="M700 19q2 150 0 222t0 215" stroke="#b18b63" stroke-width=".6" fill="none" opacity=".28"/><path d="M703 19q2 150 0 222t0 215" stroke="#b18b63" stroke-width=".6" fill="none" opacity=".28"/>
+  <path d="M8 5H712V24H8Z" fill="url(#bookcaseWood)" stroke="#543b2b"/>
+  <path d="M7 453H713V473H7Z" fill="url(#bookcaseWood)" stroke="#543b2b"/>
+</svg>

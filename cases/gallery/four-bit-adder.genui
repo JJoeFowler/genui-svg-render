@@ -1,0 +1,63 @@
+{@body const fullAdder21=[{a:1,b:0,ci:0},{a:1,b:1},{a:0,b:1},{a:1,b:0}].reduce((out,v)=>{let c=out.length?out[out.length-1].co:0;let p=v.a^v.b;return [...out,{a:v.a,b:v.b,ci:c,p,g:v.a&v.b,s:p^c,co:(v.a&v.b)|(p&c)}]},[])}
+<svg viewBox="0 0 735 490" width="100%">
+  <defs>
+    <g id="xor21">
+      <path d="M-6 -15 Q6 0 -6 15 M0 -15 Q12 0 0 15 Q25 17 39 0 Q25 -17 0 -15Z" fill="#dbe8f4" stroke="#607f9b" strokeWidth="1.5"/>
+      <path d="M-18 -8 H4 M-18 8 H4 M39 0 H53" stroke="#607f9b" strokeWidth="1.6" fill="none"/>
+    </g>
+    <g id="and21">
+      <path d="M0 -13 H14 A13 13 0 0 1 14 13 H0Z" fill="#e3e9ef" stroke="#607f9b" strokeWidth="1.5"/>
+      <path d="M-16 -7 H0 M-16 7 H0 M27 0 H39" stroke="#607f9b" strokeWidth="1.6"/>
+    </g>
+    <g id="or21">
+      <path d="M0 -13 Q11 0 0 13 Q22 15 34 0 Q22 -15 0 -13Z" fill="#d9eee2" stroke="#568e79" strokeWidth="1.5"/>
+      <path d="M-17 -7 H4 M-17 7 H4 M34 0 H45" stroke="#568e79" strokeWidth="1.5" fill="none"/>
+    </g>
+  </defs>
+  {#each fullAdder21 as bit,i}
+    <g transform={`translate(${16+i*177} 42)`}>
+      <rect x="0" y="0" width="169" height="346" rx="6" stroke="#9cabb9" strokeDasharray="4 3" fill="#879bb0" fillOpacity=".035"/>
+      <text x="84" y="19" fill="currentColor" fontSize="13" textAnchor="middle" fontWeight="bold">Full adder {i}</text>
+      <g stroke="#607f9b" strokeWidth="1.5" fill="none">
+        <path d="M23 45 V77 H37 M55 45 V93 H37"/>
+        <path d="M23 77 V170 H33 M55 93 V184 H33"/>
+        <path d="M108 85 V121 H100 V129 M108 85 V214 H49 V226"/>
+        <path d="M0 145 H72 V145 H100"/>
+        <path d="M12 145 V240 H49"/>
+        <path d="M88 137 H151 V60"/>
+        <path d="M88 177 H110 V254 H106"/>
+        <path d="M104 233 H115 V268 H106"/>
+        <path d="M168 261 H175"/>
+      </g>
+      <use href="#xor21" transform="translate(55 85)"/>
+      <use href="#xor21" transform="translate(118 137) scale(-1 1)"/>
+      <use href="#and21" transform="translate(49 177)"/>
+      <use href="#and21" transform="translate(65 233)"/>
+      <use href="#or21" transform="translate(123 261)"/>
+      <g fill="#607f9b">
+        {#each [[23,77],[55,93],[108,85],[12,145]] as p}<circle cx={p[0]} cy={p[1]} r="2.7"/>{/each}
+      </g>
+      <g fill="currentColor" fontSize="11">
+        <text x="23" y="40" textAnchor="middle">A{i} = {bit.a}</text>
+        <text x="55" y="55" textAnchor="middle">B{i} = {bit.b}</text>
+        <text x="111" y="77">P{i}</text>
+        <text x="8" y="137">C{i}={bit.ci}</text>
+        <text x="151" y="51" textAnchor="middle" fill="#3a9974">S{i}</text>
+        <text x="151" y="38" textAnchor="middle" fill="#3a9974" fontWeight="bold">{bit.s}</text>
+        <text x="84" y="301" textAnchor="middle">P{i} = A{i} ⊕ B{i}</text>
+        <text x="84" y="316" textAnchor="middle">S{i} = P{i} ⊕ C{i}</text>
+        <text x="84" y="332" textAnchor="middle" fontSize="10">C{i+1} = A{i}B{i} + P{i}C{i}</text>
+      </g>
+    </g>
+  {/each}
+  {#each [0,1,2] as i}
+    <path d={`M${184+i*177} 303 H${188+i*177} V405 H${205+i*177} V187 H${193+i*177}`} stroke="#b58b49" strokeWidth="1.7" fill="none"/>
+    <text x={190+i*177} y="419" fontSize="10" textAnchor="middle" fill="#b58b49">C{i+1} = {fullAdder21[i].co}</text>
+  {/each}
+  <text x="14" y="23" fontSize="12" fill="currentColor">Least significant bit</text>
+  <text x="708" y="23" fontSize="12" textAnchor="end" fill="currentColor">Most significant bit</text>
+  <path d="M714 303 H730 V434 H618" stroke="#b58b49" strokeWidth="2" fill="none"/>
+  <text x="614" y="438" textAnchor="end" fill="#b58b49" fontSize="12">C₄ = {fullAdder21[3].co}</text>
+  <text x="367" y="466" textAnchor="middle" fill="currentColor" fontSize="17">1011₂ + 0110₂ = 10001₂</text>
+  <text x="367" y="485" textAnchor="middle" fill="currentColor" fontSize="12">11 + 6 = 17</text>
+</svg>

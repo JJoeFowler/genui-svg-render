@@ -1,0 +1,10 @@
+<svg viewBox="0 0 320 222" xmlns="http://www.w3.org/2000/svg" color="#1f2937" font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+      <rect x="5" y="5" width="310" height="171" rx="2" fill="#e4c69c"/>
+      <path d="M5 5H84L160 90 84 176H5Z" fill="#b96b43"/>
+      <path d="M315 5H236L160 90 236 176H315Z" fill="#b96b43"/>
+      <polygon points="160,50 167.2709852149367,72.44628888228556 188.2842712474619,61.7157287525381 177.55371111771444,82.7290147850633 200,90 177.55371111771444,97.2709852149367 188.2842712474619,118.2842712474619 167.2709852149367,107.55371111771444 160,130 152.7290147850633,107.55371111771444 131.7157287525381,118.2842712474619 142.44628888228556,97.2709852149367 120,90 142.44628888228556,82.7290147850633 131.7157287525381,61.7157287525381 152.7290147850633,72.44628888228556" fill="#6e4b46"/>
+      <circle cx="160" cy="90" r="12" fill="#e4c69c"/>
+      <path d="M5 161H315V176H5ZM5 5H315V20H5Z" fill="#6e4b46"/>
+      <text x="160" y="199" fill="currentColor" font-size="15" text-anchor="middle" font-weight="bold">Saharan Dominion of Azhar</text>
+      <text x="160" y="215" fill="currentColor" opacity=".65" font-size="11" text-anchor="middle">Desert trade routes and hospitality</text>
+    </svg>

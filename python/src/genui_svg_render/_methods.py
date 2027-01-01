@@ -1,8 +1,8 @@
 """The methods an expression may call on an array, a string or a number.
 
-They only read their value and make a new one. Nothing that changes a value in place
-(``push``, ``sort``) and nothing that makes as much as a number says (``repeat``,
-``fill``) is here. What a call may cost is charged by the evaluator before it runs.
+Those here only read their value and make a new one. What a call may cost is charged by
+the evaluator before it runs. Those that change a value in place (``push``, ``sort``) or
+make as much as a number says (``repeat``, ``fill``) are in ``_own_methods``.
 
 Each function takes ``this`` and the list of arguments, as JavaScript would call it.
 """
@@ -15,11 +15,19 @@ from typing import cast
 from genui_svg_render._errors import native_error
 from genui_svg_render._numbers import (
     number_to_text,
+    to_exponential,
     to_fixed,
     to_integer,
     to_precision,
     to_radix,
     to_uint32,
+)
+from genui_svg_render._own_methods import (
+    OWN_ARRAY_METHODS,
+    OWN_NUMBER_METHODS,
+    OWN_STRING_METHODS,
+    argument,
+    place_in,
 )
 from genui_svg_render._text import WHITESPACE, from_units, to_units
 from genui_svg_render._values import (
@@ -37,40 +45,6 @@ from genui_svg_render._values import (
 from genui_svg_render._walk import Walk, run_walk
 
 # ---------- arguments ----------
-
-
-def argument(arguments: list[Value], index: int) -> Value:
-    """Give one argument of a call.
-
-    Args:
-        arguments: The arguments.
-        index: Which one, from 0.
-
-    Returns:
-        The argument, or undefined when the call has fewer.
-
-    """
-    return arguments[index] if index < len(arguments) else UNDEFINED
-
-
-def _position(value: Value, length: int, default: int) -> int:
-    """Read an argument that is a place in an array or text, where -1 is the last.
-
-    Args:
-        value: The argument.
-        length: How long the array or text is.
-        default: What undefined means.
-
-    Returns:
-        A place from 0 to ``length``.
-
-    """
-    if value is UNDEFINED:
-        return default
-    place = to_integer(to_number(value))
-    if place < 0:
-        place += length
-    return int(min(max(place, 0), length))
 
 
 def _clamped(value: Value, length: int, default: int) -> int:
@@ -299,8 +273,30 @@ def _array_flat_map(items: JSArray, arguments: list[Value]) -> Value:
     return result
 
 
+def _array_for_each(items: JSArray, arguments: list[Value]) -> Value:
+    """``forEach``: calls the function for each item.
+
+    Args:
+        items: The array the method is called on.
+        arguments: The function. It gets the item, its place and the array.
+
+    Returns:
+        Undefined.
+
+    Raises:
+        ExprError: If the first argument is no function, and as that function does.
+
+    """
+    callback = _callback(arguments)
+    for index, item in enumerate(items):
+        callback(UNDEFINED, [item, float(index), items])
+    return UNDEFINED
+
+
 def _array_includes(items: JSArray, arguments: list[Value]) -> Value:
     """``includes``: whether an item is this value, where NaN is NaN.
+
+    This is where ``includes`` differs from ``indexOf``, which never finds NaN.
 
     Args:
         items: The array the method is called on.
@@ -316,7 +312,7 @@ def _array_includes(items: JSArray, arguments: list[Value]) -> Value:
     if not items:
         return False  # before the place is converted, which can fail
     wanted = argument(arguments, 0)
-    start = _position(argument(arguments, 1), len(items), 0)
+    start = place_in(argument(arguments, 1), len(items), 0)
     if isinstance(wanted, float) and math.isnan(wanted):
         return any(
             isinstance(item, float) and math.isnan(item) for item in items[start:]
@@ -340,7 +336,7 @@ def _array_index_of(items: JSArray, arguments: list[Value]) -> Value:
     """
     if not items:
         return -1.0  # before the place is converted, which can fail
-    start = _position(argument(arguments, 1), len(items), 0)
+    start = place_in(argument(arguments, 1), len(items), 0)
     return _find_equal(items, argument(arguments, 0), range(start, len(items)))
 
 
@@ -472,8 +468,8 @@ def _array_slice(items: JSArray, arguments: list[Value]) -> Value:
         ExprError: As ``to_text`` does, for an argument that has to become a number.
 
     """
-    start = _position(argument(arguments, 0), len(items), 0)
-    end = _position(argument(arguments, 1), len(items), len(items))
+    start = place_in(argument(arguments, 0), len(items), 0)
+    end = place_in(argument(arguments, 1), len(items), len(items))
     return JSArray(items[start:end])
 
 
@@ -666,8 +662,8 @@ def _string_slice(text: str, arguments: list[Value]) -> Value:
         ExprError: As ``to_text`` does, for an argument that has to become a number.
 
     """
-    start = _position(argument(arguments, 0), len(text), 0)
-    end = _position(argument(arguments, 1), len(text), len(text))
+    start = place_in(argument(arguments, 0), len(text), 0)
+    end = place_in(argument(arguments, 1), len(text), len(text))
     return text[start:end]
 
 
@@ -816,6 +812,27 @@ def _string_trim_start(text: str, _arguments: list[Value]) -> Value:
 # ---------- numbers ----------
 
 
+def _number_to_exponential(x: float, arguments: list[Value]) -> Value:
+    """``toExponential``: the number with an exponent and this many decimals.
+
+    Args:
+        x: The number the method is called on.
+        arguments: How many decimals; as many as it takes when left out.
+
+    Returns:
+        The text, rounded as ``to_exponential`` says.
+
+    Raises:
+        ExprError: If there would be more than 100 decimals or fewer than 0, or as
+            ``to_text`` does for the argument.
+
+    """
+    digits = argument(arguments, 0)
+    if digits is UNDEFINED:
+        return to_exponential(x, None)
+    return to_exponential(x, to_integer(to_number(digits)))
+
+
 def _number_to_fixed(x: float, arguments: list[Value]) -> Value:
     """``toFixed``: the number with this many decimals.
 
@@ -932,6 +949,7 @@ ARRAY_METHODS = _named_methods(
         _array_find_index,
         _array_flat,
         _array_flat_map,
+        _array_for_each,
         _array_includes,
         _array_index_of,
         _array_join,
@@ -968,5 +986,15 @@ STRING_METHODS = _named_methods(
 )
 
 NUMBER_METHODS = _named_methods(
-    float, (_number_to_fixed, _number_to_precision, _number_to_string)
+    float,
+    (
+        _number_to_exponential,
+        _number_to_fixed,
+        _number_to_precision,
+        _number_to_string,
+    ),
 )
+
+ARRAY_METHODS.update(OWN_ARRAY_METHODS)
+STRING_METHODS.update(OWN_STRING_METHODS)
+NUMBER_METHODS.update(OWN_NUMBER_METHODS)

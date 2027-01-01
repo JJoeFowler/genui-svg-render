@@ -1,0 +1,38 @@
+{@module const range=n=>Array.from({length:n},(_,i)=>i)}
+{@module const crosswordWords=[{n:1,word:"COMET",r:0,c:8,dr:1,dc:0,clue:"Icy visitor with a tail"},{n:2,word:"TANGENT",r:1,c:6,dr:1,dc:0,clue:"Line that touches a curve"},{n:3,word:"QUASAR",r:2,c:2,dr:1,dc:0,clue:"Luminous galactic nucleus"},{n:4,word:"STARLIGHT",r:4,c:0,dr:0,dc:1,clue:"Radiance from distant suns"},{n:4,word:"SATURN",r:4,c:0,dr:1,dc:0,clue:"Planet famed for its rings"},{n:5,word:"LUNAR",r:4,c:4,dr:1,dc:0,clue:"Relating to Earth's moon"}]}
+{@body const crosswordCells=Object.fromEntries(crosswordWords.flatMap(w=>w.word.split("").map((l,i)=>[`${w.r+i*w.dr},${w.c+i*w.dc}`,l])))}
+<svg viewBox="0 0 600 370" width="100%">
+  <rect width="600" height="370" rx="10" fill="#f1e9d7"/>
+  <text x="20" y="26" fontSize="15" fontWeight="bold" letterSpacing="2" fill="#35434a">WORDS AMONG THE STARS</text>
+  <rect x="20" y="44" width="279" height="310" fill="#253842"/>
+  {#each range(10) as r}
+    {#each range(9) as c}
+      {#if crosswordCells[`${r},${c}`]}
+        <g>
+          <rect x={20+c*31} y={44+r*31} width="31" height="31" stroke="#253842" strokeWidth=".9" fill="#fffdf1"/>
+          {#if crosswordWords.some(w=>w.r===r&&w.c===c)}
+            <text x={23+c*31} y={53+r*31} fontSize="8" fill="#52646a">{crosswordWords.find(w=>w.r===r&&w.c===c).n}</text>
+          {/if}
+          <text x={35.5+c*31} y={65+r*31} textAnchor="middle" fontSize="17" fontWeight="bold" fill="#294c60">{crosswordCells[`${r},${c}`]}</text>
+        </g>
+      {/if}
+    {/each}
+  {/each}
+  <g fill="#35434a">
+    <text x="323" y="68" fontSize="14" fontWeight="bold">ACROSS</text>
+    {#each crosswordWords.filter(w=>w.dr===0) as w,i}
+      <text x="323" y={91+i*30} fontSize="11">
+        <tspan fontWeight="bold">{w.n}. </tspan>{w.clue}
+      </text>
+      <text x="336" y={106+i*30} fontSize="9" fill="#718287">{w.word.length} letters</text>
+    {/each}
+    <line x1="323" y1="124" x2="580" y2="124" stroke="#9caaa6"/>
+    <text x="323" y="149" fontSize="14" fontWeight="bold">DOWN</text>
+    {#each crosswordWords.filter(w=>w.dc===0) as w,i}
+      <text x="323" y={172+i*31} fontSize="11"><tspan fontWeight="bold">{w.n}. </tspan>{w.clue}</text>
+      <text x="336" y={186+i*31} fontSize="9" fill="#718287">{w.word.length} letters</text>
+    {/each}
+  </g>
+  <circle cx="564" cy="338" r="15" fill="none" stroke="#506a74" strokeWidth="1"/>
+  <path d="M551 342 Q564 320 577 342 Q564 351 551 342Z" fill="#e6bb6e" stroke="#506a74"/>
+</svg>

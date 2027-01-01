@@ -12,7 +12,8 @@ from genui_svg_render._budget import (
     spend,
 )
 from genui_svg_render._errors import ExprError, RefusalCode
-from genui_svg_render._math import power
+from genui_svg_render._numbers import to_int32
+from genui_svg_render._power import power
 from genui_svg_render._values import (
     JSArray,
     JSNamespace,
@@ -70,6 +71,9 @@ _ARITHMETIC: dict[str, Callable[[float, float], float]] = {
     "/": _divide,
     "%": _remainder,
     "**": power,
+    "&": lambda a, b: float(to_int32(a) & to_int32(b)),
+    "|": lambda a, b: float(to_int32(a) | to_int32(b)),
+    "^": lambda a, b: float(to_int32(a) ^ to_int32(b)),
 }
 
 _COMPARISONS: dict[str, Callable[[Value, Value], bool]] = {
@@ -147,7 +151,7 @@ def charge_conversion(budget: Budget, value: Value) -> None:
 
     """
     if is_object(value):
-        spend(budget, logical_size(value))
+        spend(budget, logical_size(value, budget))
     if is_text_of_function(value):
         raise ExprError("A function has no text or number", RefusalCode.BAD_TYPE)
 

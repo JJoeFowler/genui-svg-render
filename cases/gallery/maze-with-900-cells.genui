@@ -1,0 +1,25 @@
+{@module const pointString=points=>points.map(p=>p.map(n=>Number(n.toFixed(3))).join(",")).join(" ")}
+{@module const noise=n=>{const v=Math.sin(n*127.1+311.7)*43758.5453123;return v-Math.floor(v)}}
+{@module const range=n=>Array.from({length:n},(_,i)=>i)}
+{@module const generateMaze=n=>{const cells=range(n*n).map(()=>[true,true,true,true]);const visited=new Set([0]),parent=Array(n*n).fill(-1),stack=[0];let step=0;while(stack.length){const p=stack[stack.length-1],x=p%n,y=Math.floor(p/n);const options=[[x,y-1,0],[x+1,y,1],[x,y+1,2],[x-1,y,3]].filter(([a,b])=>a>=0&&a<n&&b>=0&&b<n&&!visited.has(b*n+a));if(!options.length){stack.pop();continue}const [a,b,d]=options[Math.floor(noise(++step+123)*options.length)],q=b*n+a;cells[p][d]=false;cells[q][(d+2)%4]=false;parent[q]=p;visited.add(q);stack.push(q)}const solution=[];for(let p=n*n-1;p!==-1;p=parent[p])solution.push(p);cells[0][0]=false;cells[n*n-1][2]=false;return{cells,solution:solution.reverse(),n}}}
+{@body const labyrinth=DIL.useMemo(()=>generateMaze(30),[])}
+<svg viewBox="0 0 510 548" width="100%">
+  <rect width="510" height="548" rx="12" fill="#172d39"/>
+  <rect x="15" y="30" width="480" height="480" fill="#f0ecd9"/>
+  <g transform="translate(15 30)">
+    {#each labyrinth.cells as walls,i}
+      <g transform={`translate(${i%30*16} ${Math.floor(i/30)*16})`} stroke="#334852" strokeWidth="1.25" strokeLinecap="square">
+        {#if walls[0]}<path d="M0 0 H16"/>{/if}
+        {#if walls[3]}<path d="M0 0 V16"/>{/if}
+        {#if i%30===29&&walls[1]}<path d="M16 0 V16"/>{/if}
+        {#if i>=870&&walls[2]}<path d="M0 16 H16"/>{/if}
+      </g>
+    {/each}
+    <polyline points={pointString([[8,-12],...labyrinth.solution.map(i=>[i%30*16+8,Math.floor(i/30)*16+8]),[472,492]])} fill="none" stroke="#e46748" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" opacity=".92"/>
+    <circle cx="8" cy="8" r="4" fill="#2c9e87"/>
+    <circle cx="472" cy="472" r="4" fill="#e46748"/>
+  </g>
+  <text x="15" y="19" fill="#8ee1bf" fontSize="11" fontWeight="bold">ENTRANCE ↓</text>
+  <text x="495" y="535" fill="#ffa07c" fontSize="11" fontWeight="bold" textAnchor="end">EXIT ↓</text>
+  <text x="15" y="535" fill="#d0dede" fontSize="10">{labyrinth.n} × {labyrinth.n} · {labyrinth.solution.length} cells on solution</text>
+</svg>

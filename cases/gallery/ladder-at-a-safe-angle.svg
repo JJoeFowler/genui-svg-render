@@ -1,0 +1,49 @@
+<svg viewBox="0 0 350 285" xmlns="http://www.w3.org/2000/svg" color="#1f2937" font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+    <defs>
+      <pattern id="ladderbrick" width="36" height="22" patternUnits="userSpaceOnUse"><rect width="36" height="22" fill="#c4b7ae"/><path d="M0 0 H36 M0 11 H36 M0 0 V11 M18 11 V22" stroke="#f0e6dc" stroke-width="2"/></pattern>
+    </defs>
+    <rect x="65" y="14" width="40" height="236" fill="url(#ladderbrick)"/>
+    <path d="M105 14 V250 H334" fill="none" stroke="#7a716a" stroke-width="2"/>
+    <rect x="20" y="251" width="315" height="12" rx="2" fill="#a7b39a"/>
+    
+      <line x1="105" y1="134" x2="134.95107121067068" y2="250" stroke="#657886" stroke-width="5" stroke-linecap="round"/>
+    
+      <line x1="114" y1="134" x2="143.95107121067068" y2="250" stroke="#657886" stroke-width="5" stroke-linecap="round"/>
+    
+    
+      <path d="M107.13936222933361 142.28571428571428 h9" stroke="#bac5ce" stroke-width="3.5"/>
+    
+      <path d="M109.27872445866724 150.57142857142858 h9" stroke="#bac5ce" stroke-width="3.5"/>
+    
+      <path d="M111.41808668800086 158.85714285714286 h9" stroke="#bac5ce" stroke-width="3.5"/>
+    
+      <path d="M113.55744891733448 167.14285714285714 h9" stroke="#bac5ce" stroke-width="3.5"/>
+    
+      <path d="M115.6968111466681 175.42857142857144 h9" stroke="#bac5ce" stroke-width="3.5"/>
+    
+      <path d="M117.83617337600172 183.71428571428572 h9" stroke="#bac5ce" stroke-width="3.5"/>
+    
+      <path d="M119.97553560533534 192 h9" stroke="#bac5ce" stroke-width="3.5"/>
+    
+      <path d="M122.11489783466897 200.28571428571428 h9" stroke="#bac5ce" stroke-width="3.5"/>
+    
+      <path d="M124.25426006400258 208.57142857142856 h9" stroke="#bac5ce" stroke-width="3.5"/>
+    
+      <path d="M126.39362229333621 216.85714285714286 h9" stroke="#bac5ce" stroke-width="3.5"/>
+    
+      <path d="M128.53298452266984 225.14285714285714 h9" stroke="#bac5ce" stroke-width="3.5"/>
+    
+      <path d="M130.67234675200345 233.42857142857144 h9" stroke="#bac5ce" stroke-width="3.5"/>
+    
+      <path d="M132.81170898133706 241.71428571428572 h9" stroke="#bac5ce" stroke-width="3.5"/>
+    
+    <path d="M55 250 V134 M49 250 H61 M49 134 H61" stroke="currentColor"/>
+    <text x="44" y="192" transform="rotate(-90 44 192)" text-anchor="middle" fill="currentColor" font-size="12">4.0 m</text>
+    <path d="M105 271 H139.95107121067068 M105 266 V276 M139.95107121067068 266 V276" stroke="currentColor"/>
+    <text x="175.49193338482968" y="276" font-size="11" fill="currentColor">1.03 m setback</text>
+    <path d="M110.95107121067068 249 A24 24 0 0 1 128.7510712106707 225.8" stroke="#389379" stroke-width="2.5" fill="none"/>
+    <path d="M123.95107121067068 234 L225 204" stroke="#389379" stroke-dasharray="3 3" fill="none"/>
+    <rect x="216" y="175" width="117" height="52" rx="7" fill="#dceee7"/>
+    <text x="274.5" y="199" fill="#236b54" text-anchor="middle" font-size="21" font-weight="700">75.5°</text>
+    <text x="274.5" y="215" fill="#236b54" text-anchor="middle" font-size="10">4-to-1 rule</text>
+  </svg>

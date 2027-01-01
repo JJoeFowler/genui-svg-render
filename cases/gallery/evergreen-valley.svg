@@ -1,0 +1,116 @@
+<svg viewBox="0 0 640 320" xmlns="http://www.w3.org/2000/svg" color="#1f2937" font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <g id="s14-evergreen">
+      <path d="M-3 -19 H3 V0 H-3Z" fill="#5c5046"/>
+      <path d="M0 -95 L-24 -55 H-13 L-34 -30 H-18 L-44 -8 H44 L18 -30 H34 L13 -55 H24Z" fill="currentColor"/>
+      <path d="M0 -95 L24 -55 H13 L34 -30 H18 L44 -8 H0Z" fill="#101f22" opacity=".15"/>
+    </g>
+    <linearGradient id="s14-sky" x2="0" y2="1">
+      <stop stop-color="#c9dae0"/>
+      <stop offset="1" stop-color="#fae6be"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="320" rx="9" fill="url(#s14-sky)"/>
+  <circle cx="432" cy="65" r="38" fill="#fff2c9"/>
+  <path d="M0 169 L107 65 195 140 297 32 423 163 515 85 640 182 V320 H0Z" fill="#8ca8a9"/>
+  <path d="M231 99 L297 32 356 93 321 82 304 94 282 77 263 95Z" fill="#ebeeee"/>
+  <path d="M0 191 Q130 130 265 178 T640 153 V320 H0Z" fill="#739d93"/>
+  <path d="M0 236 Q202 165 370 215 T640 197 V320 H0Z" fill="#48796d"/>
+  
+    <use href="#s14-evergreen" transform="translate(-10 168) scale(0.27)" color="#6d9990"/>
+  
+    <use href="#s14-evergreen" transform="translate(294 169) scale(0.4)" color="#4d857b"/>
+  
+    <use href="#s14-evergreen" transform="translate(598 170) scale(0.53)" color="#6d9990"/>
+  
+    <use href="#s14-evergreen" transform="translate(264 171) scale(0.4)" color="#6d9990"/>
+  
+    <use href="#s14-evergreen" transform="translate(568 172) scale(0.53)" color="#4d857b"/>
+  
+    <use href="#s14-evergreen" transform="translate(538 174) scale(0.53)" color="#6d9990"/>
+  
+    <use href="#s14-evergreen" transform="translate(187 175) scale(0.335)" color="#4d857b"/>
+  
+    <use href="#s14-evergreen" transform="translate(157 177) scale(0.335)" color="#6d9990"/>
+  
+    <use href="#s14-evergreen" transform="translate(461 178) scale(0.465)" color="#4d857b"/>
+  
+    <use href="#s14-evergreen" transform="translate(127 179) scale(0.335)" color="#4d857b"/>
+  
+    <use href="#s14-evergreen" transform="translate(431 180) scale(0.465)" color="#6d9990"/>
+  
+    <use href="#s14-evergreen" transform="translate(80 181) scale(0.27)" color="#4d857b"/>
+  
+    <use href="#s14-evergreen" transform="translate(401 182) scale(0.465)" color="#4d857b"/>
+  
+    <use href="#s14-evergreen" transform="translate(50 183) scale(0.27)" color="#6d9990"/>
+  
+    <use href="#s14-evergreen" transform="translate(20 185) scale(0.27)" color="#4d857b"/>
+  
+    <use href="#s14-evergreen" transform="translate(324 186) scale(0.4)" color="#6d9990"/>
+  
+    <use href="#s14-evergreen" transform="translate(628 211) scale(0.77)" color="#25534e"/>
+  
+    <use href="#s14-evergreen" transform="translate(277 212) scale(0.575)" color="#32695f"/>
+  
+    <use href="#s14-evergreen" transform="translate(247 214) scale(0.575)" color="#25534e"/>
+  
+    <use href="#s14-evergreen" transform="translate(551 215) scale(0.7050000000000001)" color="#32695f"/>
+  
+    <use href="#s14-evergreen" transform="translate(217 216) scale(0.575)" color="#32695f"/>
+  
+    <use href="#s14-evergreen" transform="translate(521 217) scale(0.7050000000000001)" color="#25534e"/>
+  
+    <use href="#s14-evergreen" transform="translate(170 218) scale(0.51)" color="#32695f"/>
+  
+    <use href="#s14-evergreen" transform="translate(491 219) scale(0.7050000000000001)" color="#32695f"/>
+  
+    <use href="#s14-evergreen" transform="translate(140 220) scale(0.51)" color="#25534e"/>
+  
+    <use href="#s14-evergreen" transform="translate(110 222) scale(0.51)" color="#32695f"/>
+  
+    <use href="#s14-evergreen" transform="translate(414 223) scale(0.64)" color="#25534e"/>
+  
+    <use href="#s14-evergreen" transform="translate(384 225) scale(0.64)" color="#32695f"/>
+  
+    <use href="#s14-evergreen" transform="translate(33 226) scale(0.77)" color="#25534e"/>
+  
+    <use href="#s14-evergreen" transform="translate(354 227) scale(0.64)" color="#25534e"/>
+  
+    <use href="#s14-evergreen" transform="translate(3 228) scale(0.77)" color="#32695f"/>
+  
+    <use href="#s14-evergreen" transform="translate(307 229) scale(0.575)" color="#25534e"/>
+  
+    <use href="#s14-evergreen" transform="translate(611 254) scale(0.9450000000000001)" color="#183f3b"/>
+  
+    <use href="#s14-evergreen" transform="translate(260 255) scale(0.75)" color="#183f3b"/>
+  
+    <use href="#s14-evergreen" transform="translate(581 256) scale(0.9450000000000001)" color="#183f3b"/>
+  
+    <use href="#s14-evergreen" transform="translate(230 257) scale(0.75)" color="#183f3b"/>
+  
+    <use href="#s14-evergreen" transform="translate(200 259) scale(0.75)" color="#183f3b"/>
+  
+    <use href="#s14-evergreen" transform="translate(504 260) scale(0.88)" color="#183f3b"/>
+  
+    <use href="#s14-evergreen" transform="translate(474 262) scale(0.88)" color="#183f3b"/>
+  
+    <use href="#s14-evergreen" transform="translate(123 263) scale(1.01)" color="#183f3b"/>
+  
+    <use href="#s14-evergreen" transform="translate(444 264) scale(0.88)" color="#183f3b"/>
+  
+    <use href="#s14-evergreen" transform="translate(93 265) scale(1.01)" color="#183f3b"/>
+  
+    <use href="#s14-evergreen" transform="translate(397 266) scale(0.815)" color="#183f3b"/>
+  
+    <use href="#s14-evergreen" transform="translate(63 267) scale(1.01)" color="#183f3b"/>
+  
+    <use href="#s14-evergreen" transform="translate(367 268) scale(0.815)" color="#183f3b"/>
+  
+    <use href="#s14-evergreen" transform="translate(337 270) scale(0.815)" color="#183f3b"/>
+  
+    <use href="#s14-evergreen" transform="translate(641 271) scale(0.9450000000000001)" color="#183f3b"/>
+  
+  <path d="M0 281 Q130 260 220 274 T420 290 T640 264 V320 H0Z" fill="#183f3b"/>
+  <path d="M277 320 C325 300 394 302 388 287 S332 260 355 248 Q369 241 397 235" fill="none" stroke="#d7d6b9" stroke-width="3" stroke-linecap="round" opacity=".72"/>
+</svg>

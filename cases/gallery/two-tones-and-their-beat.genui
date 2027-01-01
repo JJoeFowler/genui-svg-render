@@ -1,0 +1,21 @@
+{@body const [toneA,setToneA]=DIL.useState(18)}
+{@body const [toneB,setToneB]=DIL.useState(21)}
+{@body const range=n=>Array.from({length:n},(_,i)=>i)}
+{@body const pointsPath=pts=>pts.map((p,i)=>(i?"L":"M")+p[0].toFixed(2)+","+p[1].toFixed(2)).join(" ")}
+  <svg viewBox="0 0 700 405" width="100%">
+    <rect width="700" height="405" rx="8" fill="#121d30"/>
+    {#each range(3) as k}
+      <g transform={`translate(0 ${k*121})`}>
+        <text x="23" y="26" fill={["#6ad1f2","#edb36d","#d9a5f0"][k]} fontSize="13" fontWeight="bold">{[`Tone A · ${toneA} Hz`,`Tone B · ${toneB} Hz`,`Superposition · ${Math.abs(toneA-toneB)} Hz beat`][k]}</text>
+        {#each range(11) as i}<line x1={65+i*60} x2={65+i*60} y1="39" y2="114" stroke="#66768b" strokeWidth=".6" opacity=".4"/>{/each}
+        <line x1="65" x2="665" y1="76" y2="76" stroke="#687a92" strokeWidth=".8"/>
+        {#each [-1,1] as v}<line x1="65" x2="665" y1={76+34*v} y2={76+34*v} stroke="#687a92" strokeWidth=".6" opacity=".4"/>{/each}
+        {#if k===2}
+          {#each [-1,1] as s}<path d={pointsPath(range(501).map(i=>[65+i*1.2,76+s*34*Math.abs(Math.cos(Math.PI*(toneA-toneB)*i/500))]))} stroke="#f0d7a5" strokeDasharray="5 3" fill="none" opacity=".8"/>{/each}
+        {/if}
+        <path d={pointsPath(range(1001).map(i=>{const t=i/1000;const a=Math.sin(2*Math.PI*toneA*t),b=Math.sin(2*Math.PI*toneB*t);return [65+t*600,76-34*(k===0?a:k===1?b:(a+b)/2)]}))} stroke={["#6ad1f2","#edb36d","#d9a5f0"][k]} strokeWidth="1.5" fill="none"/>
+      </g>
+    {/each}
+    {#each range(6) as i}<text x={65+i*120} y="379" textAnchor="middle" fill="#aabbcf" fontSize="11">{(i*.2).toFixed(1)}</text>{/each}
+    <text x="365" y="397" textAnchor="middle" fill="#aabbcf" fontSize="12">Time (seconds)</text>
+  </svg>

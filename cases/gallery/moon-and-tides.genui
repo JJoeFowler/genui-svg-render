@@ -1,0 +1,36 @@
+{@body const [tideDay,setTideDay]=DIL.useState(7)}
+{@body const range=n=>Array.from({length:n},(_,i)=>i)}
+{@body const rad=a=>a*Math.PI/180}
+{@body const polar=(x,y,r,a)=>[x+r*Math.cos(rad(a)),y+r*Math.sin(rad(a))]}
+{@body const pointsPath=pts=>pts.map((p,i)=>(i?"L":"M")+p[0].toFixed(2)+","+p[1].toFixed(2)).join(" ")}
+{@body const noise=i=>{const n=Math.sin(i*127.1+311.7)*43758.5453;return n-Math.floor(n)}}
+{@body const tideHeight=d=>1.55+0.85*Math.cos(4*Math.PI*d/29.53)}
+{@body const tideAngle=tideDay*360/29.53}
+  <svg viewBox="0 0 700 410" width="100%">
+    <rect width="700" height="410" rx="10" fill="#0c1c35"/>
+    {#each range(85) as i}<circle cx={noise(i)*700} cy={noise(i+90)*215} r={.3+noise(i+8)} fill="#e0edff" opacity=".5"/>{/each}
+    <circle cx="58" cy="111" r="35" fill="#edaf39"/>
+    <circle cx="58" cy="111" r="26" fill="#ffd66c"/>
+    {#each range(16) as i}<line x1={polar(58,111,41,i*22.5)[0]} y1={polar(58,111,41,i*22.5)[1]} x2={polar(58,111,49,i*22.5)[0]} y2={polar(58,111,49,i*22.5)[1]} stroke="#ffc359" strokeWidth="2"/>{/each}
+    <text x="58" y="48" fill="#ffd98e" textAnchor="middle" fontSize="13">Sun</text>
+    {#each range(4) as i}<path d={`M112 ${96+i*10}H219l-6 -4m6 4l-6 4`} stroke="#d4b66b" opacity=".6" fill="none"/>{/each}
+    <circle cx="386" cy="112" r="91" stroke="#697b98" strokeDasharray="3 5" fill="none"/>
+    <ellipse cx="386" cy="112" rx={40+7*tideHeight(tideDay)} ry="43" transform={`rotate(${tideAngle+180} 386 112)`} fill="#71d8f2" opacity=".48"/>
+    <circle cx="386" cy="112" r="37" fill="#236caa" stroke="#93daef"/>
+    <path d="M359 88L375 81 389 93 376 106 382 116 370 126 357 114ZM401 91L414 102 413 116 404 119 399 139 391 130 393 111 385 102Z" fill="#71b690"/>
+    <g stroke="#c0cde0" strokeWidth="1" opacity=".3" fill="none"><ellipse cx="386" cy="112" rx="17" ry="37"/><path d="M349 112H423M356 95H416M356 129H416"/></g>
+    <circle cx={polar(386,112,91,tideAngle+180)[0]} cy={polar(386,112,91,tideAngle+180)[1]} r="13" fill="#e0e0d9" stroke="#8795ac"/>
+    <circle cx={polar(386,112,91,tideAngle+180)[0]-3} cy={polar(386,112,91,tideAngle+180)[1]+2} r="4" fill="#abb1b9"/>
+    <text x={polar(386,112,110,tideAngle+180)[0]} y={polar(386,112,110,tideAngle+180)[1]+5} fill="#fff" textAnchor="middle" fontSize="11">Moon</text>
+    <text x="386" y="216" fill="#c5d9ec" textAnchor="middle" fontSize="12">Earth and exaggerated tidal bulges</text>
+    <rect x="529" y="55" width="145" height="110" rx="9" fill="#1e3452"/>
+    <text x="601" y="81" fill="#97b7d5" fontSize="12" textAnchor="middle">Tidal amplitude</text>
+    <text x="601" y="112" fill="#7ce0ea" fontSize="27" fontWeight="bold" textAnchor="middle">{tideHeight(tideDay).toFixed(2)} m</text>
+    <text x="601" y="138" fill="#c5d9ec" fontSize="12" textAnchor="middle">{Math.abs(Math.cos(rad(tideAngle*2)))>.75?(Math.cos(rad(tideAngle*2))>0?"Spring tide":"Neap tide"):"Transition"}</text>
+    <text x="48" y="248" fontSize="13" fill="#d9e6f9">Idealized semidiurnal tides over one lunar month</text>
+    {#each [-2,0,2] as v}<g><line x1="55" x2="670" y1={324-v*26} y2={324-v*26} stroke="#60748b" strokeDasharray="3 4"/><text x="44" y={328-v*26} fontSize="11" textAnchor="end" fill="#a5b8cd">{v} m</text></g>{/each}
+    <path d={pointsPath(range(1000).map(i=>{const d=i*29.53/999;return [55+d*615/29.53,324-26*tideHeight(d)*Math.sin(d*2*Math.PI*24/12.42)]}))} fill="none" stroke="#48cbe5" strokeWidth="1.4"/>
+    {#each [-1,1] as s}<path d={pointsPath(range(180).map(i=>[55+i*615/179,324+s*26*tideHeight(i*29.53/179)]))} fill="none" stroke="#ffce77" strokeDasharray="4 3"/>{/each}
+    <line x1={55+tideDay*615/29.53} x2={55+tideDay*615/29.53} y1="260" y2="388" stroke="white" strokeWidth="1.5"/>
+    {#each [0,7.38,14.77,22.15,29.53] as d,i}<text x={55+d*615/29.53} y="400" fill="#c6d7ec" fontSize="11" textAnchor="middle">{["New","1st quarter","Full","3rd quarter","New"][i]}</text>{/each}
+  </svg>

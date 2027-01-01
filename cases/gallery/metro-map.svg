@@ -1,0 +1,377 @@
+<svg viewBox="0 0 600 515" xmlns="http://www.w3.org/2000/svg" color="#1f2937" font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+  <rect width="600" height="515" rx="10" fill="#faf8ef"/>
+  <path d="M0 107 Q209 147 322 68 T600 13 M62 515 Q89 312 223 288 T600 340" fill="none" stroke="#cde4e7" stroke-width="30" opacity=".72"/>
+  <g fill="#dce7d8" opacity=".65">
+    <rect x="60" y="185" width="49" height="79" rx="18"/><rect x="450" y="106" width="74" height="55" rx="16"/><rect x="381" y="345" width="63" height="78" rx="15"/>
+  </g>
+  <text x="25" y="31" fill="#263e49" font-size="20" font-weight="bold">MERIDIAN METRO</text>
+  <text x="25" y="47" fill="#637781" font-size="9" letter-spacing="1.6">URBAN TRANSIT NETWORK</text>
+  
+    <polyline points="300,230 300,199 300,180 300,161 300,142 300,123 300,104 300,85 300,66" fill="none" stroke="#e96b53" stroke-width="5.8" stroke-linecap="round"/>
+  
+    <polyline points="300,230 321.92,208.08 335.355,194.645 348.79,181.21 362.225,167.775 375.66,154.34 389.095,140.905 402.53,127.47 415.966,114.034" fill="none" stroke="#e8ac35" stroke-width="5.8" stroke-linecap="round"/>
+  
+    <polyline points="300,230 331,230 350,230 369,230 388,230 407,230 426,230 445,230 464,230" fill="none" stroke="#70b86b" stroke-width="5.8" stroke-linecap="round"/>
+  
+    <polyline points="300,230 321.92,251.92 335.355,265.355 348.79,278.79 362.225,292.225 375.66,305.66 389.095,319.095 402.53,332.53" fill="none" stroke="#32aaaa" stroke-width="5.8" stroke-linecap="round"/>
+  
+    <polyline points="300,230 300,261 300,280 300,299 300,318 300,337 300,356 300,375" fill="none" stroke="#487fc2" stroke-width="5.8" stroke-linecap="round"/>
+  
+    <polyline points="300,230 278.08,251.92 264.645,265.355 251.21,278.79 237.775,292.225 224.34,305.66 210.905,319.095 197.47,332.53" fill="none" stroke="#9066c6" stroke-width="5.8" stroke-linecap="round"/>
+  
+    <polyline points="300,230 269,230 250,230 231,230 212,230 193,230 174,230 155,230" fill="none" stroke="#d16caa" stroke-width="5.8" stroke-linecap="round"/>
+  
+    <polyline points="300,230 278.08,208.08 264.645,194.645 251.21,181.21 237.775,167.775 224.34,154.34 210.905,140.905 197.47,127.47" fill="none" stroke="#8f7052" stroke-width="5.8" stroke-linecap="round"/>
+  
+  
+    <g>
+      <circle cx="300" cy="199" r="3.3" fill="#fffdf7" stroke="#e96b53" stroke-width="1.5"/>
+      <text x="306" y="202" font-size="7.35" fill="#263e49" text-anchor="start">Pier</text>
+    </g>
+  
+    <g>
+      <circle cx="300" cy="180" r="3.3" fill="#fffdf7" stroke="#e96b53" stroke-width="1.5"/>
+      <text x="306" y="183" font-size="7.35" fill="#263e49" text-anchor="start">Bay</text>
+    </g>
+  
+    <g>
+      <circle cx="300" cy="161" r="3.3" fill="#fffdf7" stroke="#e96b53" stroke-width="1.5"/>
+      <text x="306" y="164" font-size="7.35" fill="#263e49" text-anchor="start">Cedar</text>
+    </g>
+  
+    <g>
+      <circle cx="300" cy="142" r="3.3" fill="#fffdf7" stroke="#e96b53" stroke-width="1.5"/>
+      <text x="306" y="145" font-size="7.35" fill="#263e49" text-anchor="start">Market</text>
+    </g>
+  
+    <g>
+      <circle cx="300" cy="123" r="3.3" fill="#fffdf7" stroke="#e96b53" stroke-width="1.5"/>
+      <text x="306" y="126" font-size="7.35" fill="#263e49" text-anchor="start">Park</text>
+    </g>
+  
+    <g>
+      <circle cx="300" cy="104" r="3.3" fill="#fffdf7" stroke="#e96b53" stroke-width="1.5"/>
+      <text x="306" y="107" font-size="7.35" fill="#263e49" text-anchor="start">Tower</text>
+    </g>
+  
+    <g>
+      <circle cx="300" cy="85" r="3.3" fill="#fffdf7" stroke="#e96b53" stroke-width="1.5"/>
+      <text x="306" y="88" font-size="7.35" fill="#263e49" text-anchor="start">Gate</text>
+    </g>
+  
+    <g>
+      <circle cx="300" cy="66" r="4.6" fill="#fffdf7" stroke="#e96b53" stroke-width="1.5"/>
+      <text x="306" y="69" font-size="7.35" fill="#263e49" text-anchor="start">Point</text>
+    </g>
+  
+    <g>
+      <circle cx="321.920310216783" cy="208.07968978321702" r="3.3" fill="#fffdf7" stroke="#e8ac35" stroke-width="1.5"/>
+      <text x="327.920310216783" y="211.07968978321702" font-size="7.35" fill="#263e49" text-anchor="start" transform="rotate(-35 327.920310216783 211.07968978321702)">Ash</text>
+    </g>
+  
+    <g>
+      <circle cx="335.3553390593274" cy="194.64466094067262" r="3.3" fill="#fffdf7" stroke="#e8ac35" stroke-width="1.5"/>
+      <text x="341.3553390593274" y="197.64466094067262" font-size="7.35" fill="#263e49" text-anchor="start" transform="rotate(-35 341.3553390593274 197.64466094067262)">Library</text>
+    </g>
+  
+    <g>
+      <circle cx="348.7903679018718" cy="181.20963209812822" r="3.3" fill="#fffdf7" stroke="#e8ac35" stroke-width="1.5"/>
+      <text x="354.7903679018718" y="184.20963209812822" font-size="7.35" fill="#263e49" text-anchor="start" transform="rotate(-35 354.7903679018718 184.20963209812822)">College</text>
+    </g>
+  
+    <g>
+      <circle cx="362.2253967444162" cy="167.77460325558383" r="3.3" fill="#fffdf7" stroke="#e8ac35" stroke-width="1.5"/>
+      <text x="368.2253967444162" y="170.77460325558383" font-size="7.35" fill="#263e49" text-anchor="start" transform="rotate(-35 368.2253967444162 170.77460325558383)">Science</text>
+    </g>
+  
+    <g>
+      <circle cx="375.66042558696057" cy="154.33957441303943" r="3.3" fill="#fffdf7" stroke="#e8ac35" stroke-width="1.5"/>
+      <text x="381.66042558696057" y="157.33957441303943" font-size="7.35" fill="#263e49" text-anchor="start" transform="rotate(-35 381.66042558696057 157.33957441303943)">Union</text>
+    </g>
+  
+    <g>
+      <circle cx="389.095454429505" cy="140.90454557049503" r="3.3" fill="#fffdf7" stroke="#e8ac35" stroke-width="1.5"/>
+      <text x="395.095454429505" y="143.90454557049503" font-size="7.35" fill="#263e49" text-anchor="start" transform="rotate(-35 395.095454429505 143.90454557049503)">North</text>
+    </g>
+  
+    <g>
+      <circle cx="402.5304832720494" cy="127.46951672795062" r="3.3" fill="#fffdf7" stroke="#e8ac35" stroke-width="1.5"/>
+      <text x="408.5304832720494" y="130.46951672795063" font-size="7.35" fill="#263e49" text-anchor="start" transform="rotate(-35 408.5304832720494 130.46951672795063)">Dell</text>
+    </g>
+  
+    <g>
+      <circle cx="415.9655121145938" cy="114.03448788540622" r="4.6" fill="#fffdf7" stroke="#e8ac35" stroke-width="1.5"/>
+      <text x="421.9655121145938" y="117.03448788540622" font-size="7.35" fill="#263e49" text-anchor="start" transform="rotate(-35 421.9655121145938 117.03448788540622)">Hill</text>
+    </g>
+  
+    <g>
+      <circle cx="331" cy="230" r="3.3" fill="#fffdf7" stroke="#70b86b" stroke-width="1.5"/>
+      <text x="331" y="222" font-size="7.35" fill="#263e49" text-anchor="middle">Rose</text>
+    </g>
+  
+    <g>
+      <circle cx="350" cy="230" r="3.3" fill="#fffdf7" stroke="#70b86b" stroke-width="1.5"/>
+      <text x="350" y="243" font-size="7.35" fill="#263e49" text-anchor="middle">Grove</text>
+    </g>
+  
+    <g>
+      <circle cx="369" cy="230" r="3.3" fill="#fffdf7" stroke="#70b86b" stroke-width="1.5"/>
+      <text x="369" y="222" font-size="7.35" fill="#263e49" text-anchor="middle">Elm</text>
+    </g>
+  
+    <g>
+      <circle cx="388" cy="230" r="3.3" fill="#fffdf7" stroke="#70b86b" stroke-width="1.5"/>
+      <text x="388" y="243" font-size="7.35" fill="#263e49" text-anchor="middle">Bloom</text>
+    </g>
+  
+    <g>
+      <circle cx="407" cy="230" r="3.3" fill="#fffdf7" stroke="#70b86b" stroke-width="1.5"/>
+      <text x="407" y="222" font-size="7.35" fill="#263e49" text-anchor="middle">Vine</text>
+    </g>
+  
+    <g>
+      <circle cx="426" cy="230" r="3.3" fill="#fffdf7" stroke="#70b86b" stroke-width="1.5"/>
+      <text x="426" y="243" font-size="7.35" fill="#263e49" text-anchor="middle">East</text>
+    </g>
+  
+    <g>
+      <circle cx="445" cy="230" r="3.3" fill="#fffdf7" stroke="#70b86b" stroke-width="1.5"/>
+      <text x="445" y="222" font-size="7.35" fill="#263e49" text-anchor="middle">Vale</text>
+    </g>
+  
+    <g>
+      <circle cx="464" cy="230" r="4.6" fill="#fffdf7" stroke="#70b86b" stroke-width="1.5"/>
+      <text x="464" y="243" font-size="7.35" fill="#263e49" text-anchor="middle">Brook</text>
+    </g>
+  
+    <g>
+      <circle cx="321.920310216783" cy="251.92031021678298" r="3.3" fill="#fffdf7" stroke="#32aaaa" stroke-width="1.5"/>
+      <text x="327.920310216783" y="254.92031021678298" font-size="7.35" fill="#263e49" text-anchor="start" transform="rotate(35 327.920310216783 254.92031021678298)">Canal</text>
+    </g>
+  
+    <g>
+      <circle cx="335.3553390593274" cy="265.3553390593274" r="3.3" fill="#fffdf7" stroke="#32aaaa" stroke-width="1.5"/>
+      <text x="341.3553390593274" y="268.3553390593274" font-size="7.35" fill="#263e49" text-anchor="start" transform="rotate(35 341.3553390593274 268.3553390593274)">Mill</text>
+    </g>
+  
+    <g>
+      <circle cx="348.7903679018718" cy="278.7903679018718" r="3.3" fill="#fffdf7" stroke="#32aaaa" stroke-width="1.5"/>
+      <text x="354.7903679018718" y="281.7903679018718" font-size="7.35" fill="#263e49" text-anchor="start" transform="rotate(35 354.7903679018718 281.7903679018718)">Bridge</text>
+    </g>
+  
+    <g>
+      <circle cx="362.2253967444162" cy="292.2253967444162" r="3.3" fill="#fffdf7" stroke="#32aaaa" stroke-width="1.5"/>
+      <text x="368.2253967444162" y="295.2253967444162" font-size="7.35" fill="#263e49" text-anchor="start" transform="rotate(35 368.2253967444162 295.2253967444162)">Locks</text>
+    </g>
+  
+    <g>
+      <circle cx="375.66042558696057" cy="305.66042558696057" r="3.3" fill="#fffdf7" stroke="#32aaaa" stroke-width="1.5"/>
+      <text x="381.66042558696057" y="308.66042558696057" font-size="7.35" fill="#263e49" text-anchor="start" transform="rotate(35 381.66042558696057 308.66042558696057)">South</text>
+    </g>
+  
+    <g>
+      <circle cx="389.095454429505" cy="319.09545442950497" r="3.3" fill="#fffdf7" stroke="#32aaaa" stroke-width="1.5"/>
+      <text x="395.095454429505" y="322.09545442950497" font-size="7.35" fill="#263e49" text-anchor="start" transform="rotate(35 395.095454429505 322.09545442950497)">Lake</text>
+    </g>
+  
+    <g>
+      <circle cx="402.5304832720494" cy="332.53048327204937" r="4.6" fill="#fffdf7" stroke="#32aaaa" stroke-width="1.5"/>
+      <text x="408.5304832720494" y="335.53048327204937" font-size="7.35" fill="#263e49" text-anchor="start" transform="rotate(35 408.5304832720494 335.53048327204937)">Iron</text>
+    </g>
+  
+    <g>
+      <circle cx="300" cy="261" r="3.3" fill="#fffdf7" stroke="#487fc2" stroke-width="1.5"/>
+      <text x="306" y="264" font-size="7.35" fill="#263e49" text-anchor="start">Forge</text>
+    </g>
+  
+    <g>
+      <circle cx="300" cy="280" r="3.3" fill="#fffdf7" stroke="#487fc2" stroke-width="1.5"/>
+      <text x="306" y="283" font-size="7.35" fill="#263e49" text-anchor="start">Works</text>
+    </g>
+  
+    <g>
+      <circle cx="300" cy="299" r="3.3" fill="#fffdf7" stroke="#487fc2" stroke-width="1.5"/>
+      <text x="306" y="302" font-size="7.35" fill="#263e49" text-anchor="start">Quarry</text>
+    </g>
+  
+    <g>
+      <circle cx="300" cy="318" r="3.3" fill="#fffdf7" stroke="#487fc2" stroke-width="1.5"/>
+      <text x="306" y="321" font-size="7.35" fill="#263e49" text-anchor="start">Depot</text>
+    </g>
+  
+    <g>
+      <circle cx="300" cy="337" r="3.3" fill="#fffdf7" stroke="#487fc2" stroke-width="1.5"/>
+      <text x="306" y="340" font-size="7.35" fill="#263e49" text-anchor="start">Southgate</text>
+    </g>
+  
+    <g>
+      <circle cx="300" cy="356" r="3.3" fill="#fffdf7" stroke="#487fc2" stroke-width="1.5"/>
+      <text x="306" y="359" font-size="7.35" fill="#263e49" text-anchor="start">Terminal</text>
+    </g>
+  
+    <g>
+      <circle cx="300" cy="375" r="4.6" fill="#fffdf7" stroke="#487fc2" stroke-width="1.5"/>
+      <text x="306" y="378" font-size="7.35" fill="#263e49" text-anchor="start">Gallery</text>
+    </g>
+  
+    <g>
+      <circle cx="278.079689783217" cy="251.92031021678298" r="3.3" fill="#fffdf7" stroke="#9066c6" stroke-width="1.5"/>
+      <text x="284.079689783217" y="254.92031021678298" font-size="7.35" fill="#263e49" text-anchor="start" transform="rotate(-35 284.079689783217 254.92031021678298)">Crown</text>
+    </g>
+  
+    <g>
+      <circle cx="264.6446609406726" cy="265.3553390593274" r="3.3" fill="#fffdf7" stroke="#9066c6" stroke-width="1.5"/>
+      <text x="270.6446609406726" y="268.3553390593274" font-size="7.35" fill="#263e49" text-anchor="start" transform="rotate(-35 270.6446609406726 268.3553390593274)">Abbey</text>
+    </g>
+  
+    <g>
+      <circle cx="251.20963209812822" cy="278.7903679018718" r="3.3" fill="#fffdf7" stroke="#9066c6" stroke-width="1.5"/>
+      <text x="257.2096320981282" y="281.7903679018718" font-size="7.35" fill="#263e49" text-anchor="start" transform="rotate(-35 257.2096320981282 281.7903679018718)">Theatre</text>
+    </g>
+  
+    <g>
+      <circle cx="237.77460325558383" cy="292.2253967444162" r="3.3" fill="#fffdf7" stroke="#9066c6" stroke-width="1.5"/>
+      <text x="243.77460325558383" y="295.2253967444162" font-size="7.35" fill="#263e49" text-anchor="start" transform="rotate(-35 243.77460325558383 295.2253967444162)">Forum</text>
+    </g>
+  
+    <g>
+      <circle cx="224.33957441303943" cy="305.66042558696057" r="3.3" fill="#fffdf7" stroke="#9066c6" stroke-width="1.5"/>
+      <text x="230.33957441303943" y="308.66042558696057" font-size="7.35" fill="#263e49" text-anchor="start" transform="rotate(-35 230.33957441303943 308.66042558696057)">Opera</text>
+    </g>
+  
+    <g>
+      <circle cx="210.90454557049503" cy="319.095454429505" r="3.3" fill="#fffdf7" stroke="#9066c6" stroke-width="1.5"/>
+      <text x="216.90454557049503" y="322.095454429505" font-size="7.35" fill="#263e49" text-anchor="start" transform="rotate(-35 216.90454557049503 322.095454429505)">Arcade</text>
+    </g>
+  
+    <g>
+      <circle cx="197.46951672795063" cy="332.5304832720494" r="4.6" fill="#fffdf7" stroke="#9066c6" stroke-width="1.5"/>
+      <text x="203.46951672795063" y="335.5304832720494" font-size="7.35" fill="#263e49" text-anchor="start" transform="rotate(-35 203.46951672795063 335.5304832720494)">West</text>
+    </g>
+  
+    <g>
+      <circle cx="269" cy="230" r="3.3" fill="#fffdf7" stroke="#d16caa" stroke-width="1.5"/>
+      <text x="269" y="222" font-size="7.35" fill="#263e49" text-anchor="middle">Maple</text>
+    </g>
+  
+    <g>
+      <circle cx="250" cy="230" r="3.3" fill="#fffdf7" stroke="#d16caa" stroke-width="1.5"/>
+      <text x="250" y="243" font-size="7.35" fill="#263e49" text-anchor="middle">Garden</text>
+    </g>
+  
+    <g>
+      <circle cx="231" cy="230" r="3.3" fill="#fffdf7" stroke="#d16caa" stroke-width="1.5"/>
+      <text x="231" y="222" font-size="7.35" fill="#263e49" text-anchor="middle">Oak</text>
+    </g>
+  
+    <g>
+      <circle cx="212" cy="230" r="3.3" fill="#fffdf7" stroke="#d16caa" stroke-width="1.5"/>
+      <text x="212" y="243" font-size="7.35" fill="#263e49" text-anchor="middle">Square</text>
+    </g>
+  
+    <g>
+      <circle cx="193" cy="230" r="3.3" fill="#fffdf7" stroke="#d16caa" stroke-width="1.5"/>
+      <text x="193" y="222" font-size="7.35" fill="#263e49" text-anchor="middle">Plaza</text>
+    </g>
+  
+    <g>
+      <circle cx="174" cy="230.00000000000003" r="3.3" fill="#fffdf7" stroke="#d16caa" stroke-width="1.5"/>
+      <text x="174" y="243.00000000000003" font-size="7.35" fill="#263e49" text-anchor="middle">Civic</text>
+    </g>
+  
+    <g>
+      <circle cx="155" cy="230.00000000000003" r="4.6" fill="#fffdf7" stroke="#d16caa" stroke-width="1.5"/>
+      <text x="155" y="222.00000000000003" font-size="7.35" fill="#263e49" text-anchor="middle">Terrace</text>
+    </g>
+  
+    <g>
+      <circle cx="278.079689783217" cy="208.07968978321702" r="3.3" fill="#fffdf7" stroke="#8f7052" stroke-width="1.5"/>
+      <text x="284.079689783217" y="211.07968978321702" font-size="7.35" fill="#263e49" text-anchor="start" transform="rotate(35 284.079689783217 211.07968978321702)">Ridge</text>
+    </g>
+  
+    <g>
+      <circle cx="264.6446609406726" cy="194.64466094067262" r="3.3" fill="#fffdf7" stroke="#8f7052" stroke-width="1.5"/>
+      <text x="270.6446609406726" y="197.64466094067262" font-size="7.35" fill="#263e49" text-anchor="start" transform="rotate(35 270.6446609406726 197.64466094067262)">Summit</text>
+    </g>
+  
+    <g>
+      <circle cx="251.20963209812822" cy="181.20963209812822" r="3.3" fill="#fffdf7" stroke="#8f7052" stroke-width="1.5"/>
+      <text x="257.2096320981282" y="184.20963209812822" font-size="7.35" fill="#263e49" text-anchor="start" transform="rotate(35 257.2096320981282 184.20963209812822)">Pine</text>
+    </g>
+  
+    <g>
+      <circle cx="237.7746032555838" cy="167.77460325558383" r="3.3" fill="#fffdf7" stroke="#8f7052" stroke-width="1.5"/>
+      <text x="243.7746032555838" y="170.77460325558383" font-size="7.35" fill="#263e49" text-anchor="start" transform="rotate(35 243.7746032555838 170.77460325558383)">Beacon</text>
+    </g>
+  
+    <g>
+      <circle cx="224.3395744130394" cy="154.33957441303943" r="3.3" fill="#fffdf7" stroke="#8f7052" stroke-width="1.5"/>
+      <text x="230.3395744130394" y="157.33957441303943" font-size="7.35" fill="#263e49" text-anchor="start" transform="rotate(35 230.3395744130394 157.33957441303943)">Alpine</text>
+    </g>
+  
+    <g>
+      <circle cx="210.90454557049497" cy="140.90454557049503" r="3.3" fill="#fffdf7" stroke="#8f7052" stroke-width="1.5"/>
+      <text x="216.90454557049497" y="143.90454557049503" font-size="7.35" fill="#263e49" text-anchor="start" transform="rotate(35 216.90454557049497 143.90454557049503)">Meadow</text>
+    </g>
+  
+    <g>
+      <circle cx="197.46951672795058" cy="127.46951672795062" r="4.6" fill="#fffdf7" stroke="#8f7052" stroke-width="1.5"/>
+      <text x="203.46951672795058" y="130.46951672795063" font-size="7.35" fill="#263e49" text-anchor="start" transform="rotate(35 203.46951672795058 130.46951672795063)">Vista</text>
+    </g>
+  
+  <circle cx="300" cy="230" r="11" fill="#fdfbf7" stroke="#293e47" stroke-width="3"/>
+  <circle cx="300" cy="230" r="4" fill="#293e47"/>
+  <rect x="274" y="246" width="52" height="13" rx="3" fill="#fdfbf7" stroke="#293e47" stroke-width=".7"/>
+  <text x="300" y="255" text-anchor="middle" font-weight="bold" font-size="8" fill="#293e47">CENTRAL</text>
+  <rect x="17" y="429" width="566" height="74" rx="7" fill="#f0ede2" stroke="#dad7ca"/>
+  
+    <g transform="translate(29 448)">
+      <rect width="23" height="15" rx="5" fill="#e96b53"/>
+      <text x="11.5" y="11" text-anchor="middle" font-size="10" font-weight="bold" fill="#fff">A</text>
+      <text x="30" y="11" font-size="10" fill="#2e454f">Harbor</text>
+    </g>
+  
+    <g transform="translate(169 448)">
+      <rect width="23" height="15" rx="5" fill="#e8ac35"/>
+      <text x="11.5" y="11" text-anchor="middle" font-size="10" font-weight="bold" fill="#fff">B</text>
+      <text x="30" y="11" font-size="10" fill="#2e454f">University</text>
+    </g>
+  
+    <g transform="translate(309 448)">
+      <rect width="23" height="15" rx="5" fill="#70b86b"/>
+      <text x="11.5" y="11" text-anchor="middle" font-size="10" font-weight="bold" fill="#fff">C</text>
+      <text x="30" y="11" font-size="10" fill="#2e454f">Orchard</text>
+    </g>
+  
+    <g transform="translate(449 448)">
+      <rect width="23" height="15" rx="5" fill="#32aaaa"/>
+      <text x="11.5" y="11" text-anchor="middle" font-size="10" font-weight="bold" fill="#fff">D</text>
+      <text x="30" y="11" font-size="10" fill="#2e454f">Riverside</text>
+    </g>
+  
+    <g transform="translate(29 473)">
+      <rect width="23" height="15" rx="5" fill="#487fc2"/>
+      <text x="11.5" y="11" text-anchor="middle" font-size="10" font-weight="bold" fill="#fff">E</text>
+      <text x="30" y="11" font-size="10" fill="#2e454f">Foundry</text>
+    </g>
+  
+    <g transform="translate(169 473)">
+      <rect width="23" height="15" rx="5" fill="#9066c6"/>
+      <text x="11.5" y="11" text-anchor="middle" font-size="10" font-weight="bold" fill="#fff">F</text>
+      <text x="30" y="11" font-size="10" fill="#2e454f">Museum</text>
+    </g>
+  
+    <g transform="translate(309 473)">
+      <rect width="23" height="15" rx="5" fill="#d16caa"/>
+      <text x="11.5" y="11" text-anchor="middle" font-size="10" font-weight="bold" fill="#fff">G</text>
+      <text x="30" y="11" font-size="10" fill="#2e454f">Crosstown</text>
+    </g>
+  
+    <g transform="translate(449 473)">
+      <rect width="23" height="15" rx="5" fill="#8f7052"/>
+      <text x="11.5" y="11" text-anchor="middle" font-size="10" font-weight="bold" fill="#fff">H</text>
+      <text x="30" y="11" font-size="10" fill="#2e454f">Highland</text>
+    </g>
+  
+  <text x="574" y="496" text-anchor="end" font-size="8" fill="#6a7f83">60 stations · 8 lines</text>
+</svg>

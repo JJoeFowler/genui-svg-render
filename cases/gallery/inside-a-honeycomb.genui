@@ -1,0 +1,40 @@
+{@body const hexRadius=21}
+{@body const hexCells=Array.from({length:8},(_,row)=>Array.from({length:6},(_,col)=>({x:25+col*Math.sqrt(3)*hexRadius+(row%2)*Math.sqrt(3)*hexRadius/2,y:29+row*hexRadius*1.5,row,col}))).flat()}
+{@body const hexPath=(x,y,r)=>Array.from({length:6},(_,i)=>`${x+r*Math.cos((i*60-90)*Math.PI/180)},${y+r*Math.sin((i*60-90)*Math.PI/180)}`).join(" ")}
+<svg viewBox="0 0 380 315" width="100%">
+  <defs>
+    <radialGradient id="combHoney"><stop stopColor="#fbdc78"/><stop offset="1" stopColor="#ce8b24"/></radialGradient>
+    <pattern id="pollenbits" width="11" height="11" patternUnits="userSpaceOnUse"><rect width="11" height="11" fill="#b19244"/><circle cx="3" cy="4" r="2" fill="#e5b34c"/><circle cx="8" cy="9" r="2" fill="#dc8646"/></pattern>
+    <linearGradient id="waxcap"><stop stopColor="#fff4cc"/><stop offset="1" stopColor="#ddbb76"/></linearGradient>
+  </defs>
+  {#each hexCells as c,i}
+    <polygon points={hexPath(c.x,c.y,hexRadius)} fill={c.row<2?"url(#waxcap)":c.row<4?"url(#combHoney)":c.col<2?"url(#pollenbits)":c.row%2===0?"#bb863a":"#97723b"} stroke="#f0ce84" strokeWidth="3"/>
+    {#if c.row>=4&&c.col>=2}
+      {#if i%3===0}
+        <path d={`M${c.x-7} ${c.y+5} Q${c.x-12} ${c.y-8} ${c.x} ${c.y-9} Q${c.x+14} ${c.y-5} ${c.x+5} ${c.y+9}`} stroke="#f5e6b8" strokeWidth="8" strokeLinecap="round" fill="none"/>
+      {:else if i%3===1}
+        <circle cx={c.x} cy={c.y} r="12" fill="#dab67b" stroke="#c39a56"/>
+      {:else}
+        <ellipse cx={c.x} cy={c.y} rx="2" ry="6" fill="#fff5d4" transform={`rotate(15 ${c.x} ${c.y})`}/>
+      {/if}
+    {/if}
+  {/each}
+  {#each [{x:96,y:117,a:-25},{x:177,y:180,a:55},{x:43,y:220,a:-70}] as bee}
+    <g transform={`translate(${bee.x} ${bee.y}) rotate(${bee.a})`}>
+      <ellipse cx="-9" cy="-8" rx="14" ry="7" fill="#f3f5e7" fillOpacity=".8" transform="rotate(38 -9 -8)" stroke="#b9c4b9" strokeWidth=".8"/>
+      <ellipse cx="9" cy="-8" rx="14" ry="7" fill="#f3f5e7" fillOpacity=".8" transform="rotate(-38 9 -8)" stroke="#b9c4b9" strokeWidth=".8"/>
+      <ellipse cy="6" rx="8" ry="15" fill="#e5b148" stroke="#5c492e" strokeWidth="1"/>
+      <path d="M-8 1 H8 M-7 7 H7 M-5 13 H5" stroke="#443b2d" strokeWidth="4"/>
+      <circle cy="-10" r="6.5" fill="#4d4834"/>
+      <path d="M-3 -15 Q-9 -25 -12 -21 M3 -15 Q9 -25 12 -21 M-6 0 L-15 5 M6 0 L15 5" stroke="#4d4834" strokeWidth="1.2" fill="none"/>
+    </g>
+  {/each}
+  {#each [{px:212,py:28,y:25,title:"Capped honey",sub:"Mature honey sealed in wax"},{px:212,py:104,y:79,title:"Uncapped honey",sub:"Nectar loses moisture"},{px:61,py:156,y:134,title:"Stored pollen",sub:"Protein-rich bee food"},{px:170,py:195,y:189,title:"Larvae",sub:"Developing young bees"},{px:199,py:235,y:246,title:"Brood cells",sub:"Eggs, larvae and pupae"}] as a}
+    <path d={`M${a.px} ${a.py} H249 L265 ${a.y}`} fill="none" stroke="#a7884f" strokeWidth="1"/>
+    <circle cx={a.px} cy={a.py} r="2.5" fill="#775a31"/>
+    <text x="269" y={a.y+3} fontSize="11" fontWeight="700" fill="currentColor">{a.title}</text>
+    <text x="269" y={a.y+17} fontSize="8" fill="currentColor" opacity=".75">{a.sub}</text>
+  {/each}
+  <polygon points={hexPath(38,293,13)} fill="#f0ce84" stroke="#c19c57" strokeWidth="1.5"/>
+  <text x="58" y="296" fontSize="10" fill="currentColor">Six-sided wax cells share their walls efficiently.</text>
+</svg>

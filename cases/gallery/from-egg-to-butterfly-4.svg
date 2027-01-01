@@ -1,0 +1,20 @@
+<svg viewBox="0 0 280 235" xmlns="http://www.w3.org/2000/svg" color="#1f2937" font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+      <rect width="280" height="235" rx="9" fill="#e9efdb"/>
+      
+        <g transform="translate(140 111) scale(-1 1)">
+          <path d="M0 4C19 -42 76 -96 106 -78C133 -60 106 -10 63 17C119 36 95 81 52 76Q13 68 0 4Z" fill="#eda247" stroke="#312d29" stroke-width="6"/>
+          <path d="M4 5Q43 -36 106 -78M9 10Q61 -12 119 -40M10 14Q64 8 91 -2M9 15Q52 48 76 69M6 13L37 71M60 -34L81 -5M51 44L91 28" fill="none" stroke="#4b382e" stroke-width="3"/>
+          <circle cx="101" cy="-72" r="3.6" fill="#fff1ce"/><circle cx="113" cy="-57" r="3.6" fill="#fff1ce"/><circle cx="107" cy="-34" r="3.6" fill="#fff1ce"/><circle cx="94" cy="-17" r="3.6" fill="#fff1ce"/><circle cx="91" cy="46" r="3.6" fill="#fff1ce"/><circle cx="79" cy="62" r="3.6" fill="#fff1ce"/><circle cx="57" cy="69" r="3.6" fill="#fff1ce"/><circle cx="38" cy="66" r="3.6" fill="#fff1ce"/>
+        </g>
+      
+        <g transform="translate(140 111) scale(1 1)">
+          <path d="M0 4C19 -42 76 -96 106 -78C133 -60 106 -10 63 17C119 36 95 81 52 76Q13 68 0 4Z" fill="#eda247" stroke="#312d29" stroke-width="6"/>
+          <path d="M4 5Q43 -36 106 -78M9 10Q61 -12 119 -40M10 14Q64 8 91 -2M9 15Q52 48 76 69M6 13L37 71M60 -34L81 -5M51 44L91 28" fill="none" stroke="#4b382e" stroke-width="3"/>
+          <circle cx="101" cy="-72" r="3.6" fill="#fff1ce"/><circle cx="113" cy="-57" r="3.6" fill="#fff1ce"/><circle cx="107" cy="-34" r="3.6" fill="#fff1ce"/><circle cx="94" cy="-17" r="3.6" fill="#fff1ce"/><circle cx="91" cy="46" r="3.6" fill="#fff1ce"/><circle cx="79" cy="62" r="3.6" fill="#fff1ce"/><circle cx="57" cy="69" r="3.6" fill="#fff1ce"/><circle cx="38" cy="66" r="3.6" fill="#fff1ce"/>
+        </g>
+      
+      <ellipse cx="140" cy="114" rx="7" ry="39" fill="#39372c"/>
+      <circle cx="140" cy="77" r="7" fill="#303027"/>
+      <path d="M136 75Q132 54 119 51M144 75Q148 54 161 51" fill="none" stroke="#303027" stroke-width="2"/>
+      <text x="140" y="218" text-anchor="middle" font-size="15" font-weight="bold" fill="#425c38">Adult butterfly</text>
+    </svg>

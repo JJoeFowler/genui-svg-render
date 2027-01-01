@@ -1,0 +1,98 @@
+<svg viewBox="0 0 260 196" width="100%">
+      <rect width="260" height="196" rx="8" fill="#f2e7db"/>
+      <ellipse cx="130" cy="155" rx="91" ry="9" fill="#8a6f65" opacity=".13"/>
+      <path d="M23 76L97 111 59 23 148 86 237 54 187 132 113 144Z" fill="#bd5f54" stroke="#84453f"/>
+      <path d="M97 111L59 23 148 86Z" fill="#efb2a0"/>
+      <path d="M148 86L237 54 187 132Z" fill="#d88b7d"/>
+      <path d="M97 111L148 86 187 132 113 144Z" fill="#a84640"/>
+      <path d="M97 111L70 56 37 43 54 65 70 63 113 144Z" fill="#d87a69" stroke="#84453f"/>
+      <path d="M98 111L147 86 113 144Z" fill="#f2c5ac"/>
+      <path d="M54 65L70 63M113 144L187 132" fill="none" stroke="#83453b"/>
+      <text x="130" y="182" fontSize="14" textAnchor="middle" fill="#725047">Crane</text>
+    </svg>
+    <svg viewBox="0 0 260 196" width="100%">
+      <rect width="260" height="196" rx="8" fill="#f2e7db"/>
+      <ellipse cx="127" cy="155" rx="88" ry="8" fill="#8a6f65" opacity=".13"/>
+      <path d="M35 34L109 65 164 64 221 29 232 103 130 151 25 104Z" fill="#d28b47" stroke="#9c603b"/>
+      <path d="M35 34L78 86 109 65Z" fill="#f3bd7e"/><path d="M221 29L186 86 164 64Z" fill="#f3bd7e"/>
+      <path d="M25 104L78 86 130 151Z" fill="#b86c38"/>
+      <path d="M232 103L186 86 130 151Z" fill="#bc6a36"/>
+      <path d="M78 86L130 114 186 86 130 151Z" fill="#f8e6cc"/>
+      <path d="M109 65L130 114 164 64" fill="none" stroke="#b77949"/>
+      <path d="M91 98l15 5M170 98l-15 5" stroke="#72503a" strokeWidth="3"/>
+      <path d="M121 139H140L130 150Z" fill="#685042"/>
+      <text x="130" y="182" fontSize="14" textAnchor="middle" fill="#725047">Fox</text>
+    </svg>
+    <svg viewBox="0 0 260 196" width="100%">
+      <rect width="260" height="196" rx="8" fill="#e7eee7"/>
+      <ellipse cx="133" cy="156" rx="95" ry="8" fill="#56796a" opacity=".15"/>
+      <path d="M33 106L93 55 162 48 211 94 200 142 159 119 115 143 77 118 37 143Z" fill="#5e9c67" stroke="#42764e"/>
+      <path d="M93 55L130 104 162 48Z" fill="#b5d08e"/>
+      <path d="M33 106L93 55 77 118Z" fill="#7cb27a"/>
+      <path d="M162 48L211 94 159 119Z" fill="#8ebc7b"/>
+      <path d="M77 118L130 104 115 143ZM159 119L130 104 115 143Z" fill="#447f56"/>
+      <path d="M93 55L75 35 113 43ZM162 48L177 32 187 60Z" fill="#9fc887" stroke="#42764e"/>
+      <circle cx="94" cy="46" r="3" fill="#344e39"/><circle cx="179" cy="45" r="3" fill="#344e39"/>
+      <path d="M37 143L14 148 33 131 77 118M200 142L239 149 211 127 159 119" fill="#83af6c" stroke="#42764e"/>
+      <text x="130" y="182" fontSize="14" textAnchor="middle" fill="#446753">Frog</text>
+    </svg>
+    <svg viewBox="0 0 260 196" width="100%">
+      <rect width="260" height="196" rx="8" fill="#e7eee7"/>
+      <ellipse cx="130" cy="156" rx="85" ry="8" fill="#56796a" opacity=".15"/>
+      <path d="M75 148L59 89 98 46 114 19 144 49 169 66 188 148Z" fill="#738d96" stroke="#526a75"/>
+      <path d="M114 19L151 25 177 58 144 49Z" fill="#435766"/>
+      <path d="M114 19L144 49 98 46Z" fill="#9db1b8"/>
+      <path d="M98 46L168 66 161 148 90 148Z" fill="#f7f4e7"/>
+      <path d="M59 89L98 46 90 148 46 133Z" fill="#526c7b"/>
+      <path d="M168 66L205 133 161 148Z" fill="#48616f"/>
+      <path d="M151 25L180 41 158 54Z" fill="#e4b36d" stroke="#b8894c"/>
+      <path d="M90 148L64 159H115L125 149M160 148L142 159H193L181 149" fill="#d7aa62" stroke="#b38a4e"/>
+      <circle cx="143" cy="33" r="3" fill="#263b47"/>
+      <text x="130" y="182" fontSize="14" textAnchor="middle" fill="#44606b">Penguin</text>
+    </svg>
+    <svg viewBox="0 0 260 196" width="100%">
+      <rect width="260" height="196" rx="8" fill="#e7ebf3"/>
+      <ellipse cx="130" cy="155" rx="94" ry="8" fill="#506482" opacity=".12"/>
+      <path d="M130 91L23 22 46 99 19 136 109 149 130 110 151 149 241 136 214 99 237 22Z" fill="#9b83c0" stroke="#695c96"/>
+      {#each [-1,1] as s}<g transform={`translate(130 91) scale(${s} 1)`}><path d="M0 0L107 -69 65 14Z" fill="#c3b4e5"/><path d="M0 0L65 14 111 45 21 58Z" fill="#8b70b0"/><path d="M0 0L84 8 111 45" fill="none" stroke="#6e5e91"/><path d="M21 58L65 14 111 45Z" fill="#b19bd5"/></g>{/each}
+      <path d="M130 66L139 106 130 150 121 106Z" fill="#665680"/>
+      <path d="M130 66L116 48M130 66L144 48" stroke="#665680" strokeWidth="2" fill="none"/>
+      <text x="130" y="182" fontSize="14" textAnchor="middle" fill="#5e557a">Butterfly</text>
+    </svg>
+    <svg viewBox="0 0 260 196" width="100%">
+      <rect width="260" height="196" rx="8" fill="#e7ebf3"/>
+      <ellipse cx="129" cy="155" rx="100" ry="8" fill="#506482" opacity=".12"/>
+      <path d="M29 107L83 70 146 49 211 63 227 99 203 144 153 128 99 128 61 142Z" fill="#82a1c0" stroke="#526f92"/>
+      <path d="M83 70L58 13 109 49Z" fill="#acc4dc" stroke="#526f92"/><path d="M29 107L9 72 83 70 34 131 8 118Z" fill="#54799f" stroke="#526f92"/>
+      <path d="M83 70L146 49 126 107 29 107Z" fill="#b2cbe0"/>
+      <path d="M146 49L211 63 227 99 126 107Z" fill="#91b3cf"/>
+      <path d="M126 107L203 144 153 128 99 128Z" fill="#dce7f0"/>
+      <path d="M126 107L152 145 109 145 83 118Z" fill="#567da8" stroke="#526f92"/>
+      <circle cx="202" cy="83" r="3" fill="#31465e"/>
+      <text x="130" y="182" fontSize="14" textAnchor="middle" fill="#425b7c">Whale</text>
+    </svg>
+    <svg viewBox="0 0 260 196" width="100%">
+      <rect width="260" height="196" rx="8" fill="#ece5ea"/>
+      <ellipse cx="131" cy="156" rx="89" ry="9" fill="#7b6576" opacity=".12"/>
+      <path d="M36 71L96 43 163 52 217 82 218 134 194 151 172 121 150 147 125 133 91 150 55 134Z" fill="#a0a4b1" stroke="#727787"/>
+      <path d="M36 71L96 43 111 110 55 134Z" fill="#bfc3ce"/>
+      <path d="M96 43L163 52 150 147 111 110Z" fill="#9197aa"/>
+      <path d="M163 52L217 82 187 119 150 147Z" fill="#c1c4d0"/>
+      <path d="M217 82L218 134 194 151 183 137 202 129 188 106Z" fill="#878da1" stroke="#727787"/>
+      <path d="M172 121L150 147 158 98 163 52Z" fill="#686f85"/>
+      <path d="M187 119L178 135 199 124" fill="#f6e7d4"/>
+      <circle cx="204" cy="89" r="3" fill="#52576c"/>
+      <text x="130" y="182" fontSize="14" textAnchor="middle" fill="#71677b">Elephant</text>
+    </svg>
+    <svg viewBox="0 0 260 196" width="100%">
+      <rect width="260" height="196" rx="8" fill="#ece5ea"/>
+      <ellipse cx="130" cy="156" rx="85" ry="8" fill="#7b6576" opacity=".13"/>
+      <path d="M49 74L49 24 105 58 158 58 207 24 210 80 183 115 167 150 91 150 76 114Z" fill="#c68c9e" stroke="#986579"/>
+      <path d="M49 24L105 58 76 82Z" fill="#e8bdc7"/><path d="M207 24L158 58 184 81Z" fill="#e8bdc7"/>
+      <path d="M49 74L76 82 130 109 76 114Z" fill="#aa7188"/><path d="M210 80L184 81 130 109 183 115Z" fill="#aa7188"/>
+      <path d="M76 114L130 109 183 115 167 150 91 150Z" fill="#e1aebd"/>
+      <path d="M130 109L130 145 91 150M130 145L167 150" fill="none" stroke="#b47b90"/>
+      <path d="M91 90l14 4M155 94l14 -4" stroke="#79566b" strokeWidth="3"/>
+      <path d="M123 106H137L130 114Z" fill="#79566b"/>
+      <text x="130" y="182" fontSize="14" textAnchor="middle" fill="#80596d">Cat</text>
+    </svg>

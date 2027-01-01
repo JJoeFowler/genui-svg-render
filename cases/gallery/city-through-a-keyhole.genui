@@ -1,0 +1,58 @@
+{@body const cityBuildings = Array.from({length:17},(_,i)=>({x:i*30+62,h:35+(i*73)%132,w:22+(i*7)%9}))}
+<svg viewBox="0 0 640 350" width="100%">
+  <defs>
+    <clipPath id="s5-keyhole" clipPathUnits="userSpaceOnUse">
+      <circle cx="320" cy="125" r="94"/>
+      <path d="M277 166 H363 L402 310 H238Z"/>
+    </clipPath>
+    <linearGradient id="s5-night" x2="0" y2="1">
+      <stop stop-color="#101536"/>
+      <stop offset=".65" stop-color="#4d437c"/>
+      <stop offset="1" stop-color="#cf777a"/>
+    </linearGradient>
+    <linearGradient id="s5-metal">
+      <stop stop-color="#665141"/>
+      <stop offset=".25" stop-color="#b49c6b"/>
+      <stop offset=".48" stop-color="#dbbc82"/>
+      <stop offset=".72" stop-color="#806749"/>
+      <stop offset="1" stop-color="#4d3a2a"/>
+    </linearGradient>
+    <pattern id="s5-wood" width="90" height="350" patternUnits="userSpaceOnUse">
+      <rect width="90" height="350" fill="#3e2c2a"/>
+      <path d="M8 0 Q35 100 12 210 T22 350 M48 0 Q12 180 60 350 M78 0 Q62 110 82 350" fill="none" stroke="#78544a" stroke-width="3" opacity=".25"/>
+      <path d="M0 0 V350" stroke="#241b1b" stroke-width="3"/>
+    </pattern>
+  </defs>
+  <rect width="640" height="350" rx="10" fill="url(#s5-wood)"/>
+  <rect x="196" y="13" width="248" height="324" rx="42" fill="url(#s5-metal)" stroke="#dfc18c" stroke-width="2"/>
+  <g clip-path="url(#s5-keyhole)">
+    <rect x="210" width="220" height="330" fill="url(#s5-night)"/>
+    <circle cx="356" cy="92" r="25" fill="#ffebbd"/>
+    <circle cx="366" cy="84" r="24" fill="#25254e"/>
+    {#each Array.from({length:45},(_,i)=>i) as i}
+      <circle cx={220+(i*79)%200} cy={28+(i*43)%130} r={.6+(i%3)*.4} fill="#ffead5" opacity={.4+(i%5)*.12}/>
+    {/each}
+    {#each cityBuildings as b,i}
+      <g>
+        <rect x={b.x} y={285-b.h} width={b.w} height={b.h+30} fill={["#171d37","#252846","#303050"][i%3]}/>
+        {#each Array.from({length:Math.floor(b.h/12)},(_,j)=>j) as j}
+          {#each [0,1,2] as k}
+            <rect x={b.x+4+k*7} y={290-b.h+j*12} width="4" height="6" fill={(i+j+k)%3===0?"#ffe8a6":"#515777"}/>
+          {/each}
+        {/each}
+      </g>
+    {/each}
+    <path d="M210 288 Q320 250 430 288 V330 H210Z" fill="#131a2d"/>
+    <g stroke="#d7c2a0" opacity=".8">
+      {#each [272,304,336,368] as x}
+        <path d={`M${x} 285 v-24 h7`} stroke-width="2" fill="none"/>
+        <circle cx={x+7} cy="261" r="3" fill="#fff0b2"/>
+      {/each}
+    </g>
+  </g>
+  <path d="M277 209 A94 94 0 1 1 363 209 L402 310 H238Z" fill="none" stroke="#3a2924" stroke-width="5"/>
+  {#each [34,322] as y}
+    <circle cx="320" cy={y} r="7" fill="#735839" stroke="#e0c58d"/>
+    <path d={`M315 ${y+2} l10 -4`} stroke="#3e3024" stroke-width="2"/>
+  {/each}
+</svg>

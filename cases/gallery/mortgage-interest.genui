@@ -1,0 +1,24 @@
+{@body const [mortgageRate,setMortgageRate]=DIL.useState(6)}
+{@body const [mortgageYear,setMortgageYear]=DIL.useState(1)}
+{@body const mortgagePrincipal=300000}
+{@body const monthlyRate=mortgageRate/1200}
+{@body const mortgagePayment=mortgagePrincipal*monthlyRate/(1-Math.pow(1+monthlyRate,-360))}
+{@body const mortgageShares=Array.from({length:360},(_,m)=>{const balance=mortgagePayment*(1-Math.pow(1+monthlyRate,m-360))/monthlyRate;return balance*monthlyRate/mortgagePayment})}
+{@body const selectedMonth=(mortgageYear-1)*12}
+{@body const mortgageInterest=mortgageShares[selectedMonth]*mortgagePayment}
+  <svg viewBox="0 0 360 225" width="100%">
+    <rect x="38" y="20" width="306" height="152" rx="3" fill="#459b87"/>
+    <path d={`M38 172 ${mortgageShares.map((s,m)=>`L${38+m*306/359} ${172-s*152}`).join(" ")} L344 172 Z`} fill="#e6a45d"/>
+    {#each [0,25,50,75,100] as n}
+      <path d={`M38 ${172-1.52*n} H344`} stroke="#ffffff" opacity=".45"/>
+      <text x="31" y={176-1.52*n} textAnchor="end" fontSize="9" fill="currentColor">{n}%</text>
+    {/each}
+    {#each [0,5,10,15,20,25,30] as y}
+      <text x={38+y*10.2} y="186" fontSize="9" textAnchor="middle" fill="currentColor">{y}</text>
+    {/each}
+    <path d={`M${38+selectedMonth*306/359} 16 V176`} stroke="#334155" strokeWidth="2" strokeDasharray="4 3"/>
+    <circle cx={38+selectedMonth*306/359} cy={172-mortgageInterest/mortgagePayment*152} r="4" fill="#334155" stroke="white"/>
+    <text x="191" y="200" textAnchor="middle" fontSize="10" fill="currentColor">Years elapsed</text>
+    <rect x="86" y="211" width="10" height="10" rx="2" fill="#e6a45d"/><text x="101" y="220" fontSize="10" fill="currentColor">Interest</text>
+    <rect x="187" y="211" width="10" height="10" rx="2" fill="#459b87"/><text x="202" y="220" fontSize="10" fill="currentColor">Principal</text>
+  </svg>

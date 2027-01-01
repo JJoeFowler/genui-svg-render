@@ -14,12 +14,26 @@ import re
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
-COMMON_FIELDS = frozenset({"name", "guards", "refuses", "budget"})
-EXPRESSION_FIELDS = frozenset({"expr", "scope", "value"})
+COMMON_FIELDS = frozenset({"name", "guards", "refuses", "budget", "scope"})
+EXPRESSION_FIELDS = frozenset({"expr", "value"})
 TEMPLATE_FIELDS = frozenset(
-    {"op", "markup", "markupFile", "options", "svg", "svgFile", "reviewed"}
+    {
+        "op",
+        "markup",
+        "markupFile",
+        "options",
+        "svg",
+        "svgFile",
+        "reviewed",
+        "drawings",
+    }
 )
+# What the library can do with a template case.
+OPERATIONS = frozenset({"expand", "valid", "drawing", "answer"})
+# The fields that hold what a case expects.
+OUTPUT_FIELDS = ("value", "svg", "svgFile", "drawings", "refuses")
 
 # The refusal codes of cases/README.md.
 REFUSAL_CODES = frozenset(
@@ -39,7 +53,7 @@ REFUSAL_CODES = frozenset(
 )
 
 # What a drawing may spend when a case gives no budget of its own.
-DEFAULT_BUDGET = {"steps": 2_000_000, "size": 2_000_000}
+DEFAULT_BUDGET = {"steps": 8_000_000, "size": 4_000_000}
 
 SPECIAL_NUMBERS = {
     "NaN": math.nan,
@@ -102,24 +116,27 @@ class Implementation:
     """The library's functions, in the form a case needs them.
 
     Each takes a budget as ``{"steps": …, "size": …}`` and options as
-    ``{"ink": …, "font": …}`` with only what the case gives. Each returns its output, or
-    a :class:`Refusal` when the library refused; any other error is left to rise,
-    because it is a bug.
+    ``{"ink": …, "font": …, "maxSteps": …}`` with only what the case gives. Each returns
+    its output, or a :class:`Refusal` when the library refused; any other error is left
+    to rise, because it is a bug.
 
     Attributes:
         undefined: The library's value for JavaScript's ``undefined``.
         evaluate: Runs an expression's source, with its scope and budget.
-        expand: Runs a template's blocks and expressions, with its budget.
+        expand: Runs a template's blocks and expressions, with its scope and budget.
         make_valid: Makes literal SVG standalone, with options.
-        draw: Does both, with options.
+        draw: Does both, with its scope and options.
+        find_drawings: Converts the drawings of a whole answer, with its scope and
+            options. Gives a list in the form a case writes it in ``drawings``.
 
     """
 
     undefined: object
     evaluate: Callable[[str, dict[str, object], dict[str, int]], object]
-    expand: Callable[[str, dict[str, int]], object]
-    make_valid: Callable[[str, dict[str, str]], object]
-    draw: Callable[[str, dict[str, str]], object]
+    expand: Callable[[str, dict[str, object], dict[str, int]], object]
+    make_valid: Callable[[str, dict[str, Any]], object]
+    draw: Callable[[str, dict[str, object], dict[str, Any]], object]
+    find_drawings: Callable[[str, dict[str, object], dict[str, Any]], object]
 
 
 def load_cases(folder: Path) -> list[LoadedCase]:
@@ -162,19 +179,48 @@ def load_cases(folder: Path) -> list[LoadedCase]:
                 raise CaseFormatError(f"{file}: repeated name {loaded.name}")
             names.add(loaded.name)
             cases.append(loaded)
-            for field in ("markupFile", "svgFile"):
-                file_name = loaded.raw.get(field)
-                if isinstance(file_name, str):
-                    data_file = case_file_path(folder, loaded, file_name)
-                    if data_file not in data_files:
-                        raise CaseFormatError(f"{file}: {file_name} does not exist")
-                    named_files.add(data_file)
+            for file_name in _named_files(loaded.raw):
+                data_file = case_file_path(folder, loaded, file_name)
+                if data_file not in data_files:
+                    raise CaseFormatError(f"{file}: {file_name} does not exist")
+                named_files.add(data_file)
 
     if not cases:
         raise CaseFormatError("No cases found")
     for unnamed in sorted(data_files - named_files):
         raise CaseFormatError(f"{unnamed.name}: no case names it")
     return cases
+
+
+def _named_files(raw: Mapping[str, object]) -> list[str]:
+    """List the files a case names, for its input and for what it expects.
+
+    Args:
+        raw: The case, checked before.
+
+    Returns:
+        Their names, as the case writes them.
+
+    """
+    names = [raw.get("markupFile"), *_expected_files(raw)]
+    return [name for name in names if isinstance(name, str)]
+
+
+def _expected_files(raw: Mapping[str, object]) -> list[str]:
+    """List the files that hold what a case expects.
+
+    Args:
+        raw: The case.
+
+    Returns:
+        The ``svgFile`` of the case, or that of each drawing of an answer.
+
+    """
+    names = [raw.get("svgFile")]
+    drawings = raw.get("drawings")
+    if isinstance(drawings, list):
+        names += [drawing.get("svgFile") for drawing in drawings]
+    return [name for name in names if isinstance(name, str)]
 
 
 def _read_case_file(path: Path, file: str) -> list[LoadedCase]:
@@ -254,8 +300,7 @@ def _check_case(raw: object, file: str, line: int) -> LoadedCase:
     if "scope" in raw and not isinstance(raw["scope"], dict):
         raise CaseFormatError(f"{where}: scope must be an object")
 
-    outputs = ("value",) if is_expression else ("svg", "svgFile")
-    if sum(field in raw for field in (*outputs, "refuses")) != 1:
+    if sum(field in raw for field in OUTPUT_FIELDS) != 1:
         raise CaseFormatError(f"{where}: needs exactly one expected result")
     return LoadedCase(file=file, line=line, raw=raw, name=name, guards=guards)
 
@@ -282,6 +327,10 @@ def _check_budget(budget: object, where: str) -> None:
 def _check_template_fields(raw: Mapping[str, object], where: str) -> None:
     """Check the fields only a template case has.
 
+    Everything is checked that the runner would otherwise pass over in silence: a budget
+    on a case that has none, a scope for markup that isn't run, or an option nobody
+    knows would each make a case test less than it says.
+
     Args:
         raw: The case.
         where: Its file and line, for messages.
@@ -291,8 +340,14 @@ def _check_template_fields(raw: Mapping[str, object], where: str) -> None:
 
     """
     operation = raw["op"]
-    if operation not in ("expand", "valid", "drawing"):
-        raise CaseFormatError(f"{where}: op must be expand, valid or drawing")
+    if operation not in OPERATIONS:
+        raise CaseFormatError(f"{where}: op must be expand, valid, drawing or answer")
+    if (operation == "answer") != ("drawings" in raw):
+        raise CaseFormatError(f"{where}: an answer, and nothing else, gives drawings")
+    if "drawings" in raw:
+        _check_drawings(raw["drawings"], where)
+    if "scope" in raw and operation == "valid":
+        raise CaseFormatError(f"{where}: literal markup has no scope")
     if ("markup" in raw) == ("markupFile" in raw):
         raise CaseFormatError(f"{where}: needs exactly one of markup and markupFile")
     for field in ("markup", "markupFile", "svg", "svgFile"):
@@ -301,16 +356,58 @@ def _check_template_fields(raw: Mapping[str, object], where: str) -> None:
     if "options" in raw:
         options = raw["options"]
         if operation == "expand" or not isinstance(options, dict):
-            raise CaseFormatError(f"{where}: options are for valid and drawing")
+            raise CaseFormatError(f"{where}: options are not for expand")
         for key, value in options.items():
-            if key not in ("ink", "font") or not isinstance(value, str):
+            is_text = key in ("ink", "font") and isinstance(value, str)
+            # Literal markup is not run, so there are no steps to limit. A wrong number
+            # is the calling program's mistake, which no case is about.
+            is_limit = (
+                key == "maxSteps"
+                and operation != "valid"
+                and isinstance(value, int)
+                and not isinstance(value, bool)
+                and 0 < value < 2**53
+            )
+            if not is_text and not is_limit:
                 raise CaseFormatError(f"{where}: bad option {key}")
     if "budget" in raw and operation != "expand":
         raise CaseFormatError(f"{where}: budget is for expand only")
     if "reviewed" in raw and not (
-        isinstance(raw["reviewed"], bool) and "svgFile" in raw
+        isinstance(raw["reviewed"], bool) and _expected_files(raw)
     ):
         raise CaseFormatError(f"{where}: reviewed is true or false, with svgFile")
+
+
+def _check_drawings(drawings: object, where: str) -> None:
+    """Check what a case about a whole answer expects.
+
+    Args:
+        drawings: The field's value.
+        where: The case's file and line, for messages.
+
+    Raises:
+        CaseFormatError: If it is no list of places, each with an SVG or a refusal.
+
+    """
+    if not isinstance(drawings, list):
+        raise CaseFormatError(f"{where}: drawings must be a list")
+    for drawing in drawings:
+        match drawing:
+            case {"start": start, "end": end, "svg": str(), **others} | {
+                "start": start,
+                "end": end,
+                "svgFile": str(),
+                **others,
+            }:
+                is_known = not others
+            case {"start": start, "end": end, "refuses": code, **others}:
+                is_known = not others and code in REFUSAL_CODES
+            case _:
+                raise CaseFormatError(f"{where}: a drawing needs svg or refuses")
+        if not is_known:
+            raise CaseFormatError(f"{where}: a drawing needs svg or refuses")
+        _count(start)
+        _count(end)
 
 
 def _text_field(raw: Mapping[str, object], field: str, where: str) -> str | None:
@@ -471,12 +568,12 @@ def run_case(folder: Path, loaded: LoadedCase, library: Implementation) -> objec
         budget.update(case_budget)
     options = raw.get("options")
     options = dict(options) if isinstance(options, dict) else {}
+    scope = decode(raw.get("scope", {}), undefined=library.undefined)
+    assert isinstance(scope, dict)
 
     if "expr" in raw:
         source = decode(raw["expr"], undefined=library.undefined)
-        scope = decode(raw.get("scope", {}), undefined=library.undefined)
         assert isinstance(source, str)
-        assert isinstance(scope, dict)
         return library.evaluate(source, scope, budget)
 
     markup = _read_data_file(folder, loaded, "markupFile")
@@ -488,18 +585,20 @@ def run_case(folder: Path, loaded: LoadedCase, library: Implementation) -> objec
         markup = markup.strip(JAVASCRIPT_WHITESPACE)
     match raw["op"]:
         case "expand":
-            return library.expand(markup, budget)
+            return library.expand(markup, scope, budget)
         case "valid":
             return library.make_valid(markup, options)
+        case "drawing":
+            return library.draw(markup, scope, options)
         case _:
-            return library.draw(markup, options)
+            return library.find_drawings(markup, scope, options)
 
 
 def expected_outcome(folder: Path, loaded: LoadedCase, undefined: object) -> object:
     """Say what running a case must give.
 
     Args:
-        folder: The cases folder, for an ``svgFile``.
+        folder: The cases folder, for each ``svgFile``.
         loaded: The case.
         undefined: The library's value for ``undefined``.
 
@@ -513,8 +612,38 @@ def expected_outcome(folder: Path, loaded: LoadedCase, undefined: object) -> obj
     svg = _read_data_file(folder, loaded, "svgFile")
     if svg is not None:
         return svg
-    field = "value" if "value" in loaded.raw else "svg"
+    drawings = loaded.raw.get("drawings")
+    if isinstance(drawings, list):
+        return [
+            _expected_drawing(folder, loaded, drawing, undefined)
+            for drawing in drawings
+        ]
+    field = next(field for field in OUTPUT_FIELDS if field in loaded.raw)
     return decode(loaded.raw[field], undefined=undefined)
+
+
+def _expected_drawing(
+    folder: Path, loaded: LoadedCase, drawing: dict[str, object], undefined: object
+) -> object:
+    """Say what one drawing of an answer must be.
+
+    Args:
+        folder: The cases folder.
+        loaded: The case.
+        drawing: The drawing's entry in the case.
+        undefined: The library's value for ``undefined``.
+
+    Returns:
+        The entry, with the text of its ``svgFile``, if it names one, as its ``svg``.
+
+    """
+    file_name = drawing.get("svgFile")
+    if not isinstance(file_name, str):
+        return decode(drawing, undefined=undefined)
+    path = case_file_path(folder, loaded, file_name)
+    place = {key: value for key, value in drawing.items() if key != "svgFile"}
+    # Decoded from bytes, as in _read_data_file.
+    return {**place, "svg": path.read_bytes().decode("utf-8")}
 
 
 def is_same(actual: object, expected: object) -> bool:

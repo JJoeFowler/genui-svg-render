@@ -1,0 +1,14 @@
+<svg viewBox="0 0 260 196" xmlns="http://www.w3.org/2000/svg" color="#1f2937" font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+      <rect width="260" height="196" rx="8" fill="#e7eee7"/>
+      <ellipse cx="130" cy="156" rx="85" ry="8" fill="#56796a" opacity=".15"/>
+      <path d="M75 148L59 89 98 46 114 19 144 49 169 66 188 148Z" fill="#738d96" stroke="#526a75"/>
+      <path d="M114 19L151 25 177 58 144 49Z" fill="#435766"/>
+      <path d="M114 19L144 49 98 46Z" fill="#9db1b8"/>
+      <path d="M98 46L168 66 161 148 90 148Z" fill="#f7f4e7"/>
+      <path d="M59 89L98 46 90 148 46 133Z" fill="#526c7b"/>
+      <path d="M168 66L205 133 161 148Z" fill="#48616f"/>
+      <path d="M151 25L180 41 158 54Z" fill="#e4b36d" stroke="#b8894c"/>
+      <path d="M90 148L64 159H115L125 149M160 148L142 159H193L181 149" fill="#d7aa62" stroke="#b38a4e"/>
+      <circle cx="143" cy="33" r="3" fill="#263b47"/>
+      <text x="130" y="182" font-size="14" text-anchor="middle" fill="#44606b">Penguin</text>
+    </svg>

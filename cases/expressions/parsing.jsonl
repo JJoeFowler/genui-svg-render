@@ -27,7 +27,7 @@
 {"name":"refuses-a-missing-comma-between-names","guards":"a broken expression is read as something else","expr":"(x y) => 1","scope":{"x":{"a":1}},"refuses":"syntax"}
 {"name":"refuses-nothing-at-all","guards":"a broken expression is read as something else","expr":"","scope":{"x":{"a":1}},"refuses":"syntax"}
 {"name":"refuses-a-spread-outside-a-list","guards":"a broken expression is read as something else","expr":"...x","scope":{"x":{"a":1}},"refuses":"syntax"}
-{"name":"refuses-a-bitwise-operator","guards":"a broken expression is read as something else","expr":"1 & 2","scope":{"x":{"a":1}},"refuses":"syntax"}
+{"name":"refuses-a-bit-shift","guards":"a broken expression is read as something else","expr":"1 << 2","scope":{"x":{"a":1}},"refuses":"syntax"}
 {"name":"allows-eighty-nested-brackets","guards":"the nesting limit moves, or counts what is not nested","expr":{"$repeat":[["(",80],["1",1],[")",80]]},"value":1}
 {"name":"refuses-a-hundred-and-twenty-nested-brackets","guards":"the nesting limit moves, or counts what is not nested","expr":{"$repeat":[["(",120],["1",1],[")",120]]},"refuses":"too-deep"}
 {"name":"allows-many-brackets-side-by-side","guards":"the nesting limit moves, or counts what is not nested","expr":{"$repeat":[["(1)+",300],["1",1]]},"value":301}

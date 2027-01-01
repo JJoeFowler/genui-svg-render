@@ -1,0 +1,47 @@
+{@body const range=n=>Array.from({length:n},(_,i)=>i)}
+{@body const rad=a=>a*Math.PI/180}
+{@body const polar=(x,y,r,a)=>[x+r*Math.cos(rad(a)),y+r*Math.sin(rad(a))]}
+{@body const pointsPath=pts=>pts.map((p,i)=>(i?"L":"M")+p[0].toFixed(2)+","+p[1].toFixed(2)).join(" ")}
+{@body const star=(x,y,r,s,n=5,rotation=-90)=>range(n*2).map(i=>polar(x,y,i%2?s:r,rotation+i*180/n).join(",")).join(" ")}
+{@body const noise=i=>{const n=Math.sin(i*127.1+311.7)*43758.5453;return n-Math.floor(n)}}
+{@body const boardPoint=i=>[48+(Math.floor(i/10)%2===0?i%10:9-i%10)*56,72+Math.floor(i/10)*79]}
+{@body const boardSpecial={4:"sun",7:"storm",12:"sun",16:"bridge",20:"storm",24:"sun",28:"storm",33:"bridge",37:"sun",42:"storm",46:"sun"}}
+<svg viewBox="0 0 640 545" width="100%">
+  <defs><pattern id="boardPaper" width="21" height="21" patternUnits="userSpaceOnUse"><circle cx="5" cy="8" r=".7" fill="#afa77f" opacity=".3"/></pattern></defs>
+  <rect width="640" height="545" rx="10" fill="#e9dfbd"/>
+  <rect x="8" y="8" width="624" height="529" rx="6" fill="url(#boardPaper)" stroke="#8e8966" strokeWidth="2"/>
+  <text x="320" y="34" fontSize="23" fontFamily="Georgia,serif" fontWeight="bold" textAnchor="middle" fill="#5d5b3a">The Expedition to Sunstone</text>
+  {#each range(46) as i}<g transform={`translate(${34+noise(i)*572} ${54+noise(i+32)*387})`}><path d="M-13 10L0 -16 16 10Z" fill="#a3ab83" opacity=".35"/><path d="M0 -16L-4 -3 4 -6 7 -2Z" fill="#f8f2d9" opacity=".6"/></g>{/each}
+  <path d={pointsPath(range(50).map(boardPoint))} stroke="#b5ab7f" strokeWidth="46" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
+  <path d={pointsPath(range(50).map(boardPoint))} stroke="#eee2bc" strokeWidth="38" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
+  {#each range(50) as i}
+    <g transform={`translate(${boardPoint(i)[0]} ${boardPoint(i)[1]})`}>
+      <rect x="-23" y="-24" width="46" height="48" rx="8" fill={i===0?"#618b72":i===49?"#b98c36":boardSpecial[i]==="sun"?"#ebca77":boardSpecial[i]==="storm"?"#738ca5":boardSpecial[i]==="bridge"?"#af8462":"#faf0d3"} stroke="#8f8669" strokeWidth="1.4"/>
+      <text x="0" y="-9" fontSize="11" fontWeight="bold" textAnchor="middle" fill={boardSpecial[i]==="storm"||i===0||i===49?"#fff5da":"#655c40"}>{i+1}</text>
+      {#if boardSpecial[i]==="sun"}
+        <circle cy="8" r="7" fill="#b5832d"/>{#each range(8) as k}<line x1={polar(0,8,9,k*45)[0]} y1={polar(0,8,9,k*45)[1]} x2={polar(0,8,13,k*45)[0]} y2={polar(0,8,13,k*45)[1]} stroke="#b5832d" strokeWidth="1.5"/>{/each}
+      {:else if boardSpecial[i]==="storm"}
+        <path d="M-12 7Q-15 -1 -5 0Q0 -10 8 1Q16 0 13 7Z" fill="#e0e8e8"/><path d="M2 5L-5 14H1L-2 22 10 10H4Z" fill="#ffda86"/>
+      {:else if boardSpecial[i]==="bridge"}
+        <path d="M-14 13Q0 -3 14 13M-14 6Q0 -10 14 6M-12 4V12M-5 0V7M5 0V7M12 4V12" stroke="#f7e7c4" strokeWidth="2" fill="none"/>
+      {:else if i===0}
+        <path d="M-10 18V-1L11 4 -10 10" fill="#f4e7bb" stroke="#395b49" strokeWidth="1.4"/>
+      {:else if i===49}
+        <polygon points={star(0,8,13,6,5)} fill="#fff2b8"/>
+      {:else}
+        <circle cy="9" r="2.4" fill="#c6b68e"/>
+      {/if}
+    </g>
+  {/each}
+  {#each range(5) as i}<path d={`M${i%2===0?588:19} ${72+i*79}l${i%2===0?15:-12} 0v${i===4?0:79}`} fill="none" stroke="#8c866c" strokeWidth="1.5" strokeDasharray="3 5"/>{/each}
+  <text x="48" y="109" fontSize="10" textAnchor="middle" fill="#426c53" fontWeight="bold">START</text>
+  <text x="552" y="426" fontSize="10" textAnchor="middle" fill="#916c2d" fontWeight="bold">SUNSTONE</text>
+  <g transform="translate(24 447)">
+    <rect width="592" height="76" rx="7" fill="#f8efd5" stroke="#a99b72"/>
+    <g transform="translate(24 21)"><circle r="8" fill="#e4bd5b"/><path d="M-11 0H11M0 -11V11" stroke="#b18131"/><text x="17" y="4" fontSize="11" fill="#655c40">Sun: advance 2</text></g>
+    <g transform="translate(201 21)"><path d="M-9 1Q-13 -8 -3 -8Q5 -15 9 -4L13 2Z" fill="#7895ae"/><path d="M3 0L-4 9H2L-1 15 9 5H4Z" fill="#b98b3b"/><text x="19" y="4" fontSize="11" fill="#655c40">Storm: retreat 2</text></g>
+    <g transform="translate(391 21)"><path d="M-12 6Q0 -8 12 6M-12 0Q0 -14 12 0M-10 0V6M0 -8V0M10 0V6" fill="none" stroke="#9c7955" strokeWidth="2"/><text x="21" y="4" fontSize="11" fill="#655c40">Bridge: roll again</text></g>
+    <text x="296" y="49" fontSize="12" textAnchor="middle" fill="#655c40">Roll one six-sided die, move your piece, then apply its landing square.</text>
+    <text x="296" y="65" fontSize="11" textAnchor="middle" fill="#655c40">First player to reach or pass square 50 wins. Resolve only one special effect per roll.</text>
+  </g>
+</svg>

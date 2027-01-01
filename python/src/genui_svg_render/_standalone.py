@@ -5,14 +5,21 @@ the page's font. It may also still use JSX's names, such as ``strokeWidth``.
 """
 
 import re
-from collections.abc import Iterable, Set
+from collections.abc import Callable, Iterable, Set
 from dataclasses import dataclass
 
+from genui_svg_render._budget import Budget, spend
+from genui_svg_render._containers import Definition, Scope
 from genui_svg_render._entities import NAMED_CHARACTERS
 from genui_svg_render._errors import ExprError, RefusalCode
 from genui_svg_render._raw_sections import RawSections, read_doctype
-from genui_svg_render._renderer import ATTRIBUTE_ESCAPES, kebab_case
-from genui_svg_render._template import MAX_MARKUP, STARTS_TAG
+from genui_svg_render._renderer import ATTRIBUTE_ESCAPES, kebab_case, run_template
+from genui_svg_render._template import (
+    EVENT_NAME,
+    MAX_MARKUP,
+    STARTS_TAG,
+    TemplateNode,
+)
 from genui_svg_render._text import WHITESPACE
 from genui_svg_render._text import WHITESPACE_CLASS as SPACE
 from genui_svg_render._text import XML_NAME_CLASS as NAME
@@ -140,10 +147,6 @@ _ONE_WORD = frozenset(
         "useMap",
     }
 )
-
-# The start of an event's name in JSX, such as onClick, which HTML and SVG write in
-# small letters.
-_EVENT_NAME = re.compile("on[A-Z]")
 
 # A small letter followed by a capital, the sign of a JSX name.
 _HAS_CAPITALS = re.compile("[a-z][A-Z]")
@@ -298,6 +301,38 @@ class _Tag:
             for each in self.attributes.values()
         )
         return f"<{self.name}{attributes}{self.end}>"
+
+
+def draw_template(
+    nodes: list[TemplateNode],
+    budget: Budget,
+    scope: Scope,
+    page: tuple[str, str],
+    outside: Callable[[str], Definition | None] = lambda _name: None,
+) -> str:
+    """Run a template and make the markup an SVG of its own.
+
+    Finishing reads the whole markup once more, and what it leaves out, such as
+    attributes no reader accepts, is in no result that could be charged. So the markup
+    costs its length before it is finished.
+
+    Args:
+        nodes: The template's tree.
+        budget: The drawing's budget.
+        scope: The names it can see.
+        page: The color and the font of the page, as UTF-16 units.
+        outside: Finds the definitions around the drawing.
+
+    Returns:
+        The SVG, as UTF-16 units.
+
+    Raises:
+        ExprError: As ``run_template`` and ``make_standalone`` do.
+
+    """
+    markup = run_template(nodes, budget, scope, outside)
+    spend(budget, len(markup))
+    return make_standalone(markup, *page)
 
 
 def make_standalone(svg: str, ink: str, font: str) -> str:
@@ -572,6 +607,10 @@ def _read_attributes(
 def _svg_name(name: str) -> str:
     """Give the SVG name of an attribute.
 
+    What JSX and HTML write differently is in tables, and an event's name is written in
+    lowercase. Any other name gets a dash for each capital, unless SVG itself writes it
+    with capitals, such as ``viewBox``.
+
     Args:
         name: The name in the markup, which may be JSX's.
 
@@ -585,7 +624,8 @@ def _svg_name(name: str) -> str:
         return name
     if name in _RENAMED:
         return _RENAMED[name]
-    if name in _ONE_WORD or _EVENT_NAME.match(name):
+    # HTML and SVG write the name of an event in small letters.
+    if name in _ONE_WORD or EVENT_NAME.match(name):
         return name.lower()
     is_svg = name in _ATTRIBUTES_WITH_CAPITALS or not _HAS_CAPITALS.search(name)
     return name if is_svg else kebab_case(name)

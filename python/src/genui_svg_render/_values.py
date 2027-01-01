@@ -10,12 +10,13 @@ a number                  ``float``, never ``int``
 a string                  ``str``, as UTF-16 units (see ``_text``)
 an array                  ``JSArray``
 an object                 ``JSObject``
-``Math``                  ``JSNamespace``
+``Math``                  ``JSNamespace``, as are a set and an iterator
 a function                ``JSFunction``
 ========================  =======================================================
 
-Arrays and objects never change once an expression can see them. The values are told
-apart by their exact type, because Python counts ``True`` as the number 1.
+Only the code that made an array or object can change it (see ``_containers``). The
+values are told apart by their exact type, because Python counts ``True`` as the
+number 1.
 """
 
 from __future__ import annotations
@@ -24,8 +25,9 @@ import math
 import re
 from collections.abc import Callable, Iterable, Mapping
 from enum import Enum
-from typing import Final
+from typing import ClassVar, Final
 
+from genui_svg_render._budget import Budget, charge_places
 from genui_svg_render._errors import ExprError, RefusalCode, native_error
 from genui_svg_render._numbers import number_to_text, text_to_number
 from genui_svg_render._walk import Walk, run_walk
@@ -79,6 +81,12 @@ type Value = (
 # The arguments of a call, and what a function does with them.
 type NativeCode = Callable[[Value, list[Value]], Value]
 
+# The same for a function that charges for what it makes, which it needs the budget for.
+# What gives the steps a call costs besides one, from its arguments.
+type Price = Callable[[list[Value]], int]
+
+type ChargedCode = Callable[[Value, list[Value], Budget], Value]
+
 # A property name that is a position, such as "0" or "12" but not "012".
 _ARRAY_INDEX = re.compile(r"0|[1-9][0-9]{0,9}")
 _LARGEST_INDEX = 2**32 - 2
@@ -92,13 +100,15 @@ class JSArray(list["Value"]):
     """A JavaScript array: a list that remembers its logical size.
 
     Attributes:
-        known_size: What ``logical_size`` found, or None before it was asked.
+        is_shared: Whether other code can see it by now, so that it must not change.
+        stamp: That of the budget when ``known_size`` was worked out.
+        known_size: What ``logical_size`` found.
         holds_function: Whether ``logical_size`` found a function in it or in an array
             inside it. Its text would then hold the source of that function.
 
     """
 
-    __slots__ = ("holds_function", "known_size")
+    __slots__ = ("holds_function", "is_shared", "known_size", "stamp")
 
     def __init__(self, items: Iterable[Value] = ()) -> None:
         """Make an array.
@@ -108,7 +118,9 @@ class JSArray(list["Value"]):
 
         """
         super().__init__(items)
-        self.known_size: int | None = None
+        self.is_shared = False
+        self.stamp: object = None
+        self.known_size = 1
         self.holds_function = False
 
 
@@ -116,11 +128,16 @@ class JSObject(dict[str, "Value"]):
     """A plain JavaScript object: its own properties by name.
 
     Attributes:
-        known_size: What ``logical_size`` found, or None before it was asked.
+        tag: What its text form calls it.
+        is_shared: Whether other code can see it by now, so that it must not change.
+        stamp: That of the budget when ``known_size`` was worked out.
+        known_size: What ``logical_size`` found.
 
     """
 
-    __slots__ = ("known_size",)
+    __slots__ = ("is_shared", "known_size", "stamp")
+
+    tag: ClassVar[str] = "Object"
 
     def __init__(self, properties: Mapping[str, Value] | None = None) -> None:
         """Make an object.
@@ -130,7 +147,9 @@ class JSObject(dict[str, "Value"]):
 
         """
         super().__init__(properties or {})
-        self.known_size: int | None = None
+        self.is_shared = False
+        self.stamp: object = None
+        self.known_size = 1
 
     def ordered_keys(self) -> list[str]:
         """List the property names in JavaScript's order.
@@ -178,9 +197,18 @@ class JSNamespace:
         self.name = name
         self.properties = properties
 
+    def to_text(self) -> str:
+        """Write it as JavaScript does.
+
+        Returns:
+            The text, such as ``[object Math]``.
+
+        """
+        return f"[object {self.name}]"
+
 
 class JSFunction:
-    """A function: a built-in one, or an arrow function of the drawing.
+    """A function: a built-in one, or one of the drawing.
 
     Attributes:
         run: What it does, given ``this`` and the arguments.
@@ -188,10 +216,25 @@ class JSFunction:
         is_built_in: Whether an expression can name it and so hand it to a method such
             as ``map``, which then has to pay for what it does.
         is_variadic: Whether it uses every argument it is given.
+        charged_run: What to run instead of ``run`` when it needs the budget, or None.
+        price: For a slow built-in, what gives the steps of a call besides one, from
+            its arguments; None for the others.
+        scope: The names a function of the drawing can see, or None.
+        is_shared: Whether other code can see it by now, so that what it sees must not
+            change.
 
     """
 
-    __slots__ = ("is_built_in", "is_variadic", "properties", "run")
+    __slots__ = (
+        "charged_run",
+        "is_built_in",
+        "is_shared",
+        "is_variadic",
+        "price",
+        "properties",
+        "run",
+        "scope",
+    )
 
     def __init__(
         self,
@@ -202,19 +245,29 @@ class JSFunction:
         properties: dict[str, Value] | None = None,
         is_built_in: bool = False,
         is_variadic: bool = False,
+        charged_run: ChargedCode | None = None,
+        price: Price | None = None,
+        scope: Mapping[str, object] | None = None,
     ) -> None:
         """Make a function.
 
         Args:
             run: What it does, given ``this`` and the arguments.
-            name: Its name; an arrow function has none.
+            name: Its name; a function of the drawing has none.
             length: How many parameters it says it has.
             properties: Properties of its own beyond those two.
             is_built_in: Whether an expression can name it.
             is_variadic: Whether it uses every argument it is given.
+            charged_run: What to run instead when it needs the budget.
+            price: For a slow built-in, what gives the steps of a call besides one.
+            scope: The names a function of the drawing can see.
 
         """
         self.run = run
+        self.charged_run = charged_run
+        self.price = price
+        self.scope = scope
+        self.is_shared = False
         self.is_built_in = is_built_in
         self.is_variadic = is_variadic
         self.properties: dict[str, Value] = {
@@ -240,7 +293,22 @@ def is_array_index(name: str) -> bool:
 # ---------- size ----------
 
 
-def logical_size(value: Value) -> int:
+def is_small(value: Value) -> bool:
+    """Say whether a value takes one place and holds nothing.
+
+    Putting another such value in its place leaves every size as it was.
+
+    Args:
+        value: Any value.
+
+    Returns:
+        True for numbers, booleans, null and undefined.
+
+    """
+    return isinstance(value, float | bool) or value is None or value is UNDEFINED
+
+
+def logical_size(value: Value, budget: Budget, *, is_walk_paid: bool = True) -> int:
     """Count how many values an array or object stands for.
 
     That is one for itself and the size of everything it holds, counted once for each
@@ -248,15 +316,27 @@ def logical_size(value: Value) -> int:
     an array is made keeps shared arrays inside each other from standing for far more
     than was paid for.
 
+    A drawing that changes its arrays makes the remembered sizes wrong, and they are
+    worked out again. From then on that is charged too: otherwise a loop that changes
+    one array and measures a long one on each round would work for free.
+
+    Measuring can also be all that happens to a value, as when an array is shown: nobody
+    charges its size then. A list around a drawing is seen by thousands of drawings, and
+    each measures it anew, so for such a value the walk is charged in any case. So is a
+    walk that ends in a refusal, because the next drawing may do the same again.
+
     Args:
         value: Any value.
+        budget: The drawing's budget.
+        is_walk_paid: Whether the caller charges the size this returns, or has charged
+            it, which pays for the walk as well.
 
     Returns:
         The size: a text's length, 1 for a value that holds nothing. It is remembered in
         each array and object, so a new array costs only its own items.
 
     Raises:
-        ExprError: If an array or object holds itself, which only a caller's scope can.
+        ExprError: If an array or object holds itself, or the budget runs out.
 
     """
     kind = type(value)
@@ -264,42 +344,55 @@ def logical_size(value: Value) -> int:
         return len(value)  # type: ignore[arg-type]  # type() does not narrow it
     if not isinstance(value, JSArray | JSObject):
         return 1
-    if value.known_size is not None:
+    stamp = budget._stamp
+    if value.stamp is stamp:
         return value.known_size
 
     # Work from the inside out without recursion. A container is looked at twice: first
     # to find those inside it, then, when they are done, to add them up.
     opened: set[int] = set()
     waiting: list[JSArray | JSObject] = [value]
+    # How many places the containers measured here have, for the charge, and how many
+    # were looked at in those that were not measured at once.
+    places = 0
+    open_places = 0
     while waiting:
         container = waiting[-1]
         items = container if isinstance(container, JSArray) else container.values()
-        if container.known_size is None and id(container) not in opened:
+        if container.stamp is not stamp and id(container) not in opened:
             opened.add(id(container))
             inner = [
                 item
                 for item in items
-                if isinstance(item, JSArray | JSObject) and item.known_size is None
+                if isinstance(item, JSArray | JSObject) and item.stamp is not stamp
             ]
             if inner:
+                open_places += 1 + len(container)
                 waiting.extend(inner)
                 continue
         waiting.pop()
-        if container.known_size is None:
-            container.known_size = 1 + sum(map(_size_of_item, items))
+        if container.stamp is not stamp:
+            try:
+                size = 1 + sum(_size_of_item(item, stamp) for item in items)
+            except ExprError:  # it holds itself
+                charge_places(budget, places + open_places)
+                raise
+            container.known_size = size
             if isinstance(container, JSArray):
                 container.holds_function = any(map(is_text_of_function, container))
-    size = value.known_size
-    if size is None:  # pragma: no cover - the loop always reaches the first container
-        raise AssertionError
-    return size
+            container.stamp = stamp
+            places += 1 + len(container)
+    if budget._has_changed or not is_walk_paid:
+        charge_places(budget, places)
+    return value.known_size
 
 
-def _size_of_item(item: Value) -> int:
+def _size_of_item(item: Value, stamp: object) -> int:
     """Give the size of something held in an array or object.
 
     Args:
         item: The item; an array or object must have been counted already.
+        stamp: The one that shows it was.
 
     Returns:
         Its size, where a function counts for its source.
@@ -309,7 +402,7 @@ def _size_of_item(item: Value) -> int:
 
     """
     if isinstance(item, JSArray | JSObject):
-        if item.known_size is None:
+        if item.stamp is not stamp:
             raise ExprError("A value holds itself", RefusalCode.TOO_DEEP)
         return item.known_size
     if isinstance(item, str):
@@ -380,6 +473,9 @@ def is_true(value: Value) -> bool:
 def to_text(value: Value) -> str:
     """Turn a value into text, as ``String(value)`` does.
 
+    An object is ``[object Object]``, except for the few that JavaScript gives a name of
+    their own, such as ``[object Math]`` and ``[object JSON]``.
+
     Args:
         value: Any value.
 
@@ -406,13 +502,13 @@ def to_text(value: Value) -> str:
     if isinstance(value, JSFunction):
         raise ExprError("A function has no text or number", RefusalCode.BAD_TYPE)
     if isinstance(value, JSNamespace):
-        return f"[object {value.name}]"
+        return value.to_text()
     # JavaScript calls toString, then valueOf. A drawing's object can hold only data
     # under those names; the inherited toString is used unless one hides it, and the
     # inherited valueOf never gives text.
     if "toString" in value:
         raise native_error("Cannot convert object to primitive value")
-    return "[object Object]"
+    return f"[object {value.tag}]"
 
 
 def join_items(items: JSArray, separator: str) -> str:
@@ -429,12 +525,19 @@ def join_items(items: JSArray, separator: str) -> str:
     return run_walk(_join_walk(items, separator))
 
 
-def _join_walk(items: JSArray, separator: str) -> Walk[str, str]:
+def _join_walk(
+    items: JSArray, separator: str, *, leaves_out_functions: bool = False
+) -> Walk[str, str]:
     """Join one array, asking for each array inside it (see ``_walk``).
+
+    Null, undefined and an empty array give an empty text, but still get their
+    separator, as in JavaScript.
 
     Args:
         items: The array.
         separator: What goes between its items.
+        leaves_out_functions: Whether to write nothing for a function instead of
+            refusing it.
 
     Returns:
         The text.
@@ -443,8 +546,13 @@ def _join_walk(items: JSArray, separator: str) -> Walk[str, str]:
     parts: list[str] = []
     for item in items:
         if isinstance(item, JSArray):
-            parts.append((yield _join_walk(item, ",")))
-        elif item is None or item is UNDEFINED:
+            inner = _join_walk(item, ",", leaves_out_functions=leaves_out_functions)
+            parts.append((yield inner))
+        elif (
+            item is None
+            or item is UNDEFINED
+            or (leaves_out_functions and isinstance(item, JSFunction))
+        ):
             parts.append("")
         else:
             parts.append(to_text(item))
@@ -453,6 +561,9 @@ def _join_walk(items: JSArray, separator: str) -> Walk[str, str]:
 
 def to_number(value: Value) -> float:
     """Turn a value into a number, as an arithmetic operator does.
+
+    True is 1 and false is 0, null is 0, and undefined is NaN. A text is read as
+    JavaScript's ``Number()`` reads it.
 
     Args:
         value: Any value.
@@ -471,7 +582,12 @@ def to_number(value: Value) -> float:
         return 1.0 if value else 0.0
     if value is None:
         return 0.0
-    if value is UNDEFINED or is_text_of_function(value):
+    if value is UNDEFINED or isinstance(value, JSFunction):
+        return math.nan
+    if isinstance(value, JSArray) and value.holds_function:
+        # A function's source is never a number, but something beside it may have no
+        # text at all, which JavaScript finds out on the way.
+        run_walk(_join_walk(value, ",", leaves_out_functions=True))
         return math.nan
     return text_to_number(to_text(value))
 

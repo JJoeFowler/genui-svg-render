@@ -16,10 +16,10 @@ export class CaseFormatError extends Error {
 }
 
 /** The fields every case may have, whatever its kind. */
-const COMMON_FIELDS = ["name", "guards", "refuses", "budget"];
+const COMMON_FIELDS = ["name", "guards", "refuses", "budget", "scope"];
 
 /** The fields only an expression case may have. */
-const EXPRESSION_FIELDS = ["expr", "scope", "value"];
+const EXPRESSION_FIELDS = ["expr", "value"];
 
 /** The fields only a template case may have. */
 const TEMPLATE_FIELDS = [
@@ -30,6 +30,7 @@ const TEMPLATE_FIELDS = [
   "svg",
   "svgFile",
   "reviewed",
+  "drawings",
 ];
 
 /** The refusal codes of `cases/README.md`. */
@@ -209,16 +210,82 @@ function checkCase(
     throw new CaseFormatError(`${where}: needs an expr`);
   if ("scope" in raw && !isObject(raw["scope"]))
     throw new CaseFormatError(`${where}: scope must be an object`);
-  const outputs = (
-    isExpression ? ["value", "refuses"] : ["svg", "svgFile", "refuses"]
-  ).filter((field) => field in raw).length;
+  const outputs = ["value", "svg", "svgFile", "drawings", "refuses"].filter(
+    (field) => field in raw,
+  ).length;
   if (outputs > 1 || (requireExpectation && outputs !== 1))
     throw new CaseFormatError(`${where}: needs exactly one expected result`);
   return { file, line, raw, name, guards };
 }
 
+/** What the library can do with a template case. */
+const OPERATIONS = ["expand", "valid", "drawing", "answer"];
+
+/**
+ * Checks what a case about a whole answer expects.
+ *
+ * @param drawings - The field's value.
+ * @param where - The case's file and line, for the messages.
+ * @throws {@link CaseFormatError} When it is no list of places, each with an
+ *   SVG or a refusal.
+ */
+function checkDrawings(drawings: unknown, where: string): void {
+  if (!Array.isArray(drawings))
+    throw new CaseFormatError(`${where}: drawings must be a list`);
+  for (const drawing of drawings as unknown[]) {
+    if (!isObject(drawing))
+      throw new CaseFormatError(`${where}: a drawing must be an object`);
+    const { start, end, svg, svgFile, refuses, ...others } = drawing;
+    count(start);
+    count(end);
+    const results = [svg, svgFile, refuses].filter(
+      (result) => result !== undefined,
+    );
+    const isKnown =
+      typeof (svg ?? svgFile) === "string" ||
+      // Only to ask, as in checkCase.
+      REFUSAL_CODES.includes(refuses as RefusalCode);
+    if (Object.keys(others).length > 0 || results.length !== 1 || !isKnown)
+      throw new CaseFormatError(`${where}: a drawing needs svg or refuses`);
+  }
+}
+
+/**
+ * The drawings an answer case expects.
+ *
+ * @param raw - The case's JSON, checked before.
+ * @returns Their entries; none for any other case.
+ */
+const drawingsOf = (raw: JsonObject): readonly JsonObject[] =>
+  // checkDrawings let nothing but objects through.
+  (raw["drawings"] ?? []) as readonly JsonObject[];
+
+/**
+ * The files a case names, for its input and for what it expects.
+ *
+ * @param raw - The case's JSON, checked before.
+ * @returns For each file its field and its name, as the case writes it.
+ */
+const namedFiles = (raw: JsonObject): { field: string; name: string }[] => {
+  const fields = [
+    { field: "markupFile", name: raw["markupFile"] },
+    { field: "svgFile", name: raw["svgFile"] },
+    ...drawingsOf(raw).map(({ svgFile }) => ({
+      field: "svgFile",
+      name: svgFile,
+    })),
+  ];
+  return fields.flatMap(({ field, name }) =>
+    typeof name === "string" ? [{ field, name }] : [],
+  );
+};
+
 /**
  * The checks only a template case needs.
+ *
+ * Everything is checked that the runner would otherwise pass over in silence: a
+ * budget on a case that has none, a scope for markup that isn't run, or an
+ * option nobody knows would each make a case test less than it says.
  *
  * @param raw - The case's JSON.
  * @param where - The file and line, for the messages.
@@ -226,8 +293,18 @@ function checkCase(
  */
 function checkTemplateFields(raw: JsonObject, where: string): void {
   const op = raw["op"];
-  if (op !== "expand" && op !== "valid" && op !== "drawing")
-    throw new CaseFormatError(`${where}: op must be expand, valid or drawing`);
+  if (typeof op !== "string" || !OPERATIONS.includes(op))
+    throw new CaseFormatError(
+      `${where}: op must be ${OPERATIONS.slice(0, -1).join(", ")} or answer`,
+    );
+  if (op === "answer") {
+    if (["svg", "svgFile", "refuses"].some((field) => field in raw))
+      throw new CaseFormatError(`${where}: an answer gives drawings`);
+    if ("drawings" in raw) checkDrawings(raw["drawings"], where);
+  } else if ("drawings" in raw)
+    throw new CaseFormatError(`${where}: drawings are for answer only`);
+  if ("scope" in raw && op === "valid")
+    throw new CaseFormatError(`${where}: literal markup has no scope`);
   if ("markup" in raw === "markupFile" in raw)
     throw new CaseFormatError(
       `${where}: needs exactly one of markup and markupFile`,
@@ -237,16 +314,26 @@ function checkTemplateFields(raw: JsonObject, where: string): void {
   if ("options" in raw) {
     const options = raw["options"];
     if (op === "expand" || !isObject(options))
-      throw new CaseFormatError(`${where}: options are for valid and drawing`);
-    for (const [key, value] of Object.entries(options))
-      if ((key !== "ink" && key !== "font") || typeof value !== "string")
+      throw new CaseFormatError(`${where}: options are not for expand`);
+    for (const [key, value] of Object.entries(options)) {
+      const isText = ["ink", "font"].includes(key) && typeof value === "string";
+      // Literal markup is not run, so there are no steps to limit. A wrong
+      // number is the calling program's mistake, which no case is about.
+      const isLimit =
+        key === "maxSteps" &&
+        op !== "valid" &&
+        Number.isSafeInteger(value) &&
+        Number(value) > 0;
+      if (!isText && !isLimit)
         throw new CaseFormatError(`${where}: bad option ${key}`);
+    }
   }
   if ("budget" in raw && op !== "expand")
     throw new CaseFormatError(`${where}: budget is for expand only`);
   if (
     "reviewed" in raw &&
-    (typeof raw["reviewed"] !== "boolean" || !("svgFile" in raw))
+    (typeof raw["reviewed"] !== "boolean" ||
+      !namedFiles(raw).some(({ field }) => field === "svgFile"))
   )
     throw new CaseFormatError(
       `${where}: reviewed is true or false, with svgFile`,
@@ -335,9 +422,7 @@ export function loadCases(
         throw new CaseFormatError(`${file}: repeated name ${loaded.name}`);
       names.add(loaded.name);
       cases.push(loaded);
-      for (const field of ["markupFile", "svgFile"]) {
-        const name = loaded.raw[field];
-        if (typeof name !== "string") continue;
+      for (const { field, name } of namedFiles(loaded.raw)) {
         const path = caseFilePath(folder, loaded, name);
         // An expected SVG may not exist yet when it is about to be written.
         if (!dataFiles.has(path) && (requireExpectation || field !== "svgFile"))
@@ -353,10 +438,25 @@ export function loadCases(
   return cases;
 }
 
+/** What a case can set for a whole drawing or answer. */
+interface CaseOptions {
+  /** The color to use where the drawing leans on the page. */
+  readonly ink?: string;
+
+  /** The font. */
+  readonly font?: string;
+
+  /** How many steps a drawing may take. */
+  readonly maxSteps?: number;
+
+  /** Names it can see. */
+  readonly scope: Record<string, unknown>;
+}
+
 /**
  * How a case's template or expression is run: the library's public functions.
- * An implementation with no renderer yet leaves out the three template
- * functions; a template case then fails rather than being skipped.
+ * An implementation with no renderer yet leaves out the template functions; a
+ * template case then fails rather than being skipped.
  */
 export interface Implementation {
   /** Gives an expression's value. */
@@ -370,6 +470,7 @@ export interface Implementation {
   readonly expandTemplate?: (
     markup: string,
     budget: { steps: number; size: number; depth: number },
+    scope: Record<string, unknown>,
   ) => string;
 
   /** Finishes literal markup, for `valid` cases. */
@@ -379,10 +480,18 @@ export interface Implementation {
   ) => string;
 
   /** Does both, for `drawing` cases. */
-  readonly genuiSvgToSvg?: (
-    markup: string,
-    options: { ink?: string; font?: string },
-  ) => string;
+  readonly genuiSvgToSvg?: (markup: string, options: CaseOptions) => string;
+
+  /** Finds the drawings of a whole answer, for `answer` cases. */
+  readonly drawingsInAnswer?: (
+    answer: string,
+    options: CaseOptions,
+  ) => readonly {
+    readonly start: number;
+    readonly end: number;
+    readonly svg?: string | undefined;
+    readonly error?: { readonly code: RefusalCode } | undefined;
+  }[];
 
   /** The class of its refusals, which tells them from its bugs. */
   readonly ExprError: new (
@@ -399,6 +508,10 @@ export type Outcome =
 /**
  * Runs one case against an implementation.
  *
+ * The case has been checked, so its fields are taken as they are. What it
+ * leaves out gets the usual value: for `expand` and an expression a budget
+ * written here, and for the others what the library itself takes.
+ *
  * @param folder - The cases folder, for the files the case names.
  * @param loaded - The case.
  * @param library - The implementation to run it with.
@@ -413,23 +526,28 @@ export function runCase(
 ): Outcome {
   const { raw } = loaded;
   const budget = {
-    steps: 2_000_000,
-    size: 2_000_000,
+    steps: 8_000_000,
+    size: 4_000_000,
     depth: 0,
     // checkCase let nothing but these two counts through.
     ...(raw["budget"] as { steps?: number; size?: number } | undefined),
   };
-  // checkTemplateFields let nothing but these two texts through.
-  const options = (raw["options"] ?? {}) as { ink?: string; font?: string };
+  // checkTemplateFields let nothing but these through.
+  const options = (raw["options"] ?? {}) as {
+    ink?: string;
+    font?: string;
+    maxSteps?: number;
+  };
+  // checkCase made sure that this is an object.
+  const scope = decode(raw["scope"] ?? {}) as Record<string, unknown>;
   try {
     if ("expr" in raw)
       return {
         refused: false,
         output: library.evalExpr(
-          // checkCase made sure that this is a text, and the scope an object.
+          // checkCase made sure that this is a text.
           decode(raw["expr"]) as string,
-          // As above.
-          decode(raw["scope"] ?? {}) as Record<string, unknown>,
+          scope,
           budget,
         ),
       };
@@ -441,16 +559,33 @@ export function runCase(
           ).trim()
         : // checkTemplateFields made sure that this is a text.
           (decode(raw["markup"]) as string);
-    const { expandTemplate, toValidSvg, genuiSvgToSvg } = library;
+    const { expandTemplate, toValidSvg, genuiSvgToSvg, drawingsInAnswer } =
+      library;
     if (!expandTemplate || !toValidSvg || !genuiSvgToSvg)
       throw new CaseFormatError(`${loaded.name}: there is no renderer to run`);
-    const output =
-      raw["op"] === "expand"
-        ? expandTemplate(markup, budget)
-        : raw["op"] === "valid"
-          ? toValidSvg(markup, options)
-          : genuiSvgToSvg(markup, options);
-    return { refused: false, output };
+    /**
+     * Does what the case's `op` says.
+     *
+     * @returns The output, in the form the case writes it.
+     */
+    const run = (): unknown => {
+      switch (raw["op"]) {
+        case "expand":
+          return expandTemplate(markup, budget, scope);
+        case "valid":
+          return toValidSvg(markup, options);
+        case "drawing":
+          return genuiSvgToSvg(markup, { ...options, scope });
+        default:
+          if (!drawingsInAnswer)
+            throw new CaseFormatError(`${loaded.name}: nothing reads answers`);
+          return drawingsInAnswer(markup, { ...options, scope }).map(
+            ({ start, end, svg, error }) =>
+              error ? { start, end, refuses: error.code } : { start, end, svg },
+          );
+      }
+    };
+    return { refused: false, output: run() };
   } catch (error) {
     if (!(error instanceof library.ExprError)) throw error;
     return { refused: true, code: error.code };
@@ -460,7 +595,7 @@ export function runCase(
 /**
  * What a case says running it must give.
  *
- * @param folder - The cases folder, for an `svgFile`.
+ * @param folder - The cases folder, for each `svgFile`.
  * @param loaded - A case that has its expected result.
  * @returns The expected outcome.
  */
@@ -469,16 +604,27 @@ export function expectedOutcome(folder: string, loaded: LoadedCase): Outcome {
   if ("refuses" in raw)
     // checkCase let nothing but a known code through.
     return { refused: true, code: raw["refuses"] as RefusalCode };
+  /**
+   * What an `svgFile` holds.
+   *
+   * @param name - The file's name, as the case writes it.
+   * @returns Its text, exactly as stored.
+   */
+  const read = (name: string) =>
+    readFileSync(caseFilePath(folder, loaded, name), "utf8");
   if (typeof raw["svgFile"] === "string")
+    return { refused: false, output: read(raw["svgFile"]) };
+  if ("drawings" in raw)
     return {
       refused: false,
-      output: readFileSync(
-        caseFilePath(folder, loaded, raw["svgFile"]),
-        "utf8",
+      output: drawingsOf(raw).map(({ svgFile, ...drawing }) =>
+        typeof svgFile === "string"
+          ? { ...drawing, svg: read(svgFile) }
+          : decode(drawing),
       ),
     };
   return {
     refused: false,
-    output: decode("value" in raw ? raw["value"] : raw["svg"]),
+    output: decode(raw["value"] ?? raw["svg"] ?? null),
   };
 }

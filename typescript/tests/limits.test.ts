@@ -10,10 +10,14 @@ import { describe, expect, it } from "vitest";
 import {
   evalExpr,
   ExprError,
+  drawingsInAnswer,
   expandTemplate,
+  genuiSvgToSvg,
   toValidSvg,
 } from "../src/index.js";
-import { drawingBudget, evalInDrawing } from "../src/genui/expr.js";
+import { drawingBudget } from "../src/genui/budget.js";
+import { noteScope, share } from "../src/genui/containers.js";
+import { evalInDrawing } from "../src/genui/expr.js";
 
 /** More steps than any input here takes, so only `size` can run out. */
 const ENOUGH_STEPS = 1_000_000;
@@ -22,7 +26,7 @@ const ENOUGH_STEPS = 1_000_000;
  * More than a drawing's whole budget, so making this many items must be
  * refused.
  */
-const OVER_BUDGET = 3_000_000;
+const OVER_BUDGET = 10_000_000;
 
 /**
  * How far past its limit an expression went before it was refused. Text or
@@ -134,6 +138,26 @@ describe("evalExpr", () => {
   );
 
   /**
+   * A declaration may have any number of names. Handing them all to one call,
+   * as `push(...names)` does, fails past about a hundred thousand.
+   */
+  it("evalExpr with a declaration of 200,000 names declares them all", () => {
+    // Arrange: a pattern with that many names, and a list that fills only the
+    // first two.
+    const names = Array.from(
+      { length: 200_000 },
+      (_, index) => `n${String(index)}`,
+    );
+    const source = `(() => { const [${names.join()}] = [4, 5]; return n1 })()`;
+
+    // Act: declare them and read the second.
+    const value = evalExpr(source);
+
+    // Assert: it has its value from the list.
+    expect(value).toBe(5);
+  });
+
+  /**
    * An object with no items but many other properties can stand in for a list,
    * inside a loop. Copying the whole object to be sure of its length would cost
    * all of those properties each time.
@@ -218,6 +242,183 @@ describe("evalExpr", () => {
     // Assert: refused, as with nothing left. Doing the work would mean the
     // limit is off.
     expect(run).toThrow("too much work");
+  });
+});
+
+/**
+ * The refusal that something ends with.
+ *
+ * @param run - Must be refused.
+ * @returns The error.
+ * @throws Error when it isn't.
+ */
+function refusalOf(run: () => unknown): ExprError {
+  try {
+    run();
+  } catch (error) {
+    if (error instanceof ExprError) return error;
+  }
+  throw new Error("Nothing was refused");
+}
+
+/**
+ * Runs something with a part of the call stack already used up.
+ *
+ * @param calls - How many calls to be inside of.
+ * @param run - What to run there.
+ * @returns What `run` returns.
+ */
+function insideCalls<T>(calls: number, run: () => T): T {
+  return calls === 0 ? run() : insideCalls(calls - 1, run);
+}
+
+describe("genuiSvgToSvg", () => {
+  /**
+   * A caller may be deep in calls of its own, and then there is less of the
+   * stack left. Writing an array with a call for each array inside it needs
+   * thousands, and gave an error that says nothing about the drawing.
+   */
+  it("genuiSvgToSvg with an array 2,700 deep needs no more calls than a flat one", () => {
+    // Arrange: the array, and how many of these calls the stack has room for,
+    // to the nearest 500.
+    const markup =
+      "<svg>{(() => { let a = [7]; for (let i = 0; i < 2700; i++) a = [a]; " +
+      "return a })()}</svg>";
+    let room = 0;
+    try {
+      for (; ; room += 500) insideCalls(room + 500, () => 0);
+    } catch {
+      // The stack is full, so `room` is what fitted before.
+    }
+
+    // Act: draw it with a seventh of the stack left.
+    const svg = insideCalls(Math.floor((room * 6) / 7), () =>
+      genuiSvgToSvg(markup),
+    );
+
+    // Assert: the 7 in the middle is there. One call for each array does not
+    // fit in what is left.
+    expect(svg).toContain(">7</svg>");
+  });
+});
+
+describe("share", () => {
+  /**
+   * A loop around a drawing can give the same function on each of thousands of
+   * rounds, and a function can see thousands of names. No budget counts what
+   * marking them takes, so it may happen once only.
+   */
+  it("share with the same function again doesn't go through its names again", () => {
+    // Arrange: a function, and the names it can see, which count how often
+    // someone goes through them.
+    let looks = 0;
+    const scope = new Proxy<Record<string, unknown>>(
+      { a: 1, b: 2 },
+      {
+        ownKeys: (names) => {
+          looks += 1;
+          return Reflect.ownKeys(names);
+        },
+      },
+    );
+    const fn = () => 1;
+    noteScope(fn, scope);
+
+    // Act: share it as three rounds of a loop do.
+    for (let round = 0; round < 3; round += 1) share(fn);
+
+    // Assert: the first round went through the names, and the others did not.
+    expect(looks).toBe(1);
+  });
+});
+
+describe("expandTemplate", () => {
+  /**
+   * Empty text makes no markup, so it costs no size. A drawing can show a long
+   * list of it any number of times, and keeping each one would fill gigabytes
+   * that nobody counts.
+   */
+  it("expandTemplate with very many empty texts keeps none of them", () => {
+    // Arrange: a list of 1,000 empty texts that the drawing shows 40 times, and
+    // a count of the empty texts that are put in any list on the way. What is
+    // in use in between cannot be measured from outside, as a drawing takes no
+    // functions of the caller's.
+    const scope = { empty: Array.from({ length: 1000 }, () => "") };
+    const markup = "<svg>{#each Array(40) as _}{empty}{/each}</svg>";
+    let kept = 0;
+    const push = Array.prototype.push;
+    Array.prototype.push = function (...items: unknown[]): number {
+      if (items.includes("")) kept += 1;
+      return push.apply(this, items);
+    };
+
+    // Act: run the drawing, and give lists their own method back in any case.
+    let svg: string;
+    try {
+      svg = expandTemplate(markup, drawingBudget(), scope);
+    } finally {
+      Array.prototype.push = push;
+    }
+
+    // Assert: nothing was written, and none of the 40,000 that were shown was
+    // kept. The 1,000 are those of the list itself, which a drawing gets its own
+    // copy of.
+    expect(svg).toBe("<svg></svg>");
+    expect(kept).toBe(1000);
+  });
+});
+
+describe("what a refusal keeps", () => {
+  /**
+   * A caller keeps errors for a report. V8 keeps the functions that were
+   * running with an error, until its stack is read, and with them all that the
+   * drawing had made. Which functions those are can be read in the stack.
+   */
+  it.each([
+    {
+      name: "evalExpr",
+      refuse: () => refusalOf(() => evalExpr("nowhere")),
+    },
+    {
+      name: "expandTemplate",
+      refuse: () => refusalOf(() => expandTemplate("{nowhere}")),
+    },
+    {
+      name: "genuiSvgToSvg",
+      refuse: () => refusalOf(() => genuiSvgToSvg("<svg>{nowhere}</svg>")),
+    },
+    {
+      name: "drawingsInAnswer",
+      refuse: () => drawingsInAnswer("<svg>{nowhere}</svg>")[0]?.error,
+    },
+  ])("a refusal of $name doesn't keep the functions that ran", ({ refuse }) => {
+    // Arrange: the row's drawing, refused deep inside the evaluator.
+
+    // Act: get the refusal as a caller does.
+    const error = refuse();
+
+    // Assert: it was made where the work was started. An error from inside
+    // names the evaluator's own functions, and one that has it as its cause
+    // keeps them too.
+    expect(error?.code).toBe("unknown-name");
+    expect(error?.stack).toContain("asRefusal");
+    expect(error?.stack).not.toMatch(/lookup|evaluate/);
+    expect(error?.cause).toBeUndefined();
+  });
+
+  /**
+   * A name can be as long as the drawing, and an answer can give tens of
+   * thousands of refusals that each quote it.
+   */
+  it("a refusal that quotes a long name keeps only its start", () => {
+    // Arrange: a name of 100,000 letters.
+    const name = "n".repeat(100_000);
+
+    // Act: get the refusal, whose message says that there is no such name.
+    const { message } = refusalOf(() => evalExpr(name));
+
+    // Assert: 200 characters, and the sign that something was left out.
+    expect(message).toMatch(/^.{200}…$/);
   });
 });
 

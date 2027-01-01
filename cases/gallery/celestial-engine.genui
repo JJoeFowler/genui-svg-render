@@ -1,0 +1,202 @@
+{@module const tau=Math.PI*2}
+{@module const polar=(x,y,r,a)=>[x+r*Math.cos(a),y+r*Math.sin(a)]}
+{@module const pointString=points=>points.map(p=>p.map(n=>Number(n.toFixed(3))).join(",")).join(" ")}
+{@module const noise=n=>{const v=Math.sin(n*127.1+311.7)*43758.5453123;return v-Math.floor(v)}}
+{@module const range=n=>Array.from({length:n},(_,i)=>i)}
+{@module const spectrum=(i,n)=>`hsl(${Math.round(220+320*i/Math.max(1,n-1))%360},78%,57%)`}
+{@module const autumnColors=["#f9c74f","#f8961e","#f3722c","#e65736","#bc3c49","#dca94d"]}
+{@module const makeTree=depth=>{const branches=[],leaves=[];function grow(x,y,len,angle,level,id){const [nx,ny]=polar(x,y,len,angle);branches.push({x,y,nx,ny,level});if(level===depth-1){for(let j=0;j<5;j++){const a=noise(id*19+j)*tau,r=4+noise(id+j*89)*13;leaves.push({x:nx+r*Math.cos(a),y:ny+r*Math.sin(a),r:3+noise(id*11+j)*3,a:noise(id+j)*180,c:autumnColors[(id+j*3)%6]})}return}grow(nx,ny,len*(.72+noise(id)*.025),angle-.35-noise(id+4)*.19,level+1,id*2);grow(nx,ny,len*(.72+noise(id+7)*.035),angle+.32+noise(id+9)*.22,level+1,id*2+1)}grow(300,400,110,-Math.PI/2,0,1);return{branches,leaves}}}
+{@module const goldenAngle=Math.PI*(3-Math.sqrt(5))}
+{@module const terrainHeight=(x,y)=>{const t=Math.atan2(y,x),r=Math.hypot(x,y);const shore=1+.11*Math.sin(5*t)+.085*Math.cos(3*t)-.055*Math.sin(9*t);return 1250*Math.max(0,1-Math.pow(r/shore,1.25))*(.87+.09*Math.cos(3*t)*r+.06*Math.sin(7*t)*r)}}
+{@module const contourRadius=(angle,height)=>{let lo=0,hi=1.4;for(let i=0;i<24;i++){const mid=(lo+hi)/2;if(terrainHeight(mid*Math.cos(angle),mid*Math.sin(angle))>height)lo=mid;else hi=mid}return(lo+hi)/2}}
+{@module const islandContours=range(22).map(i=>i===0?.1:i*50).map(h=>({h,points:range(180).map(j=>{const a=j*tau/180,r=contourRadius(a,h);return[267+186*r*Math.cos(a),212+154*r*Math.sin(a)]})}))}
+{@module const generateMaze=n=>{const cells=range(n*n).map(()=>[true,true,true,true]);const visited=new Set([0]),parent=Array(n*n).fill(-1),stack=[0];let step=0;while(stack.length){const p=stack[stack.length-1],x=p%n,y=Math.floor(p/n);const options=[[x,y-1,0],[x+1,y,1],[x,y+1,2],[x-1,y,3]].filter(([a,b])=>a>=0&&a<n&&b>=0&&b<n&&!visited.has(b*n+a));if(!options.length){stack.pop();continue}const [a,b,d]=options[Math.floor(noise(++step+123)*options.length)],q=b*n+a;cells[p][d]=false;cells[q][(d+2)%4]=false;parent[q]=p;visited.add(q);stack.push(q)}const solution=[];for(let p=n*n-1;p!==-1;p=parent[p])solution.push(p);cells[0][0]=false;cells[n*n-1][2]=false;return{cells,solution:solution.reverse(),n}}}
+{@module const gearOutline=(r,t)=>range(t*4).map(i=>polar(0,0,i%4===1||i%4===2?r+2.4:r-2.4,i*tau/(t*4)))}
+{@module const dragonCurve=n=>{let turns=[];for(let i=0;i<n;i++)turns=[...turns,1,...turns.slice().reverse().map(v=>-v)];let x=0,y=0,dir=0;const p=[[x,y]];for(let i=0;i<=turns.length;i++){x+=[1,0,-1,0][dir];y+=[0,1,0,-1][dir];p.push([x,y]);dir=(dir+(turns[i]||0)+4)%4}const xs=p.map(a=>a[0]),ys=p.map(a=>a[1]),minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys),s=Math.min(540/Math.max(maxX-minX,1),320/Math.max(maxY-minY,1));return p.map(([x,y])=>[300+(x-(minX+maxX)/2)*s,190+(y-(minY+maxY)/2)*s])}}
+{@module const lorenzDerivative=([x,y,z])=>[10*(y-x),x*(28-z)-y,x*y-8*z/3]}
+{@module const lorenzIntegrate=(n,dt)=>{let v=[.1,0,0];const data=[];const add=(a,b,s)=>a.map((x,i)=>x+b[i]*s);for(let i=0;i<n+500;i++){const a=lorenzDerivative(v),b=lorenzDerivative(add(v,a,dt/2)),c=lorenzDerivative(add(v,b,dt/2)),d=lorenzDerivative(add(v,c,dt));v=v.map((x,j)=>x+dt*(a[j]+2*b[j]+2*c[j]+d[j])/6);if(i>=500)data.push(v)}return data}}
+{@body const lorenzData=DIL.useMemo(()=>lorenzIntegrate(6000,.008),[])}
+{@module const glassColors=["#278fa7","#2b648f","#308c83","#78bd93","#c9ad55","#925795","#28466e"]}
+{@module const engineOrbit=(r,ratio,angle)=>range(241).map(i=>{const t=i*tau/240,x=r*Math.cos(t),y=r*ratio*Math.sin(t);return[320+x*Math.cos(angle)-y*Math.sin(angle),310+x*Math.sin(angle)+y*Math.cos(angle)]})}
+{@module const engineCrystal=(cx,cy,r,turn)=>range(12).map(i=>polar(cx,cy,i%2===0?r:r*.53,turn+i*tau/12))}
+{@module const engineStars=range(280).map(i=>({x:noise(i+1200)*640,y:noise(i+1800)*700,r:.3+noise(i+3)*1.4,opacity:.2+noise(i+9)*.7}))}
+{@module const engineMaze=generateMaze(12)}
+{@module const engineTree=makeTree(6)}
+{@module const engineDragon=dragonCurve(9)}
+<svg viewBox="0 0 640 765" width="100%">
+  <defs>
+    <radialGradient id="engine-space"><stop stopColor="#233d56"/><stop offset=".55" stopColor="#142b3c"/><stop offset="1" stopColor="#080f20"/></radialGradient>
+    <linearGradient id="engine-gold" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#795a32"/><stop offset=".22" stopColor="#f4d794"/><stop offset=".48" stopColor="#9e7436"/><stop offset=".72" stopColor="#ebc77d"/><stop offset="1" stopColor="#684824"/></linearGradient>
+    <radialGradient id="engine-sun"><stop stopColor="#fff7c8"/><stop offset=".35" stopColor="#ffdb72"/><stop offset=".8" stopColor="#d27d38"/><stop offset="1" stopColor="#853d3c"/></radialGradient>
+    <radialGradient id="engine-glow"><stop stopColor="#ffd77d" stopOpacity=".65"/><stop offset="1" stopColor="#fdb75d" stopOpacity="0"/></radialGradient>
+    <linearGradient id="engine-ocean" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#275e70"/><stop offset="1" stopColor="#14283e"/></linearGradient>
+    <clipPath id="engine-inner"><circle cx="320" cy="310" r="257"/></clipPath>
+    <clipPath id="engine-window"><path d="M19 745 V40 Q320 -10 621 40 V745Z"/></clipPath>
+    <clipPath id="engine-terrain-clip"><circle cx="320" cy="310" r="103"/></clipPath>
+    <pattern id="engine-grid" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M12 0 H0 V12" fill="none" stroke="#96b6c2" strokeWidth=".45" opacity=".25"/></pattern>
+    <g id="engine-corner">
+      <path d="M0 0 H58 L40 9 L49 21 L21 12 L12 21 L21 49 L9 40 L0 58Z" fill="none" stroke="#cead6c" strokeWidth="1.5"/>
+      <path d="M8 8 Q38 7 29 29 Q7 38 8 8Z M15 15 Q25 8 25 25 Q8 25 15 15Z" fill="none" stroke="#cead6c" strokeWidth="1"/>
+      <circle cx="10" cy="10" r="3.2" fill="#f1d287"/>
+    </g>
+  </defs>
+  <rect width="640" height="765" rx="12" fill="#101b29"/>
+  <g clipPath="url(#engine-window)">
+    <rect width="640" height="765" fill="url(#engine-space)"/>
+    {#each engineStars as s}
+      <circle cx={s.x} cy={s.y} r={s.r} fill="#c8e7ec" opacity={s.opacity}/>
+    {/each}
+    <g opacity=".26" stroke="#87c4d1" fill="none">
+      {#each range(24) as i}
+        <path d={`M${20+i*26} 64 L${20+i*26} 716`} strokeWidth=".4" strokeDasharray="1 5"/>
+      {/each}
+      {#each range(26) as i}
+        <path d={`M24 ${35+i*27} H616`} strokeWidth=".4" strokeDasharray="1 5"/>
+      {/each}
+    </g>
+    <g fill="none">
+      {#each [259,265,275,280] as r,i}
+        <circle cx="320" cy="310" r={r} stroke={i%2===0?"#d9b773":"#688d94"} strokeWidth={i===3?1.8:.7}/>
+      {/each}
+    </g>
+    {#each range(144) as i}
+      <g transform={`translate(320 310) rotate(${i*2.5})`}>
+        <line y1="-275" y2={i%12===0?-262:i%4===0?-268:-271} stroke="#d7ba79" strokeWidth={i%12===0?1.6:.65}/>
+        {#if i%12===0}
+          <text x="0" y="-247" textAnchor="middle" fontSize="8" fill="#e7cb8c">{String(i/12*30).padStart(3,"0")}°</text>
+        {/if}
+      </g>
+    {/each}
+    <g clipPath="url(#engine-inner)">
+      {#each range(6) as ring}
+        {#each range(24) as i}
+          <g transform={`translate(320 310) rotate(${i*15+ring*goldenAngle*180/Math.PI})`}>
+            <path d={`M0 ${-128-ring*20} Q${-13-ring} ${-145-ring*20} 0 ${-166-ring*20} Q${13+ring} ${-145-ring*20} 0 ${-128-ring*20}Z`} fill={glassColors[ring%glassColors.length]} fillOpacity=".40" stroke="#abbdab" strokeWidth=".55" strokeOpacity=".6"/>
+            <circle cy={-148-ring*20} r="2.5" fill="#e0c680" opacity=".65"/>
+          </g>
+        {/each}
+      {/each}
+      {#each range(4) as i}
+        <polyline points={pointString(engineOrbit(232,.4+i*.12,i*Math.PI/4))} fill="none" stroke={i%2===0?"#9be4da":"#d7c18e"} strokeWidth="1.1" strokeDasharray={i%2===0?"1 4":"6 5"} opacity=".9"/>
+      {/each}
+      {#each range(12) as i}
+        <g transform={`translate(${polar(320,310,215,i*tau/12-Math.PI/2).join(" ")})`}>
+          <polygon points={pointString(gearOutline(22+i%3*4,16+i%3*3))} fill="url(#engine-gold)" stroke="#172733" strokeWidth="1.1"/>
+          <circle r={15+i%3*3} fill="#163244" stroke="#cead72" strokeWidth=".7"/>
+          {#each range(6) as spoke}
+            <path d="M-2 -15 L2 -15 L3 -4 H-3Z" transform={`rotate(${spoke*60})`} fill="#b18a4a"/>
+          {/each}
+          <circle r="5" fill="#bca16a" stroke="#ead6a4"/>
+          <circle r="2" fill="#e8cf8d"/>
+        </g>
+      {/each}
+      <circle cx="320" cy="310" r="155" fill="#142c40" stroke="#d6b575" strokeWidth="1.1"/>
+      {#each range(240) as i}
+        <g transform={`translate(${polar(320,310,110+41*Math.sqrt(i/239),i*goldenAngle).join(" ")}) rotate(${i*goldenAngle*180/Math.PI})`}>
+          <ellipse rx="2.7" ry="1.25" fill={i%3===0?"#e9c879":"#799f9c"} opacity=".85"/>
+        </g>
+      {/each}
+      <circle cx="320" cy="310" r="107" fill="#0d2434" stroke="#d5b67c" strokeWidth="3"/>
+      <g clipPath="url(#engine-terrain-clip)">
+        <circle cx="320" cy="310" r="103" fill="url(#engine-ocean)"/>
+        {#each islandContours as c,i}
+          <polygon points={pointString(c.points.map(([x,y])=>[320+(x-267)*.40,310+(y-212)*.40]))} fill={`hsl(${115-i*4},30%,${36+i*1.8}%)`} stroke="#b5c39e" strokeWidth=".45"/>
+        {/each}
+        {#each range(6) as r}
+          <ellipse cx="320" cy="310" rx={22+r*15} ry={103} fill="none" stroke="#e6e8c4" strokeWidth=".5" opacity=".25"/>
+        {/each}
+        {#each range(7) as r}
+          <line x1="217" y1={242+r*22} x2="423" y2={242+r*22} stroke="#e6e8c4" strokeWidth=".55" opacity=".25"/>
+        {/each}
+      </g>
+      <circle cx="294" cy="264" r="48" fill="url(#engine-glow)"/>
+      <circle cx="294" cy="264" r="18" fill="url(#engine-sun)" stroke="#f7dda5" strokeWidth=".8"/>
+      {#each range(16) as i}
+        <line x1={polar(294,264,21,i*tau/16)[0]} y1={polar(294,264,21,i*tau/16)[1]} x2={polar(294,264,27,i*tau/16)[0]} y2={polar(294,264,27,i*tau/16)[1]} stroke="#f5d286" strokeWidth="1" opacity=".7"/>
+      {/each}
+      <g transform="translate(320 310)">
+        <path d="M-7 5 L0 -103 L7 5 L0 19Z" fill="url(#engine-gold)" stroke="#f7da9a" strokeWidth=".8" transform="rotate(34)"/>
+        <path d="M-4 7 L0 -145 L4 7Z" fill="#b4e3d9" stroke="#6e999e" strokeWidth=".8" transform="rotate(288)"/>
+        <circle r="8" fill="url(#engine-gold)" stroke="#ffe4ab" strokeWidth="1"/>
+        <circle r="3" fill="#1c394b"/>
+      </g>
+    </g>
+    {#each range(8) as i}
+      <g transform={`translate(${polar(320,310,278,i*tau/8).join(" ")})`}>
+        <polygon points={pointString(engineCrystal(0,0,12,i*Math.PI/12))} fill="#d2b675" stroke="#30454c" strokeWidth="1.3"/>
+        <circle r="3.5" fill="#83c8c2" stroke="#edca89" strokeWidth=".8"/>
+      </g>
+    {/each}
+    <g transform="translate(23 600)">
+      <rect width="132" height="121" rx="6" fill="#11283a" stroke="#b9a16b"/>
+      <text x="66" y="13" textAnchor="middle" fontSize="8" fill="#d8bd80" letterSpacing="1">LABYRINTH</text>
+      <g transform="translate(20 23)">
+        <rect width="92" height="92" fill="#e5dcb7"/>
+        {#each engineMaze.cells as walls,i}
+          <g transform={`translate(${i%12*92/12} ${Math.floor(i/12)*92/12})`} stroke="#2d4a54" strokeWidth=".7">
+            {#if walls[0]}<path d={`M0 0 H${92/12}`}/>{/if}
+            {#if walls[3]}<path d={`M0 0 V${92/12}`}/>{/if}
+            {#if i%12===11&&walls[1]}<path d={`M${92/12} 0 V${92/12}`}/>{/if}
+            {#if i>=132&&walls[2]}<path d={`M0 ${92/12} H${92/12}`}/>{/if}
+          </g>
+        {/each}
+        <polyline points={pointString(engineMaze.solution.map(i=>[(i%12+.5)*92/12,(Math.floor(i/12)+.5)*92/12]))} fill="none" stroke="#c56e4e" strokeWidth="1.4"/>
+      </g>
+    </g>
+    <g transform="translate(166 600)">
+      <rect width="146" height="121" rx="6" fill="#132b39" stroke="#b9a16b"/>
+      <text x="73" y="13" textAnchor="middle" fontSize="8" fill="#d8bd80" letterSpacing="1">WORLD TREE</text>
+      <circle cx="73" cy="64" r="44" fill="#263e43" stroke="#7ba5a0" strokeWidth=".5"/>
+      <g transform="translate(6 18) scale(.223)">
+        {#each engineTree.branches as b}
+          <line x1={b.x} y1={b.y} x2={b.nx} y2={b.ny} stroke="#c59965" strokeWidth={18*Math.pow(.65,b.level)} strokeLinecap="round"/>
+        {/each}
+        {#each engineTree.leaves as l}
+          <ellipse cx={l.x} cy={l.y} rx={l.r} ry={l.r*.6} fill={l.c}/>
+        {/each}
+      </g>
+      <path d="M28 114 Q40 102 73 114 Q101 103 118 114" fill="none" stroke="#84aaa1" strokeWidth=".6"/>
+    </g>
+    <g transform="translate(323 600)">
+      <rect width="144" height="121" rx="6" fill="#142a3c" stroke="#b9a16b"/>
+      <text x="72" y="13" textAnchor="middle" fontSize="8" fill="#d8bd80" letterSpacing="1">FOLDING SPACE</text>
+      <rect x="7" y="20" width="130" height="95" fill="url(#engine-grid)"/>
+      {#each range(32) as i}
+        <polyline points={pointString(engineDragon.slice(i*16,i*16+17).map(([x,y])=>[7+x*.216,21+y*.23]))} fill="none" stroke={spectrum(i,32)} strokeWidth=".85" strokeLinejoin="round"/>
+      {/each}
+    </g>
+    <g transform="translate(478 600)">
+      <rect width="139" height="121" rx="6" fill="#10283b" stroke="#b9a16b"/>
+      <text x="69.5" y="13" textAnchor="middle" fontSize="8" fill="#d8bd80" letterSpacing="1">CHAOTIC ORBITS</text>
+      {#each range(60) as i}
+        <polyline points={pointString(lorenzData.slice(i*100,i*100+101).map(([x,y,z])=>[69.5+x*2.5,112-z*1.8+y*.08]))} stroke={`hsl(${180+i*2.4},72%,58%)`} fill="none" strokeWidth=".45" opacity=".8"/>
+      {/each}
+    </g>
+    <g transform="translate(320 571)">
+      <path d="M-215 19 H215 M-215 -4 H215" stroke="#ac955e" strokeWidth=".65"/>
+      {#each range(13) as i}
+        <g transform={`translate(${-195+i*32.5} 8)`}>
+          <circle r="7.5" fill="#223d4b" stroke="#d9b975" strokeWidth=".7"/>
+          <path d={`M-3 4 L0 -5 L3 4 M-2 1 H2`} stroke="#a5d1cb" strokeWidth=".8" fill="none" transform={`rotate(${i*30})`}/>
+        </g>
+      {/each}
+    </g>
+    <g transform="translate(320 34)">
+      <text y="-10" fontFamily="serif" fontSize="17" letterSpacing="5" textAnchor="middle" fill="#f3d99b">THE CELESTIAL ENGINE</text>
+      <text y="5" fontFamily="serif" fontSize="8" letterSpacing="3.4" textAnchor="middle" fill="#a7c4c5">MACHINA UNIVERSALIS</text>
+    </g>
+    <g transform="translate(320 741)" textAnchor="middle">
+      <text fontSize="9" fontFamily="serif" letterSpacing="3" fill="#c7d9d0">INFINITE PATTERNS · FINITE FORM</text>
+    </g>
+  </g>
+  <path d="M19 745 V40 Q320 -10 621 40 V745Z" fill="none" stroke="#d3b472" strokeWidth="2"/>
+  <rect x="5" y="5" width="630" height="755" rx="10" fill="none" stroke="#bc985a" strokeWidth="1.4"/>
+  <rect x="10" y="10" width="620" height="745" rx="8" fill="none" stroke="#6e6248" strokeWidth=".7"/>
+  {#each range(4) as corner}
+    <use href="#engine-corner" transform={`translate(${corner%2===0?12:628} ${corner<2?12:753}) scale(${corner%2===0?1:-1} ${corner<2?1:-1})`}/>
+  {/each}
+  {#each range(22) as i}
+    <circle cx="12" cy={76+i*29} r="2" fill="#b19a62"/>
+    <circle cx="628" cy={76+i*29} r="2" fill="#b19a62"/>
+  {/each}
+</svg>

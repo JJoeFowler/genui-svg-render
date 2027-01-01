@@ -1,0 +1,51 @@
+{@body const range=n=>Array.from({length:n},(_,i)=>i)}
+{@body const rad=a=>a*Math.PI/180}
+{@body const polar=(x,y,r,a)=>[x+r*Math.cos(rad(a)),y+r*Math.sin(rad(a))]}
+{@body const noise=i=>{const n=Math.sin(i*127.1+311.7)*43758.5453;return n-Math.floor(n)}}
+<svg viewBox="0 0 750 460" width="100%">
+  <defs>
+    <radialGradient id="stationEarth" cx=".35" cy=".2"><stop stopColor="#66a8db"/><stop offset=".65" stopColor="#205f96"/><stop offset="1" stopColor="#102d58"/></radialGradient>
+    <linearGradient id="stationMetal" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#f0f2ef"/><stop offset=".45" stopColor="#b2bfc8"/><stop offset="1" stopColor="#53697d"/></linearGradient>
+    <pattern id="stationCells" width="17" height="21" patternUnits="userSpaceOnUse"><rect width="17" height="21" fill="#284c86"/><rect x="1.5" y="1.5" width="14" height="18" fill="#365f9c" stroke="#6ea2d1" strokeWidth=".5"/><path d="M8.5 2V19" stroke="#99c2e2" strokeWidth=".5"/></pattern>
+    <clipPath id="stationEarthClip"><circle cx="230" cy="690" r="455"/></clipPath>
+  </defs>
+  <rect width="750" height="460" fill="#060d1c"/>
+  {#each range(140) as i}<circle cx={noise(i)*750} cy={noise(i+90)*460} r={.3+noise(i+8)*1.15} fill="#e5ebf9" opacity={.25+noise(i+21)*.65}/>{/each}
+  <circle cx="230" cy="690" r="461" fill="none" stroke="#60b3e9" strokeWidth="7" opacity=".5"/>
+  <circle cx="230" cy="690" r="455" fill="url(#stationEarth)"/>
+  <g clipPath="url(#stationEarthClip)">
+    <path d="M-12 334L35 307 105 314 140 354 228 325 284 365 262 397 207 412 185 459 95 487 0 456ZM352 322L397 321 426 365 403 398 472 443 423 488 368 462 341 400Z" fill="#5a928f" opacity=".9"/>
+    {#each range(25) as i}<path d={`M${noise(i)*650-65} ${295+noise(i+30)*180}q55 -25 110 -12t90 -9`} stroke="#dce8ee" strokeWidth={4+noise(i)*7} opacity={.12+noise(i+3)*.22} fill="none"/>{/each}
+  </g>
+  <g transform="translate(375 224) rotate(-13)">
+    <path d="M-315 0H315" stroke="#9caab6" strokeWidth="12"/>
+    {#each range(26) as i}<path d={`M${-312+i*24} -7l24 14v-14l-24 14Z`} stroke="#3e4b5d" fill="none" strokeWidth="1.4"/>{/each}
+    {#each [-267,-166,166,267] as x}
+      <g transform={`translate(${x} 0)`}>
+        <rect x="-42" y="-178" width="84" height="158" fill="url(#stationCells)" stroke="#a8bbc8" strokeWidth="3"/>
+        <rect x="-42" y="20" width="84" height="158" fill="url(#stationCells)" stroke="#a8bbc8" strokeWidth="3"/>
+        <path d="M0 -178V178M-42 -100H42M-42 100H42" stroke="#a0c2d9" strokeWidth="2"/>
+        <rect x="-8" y="-23" width="16" height="46" rx="4" fill="#b8c5c9" stroke="#677c8d"/>
+      </g>
+    {/each}
+    <rect x="-123" y="-31" width="246" height="62" rx="27" fill="url(#stationMetal)" stroke="#95a5b3"/>
+    <ellipse cx="-112" cy="0" rx="11" ry="29" fill="#7d8e9c" stroke="#d7deda"/>
+    <ellipse cx="112" cy="0" rx="11" ry="29" fill="#a6b4bd" stroke="#d7deda"/>
+    {#each [-76,-42,27,63,95] as x}<path d={`M${x} -29v58`} stroke="#708697" strokeWidth="3"/>{/each}
+    <rect x="-24" y="-118" width="48" height="236" rx="20" fill="url(#stationMetal)" stroke="#92a3b2"/>
+    {#each [-98,-66,53,87] as y}<path d={`M-22 ${y}H22`} stroke="#7c8b96" strokeWidth="2.5"/>{/each}
+    <rect x="-43" y="-42" width="86" height="84" rx="12" fill="url(#stationMetal)" stroke="#d2d9db" strokeWidth="2"/>
+    <circle r="25" fill="#8097ac" stroke="#d9e3e6" strokeWidth="3"/>
+    {#each range(6) as i}<circle cx={polar(0,0,16,i*60)[0]} cy={polar(0,0,16,i*60)[1]} r="6" fill="#23455f" stroke="#9dc6db"/>{/each}
+    <rect x="-17" y="-144" width="34" height="32" fill="#798b9b" stroke="#ced9dc"/>
+    <path d="M-26 -143L-32 -177 -11 -204H11L32 -177 26 -143Z" fill="url(#stationMetal)" stroke="#e7ebe9"/>
+    <path d="M-21 -174L-14 -188H14L21 -174Z" fill="#325470"/>
+    <path d="M-28 -158L-45 -137 -27 -145M28 -158L45 -137 27 -145" fill="#8ba3b5" stroke="#d4dbdb"/>
+    <rect x="-12" y="109" width="24" height="24" fill="#62768a"/>
+    <path d="M-12 133L-26 150V163H26V150L12 133Z" fill="#a8b9c4"/>
+    <g transform="translate(-104 -37)"><path d="M0 0V-48" stroke="#dbe1dd" strokeWidth="3"/><path d="M-25 -53Q0 -25 25 -53Z" fill="#bbc8d0" stroke="#667d91"/><path d="M0 -40V-62" stroke="#b2bfc9" strokeWidth="2"/></g>
+  </g>
+  {#each [[339,44,386,58,"Docked crew ship"],[409,197,540,87,"Habitation modules"],[374,229,84,43,"Observation cupola"],[179,279,39,380,"Solar arrays"],[396,352,543,379,"Cargo module"]] as l}
+    <g><path d={`M${l[0]} ${l[1]}L${l[2]} ${l[3]}`} stroke="#a0c4d7" strokeWidth=".8" fill="none"/><circle cx={l[0]} cy={l[1]} r="2.8" fill="#f5e2a6"/><text x={l[2]} y={l[3]-7} textAnchor={l[2]>500?"start":"middle"} fill="#edf4f8" fontSize="11">{l[4]}</text></g>
+  {/each}
+</svg>

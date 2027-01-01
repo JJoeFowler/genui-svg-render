@@ -1,0 +1,12 @@
+<svg viewBox="0 0 260 196" xmlns="http://www.w3.org/2000/svg" color="#1f2937" font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+      <rect width="260" height="196" rx="8" fill="#ece5ea"/>
+      <ellipse cx="130" cy="156" rx="85" ry="8" fill="#7b6576" opacity=".13"/>
+      <path d="M49 74L49 24 105 58 158 58 207 24 210 80 183 115 167 150 91 150 76 114Z" fill="#c68c9e" stroke="#986579"/>
+      <path d="M49 24L105 58 76 82Z" fill="#e8bdc7"/><path d="M207 24L158 58 184 81Z" fill="#e8bdc7"/>
+      <path d="M49 74L76 82 130 109 76 114Z" fill="#aa7188"/><path d="M210 80L184 81 130 109 183 115Z" fill="#aa7188"/>
+      <path d="M76 114L130 109 183 115 167 150 91 150Z" fill="#e1aebd"/>
+      <path d="M130 109L130 145 91 150M130 145L167 150" fill="none" stroke="#b47b90"/>
+      <path d="M91 90l14 4M155 94l14 -4" stroke="#79566b" stroke-width="3"/>
+      <path d="M123 106H137L130 114Z" fill="#79566b"/>
+      <text x="130" y="182" font-size="14" text-anchor="middle" fill="#80596d">Cat</text>
+    </svg>

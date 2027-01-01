@@ -1,0 +1,11 @@
+<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" color="#1f2937" font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+          <defs><linearGradient id="paper9"><stop stop-color="#d68d76"/><stop offset="1" stop-color="#f0b9a1"/></linearGradient></defs>
+          <path d="M7 43 L40 62 L27 20 L17 35 L12 28 L23 10 L34 24 L53 58 L64 63 L108 9 L98 46 L76 74 L107 98 L61 88 L37 79 L14 103 L20 72Z" transform="translate(2 3)" fill="#000" opacity=".08"/>
+          <path d="M7 43 L40 62 L27 20 L17 35 L12 28 L23 10 L34 24 L53 58 L64 63 L108 9 L98 46 L76 74 L107 98 L61 88 L37 79 L14 103 L20 72Z" fill="url(#paper9)" stroke="#98604e" stroke-width="1.2" stroke-linejoin="round"/>
+          
+            <path d="M7 43 L61 88 L14 103 L20 72Z" fill="#f6cdba" stroke="#b47c67" stroke-width=".8"/>
+          
+          <path d="M40 62 L61 88 L64 63 M53 58 L37 79 M76 74 L61 88" fill="none" stroke="#9e6554" stroke-width=".9" stroke-dasharray="3 2"/>
+          
+          <circle cx="10" cy="10" r="8" fill="#82584a"/><text x="10" y="13" text-anchor="middle" font-size="8" fill="white">10</text>
+        </svg>

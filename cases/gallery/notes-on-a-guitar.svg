@@ -1,0 +1,171 @@
+<svg viewBox="0 0 380 223" xmlns="http://www.w3.org/2000/svg" color="#1f2937" font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+  <defs><linearGradient id="fretwood" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#65442d"/><stop offset=".5" stop-color="#92704d"/><stop offset="1" stop-color="#65442d"/></linearGradient></defs>
+  <rect x="64" y="27" width="309" height="158" rx="4" fill="url(#fretwood)"/>
+  <rect x="62" y="27" width="6" height="158" fill="#e3d9c2"/>
+  
+    <text x="45" y="16" font-size="10" text-anchor="middle" fill="currentColor">Open</text>
+    
+  
+    <text x="90" y="16" font-size="10" text-anchor="middle" fill="currentColor">1</text>
+    
+      <path d="M119 27 V185" stroke="#d3d0c9" stroke-width="3"/>
+    
+  
+    <text x="147" y="16" font-size="10" text-anchor="middle" fill="currentColor">2</text>
+    
+      <path d="M176 27 V185" stroke="#d3d0c9" stroke-width="3"/>
+    
+  
+    <text x="204" y="16" font-size="10" text-anchor="middle" fill="currentColor">3</text>
+    
+      <path d="M233 27 V185" stroke="#d3d0c9" stroke-width="3"/>
+    
+  
+    <text x="261" y="16" font-size="10" text-anchor="middle" fill="currentColor">4</text>
+    
+      <path d="M290 27 V185" stroke="#d3d0c9" stroke-width="3"/>
+    
+  
+    <text x="318" y="16" font-size="10" text-anchor="middle" fill="currentColor">5</text>
+    
+      <path d="M347 27 V185" stroke="#d3d0c9" stroke-width="3"/>
+    
+  
+  <circle cx="204" cy="106" r="5" fill="#e4d8bf" opacity=".7"/>
+  <circle cx="318" cy="106" r="5" fill="#e4d8bf" opacity=".7"/>
+  
+    <path d="M60 40 H373" stroke="#eadfca" stroke-width="0.7"/>
+    <text x="4" y="44" font-size="12" font-weight="700" fill="currentColor">E₄</text>
+    
+      <circle cx="45" cy="40" r="11" fill="#c7783f"/>
+      <text x="45" y="44" text-anchor="middle" font-size="10" font-weight="700" fill="white">E</text>
+    
+      <circle cx="90" cy="40" r="11.5" fill="#f0e5cf"/>
+      <text x="90" y="44" text-anchor="middle" font-size="10" font-weight="700" fill="#4b4133">F</text>
+    
+      <circle cx="147" cy="40" r="11.5" fill="#f0e5cf"/>
+      <text x="147" y="44" text-anchor="middle" font-size="10" font-weight="700" fill="#4b4133">F♯</text>
+    
+      <circle cx="204" cy="40" r="11.5" fill="#f0e5cf"/>
+      <text x="204" y="44" text-anchor="middle" font-size="10" font-weight="700" fill="#4b4133">G</text>
+    
+      <circle cx="261" cy="40" r="11.5" fill="#f0e5cf"/>
+      <text x="261" y="44" text-anchor="middle" font-size="10" font-weight="700" fill="#4b4133">G♯</text>
+    
+      <circle cx="318" cy="40" r="11.5" fill="#f0e5cf"/>
+      <text x="318" y="44" text-anchor="middle" font-size="10" font-weight="700" fill="#4b4133">A</text>
+    
+  
+    <path d="M60 66 H373" stroke="#eadfca" stroke-width="1.08"/>
+    <text x="4" y="70" font-size="12" font-weight="700" fill="currentColor">B₃</text>
+    
+      <circle cx="45" cy="66" r="11" fill="#c7783f"/>
+      <text x="45" y="70" text-anchor="middle" font-size="10" font-weight="700" fill="white">B</text>
+    
+      <circle cx="90" cy="66" r="11.5" fill="#6cb6a0"/>
+      <text x="90" y="70" text-anchor="middle" font-size="10" font-weight="700" fill="#4b4133">C</text>
+    
+      <circle cx="147" cy="66" r="11.5" fill="#f0e5cf"/>
+      <text x="147" y="70" text-anchor="middle" font-size="10" font-weight="700" fill="#4b4133">C♯</text>
+    
+      <circle cx="204" cy="66" r="11.5" fill="#f0e5cf"/>
+      <text x="204" y="70" text-anchor="middle" font-size="10" font-weight="700" fill="#4b4133">D</text>
+    
+      <circle cx="261" cy="66" r="11.5" fill="#f0e5cf"/>
+      <text x="261" y="70" text-anchor="middle" font-size="10" font-weight="700" fill="#4b4133">D♯</text>
+    
+      <circle cx="318" cy="66" r="11.5" fill="#f0e5cf"/>
+      <text x="318" y="70" text-anchor="middle" font-size="10" font-weight="700" fill="#4b4133">E</text>
+    
+  
+    <path d="M60 92 H373" stroke="#eadfca" stroke-width="1.46"/>
+    <text x="4" y="96" font-size="12" font-weight="700" fill="currentColor">G₃</text>
+    
+      <circle cx="45" cy="92" r="11" fill="#c7783f"/>
+      <text x="45" y="96" text-anchor="middle" font-size="10" font-weight="700" fill="white">G</text>
+    
+      <circle cx="90" cy="92" r="11.5" fill="#f0e5cf"/>
+      <text x="90" y="96" text-anchor="middle" font-size="10" font-weight="700" fill="#4b4133">G♯</text>
+    
+      <circle cx="147" cy="92" r="11.5" fill="#f0e5cf"/>
+      <text x="147" y="96" text-anchor="middle" font-size="10" font-weight="700" fill="#4b4133">A</text>
+    
+      <circle cx="204" cy="92" r="11.5" fill="#f0e5cf"/>
+      <text x="204" y="96" text-anchor="middle" font-size="10" font-weight="700" fill="#4b4133">A♯</text>
+    
+      <circle cx="261" cy="92" r="11.5" fill="#f0e5cf"/>
+      <text x="261" y="96" text-anchor="middle" font-size="10" font-weight="700" fill="#4b4133">B</text>
+    
+      <circle cx="318" cy="92" r="11.5" fill="#6cb6a0"/>
+      <text x="318" y="96" text-anchor="middle" font-size="10" font-weight="700" fill="#4b4133">C</text>
+    
+  
+    <path d="M60 118 H373" stroke="#eadfca" stroke-width="1.84"/>
+    <text x="4" y="122" font-size="12" font-weight="700" fill="currentColor">D₃</text>
+    
+      <circle cx="45" cy="118" r="11" fill="#c7783f"/>
+      <text x="45" y="122" text-anchor="middle" font-size="10" font-weight="700" fill="white">D</text>
+    
+      <circle cx="90" cy="118" r="11.5" fill="#f0e5cf"/>
+      <text x="90" y="122" text-anchor="middle" font-size="10" font-weight="700" fill="#4b4133">D♯</text>
+    
+      <circle cx="147" cy="118" r="11.5" fill="#f0e5cf"/>
+      <text x="147" y="122" text-anchor="middle" font-size="10" font-weight="700" fill="#4b4133">E</text>
+    
+      <circle cx="204" cy="118" r="11.5" fill="#f0e5cf"/>
+      <text x="204" y="122" text-anchor="middle" font-size="10" font-weight="700" fill="#4b4133">F</text>
+    
+      <circle cx="261" cy="118" r="11.5" fill="#f0e5cf"/>
+      <text x="261" y="122" text-anchor="middle" font-size="10" font-weight="700" fill="#4b4133">F♯</text>
+    
+      <circle cx="318" cy="118" r="11.5" fill="#f0e5cf"/>
+      <text x="318" y="122" text-anchor="middle" font-size="10" font-weight="700" fill="#4b4133">G</text>
+    
+  
+    <path d="M60 144 H373" stroke="#eadfca" stroke-width="2.2199999999999998"/>
+    <text x="4" y="148" font-size="12" font-weight="700" fill="currentColor">A₂</text>
+    
+      <circle cx="45" cy="144" r="11" fill="#c7783f"/>
+      <text x="45" y="148" text-anchor="middle" font-size="10" font-weight="700" fill="white">A</text>
+    
+      <circle cx="90" cy="144" r="11.5" fill="#f0e5cf"/>
+      <text x="90" y="148" text-anchor="middle" font-size="10" font-weight="700" fill="#4b4133">A♯</text>
+    
+      <circle cx="147" cy="144" r="11.5" fill="#f0e5cf"/>
+      <text x="147" y="148" text-anchor="middle" font-size="10" font-weight="700" fill="#4b4133">B</text>
+    
+      <circle cx="204" cy="144" r="11.5" fill="#6cb6a0"/>
+      <text x="204" y="148" text-anchor="middle" font-size="10" font-weight="700" fill="#4b4133">C</text>
+    
+      <circle cx="261" cy="144" r="11.5" fill="#f0e5cf"/>
+      <text x="261" y="148" text-anchor="middle" font-size="10" font-weight="700" fill="#4b4133">C♯</text>
+    
+      <circle cx="318" cy="144" r="11.5" fill="#f0e5cf"/>
+      <text x="318" y="148" text-anchor="middle" font-size="10" font-weight="700" fill="#4b4133">D</text>
+    
+  
+    <path d="M60 170 H373" stroke="#eadfca" stroke-width="2.5999999999999996"/>
+    <text x="4" y="174" font-size="12" font-weight="700" fill="currentColor">E₂</text>
+    
+      <circle cx="45" cy="170" r="11" fill="#c7783f"/>
+      <text x="45" y="174" text-anchor="middle" font-size="10" font-weight="700" fill="white">E</text>
+    
+      <circle cx="90" cy="170" r="11.5" fill="#f0e5cf"/>
+      <text x="90" y="174" text-anchor="middle" font-size="10" font-weight="700" fill="#4b4133">F</text>
+    
+      <circle cx="147" cy="170" r="11.5" fill="#f0e5cf"/>
+      <text x="147" y="174" text-anchor="middle" font-size="10" font-weight="700" fill="#4b4133">F♯</text>
+    
+      <circle cx="204" cy="170" r="11.5" fill="#f0e5cf"/>
+      <text x="204" y="174" text-anchor="middle" font-size="10" font-weight="700" fill="#4b4133">G</text>
+    
+      <circle cx="261" cy="170" r="11.5" fill="#f0e5cf"/>
+      <text x="261" y="174" text-anchor="middle" font-size="10" font-weight="700" fill="#4b4133">G♯</text>
+    
+      <circle cx="318" cy="170" r="11.5" fill="#f0e5cf"/>
+      <text x="318" y="174" text-anchor="middle" font-size="10" font-weight="700" fill="#4b4133">A</text>
+    
+  
+  <path d="M7 196 H373" stroke="currentColor" opacity=".15"/>
+  <text x="190" y="210" text-anchor="middle" font-size="10" fill="currentColor">Standard tuning · Each fret raises pitch by one semitone</text>
+</svg>

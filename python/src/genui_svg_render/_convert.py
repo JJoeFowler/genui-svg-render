@@ -5,8 +5,27 @@ from __future__ import annotations
 import math
 from collections.abc import Mapping
 
+from genui_svg_render._containers import Scope, share
 from genui_svg_render._text import from_units, to_units
 from genui_svg_render._values import UNDEFINED, JSArray, JSObject, Value
+
+
+def scope_from_python(values: Mapping[str, object]) -> Scope:
+    """Turn a caller's named values into the names an expression can see.
+
+    Args:
+        values: As for ``from_python``.
+
+    Returns:
+        The names. A drawing can't change what they hold.
+
+    Raises:
+        TypeError: As ``from_python`` does.
+
+    """
+    names = from_python(values)
+    share(names)
+    return dict(names)
 
 
 def from_python(values: Mapping[str, object]) -> JSObject:

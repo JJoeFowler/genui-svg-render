@@ -1,6 +1,19 @@
 # Shared cases
 
-The behavior every implementation of this library must have, as plain data: an input, and the output or refusal it must give. The TypeScript and Python tests both run every case here.
+The behavior every implementation of this library must have, as plain data: an input, and the output or refusal it must give. The TypeScript and Python tests both run every case here, so together the cases are the library's conformance suite: a package in another language would have to pass them too.
+
+## Contents
+
+- [Files](#files)
+- [Expression cases](#expression-cases)
+- [Template cases](#template-cases)
+- [Answer cases](#answer-cases)
+- [Values JSON cannot hold](#values-json-cannot-hold)
+- [Refusals](#refusals)
+- [Limits a runner applies to every case](#limits-a-runner-applies-to-every-case)
+- [Drawings ChatGPT made](#drawings-chatgpt-made)
+- [SVG files from other projects](#svg-files-from-other-projects)
+- [Where the expected results come from](#where-the-expected-results-come-from)
 
 ## Files
 
@@ -16,7 +29,7 @@ A runner reads every file in this folder except this one and the `LICENSE-*` fil
 | `guards` | One line saying what goes wrong if the case fails |
 | `expr` | The expression's source |
 | `scope` | Optional: the names the expression can see |
-| `budget` | Optional: `steps` and `size` still allowed; each is 2,000,000 when left out |
+| `budget` | Optional: `steps` and `size` still allowed; 8,000,000 and 4,000,000 when left out |
 | `value` | The value the expression must give |
 | `refuses` | In place of `value`: the reason the expression must be refused |
 
@@ -26,13 +39,26 @@ A template case has `name` and `guards` as above, and:
 
 | Field | Meaning |
 | --- | --- |
-| `op` | `expand` runs the template's blocks and expressions; `valid` turns JSX names and the root element into standalone SVG; `drawing` does both |
+| `op` | What to do. `expand` runs the template's blocks and expressions; `valid` turns JSX names and the root element into standalone SVG; `drawing` does both; `answer` is for [answer cases](#answer-cases) |
 | `markup` or `markupFile` | The input. A file's text is read without its leading and trailing whitespace |
-| `options` | Optional, for `valid` and `drawing`: `ink` and `font` |
+| `options` | Optional, for `valid` and `drawing`: `ink` and `font`, and for `drawing` also `maxSteps`, the steps it may take |
+| `scope` | Optional, for `expand` and `drawing`: the names the drawing can see |
 | `budget` | Optional, for `expand` |
 | `svg` or `svgFile` | The exact output. A file holds the output and nothing else, with no final newline added |
 | `refuses` | In place of the output: the reason the markup must be refused |
-| `reviewed` | Optional, with `svgFile`: whether a person has looked at the drawing |
+| `reviewed` | Optional, with `svgFile`: whether a person has looked at the drawing, or at every drawing of an answer |
+
+## Answer cases
+
+An answer case is a template case whose `op` is `answer`. Its `markup` is a whole answer, it can have `scope` and `options`, and in place of an output it has `drawings`: a list of what must be found, in order. Each entry has:
+
+| Field | Meaning |
+| --- | --- |
+| `start`, `end` | The drawing's place in the answer, in UTF-16 code units: its first character, and the one after its last |
+| `svg` or `svgFile` | The exact output, here or in a file as for a template case |
+| `refuses` | In place of the output: the reason this drawing must be refused |
+
+So a long answer can be a file of its own: `markupFile` names the `*.genui` file with the whole answer, the definitions and loops around a drawing included, and each entry of `drawings` names an `*.svg` file. The places count from the first character of the file's text that isn't whitespace.
 
 ## Values JSON cannot hold
 
@@ -54,21 +80,27 @@ A refusal is named by its reason, never by its message.
 | Code | The input was refused because |
 | --- | --- |
 | `too-much-work` | it spent the budget's steps or size |
-| `too-large` | the markup passed its length cap |
-| `too-deep` | brackets, calls, or blocks are nested too deeply |
+| `too-large` | the markup or the answer passed its length cap |
+| `too-deep` | brackets, calls, blocks, definitions, or JSON with a replacer are nested too deeply |
 | `unknown-name` | it names something that is not in scope or among the allowed globals |
-| `blocked` | it reaches for a property or function that is never allowed |
+| `blocked` | it reaches for a property or function that is never allowed, or changes a value that is not its own |
 | `unsupported-property` | it reads an inherited property that is not on the allowed list |
 | `syntax` | the expression is not in the supported language |
 | `bad-escape` | a `\u` or `\x` escape is malformed |
 | `bad-type` | a value is the wrong kind for what is done with it |
-| `bad-template` | a block is unclosed, misplaced, or malformed |
-| `native-error` | a built-in method the expression called raised an error |
+| `bad-template` | a block is unclosed, misplaced, or malformed, or a drawing never ends |
+| `native-error` | JavaScript itself would stop with an error there, such as for a change to a constant |
 
 ## Limits a runner applies to every case
 
-- A refusal must come within 3 seconds in TypeScript and 10 in Python, which is slower.
+- A refusal must come within 3 seconds in TypeScript and 30 in Python, which is slower. With the usual limit on steps a drawing may take longer than that, so a case that would use it all up sets a lower one.
 - The cases must leave the language's built-in objects unchanged.
+
+## Drawings ChatGPT made
+
+`drawings/corpus.jsonl` holds 15 drawings ChatGPT made, beside a few that were written to do harm. `gallery/` holds 148 more requests, from a bridge rectifier to a comic, which ChatGPT answered with 285 pictures. They were drawn for this repository, and each `*.genui` file is what ChatGPT wrote, unchanged, with the definitions and loops its drawings use. A file that is a single drawing and needs nothing from outside it is a `drawing` case. The other 126 are `answer` cases.
+
+They show that the library handles what ChatGPT really writes, and some of them are the most work of any real drawing we know. The heaviest is `celestial-engine`, with about 16,700,000 steps and a size of 4,500,000. The usual limit on steps is five times that. None of this is in the published packages.
 
 ## SVG files from other projects
 
@@ -82,8 +114,12 @@ Each file is used twice: as it is, and rewritten as a drawing with JSX names, ex
 
 Files named `fixes.jsonl` hold what this library changed on purpose after it was copied. The old source gives another result for most of them, so theirs come from this library and are read by a person or an AI model before they are added.
 
+`expressions/statements.jsonl`, `expressions/building.jsonl`, `templates/definitions.jsonl`, and `answers/answers.jsonl` hold abilities the old source doesn't have. The values in the first two were worked out by running each expression in Node.js. Their refusals, and the results in the other two, were decided for this library.
+
+The results in `gallery/` come from this library too, because most of those answers define names outside the drawing. `reviewed` stays false for each of them until a person has looked at its pictures.
+
 The cases in `suites/` are described above, and `drawings/typical.jsonl` holds drawings written for this library, of the kinds ChatGPT makes most: charts, tables, timelines, and networks. All other results are produced by running the source this library was copied from, the [ai-chat-exporter](https://github.com/nikolaylosev/ai-chat-exporter) evaluator and renderer of version 0.11.2, commit `3fd3e0cf055cf4c31b3b1ef7bec38fe9b31864a7`, never written by hand. `typescript/scripts/upstream-cases.js` checks them against that source or writes them; [the TypeScript README](../typescript/README.md#shared-cases) says how to run it.
 
-A result produced by this library or the old source could be wrong in both. So `typescript/tests/node-reference.test.ts` has Node.js itself compute every expression that has a value, and run every drawing's template, and compares the results.
+A result produced by this library or the old source could be wrong in both. So `typescript/tests/node-reference.test.ts` has Node.js itself compute every expression that has a value, and run the template of every drawing and answer kept in a file, and compares the results. It leaves out the few cases that differ from JavaScript on purpose, such as one gallery drawing with a minus right before a power.
 
-The results in `expressions/math.jsonl` have the last digit that Node.js gives, on every system. A browser may be built with another `sin` and `cos`, whose last digit can differ. Powers that depend on the system's own C library are left out.
+The results in `expressions/math.jsonl` have the last digit that Node.js gives, on every system. A browser may be built with another `sin` and `cos`, whose last digit can differ. Powers are worked out by the library's own code, the same in both packages, because JavaScript leaves their last digit to the computer it runs on. A case with a power has one on which Node.js agrees.

@@ -1,0 +1,32 @@
+{@body const treeValues20=[8,4,12,2,6,10,14]}
+{@body const treePositions20=[[122,27],[62,82],[182,82],[30,139],[94,139],[150,139],[214,139]]}
+{@body const trees20=[{name:"Binary search tree",values:treeValues20,colors:Array(7).fill("#7fa5ce"),note:"Left < parent < right"},{name:"Red-black tree",values:treeValues20,colors:["#354151","#ca5965","#ca5965","#354151","#354151","#354151","#354151"],note:"Equal black-height on all paths"},{name:"Max-heap",values:[14,12,10,8,4,6,2],colors:Array(7).fill("#72b49d"),note:"Parent ≥ either child"}]}
+{#each trees20 as tree,t}
+        <svg viewBox="0 0 244 208" width="100%">
+          {#each treePositions20.slice(1) as p,i}
+            <line x1={treePositions20[Math.floor(i/2)][0]} y1={treePositions20[Math.floor(i/2)][1]} x2={p[0]} y2={p[1]} stroke="#8899aa" strokeWidth="1.8"/>
+          {/each}
+          {#if t===1}
+            {#each treePositions20.slice(3) as p,i}
+              {#each [-1,1] as s}
+                <line x1={p[0]} y1={p[1]} x2={p[0]+s*12} y2="181" stroke="#8899aa" strokeWidth="1"/>
+                <rect x={p[0]+s*12-7} y="174" width="14" height="14" rx="2" fill="#354151"/>
+                <text x={p[0]+s*12} y="184" fontSize="6" fill="#fff" textAnchor="middle">NIL</text>
+              {/each}
+            {/each}
+          {/if}
+          {#each tree.values as n,i}
+            <circle cx={treePositions20[i][0]} cy={treePositions20[i][1]} r="19" fill={tree.colors[i]} stroke={t===1?tree.colors[i]:"#607d96"} strokeWidth="1.7"/>
+            <text x={treePositions20[i][0]} y={treePositions20[i][1]+5} textAnchor="middle" fill={t===1?"white":"#233d50"} fontSize="15" fontWeight="bold">{n}</text>
+          {/each}
+          {#if t===0}
+            <text x="122" y="184" textAnchor="middle" fontSize="10.5" fill="currentColor">In-order traversal</text>
+            <text x="122" y="199" textAnchor="middle" fontSize="10.5" fill="currentColor">2, 4, 6, 8, 10, 12, 14</text>
+          {:else if t===2}
+            {#each tree.values as n,i}
+              <rect x={12+i*31} y="175" width="29" height="23" rx="2" fill="#72b49d" fillOpacity=".25" stroke="#72b49d"/>
+              <text x={26+i*31} y="190" textAnchor="middle" fontSize="11" fill="currentColor">{n}</text>
+            {/each}
+          {/if}
+        </svg>
+{/each}

@@ -1,0 +1,1522 @@
+<svg viewBox="0 0 600 410" xmlns="http://www.w3.org/2000/svg" color="#1f2937" font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <clipPath id="penrose-window"><rect x="15" y="15" width="570" height="380" rx="8"/></clipPath>
+    <linearGradient id="penrose-thick" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#49c5b6"/><stop offset="1" stop-color="#167b83"/></linearGradient>
+    <linearGradient id="penrose-thin"><stop stop-color="#f1cd75"/><stop offset="1" stop-color="#d99c37"/></linearGradient>
+  </defs>
+  <rect width="600" height="410" rx="12" fill="#142c35"/>
+  <g clip-path="url(#penrose-window)">
+    
+      <polygon key="0" points="-30.205,118.976 -5.205,118.976 2.52,142.753 -22.48,142.753" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="1" points="-30.205,195.918 -5.205,195.918 2.52,219.695 -22.48,219.695" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="2" points="-30.205,243.471 -5.205,243.471 2.52,267.247 -22.48,267.247" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="3" points="-30.205,320.413 -5.205,320.413 2.52,344.19 -22.48,344.19" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="4" points="42.971,18.258 67.971,18.258 75.697,42.034 50.697,42.034" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="5" points="42.971,95.2 67.971,95.2 75.697,118.976 50.697,118.976" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="6" points="22.746,157.447 47.746,157.447 55.471,181.224 30.471,181.224" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="7" points="42.971,219.695 67.971,219.695 75.697,243.471 50.697,243.471" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="8" points="22.746,281.942 47.746,281.942 55.471,305.719 30.471,305.719" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="9" points="22.746,358.884 47.746,358.884 55.471,382.661 30.471,382.661" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="10" points="42.971,421.132 67.971,421.132 75.697,444.908 50.697,444.908" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="11" points="95.922,-67.766 120.922,-67.766 128.647,-43.99 103.647,-43.99" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="12" points="116.147,-5.519 141.147,-5.519 148.873,18.258 123.873,18.258" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="13" points="95.922,56.729 120.922,56.729 128.647,80.505 103.647,80.505" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="14" points="95.922,133.671 120.922,133.671 128.647,157.447 103.647,157.447" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="15" points="95.922,181.224 120.922,181.224 128.647,205 103.647,205" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="16" points="95.922,258.166 120.922,258.166 128.647,281.942 103.647,281.942" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="17" points="95.922,335.108 120.922,335.108 128.647,358.884 103.647,358.884" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="18" points="95.922,382.661 120.922,382.661 128.647,406.437 103.647,406.437" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="19" points="95.922,459.603 120.922,459.603 128.647,483.379 103.647,483.379" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="20" points="161.373,-67.766 186.373,-67.766 194.098,-43.99 169.098,-43.99" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="21" points="161.373,-20.213 186.373,-20.213 194.098,3.563 169.098,3.563" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="22" points="161.373,56.729 186.373,56.729 194.098,80.505 169.098,80.505" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="23" points="141.147,118.976 166.147,118.976 173.873,142.753 148.873,142.753" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="24" points="161.373,181.224 186.373,181.224 194.098,205 169.098,205" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="25" points="161.373,258.166 186.373,258.166 194.098,281.942 169.098,281.942" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="26" points="141.147,320.413 166.147,320.413 173.873,344.19 148.873,344.19" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="27" points="161.373,382.661 186.373,382.661 194.098,406.437 169.098,406.437" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="28" points="141.147,444.908 166.147,444.908 173.873,468.684 148.873,468.684" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="29" points="161.373,507.156 186.373,507.156 194.098,530.932 169.098,530.932" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="30" points="214.324,-106.237 239.324,-106.237 247.049,-82.461 222.049,-82.461" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="31" points="234.549,-43.99 259.549,-43.99 267.275,-20.213 242.275,-20.213" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="32" points="214.324,18.258 239.324,18.258 247.049,42.034 222.049,42.034" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="33" points="214.324,95.2 239.324,95.2 247.049,118.976 222.049,118.976" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="34" points="234.549,157.447 259.549,157.447 267.275,181.224 242.275,181.224" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="35" points="214.324,219.695 239.324,219.695 247.049,243.471 222.049,243.471" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="36" points="214.324,296.637 239.324,296.637 247.049,320.413 222.049,320.413" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="37" points="214.324,344.19 239.324,344.19 247.049,367.966 222.049,367.966" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="38" points="214.324,421.132 239.324,421.132 247.049,444.908 222.049,444.908" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="39" points="234.549,483.379 259.549,483.379 267.275,507.156 242.275,507.156" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="40" points="279.775,-106.237 304.775,-106.237 312.5,-82.461 287.5,-82.461" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="41" points="279.775,-58.684 304.775,-58.684 312.5,-34.908 287.5,-34.908" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="42" points="279.775,18.258 304.775,18.258 312.5,42.034 287.5,42.034" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="43" points="279.775,95.2 304.775,95.2 312.5,118.976 287.5,118.976" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="44" points="279.775,142.753 304.775,142.753 312.5,166.529 287.5,166.529" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="45" points="279.775,219.695 304.775,219.695 312.5,243.471 287.5,243.471" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="46" points="259.549,281.942 284.549,281.942 292.275,305.719 267.275,305.719" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="47" points="279.775,344.19 304.775,344.19 312.5,367.966 287.5,367.966" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="48" points="279.775,421.132 304.775,421.132 312.5,444.908 287.5,444.908" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="49" points="279.775,468.684 304.775,468.684 312.5,492.461 287.5,492.461" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="50" points="279.775,545.627 304.775,545.627 312.5,569.403 287.5,569.403" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="51" points="352.951,-82.461 377.951,-82.461 385.676,-58.684 360.676,-58.684" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="52" points="352.951,-5.519 377.951,-5.519 385.676,18.258 360.676,18.258" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="53" points="332.725,56.729 357.725,56.729 365.451,80.505 340.451,80.505" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="54" points="352.951,118.976 377.951,118.976 385.676,142.753 360.676,142.753" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="55" points="332.725,181.224 357.725,181.224 365.451,205 340.451,205" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="56" points="332.725,258.166 357.725,258.166 365.451,281.942 340.451,281.942" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="57" points="352.951,320.413 377.951,320.413 385.676,344.19 360.676,344.19" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="58" points="332.725,382.661 357.725,382.661 365.451,406.437 340.451,406.437" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="59" points="352.951,444.908 377.951,444.908 385.676,468.684 360.676,468.684" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="60" points="352.951,521.85 377.951,521.85 385.676,545.627 360.676,545.627" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="61" points="426.127,-106.237 451.127,-106.237 458.853,-82.461 433.853,-82.461" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="62" points="405.902,-43.99 430.902,-43.99 438.627,-20.213 413.627,-20.213" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="63" points="405.902,32.952 430.902,32.952 438.627,56.729 413.627,56.729" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="64" points="405.902,80.505 430.902,80.505 438.627,104.281 413.627,104.281" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="65" points="405.902,157.447 430.902,157.447 438.627,181.224 413.627,181.224" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="66" points="405.902,234.389 430.902,234.389 438.627,258.166 413.627,258.166" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="67" points="405.902,281.942 430.902,281.942 438.627,305.719 413.627,305.719" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="68" points="405.902,358.884 430.902,358.884 438.627,382.661 413.627,382.661" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="69" points="426.127,421.132 451.127,421.132 458.853,444.908 433.853,444.908" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="70" points="405.902,483.379 430.902,483.379 438.627,507.156 413.627,507.156" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="71" points="471.353,-43.99 496.353,-43.99 504.078,-20.213 479.078,-20.213" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="72" points="451.127,18.258 476.127,18.258 483.853,42.034 458.853,42.034" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="73" points="471.353,80.505 496.353,80.505 504.078,104.281 479.078,104.281" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="74" points="471.353,157.447 496.353,157.447 504.078,181.224 479.078,181.224" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="75" points="451.127,219.695 476.127,219.695 483.853,243.471 458.853,243.471" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="76" points="471.353,281.942 496.353,281.942 504.078,305.719 479.078,305.719" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="77" points="471.353,358.884 496.353,358.884 504.078,382.661 479.078,382.661" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="78" points="471.353,406.437 496.353,406.437 504.078,430.213 479.078,430.213" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="79" points="471.353,483.379 496.353,483.379 504.078,507.156 479.078,507.156" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="80" points="524.303,-5.519 549.303,-5.519 557.029,18.258 532.029,18.258" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="81" points="544.529,56.729 569.529,56.729 577.254,80.505 552.254,80.505" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="82" points="524.303,118.976 549.303,118.976 557.029,142.753 532.029,142.753" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="83" points="524.303,195.918 549.303,195.918 557.029,219.695 532.029,219.695" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="84" points="544.529,258.166 569.529,258.166 577.254,281.942 552.254,281.942" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="85" points="524.303,320.413 549.303,320.413 557.029,344.19 532.029,344.19" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="86" points="544.529,382.661 569.529,382.661 577.254,406.437 552.254,406.437" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="87" points="524.303,444.908 549.303,444.908 557.029,468.684 532.029,468.684" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="88" points="597.48,95.2 622.48,95.2 630.205,118.976 605.205,118.976" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="89" points="597.48,172.142 622.48,172.142 630.205,195.918 605.205,195.918" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="90" points="597.48,219.695 622.48,219.695 630.205,243.471 605.205,243.471" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="91" points="597.48,296.637 622.48,296.637 630.205,320.413 605.205,320.413" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="92" points="597.48,344.19 622.48,344.19 630.205,367.966 605.205,367.966" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="93" points="642.705,157.447 667.705,157.447 675.431,181.224 650.431,181.224" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="94" points="-22.48,142.753 2.52,142.753 -17.705,157.447 -42.705,157.447" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="95" points="-22.48,267.247 2.52,267.247 -17.705,281.942 -42.705,281.942" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="96" points="50.697,42.034 75.697,42.034 55.471,56.729 30.471,56.729" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="97" points="42.971,142.753 67.971,142.753 47.746,157.447 22.746,157.447" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="98" points="50.697,243.471 75.697,243.471 55.471,258.166 30.471,258.166" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="99" points="42.971,344.19 67.971,344.19 47.746,358.884 22.746,358.884" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="100" points="116.147,-82.461 141.147,-82.461 120.922,-67.766 95.922,-67.766" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="101" points="116.147,42.034 141.147,42.034 120.922,56.729 95.922,56.729" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="102" points="116.147,118.976 141.147,118.976 120.922,133.671 95.922,133.671" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="103" points="116.147,243.471 141.147,243.471 120.922,258.166 95.922,258.166" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="104" points="116.147,320.413 141.147,320.413 120.922,335.108 95.922,335.108" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="105" points="116.147,444.908 141.147,444.908 120.922,459.603 95.922,459.603" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="106" points="169.098,3.563 194.098,3.563 173.873,18.258 148.873,18.258" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="107" points="161.373,104.281 186.373,104.281 166.147,118.976 141.147,118.976" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="108" points="169.098,205 194.098,205 173.873,219.695 148.873,219.695" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="109" points="161.373,305.719 186.373,305.719 166.147,320.413 141.147,320.413" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="110" points="169.098,406.437 194.098,406.437 173.873,421.132 148.873,421.132" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="111" points="234.549,-120.932 259.549,-120.932 239.324,-106.237 214.324,-106.237" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="112" points="242.275,-20.213 267.275,-20.213 247.049,-5.519 222.049,-5.519" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="113" points="234.549,80.505 259.549,80.505 239.324,95.2 214.324,95.2" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="114" points="234.549,205 259.549,205 239.324,219.695 214.324,219.695" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="115" points="234.549,281.942 259.549,281.942 239.324,296.637 214.324,296.637" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="116" points="234.549,406.437 259.549,406.437 239.324,421.132 214.324,421.132" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="117" points="242.275,507.156 267.275,507.156 247.049,521.85 222.049,521.85" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="118" points="287.5,-34.908 312.5,-34.908 292.275,-20.213 267.275,-20.213" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="119" points="287.5,42.034 312.5,42.034 292.275,56.729 267.275,56.729" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="120" points="287.5,166.529 312.5,166.529 292.275,181.224 267.275,181.224" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="121" points="279.775,267.247 304.775,267.247 284.549,281.942 259.549,281.942" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="122" points="287.5,367.966 312.5,367.966 292.275,382.661 267.275,382.661" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="123" points="287.5,492.461 312.5,492.461 292.275,507.156 267.275,507.156" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="124" points="360.676,-58.684 385.676,-58.684 365.451,-43.99 340.451,-43.99" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="125" points="352.951,42.034 377.951,42.034 357.725,56.729 332.725,56.729" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="126" points="360.676,142.753 385.676,142.753 365.451,157.447 340.451,157.447" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="127" points="352.951,243.471 377.951,243.471 357.725,258.166 332.725,258.166" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="128" points="352.951,367.966 377.951,367.966 357.725,382.661 332.725,382.661" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="129" points="360.676,468.684 385.676,468.684 365.451,483.379 340.451,483.379" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="130" points="433.853,-82.461 458.853,-82.461 438.627,-67.766 413.627,-67.766" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="131" points="426.127,18.258 451.127,18.258 430.902,32.952 405.902,32.952" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="132" points="426.127,142.753 451.127,142.753 430.902,157.447 405.902,157.447" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="133" points="426.127,219.695 451.127,219.695 430.902,234.389 405.902,234.389" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="134" points="426.127,344.19 451.127,344.19 430.902,358.884 405.902,358.884" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="135" points="426.127,468.684 451.127,468.684 430.902,483.379 405.902,483.379" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="136" points="479.078,-20.213 504.078,-20.213 483.853,-5.519 458.853,-5.519" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="137" points="479.078,104.281 504.078,104.281 483.853,118.976 458.853,118.976" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="138" points="471.353,205 496.353,205 476.127,219.695 451.127,219.695" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="139" points="479.078,305.719 504.078,305.719 483.853,320.413 458.853,320.413" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="140" points="479.078,430.213 504.078,430.213 483.853,444.908 458.853,444.908" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="141" points="544.529,-20.213 569.529,-20.213 549.303,-5.519 524.303,-5.519" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="142" points="552.254,80.505 577.254,80.505 557.029,95.2 532.029,95.2" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="143" points="544.529,181.224 569.529,181.224 549.303,195.918 524.303,195.918" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="144" points="544.529,305.719 569.529,305.719 549.303,320.413 524.303,320.413" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="145" points="552.254,406.437 577.254,406.437 557.029,421.132 532.029,421.132" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="146" points="617.705,80.505 642.705,80.505 622.48,95.2 597.48,95.2" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="147" points="617.705,157.447 642.705,157.447 622.48,172.142 597.48,172.142" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="148" points="617.705,281.942 642.705,281.942 622.48,296.637 597.48,296.637" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="149" points="-22.48,296.637 2.52,296.637 -17.705,281.942 -42.705,281.942" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="150" points="-30.205,195.918 -5.205,195.918 -25.431,181.224 -50.431,181.224" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="151" points="-22.48,95.2 2.52,95.2 -17.705,80.505 -42.705,80.505" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="152" points="42.971,421.132 67.971,421.132 47.746,406.437 22.746,406.437" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="153" points="50.697,320.413 75.697,320.413 55.471,305.719 30.471,305.719" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="154" points="42.971,219.695 67.971,219.695 47.746,205 22.746,205" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="155" points="42.971,95.2 67.971,95.2 47.746,80.505 22.746,80.505" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="156" points="50.697,-5.519 75.697,-5.519 55.471,-20.213 30.471,-20.213" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="157" points="116.147,444.908 141.147,444.908 120.922,430.213 95.922,430.213" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="158" points="116.147,320.413 141.147,320.413 120.922,305.719 95.922,305.719" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="159" points="116.147,243.471 141.147,243.471 120.922,228.776 95.922,228.776" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="160" points="116.147,118.976 141.147,118.976 120.922,104.281 95.922,104.281" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="161" points="116.147,-5.519 141.147,-5.519 120.922,-20.213 95.922,-20.213" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="162" points="116.147,-82.461 141.147,-82.461 120.922,-97.156 95.922,-97.156" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="163" points="169.098,483.379 194.098,483.379 173.873,468.684 148.873,468.684" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="164" points="169.098,358.884 194.098,358.884 173.873,344.19 148.873,344.19" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="165" points="161.373,258.166 186.373,258.166 166.147,243.471 141.147,243.471" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="166" points="169.098,157.447 194.098,157.447 173.873,142.753 148.873,142.753" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="167" points="169.098,32.952 194.098,32.952 173.873,18.258 148.873,18.258" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="168" points="161.373,-67.766 186.373,-67.766 166.147,-82.461 141.147,-82.461" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="169" points="234.549,483.379 259.549,483.379 239.324,468.684 214.324,468.684" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="170" points="242.275,382.661 267.275,382.661 247.049,367.966 222.049,367.966" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="171" points="234.549,281.942 259.549,281.942 239.324,267.247 214.324,267.247" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="172" points="234.549,157.447 259.549,157.447 239.324,142.753 214.324,142.753" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="173" points="242.275,56.729 267.275,56.729 247.049,42.034 222.049,42.034" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="174" points="234.549,-43.99 259.549,-43.99 239.324,-58.684 214.324,-58.684" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="175" points="287.5,521.85 312.5,521.85 292.275,507.156 267.275,507.156" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="176" points="287.5,397.355 312.5,397.355 292.275,382.661 267.275,382.661" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="177" points="287.5,320.413 312.5,320.413 292.275,305.719 267.275,305.719" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="178" points="287.5,195.918 312.5,195.918 292.275,181.224 267.275,181.224" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="179" points="287.5,71.423 312.5,71.423 292.275,56.729 267.275,56.729" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="180" points="287.5,-5.519 312.5,-5.519 292.275,-20.213 267.275,-20.213" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="181" points="287.5,-130.014 312.5,-130.014 292.275,-144.708 267.275,-144.708" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="182" points="352.951,521.85 377.951,521.85 357.725,507.156 332.725,507.156" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="183" points="360.676,421.132 385.676,421.132 365.451,406.437 340.451,406.437" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="184" points="352.951,320.413 377.951,320.413 357.725,305.719 332.725,305.719" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="185" points="360.676,219.695 385.676,219.695 365.451,205 340.451,205" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="186" points="360.676,95.2 385.676,95.2 365.451,80.505 340.451,80.505" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="187" points="352.951,-5.519 377.951,-5.519 357.725,-20.213 332.725,-20.213" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="188" points="360.676,-106.237 385.676,-106.237 365.451,-120.932 340.451,-120.932" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="189" points="426.127,421.132 451.127,421.132 430.902,406.437 405.902,406.437" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="190" points="426.127,344.19 451.127,344.19 430.902,329.495 405.902,329.495" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="191" points="426.127,219.695 451.127,219.695 430.902,205 405.902,205" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="192" points="433.853,118.976 458.853,118.976 438.627,104.281 413.627,104.281" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="193" points="426.127,18.258 451.127,18.258 430.902,3.563 405.902,3.563" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="194" points="426.127,-106.237 451.127,-106.237 430.902,-120.932 405.902,-120.932" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="195" points="479.078,459.603 504.078,459.603 483.853,444.908 458.853,444.908" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="196" points="471.353,358.884 496.353,358.884 476.127,344.19 451.127,344.19" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="197" points="479.078,258.166 504.078,258.166 483.853,243.471 458.853,243.471" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="198" points="479.078,133.671 504.078,133.671 483.853,118.976 458.853,118.976" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="199" points="479.078,56.729 504.078,56.729 483.853,42.034 458.853,42.034" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="200" points="479.078,-67.766 504.078,-67.766 483.853,-82.461 458.853,-82.461" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="201" points="544.529,382.661 569.529,382.661 549.303,367.966 524.303,367.966" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="202" points="544.529,258.166 569.529,258.166 549.303,243.471 524.303,243.471" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="203" points="552.254,157.447 577.254,157.447 557.029,142.753 532.029,142.753" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="204" points="544.529,56.729 569.529,56.729 549.303,42.034 524.303,42.034" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="205" points="617.705,281.942 642.705,281.942 622.48,267.247 597.48,267.247" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="206" points="617.705,157.447 642.705,157.447 622.48,142.753 597.48,142.753" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="207" points="617.705,80.505 642.705,80.505 622.48,65.81 597.48,65.81" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="208" points="-30.205,320.413 -5.205,320.413 2.52,296.637 -22.48,296.637" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="209" points="-30.205,243.471 -5.205,243.471 2.52,219.695 -22.48,219.695" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="210" points="-30.205,118.976 -5.205,118.976 2.52,95.2 -22.48,95.2" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="211" points="22.746,406.437 47.746,406.437 55.471,382.661 30.471,382.661" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="212" points="42.971,344.19 67.971,344.19 75.697,320.413 50.697,320.413" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="213" points="22.746,281.942 47.746,281.942 55.471,258.166 30.471,258.166" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="214" points="22.746,205 47.746,205 55.471,181.224 30.471,181.224" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="215" points="42.971,142.753 67.971,142.753 75.697,118.976 50.697,118.976" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="216" points="22.746,80.505 47.746,80.505 55.471,56.729 30.471,56.729" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="217" points="42.971,18.258 67.971,18.258 75.697,-5.519 50.697,-5.519" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="218" points="95.922,430.213 120.922,430.213 128.647,406.437 103.647,406.437" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="219" points="95.922,382.661 120.922,382.661 128.647,358.884 103.647,358.884" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="220" points="95.922,305.719 120.922,305.719 128.647,281.942 103.647,281.942" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="221" points="95.922,228.776 120.922,228.776 128.647,205 103.647,205" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="222" points="95.922,181.224 120.922,181.224 128.647,157.447 103.647,157.447" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="223" points="95.922,104.281 120.922,104.281 128.647,80.505 103.647,80.505" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="224" points="116.147,42.034 141.147,42.034 148.873,18.258 123.873,18.258" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="225" points="95.922,-20.213 120.922,-20.213 128.647,-43.99 103.647,-43.99" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="226" points="161.373,507.156 186.373,507.156 194.098,483.379 169.098,483.379" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="227" points="141.147,444.908 166.147,444.908 173.873,421.132 148.873,421.132" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="228" points="161.373,382.661 186.373,382.661 194.098,358.884 169.098,358.884" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="229" points="161.373,305.719 186.373,305.719 194.098,281.942 169.098,281.942" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="230" points="141.147,243.471 166.147,243.471 173.873,219.695 148.873,219.695" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="231" points="161.373,181.224 186.373,181.224 194.098,157.447 169.098,157.447" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="232" points="161.373,104.281 186.373,104.281 194.098,80.505 169.098,80.505" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="233" points="161.373,56.729 186.373,56.729 194.098,32.952 169.098,32.952" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="234" points="161.373,-20.213 186.373,-20.213 194.098,-43.99 169.098,-43.99" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="235" points="141.147,-82.461 166.147,-82.461 173.873,-106.237 148.873,-106.237" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="236" points="214.324,468.684 239.324,468.684 247.049,444.908 222.049,444.908" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="237" points="234.549,406.437 259.549,406.437 267.275,382.661 242.275,382.661" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="238" points="214.324,344.19 239.324,344.19 247.049,320.413 222.049,320.413" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="239" points="214.324,267.247 239.324,267.247 247.049,243.471 222.049,243.471" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="240" points="234.549,205 259.549,205 267.275,181.224 242.275,181.224" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="241" points="214.324,142.753 239.324,142.753 247.049,118.976 222.049,118.976" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="242" points="234.549,80.505 259.549,80.505 267.275,56.729 242.275,56.729" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="243" points="214.324,18.258 239.324,18.258 247.049,-5.519 222.049,-5.519" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="244" points="214.324,-58.684 239.324,-58.684 247.049,-82.461 222.049,-82.461" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="245" points="234.549,-120.932 259.549,-120.932 267.275,-144.708 242.275,-144.708" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="246" points="279.775,545.627 304.775,545.627 312.5,521.85 287.5,521.85" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="247" points="279.775,468.684 304.775,468.684 312.5,444.908 287.5,444.908" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="248" points="279.775,421.132 304.775,421.132 312.5,397.355 287.5,397.355" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="249" points="279.775,344.19 304.775,344.19 312.5,320.413 287.5,320.413" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="250" points="279.775,267.247 304.775,267.247 312.5,243.471 287.5,243.471" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="251" points="279.775,219.695 304.775,219.695 312.5,195.918 287.5,195.918" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="252" points="279.775,142.753 304.775,142.753 312.5,118.976 287.5,118.976" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="253" points="279.775,95.2 304.775,95.2 312.5,71.423 287.5,71.423" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="254" points="279.775,18.258 304.775,18.258 312.5,-5.519 287.5,-5.519" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="255" points="279.775,-58.684 304.775,-58.684 312.5,-82.461 287.5,-82.461" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="256" points="279.775,-106.237 304.775,-106.237 312.5,-130.014 287.5,-130.014" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="257" points="332.725,507.156 357.725,507.156 365.451,483.379 340.451,483.379" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="258" points="352.951,444.908 377.951,444.908 385.676,421.132 360.676,421.132" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="259" points="352.951,367.966 377.951,367.966 385.676,344.19 360.676,344.19" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="260" points="332.725,305.719 357.725,305.719 365.451,281.942 340.451,281.942" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="261" points="352.951,243.471 377.951,243.471 385.676,219.695 360.676,219.695" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="262" points="332.725,181.224 357.725,181.224 365.451,157.447 340.451,157.447" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="263" points="352.951,118.976 377.951,118.976 385.676,95.2 360.676,95.2" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="264" points="352.951,42.034 377.951,42.034 385.676,18.258 360.676,18.258" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="265" points="332.725,-20.213 357.725,-20.213 365.451,-43.99 340.451,-43.99" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="266" points="352.951,-82.461 377.951,-82.461 385.676,-106.237 360.676,-106.237" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="267" points="405.902,530.932 430.902,530.932 438.627,507.156 413.627,507.156" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="268" points="426.127,468.684 451.127,468.684 458.853,444.908 433.853,444.908" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="269" points="405.902,406.437 430.902,406.437 438.627,382.661 413.627,382.661" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="270" points="405.902,329.495 430.902,329.495 438.627,305.719 413.627,305.719" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="271" points="405.902,281.942 430.902,281.942 438.627,258.166 413.627,258.166" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="272" points="405.902,205 430.902,205 438.627,181.224 413.627,181.224" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="273" points="426.127,142.753 451.127,142.753 458.853,118.976 433.853,118.976" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="274" points="405.902,80.505 430.902,80.505 438.627,56.729 413.627,56.729" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="275" points="405.902,3.563 430.902,3.563 438.627,-20.213 413.627,-20.213" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="276" points="405.902,-43.99 430.902,-43.99 438.627,-67.766 413.627,-67.766" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="277" points="405.902,-120.932 430.902,-120.932 438.627,-144.708 413.627,-144.708" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="278" points="471.353,483.379 496.353,483.379 504.078,459.603 479.078,459.603" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="279" points="471.353,406.437 496.353,406.437 504.078,382.661 479.078,382.661" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="280" points="451.127,344.19 476.127,344.19 483.853,320.413 458.853,320.413" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="281" points="471.353,281.942 496.353,281.942 504.078,258.166 479.078,258.166" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="282" points="471.353,205 496.353,205 504.078,181.224 479.078,181.224" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="283" points="471.353,157.447 496.353,157.447 504.078,133.671 479.078,133.671" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="284" points="471.353,80.505 496.353,80.505 504.078,56.729 479.078,56.729" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="285" points="451.127,18.258 476.127,18.258 483.853,-5.519 458.853,-5.519" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="286" points="471.353,-43.99 496.353,-43.99 504.078,-67.766 479.078,-67.766" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="287" points="524.303,444.908 549.303,444.908 557.029,421.132 532.029,421.132" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="288" points="524.303,367.966 549.303,367.966 557.029,344.19 532.029,344.19" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="289" points="544.529,305.719 569.529,305.719 577.254,281.942 552.254,281.942" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="290" points="524.303,243.471 549.303,243.471 557.029,219.695 532.029,219.695" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="291" points="544.529,181.224 569.529,181.224 577.254,157.447 552.254,157.447" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="292" points="524.303,118.976 549.303,118.976 557.029,95.2 532.029,95.2" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="293" points="524.303,42.034 549.303,42.034 557.029,18.258 532.029,18.258" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="294" points="544.529,-20.213 569.529,-20.213 577.254,-43.99 552.254,-43.99" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="295" points="597.48,344.19 622.48,344.19 630.205,320.413 605.205,320.413" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="296" points="597.48,267.247 622.48,267.247 630.205,243.471 605.205,243.471" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="297" points="597.48,219.695 622.48,219.695 630.205,195.918 605.205,195.918" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="298" points="597.48,142.753 622.48,142.753 630.205,118.976 605.205,118.976" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="299" points="597.48,65.81 622.48,65.81 630.205,42.034 605.205,42.034" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="300" points="259.549,-120.932 267.275,-97.156 247.049,-82.461 239.324,-106.237" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="301" points="206.598,-82.461 214.324,-58.684 194.098,-43.99 186.373,-67.766" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="302" points="141.147,-82.461 148.873,-58.684 128.647,-43.99 120.922,-67.766" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="303" points="426.127,-106.237 433.853,-82.461 413.627,-67.766 405.902,-91.543" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="304" points="352.951,-82.461 360.676,-58.684 340.451,-43.99 332.725,-67.766" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="305" points="279.775,-58.684 287.5,-34.908 267.275,-20.213 259.549,-43.99" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="306" points="234.549,-43.99 242.275,-20.213 222.049,-5.519 214.324,-29.295" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="307" points="161.373,-20.213 169.098,3.563 148.873,18.258 141.147,-5.519" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="308" points="95.922,-20.213 103.647,3.563 83.422,18.258 75.697,-5.519" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="309" points="42.971,18.258 50.697,42.034 30.471,56.729 22.746,32.952" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="310" points="471.353,-43.99 479.078,-20.213 458.853,-5.519 451.127,-29.295" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="311" points="398.176,-20.213 405.902,3.563 385.676,18.258 377.951,-5.519" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="312" points="332.725,-20.213 340.451,3.563 320.225,18.258 312.5,-5.519" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="313" points="279.775,18.258 287.5,42.034 267.275,56.729 259.549,32.952" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="314" points="214.324,18.258 222.049,42.034 201.824,56.729 194.098,32.952" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="315" points="141.147,42.034 148.873,65.81 128.647,80.505 120.922,56.729" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="316" points="88.197,80.505 95.922,104.281 75.697,118.976 67.971,95.2" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="317" points="22.746,80.505 30.471,104.281 10.246,118.976 2.52,95.2" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="318" points="-30.205,118.976 -22.48,142.753 -42.705,157.447 -50.431,133.671" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="319" points="516.578,18.258 524.303,42.034 504.078,56.729 496.353,32.952" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="320" points="451.127,18.258 458.853,42.034 438.627,56.729 430.902,32.952" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="321" points="377.951,42.034 385.676,65.81 365.451,80.505 357.725,56.729" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="322" points="332.725,56.729 340.451,80.505 320.225,95.2 312.5,71.423" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="323" points="259.549,80.505 267.275,104.281 247.049,118.976 239.324,95.2" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="324" points="186.373,104.281 194.098,128.058 173.873,142.753 166.147,118.976" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="325" points="141.147,118.976 148.873,142.753 128.647,157.447 120.922,133.671" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="326" points="67.971,142.753 75.697,166.529 55.471,181.224 47.746,157.447" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="327" points="15.02,181.224 22.746,205 2.52,219.695 -5.205,195.918" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="328" points="589.754,42.034 597.48,65.81 577.254,80.505 569.529,56.729" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="329" points="544.529,56.729 552.254,80.505 532.029,95.2 524.303,71.423" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="330" points="471.353,80.505 479.078,104.281 458.853,118.976 451.127,95.2" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="331" points="405.902,80.505 413.627,104.281 393.402,118.976 385.676,95.2" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="332" points="352.951,118.976 360.676,142.753 340.451,157.447 332.725,133.671" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="333" points="279.775,142.753 287.5,166.529 267.275,181.224 259.549,157.447" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="334" points="214.324,142.753 222.049,166.529 201.824,181.224 194.098,157.447" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="335" points="161.373,181.224 169.098,205 148.873,219.695 141.147,195.918" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="336" points="88.197,205 95.922,228.776 75.697,243.471 67.971,219.695" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="337" points="42.971,219.695 50.697,243.471 30.471,258.166 22.746,234.389" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="338" points="-30.205,243.471 -22.48,267.247 -42.705,281.942 -50.431,258.166" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="339" points="589.754,118.976 597.48,142.753 577.254,157.447 569.529,133.671" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="340" points="524.303,118.976 532.029,142.753 511.803,157.447 504.078,133.671" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="341" points="451.127,142.753 458.853,166.529 438.627,181.224 430.902,157.447" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="342" points="398.176,181.224 405.902,205 385.676,219.695 377.951,195.918" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="343" points="332.725,181.224 340.451,205 320.225,219.695 312.5,195.918" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="344" points="259.549,205 267.275,228.776 247.049,243.471 239.324,219.695" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="345" points="206.598,243.471 214.324,267.247 194.098,281.942 186.373,258.166" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="346" points="141.147,243.471 148.873,267.247 128.647,281.942 120.922,258.166" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="347" points="88.197,281.942 95.922,305.719 75.697,320.413 67.971,296.637" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="348" points="22.746,281.942 30.471,305.719 10.246,320.413 2.52,296.637" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="349" points="642.705,157.447 650.431,181.224 630.205,195.918 622.48,172.142" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="350" points="569.529,181.224 577.254,205 557.029,219.695 549.303,195.918" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="351" points="496.353,205 504.078,228.776 483.853,243.471 476.127,219.695" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="352" points="451.127,219.695 458.853,243.471 438.627,258.166 430.902,234.389" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="353" points="377.951,243.471 385.676,267.247 365.451,281.942 357.725,258.166" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="354" points="304.775,267.247 312.5,291.024 292.275,305.719 284.549,281.942" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="355" points="259.549,281.942 267.275,305.719 247.049,320.413 239.324,296.637" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="356" points="186.373,305.719 194.098,329.495 173.873,344.19 166.147,320.413" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="357" points="141.147,320.413 148.873,344.19 128.647,358.884 120.922,335.108" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="358" points="67.971,344.19 75.697,367.966 55.471,382.661 47.746,358.884" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="359" points="-5.205,367.966 2.52,391.742 -17.705,406.437 -25.431,382.661" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="360" points="589.754,243.471 597.48,267.247 577.254,281.942 569.529,258.166" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="361" points="524.303,243.471 532.029,267.247 511.803,281.942 504.078,258.166" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="362" points="471.353,281.942 479.078,305.719 458.853,320.413 451.127,296.637" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="363" points="398.176,305.719 405.902,329.495 385.676,344.19 377.951,320.413" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="364" points="332.725,305.719 340.451,329.495 320.225,344.19 312.5,320.413" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="365" points="279.775,344.19 287.5,367.966 267.275,382.661 259.549,358.884" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="366" points="214.324,344.19 222.049,367.966 201.824,382.661 194.098,358.884" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="367" points="161.373,382.661 169.098,406.437 148.873,421.132 141.147,397.355" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="368" points="88.197,406.437 95.922,430.213 75.697,444.908 67.971,421.132" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="369" points="22.746,406.437 30.471,430.213 10.246,444.908 2.52,421.132" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="370" points="569.529,305.719 577.254,329.495 557.029,344.19 549.303,320.413" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="371" points="516.578,344.19 524.303,367.966 504.078,382.661 496.353,358.884" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="372" points="451.127,344.19 458.853,367.966 438.627,382.661 430.902,358.884" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="373" points="377.951,367.966 385.676,391.742 365.451,406.437 357.725,382.661" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="374" points="332.725,382.661 340.451,406.437 320.225,421.132 312.5,397.355" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="375" points="259.549,406.437 267.275,430.213 247.049,444.908 239.324,421.132" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="376" points="206.598,444.908 214.324,468.684 194.098,483.379 186.373,459.603" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="377" points="141.147,444.908 148.873,468.684 128.647,483.379 120.922,459.603" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="378" points="589.754,367.966 597.48,391.742 577.254,406.437 569.529,382.661" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="379" points="544.529,382.661 552.254,406.437 532.029,421.132 524.303,397.355" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="380" points="471.353,406.437 479.078,430.213 458.853,444.908 451.127,421.132" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="381" points="405.902,406.437 413.627,430.213 393.402,444.908 385.676,421.132" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="382" points="352.951,444.908 360.676,468.684 340.451,483.379 332.725,459.603" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="383" points="279.775,468.684 287.5,492.461 267.275,507.156 259.549,483.379" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="384" points="234.549,483.379 242.275,507.156 222.049,521.85 214.324,498.074" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="385" points="161.373,507.156 169.098,530.932 148.873,545.627 141.147,521.85" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="386" points="524.303,444.908 532.029,468.684 511.803,483.379 504.078,459.603" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="387" points="451.127,468.684 458.853,492.461 438.627,507.156 430.902,483.379" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="388" points="398.176,507.156 405.902,530.932 385.676,545.627 377.951,521.85" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="389" points="332.725,507.156 340.451,530.932 320.225,545.627 312.5,521.85" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="390" points="279.775,545.627 287.5,569.403 267.275,584.098 259.549,560.321" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="391" points="377.951,-130.014 385.676,-106.237 365.451,-120.932 357.725,-144.708" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="392" points="279.775,-106.237 287.5,-82.461 267.275,-97.156 259.549,-120.932" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="393" points="161.373,-67.766 169.098,-43.99 148.873,-58.684 141.147,-82.461" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="394" points="88.197,-43.99 95.922,-20.213 75.697,-34.908 67.971,-58.684" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="395" points="405.902,-91.543 413.627,-67.766 393.402,-82.461 385.676,-106.237" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="396" points="332.725,-67.766 340.451,-43.99 320.225,-58.684 312.5,-82.461" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="397" points="214.324,-29.295 222.049,-5.519 201.824,-20.213 194.098,-43.99" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="398" points="116.147,-5.519 123.873,18.258 103.647,3.563 95.922,-20.213" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="399" points="22.746,32.952 30.471,56.729 10.246,42.034 2.52,18.258" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="400" points="451.127,-29.295 458.853,-5.519 438.627,-20.213 430.902,-43.99" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="401" points="352.951,-5.519 360.676,18.258 340.451,3.563 332.725,-20.213" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="402" points="259.549,32.952 267.275,56.729 247.049,42.034 239.324,18.258" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="403" points="161.373,56.729 169.098,80.505 148.873,65.81 141.147,42.034" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="404" points="42.971,95.2 50.697,118.976 30.471,104.281 22.746,80.505" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="405" points="496.353,32.952 504.078,56.729 483.853,42.034 476.127,18.258" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="406" points="398.176,56.729 405.902,80.505 385.676,65.81 377.951,42.034" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="407" points="279.775,95.2 287.5,118.976 267.275,104.281 259.549,80.505" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="408" points="206.598,118.976 214.324,142.753 194.098,128.058 186.373,104.281" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="409" points="88.197,157.447 95.922,181.224 75.697,166.529 67.971,142.753" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="410" points="-30.205,195.918 -22.48,219.695 -42.705,205 -50.431,181.224" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="411" points="524.303,71.423 532.029,95.2 511.803,80.505 504.078,56.729" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="412" points="451.127,95.2 458.853,118.976 438.627,104.281 430.902,80.505" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="413" points="332.725,133.671 340.451,157.447 320.225,142.753 312.5,118.976" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="414" points="234.549,157.447 242.275,181.224 222.049,166.529 214.324,142.753" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="415" points="141.147,195.918 148.873,219.695 128.647,205 120.922,181.224" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="416" points="22.746,234.389 30.471,258.166 10.246,243.471 2.52,219.695" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="417" points="569.529,133.671 577.254,157.447 557.029,142.753 549.303,118.976" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="418" points="471.353,157.447 479.078,181.224 458.853,166.529 451.127,142.753" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="419" points="377.951,195.918 385.676,219.695 365.451,205 357.725,181.224" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="420" points="279.775,219.695 287.5,243.471 267.275,228.776 259.549,205" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="421" points="161.373,258.166 169.098,281.942 148.873,267.247 141.147,243.471" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="422" points="67.971,296.637 75.697,320.413 55.471,305.719 47.746,281.942" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="423" points="-30.205,320.413 -22.48,344.19 -42.705,329.495 -50.431,305.719" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="424" points="589.754,195.918 597.48,219.695 577.254,205 569.529,181.224" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="425" points="516.578,219.695 524.303,243.471 504.078,228.776 496.353,205" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="426" points="398.176,258.166 405.902,281.942 385.676,267.247 377.951,243.471" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="427" points="325,281.942 332.725,305.719 312.5,291.024 304.775,267.247" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="428" points="206.598,320.413 214.324,344.19 194.098,329.495 186.373,305.719" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="429" points="88.197,358.884 95.922,382.661 75.697,367.966 67.971,344.19" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="430" points="15.02,382.661 22.746,406.437 2.52,391.742 -5.205,367.966" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="431" points="642.705,234.389 650.431,258.166 630.205,243.471 622.48,219.695" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="432" points="544.529,258.166 552.254,281.942 532.029,267.247 524.303,243.471" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="433" points="451.127,296.637 458.853,320.413 438.627,305.719 430.902,281.942" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="434" points="352.951,320.413 360.676,344.19 340.451,329.495 332.725,305.719" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="435" points="259.549,358.884 267.275,382.661 247.049,367.966 239.324,344.19" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="436" points="141.147,397.355 148.873,421.132 128.647,406.437 120.922,382.661" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="437" points="42.971,421.132 50.697,444.908 30.471,430.213 22.746,406.437" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="438" points="589.754,320.413 597.48,344.19 577.254,329.495 569.529,305.719" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="439" points="471.353,358.884 479.078,382.661 458.853,367.966 451.127,344.19" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="440" points="398.176,382.661 405.902,406.437 385.676,391.742 377.951,367.966" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="441" points="279.775,421.132 287.5,444.908 267.275,430.213 259.549,406.437" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="442" points="186.373,459.603 194.098,483.379 173.873,468.684 166.147,444.908" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="443" points="88.197,483.379 95.922,507.156 75.697,492.461 67.971,468.684" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="444" points="524.303,397.355 532.029,421.132 511.803,406.437 504.078,382.661" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="445" points="426.127,421.132 433.853,444.908 413.627,430.213 405.902,406.437" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="446" points="332.725,459.603 340.451,483.379 320.225,468.684 312.5,444.908" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="447" points="214.324,498.074 222.049,521.85 201.824,507.156 194.098,483.379" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="448" points="471.353,483.379 479.078,507.156 458.853,492.461 451.127,468.684" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="449" points="352.951,521.85 360.676,545.627 340.451,530.932 332.725,507.156" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="450" points="88.197,-43.99 95.922,-20.213 103.647,-43.99 95.922,-67.766" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="451" points="206.598,-82.461 214.324,-58.684 222.049,-82.461 214.324,-106.237" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="452" points="304.775,-106.237 312.5,-82.461 320.225,-106.237 312.5,-130.014" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="453" points="-5.205,42.034 2.52,65.81 10.246,42.034 2.52,18.258" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="454" points="67.971,18.258 75.697,42.034 83.422,18.258 75.697,-5.519" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="455" points="186.373,-20.213 194.098,3.563 201.824,-20.213 194.098,-43.99" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="456" points="304.775,-58.684 312.5,-34.908 320.225,-58.684 312.5,-82.461" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="457" points="377.951,-82.461 385.676,-58.684 393.402,-82.461 385.676,-106.237" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="458" points="-5.205,118.976 2.52,142.753 10.246,118.976 2.52,95.2" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="459" points="88.197,80.505 95.922,104.281 103.647,80.505 95.922,56.729" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="460" points="186.373,56.729 194.098,80.505 201.824,56.729 194.098,32.952" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="461" points="304.775,18.258 312.5,42.034 320.225,18.258 312.5,-5.519" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="462" points="398.176,-20.213 405.902,3.563 413.627,-20.213 405.902,-43.99" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="463" points="496.353,-43.99 504.078,-20.213 511.803,-43.99 504.078,-67.766" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="464" points="15.02,181.224 22.746,205 30.471,181.224 22.746,157.447" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="465" points="88.197,157.447 95.922,181.224 103.647,157.447 95.922,133.671" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="466" points="206.598,118.976 214.324,142.753 222.049,118.976 214.324,95.2" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="467" points="304.775,95.2 312.5,118.976 320.225,95.2 312.5,71.423" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="468" points="398.176,56.729 405.902,80.505 413.627,56.729 405.902,32.952" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="469" points="516.578,18.258 524.303,42.034 532.029,18.258 524.303,-5.519" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="470" points="-5.205,243.471 2.52,267.247 10.246,243.471 2.52,219.695" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="471" points="88.197,205 95.922,228.776 103.647,205 95.922,181.224" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="472" points="186.373,181.224 194.098,205 201.824,181.224 194.098,157.447" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="473" points="304.775,142.753 312.5,166.529 320.225,142.753 312.5,118.976" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="474" points="377.951,118.976 385.676,142.753 393.402,118.976 385.676,95.2" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="475" points="496.353,80.505 504.078,104.281 511.803,80.505 504.078,56.729" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="476" points="589.754,42.034 597.48,65.81 605.205,42.034 597.48,18.258" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="477" points="-5.205,320.413 2.52,344.19 10.246,320.413 2.52,296.637" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="478" points="88.197,281.942 95.922,305.719 103.647,281.942 95.922,258.166" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="479" points="206.598,243.471 214.324,267.247 222.049,243.471 214.324,219.695" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="480" points="304.775,219.695 312.5,243.471 320.225,219.695 312.5,195.918" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="481" points="398.176,181.224 405.902,205 413.627,181.224 405.902,157.447" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="482" points="496.353,157.447 504.078,181.224 511.803,157.447 504.078,133.671" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="483" points="589.754,118.976 597.48,142.753 605.205,118.976 597.48,95.2" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="484" points="15.02,382.661 22.746,406.437 30.471,382.661 22.746,358.884" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="485" points="88.197,358.884 95.922,382.661 103.647,358.884 95.922,335.108" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="486" points="206.598,320.413 214.324,344.19 222.049,320.413 214.324,296.637" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="487" points="325,281.942 332.725,305.719 340.451,281.942 332.725,258.166" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="488" points="398.176,258.166 405.902,281.942 413.627,258.166 405.902,234.389" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="489" points="516.578,219.695 524.303,243.471 532.029,219.695 524.303,195.918" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="490" points="589.754,195.918 597.48,219.695 605.205,195.918 597.48,172.142" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="491" points="88.197,406.437 95.922,430.213 103.647,406.437 95.922,382.661" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="492" points="186.373,382.661 194.098,406.437 201.824,382.661 194.098,358.884" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="493" points="304.775,344.19 312.5,367.966 320.225,344.19 312.5,320.413" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="494" points="398.176,305.719 405.902,329.495 413.627,305.719 405.902,281.942" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="495" points="496.353,281.942 504.078,305.719 511.803,281.942 504.078,258.166" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="496" points="589.754,243.471 597.48,267.247 605.205,243.471 597.48,219.695" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="497" points="88.197,483.379 95.922,507.156 103.647,483.379 95.922,459.603" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="498" points="206.598,444.908 214.324,468.684 222.049,444.908 214.324,421.132" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="499" points="304.775,421.132 312.5,444.908 320.225,421.132 312.5,397.355" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="500" points="398.176,382.661 405.902,406.437 413.627,382.661 405.902,358.884" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="501" points="516.578,344.19 524.303,367.966 532.029,344.19 524.303,320.413" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="502" points="589.754,320.413 597.48,344.19 605.205,320.413 597.48,296.637" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="503" points="186.373,507.156 194.098,530.932 201.824,507.156 194.098,483.379" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="504" points="304.775,468.684 312.5,492.461 320.225,468.684 312.5,444.908" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="505" points="377.951,444.908 385.676,468.684 393.402,444.908 385.676,421.132" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="506" points="496.353,406.437 504.078,430.213 511.803,406.437 504.078,382.661" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="507" points="589.754,367.966 597.48,391.742 605.205,367.966 597.48,344.19" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="508" points="304.775,545.627 312.5,569.403 320.225,545.627 312.5,521.85" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="509" points="398.176,507.156 405.902,530.932 413.627,507.156 405.902,483.379" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="510" points="496.353,483.379 504.078,507.156 511.803,483.379 504.078,459.603" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="511" points="617.705,80.505 597.48,95.2 577.254,80.505 597.48,65.81" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="512" points="544.529,-20.213 524.303,-5.519 504.078,-20.213 524.303,-34.908" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="513" points="617.705,157.447 597.48,172.142 577.254,157.447 597.48,142.753" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="514" points="589.754,118.976 569.529,133.671 549.303,118.976 569.529,104.281" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="515" points="544.529,56.729 524.303,71.423 504.078,56.729 524.303,42.034" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="516" points="516.578,18.258 496.353,32.952 476.127,18.258 496.353,3.563" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="517" points="471.353,-43.99 451.127,-29.295 430.902,-43.99 451.127,-58.684" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="518" points="426.127,-106.237 405.902,-91.543 385.676,-106.237 405.902,-120.932" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="519" points="617.705,281.942 597.48,296.637 577.254,281.942 597.48,267.247" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="520" points="597.48,219.695 577.254,234.389 557.029,219.695 577.254,205" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="521" points="544.529,181.224 524.303,195.918 504.078,181.224 524.303,166.529" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="522" points="524.303,118.976 504.078,133.671 483.853,118.976 504.078,104.281" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="523" points="471.353,80.505 451.127,95.2 430.902,80.505 451.127,65.81" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="524" points="426.127,18.258 405.902,32.952 385.676,18.258 405.902,3.563" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="525" points="405.902,-43.99 385.676,-29.295 365.451,-43.99 385.676,-58.684" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="526" points="352.951,-82.461 332.725,-67.766 312.5,-82.461 332.725,-97.156" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="527" points="597.48,344.19 577.254,358.884 557.029,344.19 577.254,329.495" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="528" points="552.254,281.942 532.029,296.637 511.803,281.942 532.029,267.247" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="529" points="524.303,243.471 504.078,258.166 483.853,243.471 504.078,228.776" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="530" points="479.078,181.224 458.853,195.918 438.627,181.224 458.853,166.529" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="531" points="426.127,142.753 405.902,157.447 385.676,142.753 405.902,128.058" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="532" points="405.902,80.505 385.676,95.2 365.451,80.505 385.676,65.81" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="533" points="360.676,18.258 340.451,32.952 320.225,18.258 340.451,3.563" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="534" points="332.725,-20.213 312.5,-5.519 292.275,-20.213 312.5,-34.908" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="535" points="287.5,-82.461 267.275,-67.766 247.049,-82.461 267.275,-97.156" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="536" points="544.529,382.661 524.303,397.355 504.078,382.661 524.303,367.966" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="537" points="524.303,320.413 504.078,335.108 483.853,320.413 504.078,305.719" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="538" points="471.353,281.942 451.127,296.637 430.902,281.942 451.127,267.247" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="539" points="426.127,219.695 405.902,234.389 385.676,219.695 405.902,205" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="540" points="398.176,181.224 377.951,195.918 357.725,181.224 377.951,166.529" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="541" points="352.951,118.976 332.725,133.671 312.5,118.976 332.725,104.281" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="542" points="332.725,56.729 312.5,71.423 292.275,56.729 312.5,42.034" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="543" points="279.775,18.258 259.549,32.952 239.324,18.258 259.549,3.563" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="544" points="234.549,-43.99 214.324,-29.295 194.098,-43.99 214.324,-58.684" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="545" points="214.324,-106.237 194.098,-91.543 173.873,-106.237 194.098,-120.932" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="546" points="524.303,444.908 504.078,459.603 483.853,444.908 504.078,430.213" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="547" points="479.078,382.661 458.853,397.355 438.627,382.661 458.853,367.966" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="548" points="426.127,344.19 405.902,358.884 385.676,344.19 405.902,329.495" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="549" points="405.902,281.942 385.676,296.637 365.451,281.942 385.676,267.247" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="550" points="352.951,243.471 332.725,258.166 312.5,243.471 332.725,228.776" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="551" points="332.725,181.224 312.5,195.918 292.275,181.224 312.5,166.529" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="552" points="287.5,118.976 267.275,133.671 247.049,118.976 267.275,104.281" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="553" points="234.549,80.505 214.324,95.2 194.098,80.505 214.324,65.81" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="554" points="214.324,18.258 194.098,32.952 173.873,18.258 194.098,3.563" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="555" points="169.098,-43.99 148.873,-29.295 128.647,-43.99 148.873,-58.684" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="556" points="116.147,-82.461 95.922,-67.766 75.697,-82.461 95.922,-97.156" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="557" points="433.853,444.908 413.627,459.603 393.402,444.908 413.627,430.213" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="558" points="405.902,406.437 385.676,421.132 365.451,406.437 385.676,391.742" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="559" points="360.676,344.19 340.451,358.884 320.225,344.19 340.451,329.495" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="560" points="332.725,305.719 312.5,320.413 292.275,305.719 312.5,291.024" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="561" points="287.5,243.471 267.275,258.166 247.049,243.471 267.275,228.776" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="562" points="242.275,181.224 222.049,195.918 201.824,181.224 222.049,166.529" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="563" points="214.324,142.753 194.098,157.447 173.873,142.753 194.098,128.058" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="564" points="169.098,80.505 148.873,95.2 128.647,80.505 148.873,65.81" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="565" points="123.873,18.258 103.647,32.952 83.422,18.258 103.647,3.563" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="566" points="95.922,-20.213 75.697,-5.519 55.471,-20.213 75.697,-34.908" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="567" points="405.902,483.379 385.676,498.074 365.451,483.379 385.676,468.684" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="568" points="352.951,444.908 332.725,459.603 312.5,444.908 332.725,430.213" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="569" points="332.725,382.661 312.5,397.355 292.275,382.661 312.5,367.966" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="570" points="279.775,344.19 259.549,358.884 239.324,344.19 259.549,329.495" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="571" points="234.549,281.942 214.324,296.637 194.098,281.942 214.324,267.247" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="572" points="214.324,219.695 194.098,234.389 173.873,219.695 194.098,205" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="573" points="161.373,181.224 141.147,195.918 120.922,181.224 141.147,166.529" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="574" points="116.147,118.976 95.922,133.671 75.697,118.976 95.922,104.281" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="575" points="95.922,56.729 75.697,71.423 55.471,56.729 75.697,42.034" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="576" points="42.971,18.258 22.746,32.952 2.52,18.258 22.746,3.563" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="577" points="360.676,545.627 340.451,560.321 320.225,545.627 340.451,530.932" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="578" points="332.725,507.156 312.5,521.85 292.275,507.156 312.5,492.461" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="579" points="287.5,444.908 267.275,459.603 247.049,444.908 267.275,430.213" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="580" points="234.549,406.437 214.324,421.132 194.098,406.437 214.324,391.742" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="581" points="214.324,344.19 194.098,358.884 173.873,344.19 194.098,329.495" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="582" points="169.098,281.942 148.873,296.637 128.647,281.942 148.873,267.247" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="583" points="116.147,243.471 95.922,258.166 75.697,243.471 95.922,228.776" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="584" points="95.922,181.224 75.697,195.918 55.471,181.224 75.697,166.529" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="585" points="50.697,118.976 30.471,133.671 10.246,118.976 30.471,104.281" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="586" points="22.746,80.505 2.52,95.2 -17.705,80.505 2.52,65.81" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="587" points="279.775,545.627 259.549,560.321 239.324,545.627 259.549,530.932" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="588" points="234.549,483.379 214.324,498.074 194.098,483.379 214.324,468.684" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="589" points="206.598,444.908 186.373,459.603 166.147,444.908 186.373,430.213" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="590" points="161.373,382.661 141.147,397.355 120.922,382.661 141.147,367.966" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="591" points="116.147,320.413 95.922,335.108 75.697,320.413 95.922,305.719" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="592" points="88.197,281.942 67.971,296.637 47.746,281.942 67.971,267.247" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="593" points="42.971,219.695 22.746,234.389 2.52,219.695 22.746,205" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="594" points="22.746,157.447 2.52,172.142 -17.705,157.447 2.52,142.753" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="595" points="-30.205,118.976 -50.431,133.671 -70.656,118.976 -50.431,104.281" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="596" points="161.373,507.156 141.147,521.85 120.922,507.156 141.147,492.461" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="597" points="116.147,444.908 95.922,459.603 75.697,444.908 95.922,430.213" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="598" points="95.922,382.661 75.697,397.355 55.471,382.661 75.697,367.966" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="599" points="42.971,344.19 22.746,358.884 2.52,344.19 22.746,329.495" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="600" points="22.746,281.942 2.52,296.637 -17.705,281.942 2.52,267.247" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="601" points="-22.48,219.695 -42.705,234.389 -62.931,219.695 -42.705,205" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="602" points="50.697,444.908 30.471,459.603 10.246,444.908 30.471,430.213" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="603" points="22.746,406.437 2.52,421.132 -17.705,406.437 2.52,391.742" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="604" points="589.754,42.034 569.529,56.729 577.254,32.952 597.48,18.258" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="605" points="524.303,-34.908 504.078,-20.213 511.803,-43.99 532.029,-58.684" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="606" points="642.705,205 622.48,219.695 630.205,195.918 650.431,181.224" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="607" points="569.529,104.281 549.303,118.976 557.029,95.2 577.254,80.505" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="608" points="496.353,3.563 476.127,18.258 483.853,-5.519 504.078,-20.213" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="609" points="451.127,-58.684 430.902,-43.99 438.627,-67.766 458.853,-82.461" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="610" points="589.754,243.471 569.529,258.166 577.254,234.389 597.48,219.695" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="611" points="524.303,166.529 504.078,181.224 511.803,157.447 532.029,142.753" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="612" points="451.127,65.81 430.902,80.505 438.627,56.729 458.853,42.034" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="613" points="398.176,-20.213 377.951,-5.519 385.676,-29.295 405.902,-43.99" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="614" points="332.725,-97.156 312.5,-82.461 320.225,-106.237 340.451,-120.932" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="615" points="589.754,367.966 569.529,382.661 577.254,358.884 597.48,344.19" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="616" points="544.529,305.719 524.303,320.413 532.029,296.637 552.254,281.942" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="617" points="471.353,205 451.127,219.695 458.853,195.918 479.078,181.224" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="618" points="405.902,128.058 385.676,142.753 393.402,118.976 413.627,104.281" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="619" points="352.951,42.034 332.725,56.729 340.451,32.952 360.676,18.258" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="620" points="279.775,-58.684 259.549,-43.99 267.275,-67.766 287.5,-82.461" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="621" points="234.549,-120.932 214.324,-106.237 222.049,-130.014 242.275,-144.708" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="622" points="516.578,344.19 496.353,358.884 504.078,335.108 524.303,320.413" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="623" points="451.127,267.247 430.902,281.942 438.627,258.166 458.853,243.471" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="624" points="377.951,166.529 357.725,181.224 365.451,157.447 385.676,142.753" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="625" points="332.725,104.281 312.5,118.976 320.225,95.2 340.451,80.505" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="626" points="259.549,3.563 239.324,18.258 247.049,-5.519 267.275,-20.213" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="627" points="206.598,-82.461 186.373,-67.766 194.098,-91.543 214.324,-106.237" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="628" points="471.353,406.437 451.127,421.132 458.853,397.355 479.078,382.661" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="629" points="398.176,305.719 377.951,320.413 385.676,296.637 405.902,281.942" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="630" points="332.725,228.776 312.5,243.471 320.225,219.695 340.451,205" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="631" points="279.775,142.753 259.549,157.447 267.275,133.671 287.5,118.976" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="632" points="214.324,65.81 194.098,80.505 201.824,56.729 222.049,42.034" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="633" points="161.373,-20.213 141.147,-5.519 148.873,-29.295 169.098,-43.99" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="634" points="426.127,468.684 405.902,483.379 413.627,459.603 433.853,444.908" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="635" points="352.951,367.966 332.725,382.661 340.451,358.884 360.676,344.19" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="636" points="279.775,267.247 259.549,281.942 267.275,258.166 287.5,243.471" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="637" points="234.549,205 214.324,219.695 222.049,195.918 242.275,181.224" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="638" points="161.373,104.281 141.147,118.976 148.873,95.2 169.098,80.505" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="639" points="116.147,42.034 95.922,56.729 103.647,32.952 123.873,18.258" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="640" points="398.176,507.156 377.951,521.85 385.676,498.074 405.902,483.379" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="641" points="332.725,430.213 312.5,444.908 320.225,421.132 340.451,406.437" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="642" points="259.549,329.495 239.324,344.19 247.049,320.413 267.275,305.719" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="643" points="206.598,243.471 186.373,258.166 194.098,234.389 214.324,219.695" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="644" points="141.147,166.529 120.922,181.224 128.647,157.447 148.873,142.753" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="645" points="88.197,80.505 67.971,95.2 75.697,71.423 95.922,56.729" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="646" points="22.746,3.563 2.52,18.258 10.246,-5.519 30.471,-20.213" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="647" points="279.775,468.684 259.549,483.379 267.275,459.603 287.5,444.908" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="648" points="214.324,391.742 194.098,406.437 201.824,382.661 222.049,367.966" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="649" points="161.373,305.719 141.147,320.413 148.873,296.637 169.098,281.942" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="650" points="88.197,205 67.971,219.695 75.697,195.918 95.922,181.224" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="651" points="42.971,142.753 22.746,157.447 30.471,133.671 50.697,118.976" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="652" points="259.549,530.932 239.324,545.627 247.049,521.85 267.275,507.156" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="653" points="186.373,430.213 166.147,444.908 173.873,421.132 194.098,406.437" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="654" points="141.147,367.966 120.922,382.661 128.647,358.884 148.873,344.19" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="655" points="67.971,267.247 47.746,281.942 55.471,258.166 75.697,243.471" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="656" points="15.02,181.224 -5.205,195.918 2.52,172.142 22.746,157.447" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="657" points="141.147,492.461 120.922,507.156 128.647,483.379 148.873,468.684" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="658" points="88.197,406.437 67.971,421.132 75.697,397.355 95.922,382.661" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="659" points="22.746,329.495 2.52,344.19 10.246,320.413 30.471,305.719" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="660" points="-30.205,243.471 -50.431,258.166 -42.705,234.389 -22.48,219.695" fill="url(#penrose-thin)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="661" points="471.353,483.379 451.127,468.684 458.853,444.908 479.078,459.603" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="662" points="524.303,444.908 504.078,430.213 511.803,406.437 532.029,421.132" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="663" points="569.529,382.661 549.303,367.966 557.029,344.19 577.254,358.884" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="664" points="589.754,320.413 569.529,305.719 577.254,281.942 597.48,296.637" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="665" points="377.951,521.85 357.725,507.156 365.451,483.379 385.676,498.074" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="666" points="405.902,483.379 385.676,468.684 393.402,444.908 413.627,459.603" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="667" points="451.127,421.132 430.902,406.437 438.627,382.661 458.853,397.355" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="668" points="496.353,358.884 476.127,344.19 483.853,320.413 504.078,335.108" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="669" points="524.303,320.413 504.078,305.719 511.803,281.942 532.029,296.637" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="670" points="569.529,258.166 549.303,243.471 557.029,219.695 577.254,234.389" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="671" points="589.754,195.918 569.529,181.224 577.254,157.447 597.48,172.142" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="672" points="642.705,157.447 622.48,142.753 630.205,118.976 650.431,133.671" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="673" points="279.775,545.627 259.549,530.932 267.275,507.156 287.5,521.85" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="674" points="332.725,507.156 312.5,492.461 320.225,468.684 340.451,483.379" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="675" points="352.951,444.908 332.725,430.213 340.451,406.437 360.676,421.132" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="676" points="398.176,382.661 377.951,367.966 385.676,344.19 405.902,358.884" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="677" points="451.127,344.19 430.902,329.495 438.627,305.719 458.853,320.413" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="678" points="471.353,281.942 451.127,267.247 458.853,243.471 479.078,258.166" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="679" points="516.578,219.695 496.353,205 504.078,181.224 524.303,195.918" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="680" points="544.529,181.224 524.303,166.529 532.029,142.753 552.254,157.447" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="681" points="589.754,118.976 569.529,104.281 577.254,80.505 597.48,95.2" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="682" points="259.549,483.379 239.324,468.684 247.049,444.908 267.275,459.603" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="683" points="279.775,421.132 259.549,406.437 267.275,382.661 287.5,397.355" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="684" points="332.725,382.661 312.5,367.966 320.225,344.19 340.451,358.884" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="685" points="377.951,320.413 357.725,305.719 365.451,281.942 385.676,296.637" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="686" points="398.176,258.166 377.951,243.471 385.676,219.695 405.902,234.389" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="687" points="451.127,219.695 430.902,205 438.627,181.224 458.853,195.918" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="688" points="471.353,157.447 451.127,142.753 458.853,118.976 479.078,133.671" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="689" points="524.303,118.976 504.078,104.281 511.803,80.505 532.029,95.2" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="690" points="569.529,56.729 549.303,42.034 557.029,18.258 577.254,32.952" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="691" points="161.373,507.156 141.147,492.461 148.873,468.684 169.098,483.379" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="692" points="206.598,444.908 186.373,430.213 194.098,406.437 214.324,421.132" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="693" points="234.549,406.437 214.324,391.742 222.049,367.966 242.275,382.661" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="694" points="279.775,344.19 259.549,329.495 267.275,305.719 287.5,320.413" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="695" points="325,281.942 304.775,267.247 312.5,243.471 332.725,258.166" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="696" points="352.951,243.471 332.725,228.776 340.451,205 360.676,219.695" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="697" points="398.176,181.224 377.951,166.529 385.676,142.753 405.902,157.447" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="698" points="426.127,142.753 405.902,128.058 413.627,104.281 433.853,118.976" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="699" points="471.353,80.505 451.127,65.81 458.853,42.034 479.078,56.729" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="700" points="516.578,18.258 496.353,3.563 504.078,-20.213 524.303,-5.519" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="701" points="544.529,-20.213 524.303,-34.908 532.029,-58.684 552.254,-43.99" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="702" points="88.197,483.379 67.971,468.684 75.697,444.908 95.922,459.603" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="703" points="141.147,444.908 120.922,430.213 128.647,406.437 148.873,421.132" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="704" points="161.373,382.661 141.147,367.966 148.873,344.19 169.098,358.884" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="705" points="206.598,320.413 186.373,305.719 194.098,281.942 214.324,296.637" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="706" points="259.549,281.942 239.324,267.247 247.049,243.471 267.275,258.166" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="707" points="279.775,219.695 259.549,205 267.275,181.224 287.5,195.918" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="708" points="332.725,181.224 312.5,166.529 320.225,142.753 340.451,157.447" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="709" points="352.951,118.976 332.725,104.281 340.451,80.505 360.676,95.2" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="710" points="398.176,56.729 377.951,42.034 385.676,18.258 405.902,32.952" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="711" points="451.127,18.258 430.902,3.563 438.627,-20.213 458.853,-5.519" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="712" points="471.353,-43.99 451.127,-58.684 458.853,-82.461 479.078,-67.766" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="713" points="67.971,421.132 47.746,406.437 55.471,382.661 75.697,397.355" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="714" points="88.197,358.884 67.971,344.19 75.697,320.413 95.922,335.108" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="715" points="141.147,320.413 120.922,305.719 128.647,281.942 148.873,296.637" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="716" points="186.373,258.166 166.147,243.471 173.873,219.695 194.098,234.389" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="717" points="214.324,219.695 194.098,205 201.824,181.224 222.049,195.918" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="718" points="259.549,157.447 239.324,142.753 247.049,118.976 267.275,133.671" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="719" points="279.775,95.2 259.549,80.505 267.275,56.729 287.5,71.423" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="720" points="332.725,56.729 312.5,42.034 320.225,18.258 340.451,32.952" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="721" points="377.951,-5.519 357.725,-20.213 365.451,-43.99 385.676,-29.295" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="722" points="405.902,-43.99 385.676,-58.684 393.402,-82.461 413.627,-67.766" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="723" points="451.127,-106.237 430.902,-120.932 438.627,-144.708 458.853,-130.014" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="724" points="15.02,382.661 -5.205,367.966 2.52,344.19 22.746,358.884" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="725" points="42.971,344.19 22.746,329.495 30.471,305.719 50.697,320.413" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="726" points="88.197,281.942 67.971,267.247 75.697,243.471 95.922,258.166" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="727" points="141.147,243.471 120.922,228.776 128.647,205 148.873,219.695" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="728" points="161.373,181.224 141.147,166.529 148.873,142.753 169.098,157.447" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="729" points="206.598,118.976 186.373,104.281 194.098,80.505 214.324,95.2" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="730" points="234.549,80.505 214.324,65.81 222.049,42.034 242.275,56.729" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="731" points="279.775,18.258 259.549,3.563 267.275,-20.213 287.5,-5.519" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="732" points="332.725,-20.213 312.5,-34.908 320.225,-58.684 340.451,-43.99" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="733" points="352.951,-82.461 332.725,-97.156 340.451,-120.932 360.676,-106.237" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="734" points="-30.205,320.413 -50.431,305.719 -42.705,281.942 -22.48,296.637" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="735" points="22.746,281.942 2.52,267.247 10.246,243.471 30.471,258.166" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="736" points="67.971,219.695 47.746,205 55.471,181.224 75.697,195.918" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="737" points="88.197,157.447 67.971,142.753 75.697,118.976 95.922,133.671" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="738" points="141.147,118.976 120.922,104.281 128.647,80.505 148.873,95.2" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="739" points="161.373,56.729 141.147,42.034 148.873,18.258 169.098,32.952" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="740" points="214.324,18.258 194.098,3.563 201.824,-20.213 222.049,-5.519" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="741" points="259.549,-43.99 239.324,-58.684 247.049,-82.461 267.275,-67.766" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="742" points="279.775,-106.237 259.549,-120.932 267.275,-144.708 287.5,-130.014" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="743" points="-5.205,195.918 -25.431,181.224 -17.705,157.447 2.52,172.142" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="744" points="22.746,157.447 2.52,142.753 10.246,118.976 30.471,133.671" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="745" points="67.971,95.2 47.746,80.505 55.471,56.729 75.697,71.423" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="746" points="95.922,56.729 75.697,42.034 83.422,18.258 103.647,32.952" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="747" points="141.147,-5.519 120.922,-20.213 128.647,-43.99 148.873,-29.295" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="748" points="186.373,-67.766 166.147,-82.461 173.873,-106.237 194.098,-91.543" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="749" points="214.324,-106.237 194.098,-120.932 201.824,-144.708 222.049,-130.014" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="750" points="-30.205,118.976 -50.431,104.281 -42.705,80.505 -22.48,95.2" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="751" points="22.746,80.505 2.52,65.81 10.246,42.034 30.471,56.729" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="752" points="42.971,18.258 22.746,3.563 30.471,-20.213 50.697,-5.519" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="753" points="88.197,-43.99 67.971,-58.684 75.697,-82.461 95.922,-67.766" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+      <polygon key="754" points="141.147,-82.461 120.922,-97.156 128.647,-120.932 148.873,-106.237" fill="url(#penrose-thick)" stroke="#173e46" stroke-width=".85"/>
+    
+  </g>
+  <rect x="8" y="8" width="584" height="394" rx="8" fill="none" stroke="#e6bc69" stroke-width="1.5"/>
+</svg>

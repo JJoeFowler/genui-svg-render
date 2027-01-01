@@ -1,0 +1,71 @@
+<svg viewBox="0 0 760 460" width="100%">
+  <defs>
+    <marker id="hot24" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5 0 10Z" fill="#d3725b"/></marker>
+    <marker id="cold24" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5 0 10Z" fill="#458fc1"/></marker>
+    <marker id="steam24" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5 0 10Z" fill="#9e94b7"/></marker>
+  </defs>
+  <path d="M25 351 V144 A145 145 0 0 1 315 144 V351Z" fill="#a8b2bf" fillOpacity=".1" stroke="#7e8c9b" strokeWidth="4"/>
+  <path d="M39 351 V144 A131 131 0 0 1 301 144 V351" fill="none" stroke="#a9b3bf" strokeWidth="2"/>
+  <rect x="59" y="171" width="100" height="160" rx="40" fill="#bccbd7" stroke="#637a90" strokeWidth="2.4"/>
+  <rect x="69" y="193" width="80" height="117" rx="23" fill="#9ec6df"/>
+  {#each Array.from({length:6}) as _,i}
+    <rect x={80+i*10} y="231" width="6" height="62" rx="1.5" fill="#d1aa5d" stroke="#a87f3d"/>
+  {/each}
+  {#each [0,1,2,3] as i}
+    <path d={`M${88+i*14} 152 V250`} stroke="#6e7788" strokeWidth="5"/>
+  {/each}
+  <rect x="195" y="112" width="91" height="163" rx="33" fill="#ced5de" stroke="#7d8a9a" strokeWidth="2.3"/>
+  <path d="M206 166 H275 V252 Q240 270 206 252Z" fill="#afcde2"/>
+  <path d="M218 250 V176 Q240 149 264 176 V250" fill="none" stroke="#d3725b" strokeWidth="5"/>
+  {#each [0,1,2] as i}
+    <path d={`M${218+i*20} 143 q-4 -8 0 -16 t0 -16`} stroke="#a19aaf" strokeWidth="1.5" fill="none"/>
+  {/each}
+  <path d="M152 205 H177 V176 H218" stroke="#d3725b" strokeWidth="6" fill="none" markerEnd="url(#hot24)"/>
+  <path d="M264 250 V307 H175 V286 H153" stroke="#458fc1" strokeWidth="6" fill="none" markerEnd="url(#cold24)"/>
+  <circle cx="221" cy="307" r="13" fill="#dbe5ed" stroke="#458fc1" strokeWidth="2"/>
+  <path d="M214 315 L228 307 214 299Z" fill="#458fc1"/>
+  <rect x="171" y="88" width="35" height="64" rx="13" fill="#c3cbd5" stroke="#788797" strokeWidth="1.8"/>
+  <path d="M188 152 V188 H177" fill="none" stroke="#d3725b" strokeWidth="3"/>
+  <path d="M241 112 V92 H405 V139" stroke="#9e94b7" strokeWidth="6" fill="none" markerEnd="url(#steam24)"/>
+  <path d="M370 137 L460 116 V204 L370 181Z" fill="#b6c5d3" stroke="#71869b" strokeWidth="2"/>
+  {#each [0,1,2,3] as i}
+    <path d={`M${383+i*18} ${135-i*4} V${184+i*4}`} stroke="#6e8da8" strokeWidth="5"/>
+  {/each}
+  <path d="M357 162 H502" stroke="#61798e" strokeWidth="5"/>
+  <rect x="485" y="133" width="87" height="58" rx="14" fill="#8eb2ca" stroke="#597a95" strokeWidth="2"/>
+  <ellipse cx="512" cy="162" rx="20" ry="20" fill="#738ea6" stroke="#d4e0ea"/>
+  <path d="M575 161 H605 V91" fill="none" stroke="#d4a246" strokeWidth="3"/>
+  <path d="M605 44 L585 112 M605 44 L625 112 M591 93 H619 M596 78 H614 M583 112 H627 M584 65 H626" fill="none" stroke="#798895" strokeWidth="1.7"/>
+  <rect x="357" y="250" width="179" height="68" rx="10" fill="#d4e4eb" stroke="#6594b3" strokeWidth="2"/>
+  <path d="M424 204 V250" stroke="#9e94b7" strokeWidth="6" markerEnd="url(#steam24)"/>
+  <path d="M375 274 H513 Q526 274 526 284 T513 294 H375" stroke="#458fc1" strokeWidth="4" fill="none"/>
+  <path d="M408 318 V344 H278 V241 H286" stroke="#9e94b7" strokeWidth="5" fill="none" markerEnd="url(#steam24)"/>
+  <circle cx="338" cy="344" r="12" fill="#d0cadd" stroke="#9e94b7" strokeWidth="2"/>
+  <path d="M331 337 L345 344 331 351Z" fill="#9e94b7"/>
+  <path d="M540 294 H635 V340 M540 274 H657 V206" fill="none" stroke="#458fc1" strokeWidth="4" markerEnd="url(#cold24)"/>
+  <path d="M621 182 Q641 252 601 341 H715 Q675 250 698 182Z" fill="#b5c0c9" stroke="#7d8d9c" strokeWidth="2"/>
+  <ellipse cx="659" cy="182" rx="38" ry="8" fill="#8395a4"/>
+  <path d="M644 174 Q620 141 647 125 M663 174 Q695 144 665 112 M679 174 Q700 154 695 141" fill="none" stroke="#97b5c6" strokeWidth="8" opacity=".5" strokeLinecap="round"/>
+  <g fontSize="11.5" fill="currentColor">
+    <text x="170" y="29" textAnchor="middle">Containment building</text>
+    <text x="109" y="346" textAnchor="middle">Reactor vessel</text>
+    <text x="109" y="309" textAnchor="middle" fontSize="9" fill="#344054">Fuel assemblies</text>
+    <text x="58" y="134">Control rods</text>
+    <text x="188" y="74" textAnchor="middle">Pressurizer</text>
+    <text x="243" y="101" textAnchor="middle">Steam generator</text>
+    <text x="417" y="104" textAnchor="middle">Steam turbine</text>
+    <text x="530" y="121" textAnchor="middle">Generator</text>
+    <text x="605" y="34" textAnchor="middle">Electrical grid</text>
+    <text x="447" y="242" textAnchor="middle">Condenser</text>
+    <text x="438" y="362" textAnchor="middle">Feedwater return</text>
+    <text x="221" y="329" textAnchor="middle" fontSize="10">Coolant pump</text>
+    <text x="657" y="359" textAnchor="middle">Cooling tower</text>
+  </g>
+  <divider/>
+  <g fontSize="11" fill="currentColor">
+    <path d="M45 398 H85" stroke="#d3725b" strokeWidth="5"/><text x="94" y="402">Primary hot coolant</text>
+    <path d="M390 398 H430" stroke="#458fc1" strokeWidth="5"/><text x="439" y="402">Cooling water / cool primary coolant</text>
+    <path d="M45 426 H85" stroke="#9e94b7" strokeWidth="5"/><text x="94" y="430">Secondary steam and water</text>
+    <path d="M390 426 H430" stroke="#d4a246" strokeWidth="3"/><text x="439" y="430">Electrical power</text>
+  </g>
+</svg>

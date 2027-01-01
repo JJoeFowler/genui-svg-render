@@ -1,0 +1,51 @@
+{@body const range=n=>Array.from({length:n},(_,i)=>i)}
+{@body const rad=a=>a*Math.PI/180}
+{@body const polar=(x,y,r,a)=>[x+r*Math.cos(rad(a)),y+r*Math.sin(rad(a))]}
+{@body const pointsPath=pts=>pts.map((p,i)=>(i?"L":"M")+p[0].toFixed(2)+","+p[1].toFixed(2)).join(" ")}
+{@body const star=(x,y,r,s,n=5,rotation=-90)=>range(n*2).map(i=>polar(x,y,i%2?s:r,rotation+i*180/n).join(",")).join(" ")}
+{@body const noise=i=>{const n=Math.sin(i*127.1+311.7)*43758.5453;return n-Math.floor(n)}}
+<svg viewBox="0 0 650 530" width="100%">
+  <defs>
+    <pattern id="rugField" width="55" height="55" patternUnits="userSpaceOnUse">
+      <rect width="55" height="55" fill="#8a3037"/>
+      <path d="M27.5 4Q11 12 27.5 28Q44 12 27.5 4ZM4 28Q12 11 28 28Q12 44 4 28ZM28 51Q11 43 28 28Q44 43 28 51ZM51 28Q43 11 28 28Q43 44 51 28Z" fill="none" stroke="#d09b72" strokeWidth="1"/>
+      <circle cx="27.5" cy="27.5" r="3.5" fill="#d9b77e"/>
+      <path d="M0 0Q15 15 27.5 27.5T55 55M55 0Q40 15 27.5 27.5T0 55" stroke="#5d252e" fill="none" strokeWidth="1.3"/>
+    </pattern>
+    <pattern id="rugWarp" width="3" height="3" patternUnits="userSpaceOnUse"><path d="M0 0H3M0 1.5H3" stroke="#ead1a9" strokeWidth=".35" opacity=".14"/></pattern>
+  </defs>
+  <rect width="650" height="530" fill="#d6c7b4"/>
+  {#each range(125) as i}
+    <path d={`M${16+i*5} 23q${noise(i)*4-2} -9 ${noise(i)*5-2.5} -${13+noise(i+7)*7}M${16+i*5} 507q${noise(i)*4-2} 8 ${noise(i)*5-2.5} ${13+noise(i+45)*7}`} stroke={["#e8dbbc","#bfb39a","#f4e8c9"][i%3]} strokeWidth="2.4"/>
+  {/each}
+  <rect x="12" y="22" width="626" height="486" fill="#273e49" stroke="#6e4940" strokeWidth="2"/>
+  <rect x="20" y="30" width="610" height="470" fill="none" stroke="#dbb57b" strokeWidth="3"/>
+  <rect x="26" y="36" width="598" height="458" fill="none" stroke="#9a413f" strokeWidth="5"/>
+  <rect x="73" y="83" width="504" height="364" fill="url(#rugField)" stroke="#dfb67a" strokeWidth="4"/>
+  <rect x="83" y="93" width="484" height="344" fill="none" stroke="#e2b98c"/>
+  {#each [{x:48,y:56,angle:0,n:14,step:42.6},{x:48,y:474,angle:0,n:14,step:42.6},{x:47,y:58,angle:90,n:10,step:41.7},{x:603,y:58,angle:90,n:10,step:41.7}] as b}
+    <g transform={`translate(${b.x} ${b.y}) rotate(${b.angle})`}>
+      <path d={pointsPath(range(b.n*20).map(i=>[i*b.step/20,11*Math.sin(i*Math.PI/20)]))} stroke="#a6a67a" strokeWidth="1.4" fill="none"/>
+      {#each range(b.n) as j}
+        <g transform={`translate(${j*b.step} 0)`}>
+          {#each range(8) as k}<ellipse cx={polar(0,0,10,k*45)[0]} cy={polar(0,0,10,k*45)[1]} rx="4" ry="6" transform={`rotate(${k*45+90} ${polar(0,0,10,k*45)[0]} ${polar(0,0,10,k*45)[1]})`} fill={k%2?"#ad5750":"#d1ae78"} stroke="#e4c69a" strokeWidth=".5"/>{/each}
+          <circle r="4" fill="#b8bd8f"/>
+          <path d="M13 6Q22 -13 34 -8Q29 6 13 6Z" fill="#708e85" stroke="#c6c197" strokeWidth=".7"/>
+        </g>
+      {/each}
+    </g>
+  {/each}
+  {#each [[90,100,0],[560,100,90],[560,430,180],[90,430,270]] as c}<g transform={`translate(${c[0]} ${c[1]}) rotate(${c[2]})`}><path d="M0 0H106Q28 21 0 100Z" fill="#29434d" stroke="#d1ae77" strokeWidth="2"/><path d="M8 8H80Q26 29 8 80Z" fill="none" stroke="#ae675b" strokeWidth="4"/><path d="M14 14Q52 34 19 63Q11 43 14 14Z" fill="#bdaa79"/><circle cx="22" cy="23" r="5" fill="#a64642"/></g>{/each}
+  <g transform="translate(325 265)">
+    <path d="M0 -164Q24 -130 53 -109Q106 -124 104 -82Q136 -62 153 0Q136 62 104 82Q106 124 53 109Q24 130 0 164Q-24 130 -53 109Q-106 124 -104 82Q-136 62 -153 0Q-136 -62 -104 -82Q-106 -124 -53 -109Q-24 -130 0 -164Z" fill="#253f4c" stroke="#e6c58f" strokeWidth="4"/>
+    <polygon points={star(0,0,112,84,12)} fill="#ceaa76" stroke="#b96655" strokeWidth="3"/>
+    <polygon points={star(0,0,91,70,12,-75)} fill="#6c9186" stroke="#ebceb0" strokeWidth="2"/>
+    {#each range(12) as i}
+      <g transform={`rotate(${i*30})`}><path d="M0 -19C-39 -47 -24 -77 0 -100C24 -77 39 -47 0 -19Z" fill="#a74e4e" stroke="#e4c790" strokeWidth="1.6"/><path d="M0 -26V-83M0 -52Q-21 -60 -14 -73M0 -52Q21 -60 14 -73" fill="none" stroke="#e4c790" strokeWidth="1.4"/><circle cx="0" cy="-65" r="5" fill="#e1b880"/></g>
+    {/each}
+    <polygon points={star(0,0,44,27,8)} fill="#e9c88c" stroke="#29434d" strokeWidth="2"/>
+    <polygon points={star(0,0,25,13,8,-67.5)} fill="#963e42"/>
+    <circle r="7" fill="#29434d"/>
+  </g>
+  <rect x="12" y="22" width="626" height="486" fill="url(#rugWarp)"/>
+</svg>

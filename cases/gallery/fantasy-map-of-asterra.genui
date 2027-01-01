@@ -1,0 +1,59 @@
+{@body const range=n=>Array.from({length:n},(_,i)=>i)}
+{@body const rad=a=>a*Math.PI/180}
+{@body const polar=(x,y,r,a)=>[x+r*Math.cos(rad(a)),y+r*Math.sin(rad(a))]}
+{@body const pointsPath=pts=>pts.map((p,i)=>(i?"L":"M")+p[0].toFixed(2)+","+p[1].toFixed(2)).join(" ")}
+{@body const noise=i=>{const n=Math.sin(i*127.1+311.7)*43758.5453;return n-Math.floor(n)}}
+<svg viewBox="0 0 740 510" width="100%">
+  <defs>
+    <radialGradient id="asterraPaper"><stop stopColor="#f8e9c5"/><stop offset="1" stopColor="#d3b98c"/></radialGradient>
+    <pattern id="asterraWater" width="32" height="26" patternUnits="userSpaceOnUse"><path d="M4 12q5 -3 10 0t10 0" fill="none" stroke="#76968e" strokeWidth=".65" opacity=".4"/></pattern>
+  </defs>
+  <rect width="740" height="510" fill="url(#asterraPaper)"/>
+  <rect x="12" y="12" width="716" height="486" fill="#a7bdb0" stroke="#786d50" strokeWidth="2"/>
+  <rect x="14" y="14" width="712" height="482" fill="url(#asterraWater)"/>
+  <path d="M98 53L132 63 145 43 180 50 199 78 229 67 242 95 281 84 300 109 336 102 352 132 338 161 370 174 361 198 333 211 348 246 327 269 289 260 251 295 218 280 189 307 155 294 149 269 114 259 120 231 88 216 93 186 62 166 81 138 61 110 90 93Z" fill="#ead9ae" stroke="#698478" strokeWidth="8" strokeLinejoin="round"/>
+  <path d="M98 53L132 63 145 43 180 50 199 78 229 67 242 95 281 84 300 109 336 102 352 132 338 161 370 174 361 198 333 211 348 246 327 269 289 260 251 295 218 280 189 307 155 294 149 269 114 259 120 231 88 216 93 186 62 166 81 138 61 110 90 93Z" fill="#e9d9b0" stroke="#677365" strokeWidth="1.6"/>
+  <path d="M470 73L521 55 544 85 585 76 616 111 659 108 670 146 633 164 650 196 617 221 636 245 603 269 578 257 546 284 563 310 526 342 501 328 467 352 439 321 443 285 405 269 417 231 392 209 414 175 401 145 438 126 435 94Z" fill="#e8d7a8" stroke="#718c7b" strokeWidth="7" strokeLinejoin="round"/>
+  <path d="M470 73L521 55 544 85 585 76 616 111 659 108 670 146 633 164 650 196 617 221 636 245 603 269 578 257 546 284 563 310 526 342 501 328 467 352 439 321 443 285 405 269 417 231 392 209 414 175 401 145 438 126 435 94Z" fill="#e8d7a8" stroke="#677365" strokeWidth="1.6"/>
+  {#each [[316,333,24],[350,371,17],[299,389,30],[389,407,29],[427,379,13],[166,354,12],[140,375,20],[238,414,14]] as p,i}<path d={pointsPath(range(15).map(j=>polar(p[0],p[1],p[2]*(.7+noise(i*15+j)*.4),j*24)))+"Z"} fill="#e5d3a3" stroke="#788c77" strokeWidth="2"/>{/each}
+  {#each range(36) as i}
+    <g transform={`translate(${135+i*4.8+noise(i)*17} ${104+i*2.5+Math.sin(i*.42)*20}) scale(${.55+noise(i)*.55})`}><path d="M-15 14L0 -21 17 14Z" fill="#948b75" stroke="#6d695d"/><path d="M0 -21L-5 -1 2 -5 8 0Z" fill="#faf0d7"/><path d="M0 -21L5 9 17 14M5 -4L11 7" stroke="#726c60" fill="none"/></g>
+  {/each}
+  {#each range(23) as i}
+    <g transform={`translate(${512+Math.sin(i*.65)*23+noise(i+45)*30} ${104+i*8})`}><path d="M-12 10L0 -17 14 10Z" fill="#ad9a7d" stroke="#796b55"/><path d="M0 -17L-4 -1 3 -4 6 0Z" fill="#f3e8cd"/></g>
+  {/each}
+  {#each [[116,205,76,42,36],[262,212,51,29,26],[467,157,42,38,28],[590,206,34,40,30]] as f,k}
+    {#each range(f[4]) as i}
+      <g transform={`translate(${f[0]+(noise(i+100*k)-.5)*f[2]} ${f[1]+(noise(i+200*k+32)-.5)*f[3]})`}><path d="M0 -9L-4 -2H-2L-6 5H6L2 -2H4Z" fill="#577b59" stroke="#486b4f" strokeWidth=".5"/><path d="M0 5V8" stroke="#716346"/></g>
+    {/each}
+  {/each}
+  <g fill="none" stroke="#578e9a" strokeWidth="2.3" strokeLinecap="round">
+    <path d="M210 127Q206 159 185 179T170 219T189 251 189 307"/><path d="M270 169Q311 182 292 212T327 269"/><path d="M527 148Q490 177 501 209T464 245 443 285"/><path d="M543 238Q580 235 585 270"/>
+    <path d="M170 219L136 198M501 209L529 193" strokeWidth="1.2"/>
+  </g>
+  <path d="M490 285Q508 273 519 289T509 313Q485 308 490 285Z" fill="#729fa4" stroke="#628987"/>
+  <g fontFamily="Georgia,serif" fill="#534e3e" fontSize="13">
+    <text x="188" y="91" textAnchor="middle" letterSpacing="3">ELDERVALE</text>
+    <text x="554" y="101" textAnchor="middle" letterSpacing="3">THAROS</text>
+    <text x="164" y="159" transform="rotate(23 164 159)" fontStyle="italic" fontSize="11">Silvercrest Mountains</text>
+    <text x="115" y="241" fontStyle="italic" fontSize="11">Whisperwood</text>
+    <text x="553" y="191" transform="rotate(80 553 191)" fontSize="10">The Ironspine</text>
+    <text x="336" y="449" letterSpacing="3" textAnchor="middle">THE SHATTERED ISLES</text>
+    <text x="381" y="285" transform="rotate(-76 381 285)" fill="#4c7173" fontStyle="italic" fontSize="17">Meridian Sea</text>
+    <text x="641" y="397" fill="#4c7173" textAnchor="middle" fontStyle="italic">The Endless Blue</text>
+  </g>
+  {#each [[178,256,"Larkhaven"],[292,213,"Dawnspire"],[128,118,"Greywatch"],[484,234,"Veyr"],[606,141,"Ashcourt"],[514,320,"Moonwater"],[299,390,"Seaward"]] as c}
+    <g><circle cx={c[0]} cy={c[1]} r="3.5" fill="#8b4e3b" stroke="#f5e1b2"/><text x={c[0]+6} y={c[1]-6} fontSize="10.5" fontFamily="Georgia,serif" fill="#614d39">{c[2]}</text></g>
+  {/each}
+  <g transform="translate(84 414)">
+    <circle r="48" fill="#eee1b9" opacity=".6" stroke="#826f4d"/>
+    {#each range(8) as i}<g transform={`rotate(${45*i})`}><path d={`M0 ${i%2?-28:-44}L-6 -5 0 0Z`} fill="#3d6563"/><path d={`M0 ${i%2?-28:-44}L6 -5 0 0Z`} fill="#e9d4a2" stroke="#776447" strokeWidth=".6"/></g>{/each}
+    <circle r="5" fill="#a58146"/>
+    {#each ["N","E","S","W"] as n,i}<text x={polar(0,0,57,i*90-90)[0]} y={polar(0,0,57,i*90-90)[1]+4} textAnchor="middle" fontSize="12" fontFamily="Georgia,serif" fill="#514e3f">{n}</text>{/each}
+  </g>
+  <g transform="translate(486 431)">
+    <path d="M0 0H222L212 24 222 48H0L10 24Z" fill="#eee1b9" stroke="#927c52"/>
+    <text x="111" y="27" fontFamily="Georgia,serif" fontSize="23" letterSpacing="5" fill="#615339" textAnchor="middle">ASTERRA</text>
+    <text x="111" y="40" fontSize="9" letterSpacing="2" fill="#786647" textAnchor="middle">A MAP OF THE KNOWN REALMS</text>
+  </g>
+</svg>

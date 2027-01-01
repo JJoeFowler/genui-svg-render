@@ -1,0 +1,35 @@
+{@body const wave10=Array.from({length:201},(_,i)=>`${184+i*.94},${155+7*Math.sin(i/200*16*Math.PI)}`).join(" ")}
+{@body const gluon10=Array.from({length:261},(_,i)=>{let t=i/260,phi=t*20*Math.PI;return `${476+t*116+6*Math.sin(phi)},${111-t*73+7*Math.cos(phi)}`}).join(" ")}
+<svg viewBox="0 0 690 290" width="100%">
+  <defs><marker id="fermion10" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 0 10Z" fill="#448cd1"/></marker></defs>
+  <g fill="none" stroke="#448cd1" strokeWidth="2.8">
+    <path d="M58 59 L184 155" markerMid="url(#fermion10)"/>
+    <path d="M58 251 L184 155"/>
+    <path d="M372 155 L476 111 628 48"/>
+    <path d="M372 155 L628 251"/>
+    <path d="M91 84 L124 109" markerEnd="url(#fermion10)"/>
+    <path d="M151 180 L111 210" markerEnd="url(#fermion10)"/>
+    <path d="M391 147 L443 125" markerEnd="url(#fermion10)"/>
+    <path d="M503 100 L553 79" markerEnd="url(#fermion10)"/>
+    <path d="M523 212 L478 195" markerEnd="url(#fermion10)"/>
+  </g>
+  <polyline points={wave10} fill="none" stroke="#cf9940" strokeWidth="2.4"/>
+  <polyline points={gluon10} fill="none" stroke="#ce6479" strokeWidth="2.4"/>
+  {#each [[184,155],[372,155],[476,111]] as p}
+    <circle cx={p[0]} cy={p[1]} r="5" fill="currentColor"/>
+  {/each}
+  <g fill="currentColor" fontSize="18">
+    <text x="22" y="57">e⁻</text><text x="22" y="254">e⁺</text>
+    <text x="266" y="132" fill="#cf9940">γ*</text>
+    <text x="640" y="52">q</text><text x="640" y="254">q̄</text>
+    <text x="599" y="29" fill="#ce6479">g</text>
+  </g>
+  <g fontSize="11" fill="currentColor">
+    <text x="184" y="178" textAnchor="middle">QED vertex</text>
+    <text x="372" y="178" textAnchor="middle">Pair production</text>
+    <text x="468" y="92" textAnchor="end">QCD vertex</text>
+    <text x="270" y="198" textAnchor="middle">Virtual photon</text>
+  </g>
+  <path d="M228 272 H462 L449 266 M462 272 L449 278" stroke="#8b98a8" strokeWidth="1.5" fill="none"/>
+  <text x="345" y="265" textAnchor="middle" fontSize="11" fill="currentColor">Time convention</text>
+</svg>

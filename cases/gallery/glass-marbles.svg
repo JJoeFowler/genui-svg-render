@@ -1,0 +1,96 @@
+<svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" color="#1f2937" font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+    <defs>
+      
+        <radialGradient id="marble-0" cx="48%" cy="47%" r="55%" fx="28%" fy="23%">
+          <stop offset="0" stop-color="white"/>
+          <stop offset=".17" stop-color="#19a9bc" stop-opacity=".25"/>
+          <stop offset=".52" stop-color="#19a9bc" stop-opacity=".9"/>
+          <stop offset=".8" stop-color="#19a9bc"/>
+          <stop offset="1" stop-color="#142034"/>
+        </radialGradient>
+      
+        <radialGradient id="marble-1" cx="48%" cy="47%" r="55%" fx="28%" fy="23%">
+          <stop offset="0" stop-color="white"/>
+          <stop offset=".17" stop-color="#8068dc" stop-opacity=".25"/>
+          <stop offset=".52" stop-color="#8068dc" stop-opacity=".9"/>
+          <stop offset=".8" stop-color="#8068dc"/>
+          <stop offset="1" stop-color="#142034"/>
+        </radialGradient>
+      
+        <radialGradient id="marble-2" cx="48%" cy="47%" r="55%" fx="28%" fy="23%">
+          <stop offset="0" stop-color="white"/>
+          <stop offset=".17" stop-color="#f49b47" stop-opacity=".25"/>
+          <stop offset=".52" stop-color="#f49b47" stop-opacity=".9"/>
+          <stop offset=".8" stop-color="#f49b47"/>
+          <stop offset="1" stop-color="#142034"/>
+        </radialGradient>
+      
+        <radialGradient id="marble-3" cx="48%" cy="47%" r="55%" fx="28%" fy="23%">
+          <stop offset="0" stop-color="white"/>
+          <stop offset=".17" stop-color="#36a87b" stop-opacity=".25"/>
+          <stop offset=".52" stop-color="#36a87b" stop-opacity=".9"/>
+          <stop offset=".8" stop-color="#36a87b"/>
+          <stop offset="1" stop-color="#142034"/>
+        </radialGradient>
+      
+        <radialGradient id="marble-4" cx="48%" cy="47%" r="55%" fx="28%" fy="23%">
+          <stop offset="0" stop-color="white"/>
+          <stop offset=".17" stop-color="#d95d9e" stop-opacity=".25"/>
+          <stop offset=".52" stop-color="#d95d9e" stop-opacity=".9"/>
+          <stop offset=".8" stop-color="#d95d9e"/>
+          <stop offset="1" stop-color="#142034"/>
+        </radialGradient>
+      
+      <radialGradient id="marble-shadow">
+        <stop stop-color="#172233" stop-opacity=".5"/>
+        <stop offset="1" stop-color="#172233" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="marble-table" x2="0" y2="1">
+        <stop stop-color="#edf3f5"/>
+        <stop offset="1" stop-color="#c9d8e2"/>
+      </linearGradient>
+    </defs>
+    <rect width="640" height="200" rx="10" fill="url(#marble-table)"/>
+    
+      <g transform="translate(64 91)">
+        <ellipse cx="6" cy="55" rx="57" ry="16" fill="url(#marble-shadow)"/>
+        <circle r="49" fill="url(#marble-0)" stroke="#19a9bc" stroke-width="1.5"/>
+        <ellipse cx="-17.16" cy="-24" rx="17" ry="9" transform="rotate(-24 -17.16 -24)" fill="white" opacity=".86"/>
+        <circle cx="2.84" cy="-14" r="3.5" fill="white" opacity=".78"/>
+        <path d="M-30 24 Q0 50 30 23" fill="none" stroke="white" stroke-width="3" opacity=".38" stroke-linecap="round"/>
+      </g>
+    
+      <g transform="translate(192 91)">
+        <ellipse cx="6" cy="55" rx="57" ry="16" fill="url(#marble-shadow)"/>
+        <circle r="49" fill="url(#marble-1)" stroke="#8068dc" stroke-width="1.5"/>
+        <ellipse cx="-17.16" cy="-24" rx="17" ry="9" transform="rotate(-24 -17.16 -24)" fill="white" opacity=".86"/>
+        <circle cx="2.84" cy="-14" r="3.5" fill="white" opacity=".78"/>
+        <path d="M-30 24 Q0 50 30 23" fill="none" stroke="white" stroke-width="3" opacity=".38" stroke-linecap="round"/>
+      </g>
+    
+      <g transform="translate(320 91)">
+        <ellipse cx="6" cy="55" rx="57" ry="16" fill="url(#marble-shadow)"/>
+        <circle r="49" fill="url(#marble-2)" stroke="#f49b47" stroke-width="1.5"/>
+        <ellipse cx="-17.16" cy="-24" rx="17" ry="9" transform="rotate(-24 -17.16 -24)" fill="white" opacity=".86"/>
+        <circle cx="2.84" cy="-14" r="3.5" fill="white" opacity=".78"/>
+        <path d="M-30 24 Q0 50 30 23" fill="none" stroke="white" stroke-width="3" opacity=".38" stroke-linecap="round"/>
+      </g>
+    
+      <g transform="translate(448 91)">
+        <ellipse cx="6" cy="55" rx="57" ry="16" fill="url(#marble-shadow)"/>
+        <circle r="49" fill="url(#marble-3)" stroke="#36a87b" stroke-width="1.5"/>
+        <ellipse cx="-17.16" cy="-24" rx="17" ry="9" transform="rotate(-24 -17.16 -24)" fill="white" opacity=".86"/>
+        <circle cx="2.84" cy="-14" r="3.5" fill="white" opacity=".78"/>
+        <path d="M-30 24 Q0 50 30 23" fill="none" stroke="white" stroke-width="3" opacity=".38" stroke-linecap="round"/>
+      </g>
+    
+      <g transform="translate(576 91)">
+        <ellipse cx="6" cy="55" rx="57" ry="16" fill="url(#marble-shadow)"/>
+        <circle r="49" fill="url(#marble-4)" stroke="#d95d9e" stroke-width="1.5"/>
+        <ellipse cx="-17.16" cy="-24" rx="17" ry="9" transform="rotate(-24 -17.16 -24)" fill="white" opacity=".86"/>
+        <circle cx="2.84" cy="-14" r="3.5" fill="white" opacity=".78"/>
+        <path d="M-30 24 Q0 50 30 23" fill="none" stroke="white" stroke-width="3" opacity=".38" stroke-linecap="round"/>
+      </g>
+    
+    <text x="320" y="184" font-size="12" text-anchor="middle" fill="#42556c" letter-spacing="2">HAND-BLOWN GLASS</text>
+  </svg>

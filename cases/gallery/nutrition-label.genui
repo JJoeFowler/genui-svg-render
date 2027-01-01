@@ -1,0 +1,33 @@
+{@body const nutritionRows=[["Total Fat","8 g","10%"],["  Saturated Fat","2 g","10%"],["  Trans Fat","0 g",""],["Cholesterol","15 mg","5%"],["Sodium","460 mg","20%"],["Total Carbohydrate","29 g","11%"],["  Dietary Fiber","5 g","18%"],["  Total Sugars","4 g",""],["    Added Sugars","2 g","4%"],["Protein","12 g",""]]}
+<svg viewBox="0 0 380 365" width="100%">
+  <rect x="9" y="8" width="202" height="347" rx="2" fill="#fff" stroke="#171717" strokeWidth="2"/>
+  <text x="19" y="35" fill="#111" fontSize="25" fontWeight="900" letterSpacing="-1">Nutrition Facts</text>
+  <path d="M19 42 H201" stroke="#111"/>
+  <text x="19" y="55" fontSize="10" fill="#111">4 servings per container</text>
+  <text x="19" y="71" fontSize="11" fontWeight="700" fill="#111">Serving size</text>
+  <text x="201" y="71" fontSize="11" textAnchor="end" fontWeight="700" fill="#111">1 cup (150 g)</text>
+  <path d="M19 80 H201" stroke="#111" strokeWidth="7"/>
+  <text x="19" y="94" fontSize="9" fontWeight="700" fill="#111">Amount per serving</text>
+  <text x="19" y="119" fontSize="25" fontWeight="800" fill="#111">Calories</text>
+  <text x="201" y="119" fontSize="32" textAnchor="end" fontWeight="800" fill="#111">230</text>
+  <path d="M19 127 H201" stroke="#111" strokeWidth="4"/>
+  <text x="201" y="141" fontSize="10" fontWeight="700" textAnchor="end" fill="#111">% Daily Value</text>
+  {#each nutritionRows as item,i}
+    <path d={`M19 ${146+i*16} H201`} stroke="#111" strokeWidth=".65"/>
+    <text x={19+(item[0].length-item[0].trimStart().length)*4} y={158+i*16} fontSize="10" fontWeight={item[0][0]===" "?"400":"700"} fill="#111">{item[0].trim()}</text>
+    <text x="169" y={158+i*16} textAnchor="end" fontSize="10" fill="#111">{item[1]}</text>
+    <text x="201" y={158+i*16} textAnchor="end" fontSize="10" fontWeight="700" fill="#111">{item[2]}</text>
+  {/each}
+  <path d="M19 309 H201" stroke="#111" strokeWidth="5"/>
+  <text x="19" y="322" fontSize="9" fill="#111">Vitamin D 2 mcg · Calcium 130 mg</text>
+  <text x="19" y="336" fontSize="9" fill="#111">Iron 1.8 mg · Potassium 260 mg</text>
+  <text x="19" y="347" fontSize="7.5" fill="#52525b">Daily Values use a 2,000-calorie reference.</text>
+  {#each [{y:70,to:45,h:"Serving size",lines:["All amounts refer","to this quantity."]},{y:110,to:106,h:"Calories",lines:["Energy in one","serving."]},{y:141,to:166,h:"% Daily Value",lines:["5% or less: low","20% or more: high"]},{y:222,to:226,h:"Sodium",lines:["Compare products","per serving."]},{y:254,to:294,h:"Fiber and protein",lines:["Useful measures","of nutrient content."]}] as tip}
+    <path d={`M211 ${tip.y} H224 L238 ${tip.to}`} stroke="#4b9582" strokeWidth="1.5" fill="none"/>
+    <circle cx="211" cy={tip.y} r="3" fill="#4b9582"/>
+    <text x="242" y={tip.to+3} fontSize="12" fontWeight="700" fill="currentColor">{tip.h}</text>
+    {#each tip.lines as line,i}
+      <text x="242" y={tip.to+17+i*12} fontSize="10" fill="currentColor" opacity=".75">{line}</text>
+    {/each}
+  {/each}
+</svg>

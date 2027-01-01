@@ -1,0 +1,24 @@
+<svg viewBox="0 0 360 265" width="100%">
+  <defs>
+    <linearGradient id="lockmetal" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#e2e8f0"/><stop offset="0.5" stopColor="#94a3b8"/><stop offset="1" stopColor="#d1d5db"/></linearGradient>
+  </defs>
+  <path d="M76 105 V60 A47 47 0 0 1 170 60 V98" stroke="#526171" strokeWidth="18" fill="none"/>
+  <path d="M76 105 V60 A47 47 0 0 1 170 60 V98" stroke="#cbd5e1" strokeWidth="11" fill="none"/>
+  <rect x="43" y="93" width="162" height="155" rx="15" fill="url(#lockmetal)" stroke="#64748b" strokeWidth="2"/>
+  <rect x="59" y="107" width="130" height="123" rx="8" fill="#344155"/>
+  {#each [0,1,2] as i}
+    <g transform={`translate(${i*12} ${-i*13})`}>
+      <path d="M165 174 A46 46 0 1 1 159 151 L144 158 L144 173 Z" fill={["#b78947","#d3aa69","#ecd1a0"][i]} stroke="#674624" strokeWidth="1.5"/>
+      <circle cx="119" cy="174" r="12" fill="#748292" stroke="#3e4d5d" strokeWidth="2"/>
+      {#each Array.from({length:20},(_,j)=>j) as j}
+        <path d="M119 132 V137" transform={`rotate(${j*18} 119 174)`} stroke="#896538" strokeWidth="1"/>
+      {/each}
+    </g>
+  {/each}
+  <path d="M185 118 V147 H161 V168 H183 V199" fill="none" stroke="#e2e8f0" strokeWidth="8" strokeLinejoin="round"/>
+  {#each [{x:173,y:60,tx:227,ty:40,t:"Shackle"},{x:178,y:122,tx:232,ty:101,t:"Locking lever"},{x:160,y:151,tx:234,ty:145,t:"Wheel gates"},{x:123,y:169,tx:235,ty:189,t:"Central spindle"},{x:97,y:207,tx:227,ty:235,t:"Combination wheels"}] as a}
+    <path d={`M${a.x} ${a.y} L${a.tx-6} ${a.ty-4}`} stroke="#64748b" strokeWidth="1" fill="none"/>
+    <circle cx={a.x} cy={a.y} r="2.5" fill="#475569"/>
+    <text x={a.tx} y={a.ty} fontSize="11" fill="currentColor">{a.t}</text>
+  {/each}
+</svg>

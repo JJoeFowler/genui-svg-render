@@ -1,0 +1,24 @@
+{@body const scatterColors=["#2563eb","#d97706","#9333ea"]}
+{@body const scatterData=Array.from({length:60},(_,i)=>{const g=Math.floor(i/20),x=12+(i%20)*3.5+4*Math.sin(i*2.1)+g*3;return{x,y:8+.81*x+g*9+8*Math.sin(i*1.67)+3*Math.cos(i*.9),g}})}
+{@body const [scatterFilter,setScatterFilter]=DIL.useState("All")}
+{@body const scatterShown=scatterData.filter(d=>scatterFilter==="All"||scatterGroups[d.g]===scatterFilter)}
+{@body const meanX=scatterShown.reduce((s,d)=>s+d.x,0)/scatterShown.length}
+{@body const meanY=scatterShown.reduce((s,d)=>s+d.y,0)/scatterShown.length}
+{@body const regressionSlope=scatterShown.reduce((s,d)=>s+(d.x-meanX)*(d.y-meanY),0)/scatterShown.reduce((s,d)=>s+(d.x-meanX)**2,0)}
+{@body const regressionIntercept=meanY-regressionSlope*meanX}
+{@body const scatterPX=x=>54+x*5.8}
+{@body const scatterPY=y=>300-y*2.65}
+  <svg viewBox="0 0 630 365" width="100%">
+    {#each [0,20,40,60,80,100] as v}
+      <line x1="54" x2="585" y1={scatterPY(v)} y2={scatterPY(v)} stroke="currentColor" opacity=".12"/>
+      <text x="44" y={scatterPY(v)+4} fontSize="10" textAnchor="end" fill="currentColor">{v}</text>
+    {/each}
+    {#each [0,15,30,45,60,75,90] as v}
+      <line x1={scatterPX(v)} x2={scatterPX(v)} y1="35" y2="300" stroke="currentColor" opacity=".08"/>
+      <text x={scatterPX(v)} y="317" fontSize="10" textAnchor="middle" fill="currentColor">{v}</text>
+    {/each}
+    {#each scatterShown as d}<circle cx={scatterPX(d.x)} cy={scatterPY(d.y)} r="5.3" fill={scatterColors[d.g]} fillOpacity=".72" stroke="#ffffff" strokeOpacity=".4"/>{/each}
+    <line x1={scatterPX(3)} x2={scatterPX(88)} y1={scatterPY(regressionIntercept+3*regressionSlope)} y2={scatterPY(regressionIntercept+88*regressionSlope)} stroke="currentColor" strokeWidth="2.2" strokeDasharray="7 4"/>
+    <text x="55" y="18" fontSize="12" fill="currentColor">Annual savings ($ thousands)</text>
+    <text x="320" y="347" textAnchor="middle" fontSize="12" fill="currentColor">Project investment ($ thousands)</text>
+  </svg>

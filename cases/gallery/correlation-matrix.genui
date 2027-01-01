@@ -1,0 +1,16 @@
+{@body const corrNames=["Income","Education","Savings","Spending","Debt","Age","Experience","Health","Stress","Sleep"]}
+{@body const corrLoadings=[[.81,.18,-.12],[.77,-.15,.08],[.74,.38,-.12],[.59,-.39,.33],[-.21,-.63,.48],[.13,.84,-.1],[.42,.79,-.08],[.09,.2,-.83],[-.11,-.1,.91],[.04,.13,-.8]]}
+{@body const corr=(i,j)=>i===j?1:corrLoadings[i].reduce((s,v,k)=>s+v*corrLoadings[j][k],0)}
+  <svg viewBox="0 0 640 610" width="100%">
+    {#each corrNames as n,i}
+      <text x={128+i*48} y="105" transform={`rotate(-48 ${128+i*48} 105)`} fontSize="11" textAnchor="start" fill="currentColor">{n}</text>
+      <text x="99" y={131+i*48} fontSize="11" textAnchor="end" fill="currentColor">{n}</text>
+    {/each}
+    {#each corrNames as a,i}
+      {#each corrNames as b,j}
+        <rect x={105+j*48} y={104+i*48} width="48" height="48" fill="none" stroke="currentColor" strokeOpacity=".07"/>
+        <circle cx={129+j*48} cy={128+i*48} r={21*Math.sqrt(Math.abs(corr(i,j)))} fill={corr(i,j)>=0?"#2563eb":"#e11d48"} opacity={.24+.72*Math.abs(corr(i,j))}/>
+        <text x={129+j*48} y={131+i*48} textAnchor="middle" fontSize="9" fill={Math.abs(corr(i,j))>.45?"#ffffff":"currentColor"}>{corr(i,j).toFixed(2)}</text>
+      {/each}
+    {/each}
+  </svg>

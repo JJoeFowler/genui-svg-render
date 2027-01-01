@@ -158,6 +158,76 @@ def to_precision(x: float, precision: float) -> str:
     return f"{sign}0.{'0' * (-exponent - 1)}{digits}"
 
 
+def to_exponential(x: float, digits: float | None) -> str:
+    """Write a number with an exponent: ``x.toExponential(digits)``.
+
+    With no count given, the digits are the fewest that still mean this number. The sign
+    of the exponent is always written, as in ``1.5e+3``.
+
+    Args:
+        x: Any double.
+        digits: How many digits after the point, a whole number, or None for as many as
+            it takes.
+
+    Returns:
+        The number rounded as in ``to_fixed``.
+
+    Raises:
+        ExprError: If ``digits`` is not from 0 to 100, for a finite number.
+
+    """
+    if not math.isfinite(x):
+        return number_to_text(x)
+    if digits is not None and not 0 <= digits <= _MAX_FRACTION_DIGITS:
+        raise native_error("toExponential() argument must be between 0 and 100")
+    if x == 0:
+        written, exponent = "0" * (int(digits or 0) + 1), 0
+    elif digits is None:
+        written, point = _shortest_digits(abs(x))
+        exponent = point - 1
+    else:
+        written, exponent = _round_to_digits(abs(x), int(digits) + 1)
+    sign = "-" if x < 0 else ""
+    fraction = f".{written[1:]}" if len(written) > 1 else ""
+    return f"{sign}{written[0]}{fraction}e{exponent:+d}"
+
+
+# How many decimals ``toLocaleString`` shows at most.
+_LOCAL_DECIMALS = 3
+
+
+def to_english(x: float) -> str:
+    """Write a number the way English does, as ``x.toLocaleString("en-US")``.
+
+    It works on the shortest digits that mean the number, as text and whole numbers, and
+    not by multiplying it: ``1.0005 * 1000`` is a little less than it should be and
+    would round down.
+
+    Args:
+        x: Any double.
+
+    Returns:
+        It with a comma between thousands and at most three decimals, a half rounded
+        away from zero.
+
+    """
+    if math.isnan(x):
+        return "NaN"
+    sign = "-" if math.copysign(1.0, x) < 0 else ""
+    if math.isinf(x):
+        return f"{sign}∞"
+    # From the shortest digits that mean this number, as JavaScript rounds them.
+    digits, point = _shortest_digits(abs(x)) if x else ("0", 1)
+    whole = int(digits.ljust(max(point, 0), "0")[: max(point, 0)] or "0")
+    decimals = ("0" * -point + digits[max(point, 0) :]).ljust(_LOCAL_DECIMALS + 1, "0")
+    thousandths = whole * 10**_LOCAL_DECIMALS + int(decimals[:_LOCAL_DECIMALS])
+    if decimals[_LOCAL_DECIMALS] >= "5":
+        thousandths += 1
+    whole, fraction = divmod(thousandths, 10**_LOCAL_DECIMALS)
+    shown = f"{fraction:0{_LOCAL_DECIMALS}d}".rstrip("0")
+    return f"{sign}{whole:,}" + (f".{shown}" if shown else "")
+
+
 def _round_to_digits(x: float, count: int) -> tuple[str, int]:
     """Round a number to a count of significant digits.
 

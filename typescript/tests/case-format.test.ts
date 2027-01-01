@@ -123,6 +123,34 @@ describe("loadCases", () => {
       message: "does not exist",
     },
     {
+      name: "a limit on steps written as a text",
+      files: {
+        "a.jsonl": lines({
+          name: "b",
+          guards: "g",
+          op: "drawing",
+          markup: "<svg/>",
+          options: { maxSteps: "5" },
+          refuses: "syntax",
+        }),
+      },
+      message: "bad option maxSteps",
+    },
+    {
+      name: "a limit on steps for literal markup",
+      files: {
+        "a.jsonl": lines({
+          name: "b",
+          guards: "g",
+          op: "valid",
+          markup: "<svg/>",
+          options: { maxSteps: 5 },
+          refuses: "syntax",
+        }),
+      },
+      message: "bad option maxSteps",
+    },
+    {
       name: "an unknown refusal code",
       files: {
         "a.jsonl": lines({ name: "c", guards: "g", expr: "1", refuses: "no" }),
@@ -142,6 +170,73 @@ describe("loadCases", () => {
         }),
       },
       message: "budget is for expand only",
+    },
+    {
+      name: "an answer that expects one SVG",
+      files: {
+        "a.jsonl": lines({
+          name: "e",
+          guards: "g",
+          op: "answer",
+          markup: "<svg/>",
+          svg: "<svg/>",
+        }),
+      },
+      message: "an answer gives drawings",
+    },
+    {
+      name: "a drawing of an answer without a result",
+      files: {
+        "a.jsonl": lines({
+          name: "f",
+          guards: "g",
+          op: "answer",
+          markup: "<svg/>",
+          drawings: [{ start: 0, end: 6 }],
+        }),
+      },
+      message: "needs svg or refuses",
+    },
+    {
+      name: "a drawing of an answer with two results",
+      files: {
+        "a.jsonl": lines({
+          name: "i",
+          guards: "g",
+          op: "answer",
+          markup: "<svg/>",
+          drawings: [{ start: 0, end: 6, svg: "<svg/>", svgFile: "i.svg" }],
+        }),
+        "i.svg": "<svg/>",
+      },
+      message: "needs svg or refuses",
+    },
+    {
+      name: "a drawing of an answer whose file is missing",
+      files: {
+        "a.jsonl": lines({
+          name: "j",
+          guards: "g",
+          op: "answer",
+          markup: "<svg/>",
+          drawings: [{ start: 0, end: 6, svgFile: "j.svg" }],
+        }),
+      },
+      message: "j.svg does not exist",
+    },
+    {
+      name: "a scope for literal markup",
+      files: {
+        "a.jsonl": lines({
+          name: "h",
+          guards: "g",
+          op: "valid",
+          markup: "<svg/>",
+          scope: { x: 1 },
+          svg: "<svg/>",
+        }),
+      },
+      message: "literal markup has no scope",
     },
     { name: "no file at all", files: {}, message: "No cases found" },
   ])("loadCases with $name throws", ({ files, message }) => {
@@ -255,7 +350,7 @@ describe("runCase", () => {
       output: {
         source: "xx",
         scope: { x: Number.NaN },
-        budget: { steps: 2_000_000, size: 5, depth: 0 },
+        budget: { steps: 8_000_000, size: 5, depth: 0 },
       },
     });
   });
@@ -271,7 +366,7 @@ describe("runCase", () => {
         guards: "g",
         op: "drawing",
         markupFile: "a.genui",
-        options: { ink: "red" },
+        options: { ink: "red", maxSteps: 5 },
         svgFile: "a.svg",
       }),
       "a.genui": "\n <svg/> \n",
@@ -283,6 +378,7 @@ describe("runCase", () => {
       toValidSvg: (svg) => svg,
       genuiSvgToSvg: (markup, options) =>
         `${markup} ${JSON.stringify(options.ink)}`,
+      drawingsInAnswer: () => [],
     };
 
     // Act: run it, and read separately what it expects, as the real run does.
@@ -291,6 +387,89 @@ describe("runCase", () => {
 
     // Assert: the output matches the expected file, which holds the trimmed
     // markup and the option. Losing either one would change the text.
+    expect(actual).toStrictEqual(expected);
+  });
+
+  /**
+   * The library gives an error object for a refused drawing, and a case can
+   * only write its code.
+   */
+  it("runCase with an answer gives the drawings as a case writes them", () => {
+    // Arrange: a stand-in that finds one drawing whose SVG shows the scope it
+    // was given, and one it refuses.
+    const { folder, loaded } = onlyCase({
+      "a.jsonl": lines({
+        name: "a",
+        guards: "g",
+        op: "answer",
+        markup: "text",
+        scope: { x: 1 },
+        drawings: [
+          { start: 0, end: 2, svg: '{"x":1}' },
+          { start: 2, end: 4, refuses: "syntax" },
+        ],
+      }),
+    });
+    const renderer: Implementation = {
+      ...EVALUATOR_ONLY,
+      expandTemplate: (markup) => markup,
+      toValidSvg: (svg) => svg,
+      genuiSvgToSvg: (markup) => markup,
+      drawingsInAnswer: (_answer, { scope }) => [
+        { start: 0, end: 2, svg: JSON.stringify(scope) },
+        { start: 2, end: 4, error: { code: "syntax" } },
+      ],
+    };
+
+    // Act: run it, and read what it expects.
+    const actual = runCase(folder, loaded, renderer);
+    const expected = expectedOutcome(folder, loaded);
+
+    // Assert: both drawings, each with only what it has. A field too many
+    // would make every such case fail.
+    expect(actual).toStrictEqual(expected);
+  });
+
+  /**
+   * A whole answer and the drawings in it are too long for one line of a case
+   * file, so both can be files of their own.
+   */
+  it("runCase with an answer in files reads its markup and its drawings", () => {
+    // Arrange: an answer in a file, with a line break around it that isn't part
+    // of it, and two drawings, of which only the first is in a file. The
+    // stand-in gives the first the text it was handed.
+    const { folder, loaded } = onlyCase({
+      "a.jsonl": lines({
+        name: "a",
+        guards: "g",
+        op: "answer",
+        markupFile: "a.genui",
+        reviewed: true,
+        drawings: [
+          { start: 0, end: 2, svgFile: "a-1.svg" },
+          { start: 2, end: 4, refuses: "syntax" },
+        ],
+      }),
+      "a.genui": "\n<svg/>\n",
+      "a-1.svg": "<svg/>",
+    });
+    const renderer: Implementation = {
+      ...EVALUATOR_ONLY,
+      expandTemplate: (markup) => markup,
+      toValidSvg: (svg) => svg,
+      genuiSvgToSvg: (markup) => markup,
+      drawingsInAnswer: (answer) => [
+        { start: 0, end: 2, svg: answer },
+        { start: 2, end: 4, error: { code: "syntax" } },
+      ],
+    };
+
+    // Act: run it, and read what it expects.
+    const actual = runCase(folder, loaded, renderer);
+    const expected = expectedOutcome(folder, loaded);
+
+    // Assert: the first drawing has the text of its file in place of the file's
+    // name. Loading it at all shows that both files count as named by a case.
     expect(actual).toStrictEqual(expected);
   });
 

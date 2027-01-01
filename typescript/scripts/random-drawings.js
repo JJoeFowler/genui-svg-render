@@ -6,13 +6,16 @@
  *
  * The first line holds the names every expression can see. Each other line is
  * one input: its source, its budget, its result or refusal code, and the budget
- * left over. The same seed gives the same inputs. About a quarter are damaged
- * on purpose, since a broken drawing must be refused for the same reason too.
+ * left over. A whole answer has a limit on steps in place of the budget, and
+ * nothing left over. The same seed gives the same inputs. About a quarter are
+ * damaged on purpose, since a broken drawing must be refused for the same reason
+ * too.
  */
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import process from "node:process";
 import {
+  drawingsInAnswer,
   evalExpr,
   ExprError,
   expandTemplate,
@@ -62,7 +65,9 @@ const LITERALS =
   '\\u{1F600}' 'length' '1'`.split(/\s+/);
 
 /** The binary operators, with `+` twice: it adds numbers and joins texts. */
-const OPERATORS = "+ + - * / % ** == != === !== < > <= >= && || ??".split(" ");
+const OPERATORS = "+ + - * / % ** == != === !== < > <= >= && || ?? & | ^".split(
+  " ",
+);
 
 /** The functions of `Math` that take one number. */
 const MATH =
@@ -72,34 +77,39 @@ const MATH =
 /**
  * The array methods that take a function, but for `reduce`, which takes more.
  */
-const CALLBACK_METHODS = "every filter find findIndex flatMap map some".split(
-  " ",
-);
+const CALLBACK_METHODS =
+  "every filter find findIndex flatMap forEach map some sort toSorted".split(
+    " ",
+  );
 
 /** The other array methods. */
 const ARRAY_METHODS =
-  "at concat flat includes indexOf join lastIndexOf slice toString".split(" ");
+  `at concat entries fill flat includes indexOf join keys lastIndexOf pop push
+  reverse shift slice sort toReversed toSorted toString values`.split(/\s+/);
 
 /** The methods of a text. */
 const STRING_METHODS =
-  `at charAt charCodeAt endsWith includes indexOf lastIndexOf slice split
-  startsWith substring toLowerCase toString toUpperCase trim trimEnd
+  `at charAt charCodeAt endsWith includes indexOf lastIndexOf padEnd padStart
+  repeat replace replaceAll slice split startsWith substring toLowerCase toString toUpperCase trim trimEnd
   trimStart`.split(/\s+/);
 
 /** The methods of a number. */
-const NUMBER_METHODS = "toFixed toPrecision toString".split(" ");
+const NUMBER_METHODS = "toExponential toFixed toPrecision toString".split(" ");
 
 /** Properties that are blocked, unsupported, missing or not callable. */
 const OTHER_PROPERTIES =
-  `push sort constructor __proto__ call repeat hasOwnProperty foo length name
-  valueOf PI max raw toFixed map prototype keys toLocaleString`.split(/\s+/);
+  `push splice constructor __proto__ call matchAll hasOwnProperty foo length name
+  valueOf PI max raw toFixed map prototype keys toLocaleString add has size`.split(
+    /\s+/,
+  );
 
 /** The functions an expression can name, to be called or handed to a method. */
 const BUILT_INS =
   `Math.max Math.min Math.hypot Number String Boolean parseInt parseFloat isNaN
   isFinite Math.abs Array.isArray Array.of Object.keys Object.values
   Object.entries Number.isInteger String.fromCharCode String.fromCodePoint
-  JSON.stringify Array.from Math.pow Math.imul Math.atan2`.split(/\s+/);
+  JSON.stringify Array.from Math.pow Math.imul Math.atan2 Array
+  Object.fromEntries DIL.useState DIL.useMemo`.split(/\s+/);
 
 /**
  * Keys for an object: ordinary, sorted specially, and ones JavaScript would
@@ -128,9 +138,23 @@ const BROKEN = [
   "'a\\\nb'",
 ];
 
+/** The operators that change a variable or an item. */
+const ASSIGNMENTS = "= = = += -= *= /= %= **=".split(" ");
+
+/** Patterns for the parameter `v` or the item of a loop, and `k` beside it. */
+const PATTERNS = [
+  "[v, k]",
+  "{a: v, b: k}",
+  "[v, ...k]",
+  "{id: v, w: k = 3}",
+  "[, v = 1]",
+  "{length: v}",
+  "[[v], k]",
+];
+
 /** Attribute names in the spellings of JSX, SVG, HTML and an editor. */
 const ATTRIBUTES =
-  `cx strokeWidth className viewBox d style fill aria-label inkscape:labelText
+  `cx onClick strokeWidth className viewBox d style fill aria-label inkscape:labelText
   xlinkHref href xlinkTitle xmlSpace width color font-family xmlns stdDeviation
   htmlFor xlink:href`.split(/\s+/);
 
@@ -169,6 +193,8 @@ const TEXTS = [
   "<!DOCTYPE svg [<!ENTITY e 'x'>]>",
   "<!--",
   "<?a {?>",
+  "<>",
+  "</>",
 ];
 
 /** Comments and blocks with something odd or missing about them. */
@@ -253,6 +279,10 @@ const list = (depth, names, most = 3) =>
  */
 const callback = (depth, names, most = 2) => {
   if (random() < 0.25) return pick(BUILT_INS);
+  if (random() < 0.1)
+    return `(${pick(PATTERNS)}) => (${expression(depth - 1, [...names, "v", "k"])})`;
+  if (random() < 0.1)
+    return `(v${pick(["", " = 2"])}, ...k) => { ${statements(depth - 1, [...names, "v", "k"])} }`;
   const parameters = ["v", "k"].slice(0, 1 + below(most));
   const body = expression(depth - 1, [...names, ...parameters]);
   return `(${parameters.join(", ")}) => (${body})`;
@@ -289,6 +319,100 @@ const methodCall = (depth, names) => {
     () => `(${inner()})?.${pick(OTHER_PROPERTIES)}(${list(depth, names)})`,
   ])();
 };
+
+/**
+ * What an assignment or `++` can change: a variable, an item or a property.
+ *
+ * @param depth - How many levels of expressions may still open.
+ * @param names - The names it can see.
+ * @returns Its source.
+ */
+const place = (depth, names) =>
+  pick([
+    () => pick(["a", "b", "c", "n", "x", "v"]),
+    () => `list[${pick(["0", "list.length", expression(depth - 1, names)])}]`,
+    () => `made.${pick(["a", "b", "__proto__", "toString", "z"])}`,
+    () => `made[${expression(depth - 1, names)}]`,
+    () => `${pick(["arr", "o", "nest[1]", "Math"])}[${below(3)}]`,
+  ])();
+
+/**
+ * One statement of a function's body.
+ *
+ * @param depth - How many levels may still open.
+ * @param names - The names it can see.
+ * @returns Its source.
+ */
+function statement(depth, names) {
+  /**
+   * An expression one level down.
+   *
+   * @returns Its source.
+   */
+  const inner = () => expression(depth - 1, names);
+
+  /**
+   * A block of statements one level down.
+   *
+   * @returns Its source, in braces.
+   */
+  const block = () =>
+    `{ ${some(2, () => statement(depth - 1, names)).join("; ")} }`;
+
+  /**
+   * An assignment, such as `a += 1`.
+   *
+   * @returns Its source.
+   */
+  const change = () => `${place(depth, names)} ${pick(ASSIGNMENTS)} ${inner()}`;
+
+  /**
+   * A `++` or `--`, before or after what it changes.
+   *
+   * @returns Its source.
+   */
+  const step = () =>
+    pick([
+      `${place(depth, names)}${pick(["++", "--"])}`,
+      `${pick(["++", "--"])}${place(depth, names)}`,
+    ]);
+
+  if (depth <= 0) return pick([change, step])();
+  return pick([
+    change,
+    change,
+    step,
+    () => `list.${pick(["push", "pop", "sort", "reverse"])}(${inner()})`,
+    () => `set.add(${inner()})`,
+    () => `delete made.${pick(["a", "b", "z"])}`,
+    () => `if (${inner()}) ${block()} else ${block()}`,
+    () => `if (${inner()}) ${pick([change, step])()}`,
+    () =>
+      `for (let q = 0; q < ${below(5)}; q++) { ${pick(["", "if (q == 1) continue;", "if (q > 2) break;"])} list.push(() => q); ${block()} }`,
+    () => `for (const ${pick(["v", ...PATTERNS])} of ${inner()}) ${block()}`,
+    () =>
+      `while (n${pick(["--", "++"])} ${pick(["> 0", "< 5"])}) { ${pick(["", "break;"])} ${block()} }`,
+    () => `{ let a = ${inner()}; ${change()} }`,
+    () => `return ${inner()}`,
+    () => `const ${pick(PATTERNS)} = ${inner()}; ${change()}`,
+  ])();
+}
+
+/**
+ * The body of a function that has a few variables, changes them and returns
+ * what became of them.
+ *
+ * @param depth - How many levels may still open.
+ * @param names - The names around it.
+ * @returns Its source, without the braces.
+ */
+function statements(depth, names) {
+  const inside = [...names, "a", "b", "c", "n", "list", "made", "set"];
+  const body = some(4, () => statement(depth, inside)).join(
+    pick(["; ", "; ", "\n"]),
+  );
+  return `let a = ${expression(depth - 1, names)}, b, n = 3; const c = 1, list = [2, 1], made = {a: 1, b: [0]}, set = new Set(list); ${body}; return [a, b, c, n, list.map(q => typeof q === "function" ? q() : q), made, [...set]]`;
+}
 
 /**
  * An expression up to `depth` levels deep that can also see `names`.
@@ -335,6 +459,9 @@ function expression(depth, names = []) {
     () => methodCall(depth, names),
     () => methodCall(depth, names),
     () => methodCall(depth, names),
+    () => `(() => { ${statements(depth - 1, names)} })()`,
+    () => `(() => { ${statements(depth - 1, names)} })()`,
+    () => `({...${inner()}, ${some(2, property).join(", ")}})`,
     () => `Math.${pick(MATH)}(${inner()})`,
     () => `${pick(BUILT_INS)}(${list(depth, names)})`,
     () => `(${inner()})${pick([".", "?."])}${pick(OTHER_PROPERTIES)}`,
@@ -399,11 +526,78 @@ function markup(depth, names = []) {
     () => `<rect${attributes(names)}/>`,
     () => `<g${attributes(names)}>${inner()}</g>`,
     () =>
-      `{#each ${pick(["arr", "{length: 3}", "e", "[' as ']", expression(2, names)])} as v, k${pick(["", " (v.id)"])}}${inner(["v", "k"])}{/each}`,
+      `{#each ${pick(["arr", "{length: 3}", "e", "[' as ']", expression(2, names)])} as ${pick(["v, k", "v, k", "v, k (v.id)", ...PATTERNS])}}${inner(["v", "k"])}{/each}`,
+    () => `{${definition()}}${inner(["d0", "d1"])}`,
     () =>
       `{#if ${expression(2, names)}}${inner()}{:else if ${expression(1, names)}}${inner()}{:else}${inner()}{/if}`,
     () => (random() < 0.3 ? pick(ODD_BLOCKS) : inner()),
   ])();
+}
+
+/**
+ * What a `{@body}` line holds. It defines `d0`, `d1` or both, perhaps by each
+ * other.
+ *
+ * @returns Its source, without the braces.
+ */
+const definition = () => {
+  const names = ["d0", "d1"];
+  const name = pick(names);
+  return `@${pick(["body ", "module ", ""])}${pick([
+    () => `const ${name} = ${expression(2, names)}`,
+    () => `const ${name} = v => { ${statements(1, ["v"])} }`,
+    () => `const [d0, d1] = DIL.useState(${expression(1)})`,
+    () => `const d0 = ${expression(1)}, d1 = d0`,
+    () => `function ${name}(v) { ${statements(1, ["v"])} }`,
+  ])()}`;
+};
+
+/**
+ * A list of functions for a loop around drawings. They use the answer's names,
+ * and a drawing calls them later, so a mix-up of whose names or whose work
+ * limit counts shows.
+ */
+const FUNCTIONS =
+  "[() => d0, x => { let s = 0; for (const y of [x, d1]) s += y; return s }]";
+
+/**
+ * A drawing that defines a name the answer has, too, and calls what may be a
+ * function of the answer or of a loop around it.
+ *
+ * @param names - The names an expression can see.
+ * @returns Its source.
+ */
+const drawingWithOwnNames = (names) =>
+  `<svg>{@const ${pick(["d0", "d1"])} = ${expression(1, names)}}{${pick(names)}(${pick(names)})}{d0}{d1}</svg>`;
+
+/**
+ * An answer with drawings, code, and loops and conditions around them.
+ *
+ * @param depth - How many blocks may still open.
+ * @param names - The names an expression can see.
+ * @returns Its source.
+ */
+function answer(depth, names = ["d0", "d1"]) {
+  return some(4, () =>
+    pick([
+      () => pick(TEXTS),
+      () => pick(["`", "```", "\n```\n", "\n\n", "<Card a={() => {}}>", "{x}"]),
+      () => `{${definition()}}`,
+      () => `{${definition()}}`,
+      () => `<svg${attributes(names)}>${markup(1, names)}</svg>`,
+      () => `<svg>{${expression(1, names)}}</svg>`,
+      () => drawingWithOwnNames(names),
+      () =>
+        depth <= 0
+          ? ""
+          : `{#each ${pick(["[1, 2]", "[[1, 2]]", FUNCTIONS, expression(1, names)])} as ${pick(["v, k", ...PATTERNS])}}${answer(depth - 1, [...names, "v", "k"])}{/each}`,
+      () =>
+        depth <= 0
+          ? ""
+          : `{#if ${expression(1, names)}}${answer(depth - 1, names)}{:else}${answer(depth - 1, names)}{/if}`,
+      () => pick(ODD_BLOCKS),
+    ])(),
+  ).join("");
 }
 
 /**
@@ -440,6 +634,15 @@ const damaged = (source) => {
  * @returns Something `JSON.stringify` writes without losing any of it.
  */
 function encode(value) {
+  // A set, an iterator or Array(n), which mean nothing outside a drawing.
+  if (
+    typeof value === "object" &&
+    value !== null &&
+    !Array.isArray(value) &&
+    value !== DRAWING_MATH &&
+    ![Object.prototype, null].includes(Object.getPrototypeOf(value))
+  )
+    return { $other: true };
   if (value === undefined) return { $undefined: true };
   if (typeof value === "function") return { $function: true };
   if (value === DRAWING_MATH) return { $math: true };
@@ -480,6 +683,27 @@ function record(kind, source, run) {
   );
 }
 
+/**
+ * Converts one answer and prints it with its drawings, each with its place and
+ * its SVG or refusal code. One that fills the call stack is left out, as above.
+ *
+ * @param source - The answer.
+ */
+function recordAnswer(source) {
+  const limit = 1 + (random() < 0.1 ? below(SCARCE) : ENOUGH);
+  const drawings = drawingsInAnswer(source, { scope, maxSteps: limit });
+  if (drawings.some(({ error }) => /call stack/.test(error?.message ?? "")))
+    return;
+  const result = drawings.map(({ start, end, svg, error }) => [
+    start,
+    end,
+    svg ?? { refuses: error.code },
+  ]);
+  process.stdout.write(
+    `${JSON.stringify({ kind: "answer", source, limit, result })}\n`,
+  );
+}
+
 /** The value of each of `NAMES`, made by the library itself. */
 const scope = Object.fromEntries(
   Object.entries(NAMES).map(([name, value]) => [name, evalExpr(value)]),
@@ -505,5 +729,7 @@ for (let index = 0; index < count; index += 1) {
     record("template", template, (text, budget) =>
       toValidSvg(expandTemplate(text, budget)),
     );
+    const text = answer(2);
+    recordAnswer(random() < 0.2 ? damaged(text) : text);
   }
 }

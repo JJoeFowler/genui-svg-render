@@ -10,8 +10,10 @@
  * results are rewritten; a changed drawing is marked as not yet reviewed.
  *
  * Cases in files named `fixes.jsonl` are left out: they hold what this library
- * changed on purpose since it was copied. So are the cases in `suites/` and in
- * `drawings/typical.jsonl`, which were made with this library.
+ * changed on purpose since it was copied. So are the files about abilities the
+ * source doesn't have, those in `answers/` and `gallery/` among them, and the
+ * cases in `suites/` and in `drawings/typical.jsonl`, which were made with this
+ * library.
  *
  * Needs Node.js 22.18 or newer, which runs the `.ts` helper it imports.
  */
@@ -207,7 +209,10 @@ const upstream = await loadUpstream(checkout);
 
 /** The cases that must still come out as upstream has them. */
 const cases = loadCases(CASES_FOLDER, !write).filter(
-  ({ file }) => !/^suites\/|\/(fixes|typical)\.jsonl$/.test(file),
+  ({ file }) =>
+    !/^(suites|answers|gallery)\/|\/(building|definitions|fixes|statements|typical)\.jsonl$/.test(
+      file,
+    ),
 );
 
 /** The rewritten lines of each file that has a changed case. */

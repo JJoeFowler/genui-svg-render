@@ -1,0 +1,15 @@
+{@body const stepMonths=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]}
+{@body const tempMeans=[7,9,13,18,23,28,32,31,27,20,13,8]}
+{@body const tempSpread=[4.2,4.8,5.2,5.5,5.4,4.7,4.2,4.3,4.8,5.7,5.2,4.4]}
+{@body const ridgeColors=["#2563eb","#3b82f6","#0891b2","#0d9488","#65a30d","#ca8a04","#ea580c","#dc2626","#db2777","#9333ea","#6366f1","#2563eb"]}
+{@body const ridgePath=(i,base,amp)=>"M 70 "+base+" L "+Array.from({length:101},(_,j)=>{const t=-10+j*.55;return`${70+j*4.8},${base-amp*(Math.exp(-.5*((t-tempMeans[i])/tempSpread[i])**2)+.12*Math.exp(-.5*((t-tempMeans[i]-6)/3)**2))}`}).join(" L ")+` L 550 ${base} Z`}
+{#each tempMeans as m,i}
+    <svg viewBox="0 0 625 65" width="100%">
+      {#each [0,10,20,30,40] as t}<line x1={70+(t+10)*480/55} x2={70+(t+10)*480/55} y1="5" y2="53" stroke="currentColor" opacity=".07"/>{/each}
+      {#if i>0}<path d={ridgePath(i-1,40,32)} fill={ridgeColors[i-1]} fillOpacity=".12" stroke={ridgeColors[i-1]} strokeOpacity=".3" strokeWidth="1"/>{/if}
+      <path d={ridgePath(i,51,40)} fill={ridgeColors[i]} fillOpacity=".68" stroke={ridgeColors[i]} strokeWidth="1.4" strokeLinejoin="round"/>
+      <text x="54" y="41" fontSize="12" textAnchor="end" fill="currentColor">{stepMonths[i]}</text>
+      <text x="566" y="43" fontSize="11" fill="currentColor">{m}°C</text>
+      {#if i===11}{#each [0,10,20,30,40] as t}<text x={70+(t+10)*480/55} y="63" textAnchor="middle" fontSize="9" fill="currentColor">{t}°</text>{/each}{/if}
+    </svg>
+{/each}

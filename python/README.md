@@ -16,24 +16,61 @@ svg = genui_svg_to_svg(
 
 | Name | What it does |
 | --- | --- |
-| `genui_svg_to_svg(markup, options=None)` | Runs the template, then makes the result standalone SVG. |
-| `expand_template(markup, budget=None)` | Runs the blocks and expressions only. |
+| `genui_svg_to_svg(markup, options=None, *, scope=None, max_steps=85_000_000)` | Runs the template, then makes the result standalone SVG. `scope` holds values the drawing can use by name. |
+| `drawings_in_answer(answer, options=None, *, scope=None, max_steps=85_000_000)` | Finds every drawing in an answer and converts each. |
+| `AnswerDrawing` | One drawing of an answer: `start`, `end`, and `svg` or `error`; the other of the two is None. |
+| `expand_template(markup, budget=None, *, scope=None)` | Runs the blocks and expressions only. |
 | `to_valid_svg(svg, options=None)` | Renames JSX attributes and completes the root of literal SVG. |
 | `eval_expr(source, scope=None, budget=None)` | Evaluates one expression. |
 | `ExprError` | Raised for a drawing that is broken, unsupported or over the limits. Its `code`, a `RefusalCode`, says which. |
 | `RefusalCode` | The codes, listed in the shared cases' README. |
-| `Budget`, `drawing_budget()` | The limit on the work one drawing may do. |
+| `Budget`, `drawing_budget(max_steps=85_000_000)` | The limit on the work one drawing may do, for `expand_template` and `eval_expr`. |
 | `SvgOptions` | The color (`ink`) and `font` for the root element. |
 | `UNDEFINED` | JavaScript's `undefined`, as a value of its own; `null` is `None`. |
 
 [What a drawing may hold](https://github.com/JJoeFowler/genui-svg-render/blob/main/docs/drawings.md) lists the parts of JavaScript and of the template that work, the ones that are refused, and the limits.
+
+### All drawings of an answer
+
+A drawing often uses names that ChatGPT defined earlier in the same answer. By itself such a drawing is refused with the code `unknown-name`. If you have the answer's whole text, give that to `drawings_in_answer` instead:
+
+```python
+from genui_svg_render import drawings_in_answer
+
+answer = """Three bars:
+
+{@body const heights = [4, 7, 5]}
+<svg viewBox="0 0 30 10">{#each heights as h, i}<rect x={i * 10} y={10 - h} width="8" height={h}/>{/each}</svg>"""
+
+for drawing in drawings_in_answer(answer):
+    if drawing.error is not None:
+        print(f"Kept as text: {drawing.error.code}")
+    else:
+        print(f"From {drawing.start} to {drawing.end}: {drawing.svg}")
+```
+
+It returns the drawings in order. `start` and `end` say where each stands in the text, so `answer[drawing.start:drawing.end]` is its source. One that is refused has an `error` in place of its `svg`, and the others are still there. A drawing inside a loop gives one entry for each round, all with the same place. [Names from outside the drawing](https://github.com/JJoeFowler/genui-svg-render/blob/main/docs/drawings.md#names-from-outside-the-drawing) says what the function reads around a drawing.
+
+If your program knows the values itself, pass them as `scope`: `genui_svg_to_svg(template, scope={"heights": [4, 7, 5]})`.
+
+### Drawings that take long
+
+We do our best to show what ChatGPT showed, and its drawings can be elaborate. So a drawing may take a lot of work before it is refused with the code `too-much-work`: 85,000,000 steps, five times what the heaviest real drawing we know needs. Most are done in a moment, and one made to be slow can take almost 2 minutes, and a whole answer of them about 4 and a half.
+
+You can change that with `max_steps`:
+
+```python
+genui_svg_to_svg(template, max_steps=8_000_000)
+```
+
+Lower it when the drawings come from strangers, or when a web page or a server must answer quickly: with 8,000,000 steps, the slowest drawing we know took about 25 seconds. Raise it when a drawing you want to see is refused and the message names this setting. For `drawings_in_answer` it counts for each drawing, and all of them together may take twice as many. [How long a drawing may take](https://github.com/JJoeFowler/genui-svg-render/blob/main/docs/drawings.md#how-long-a-drawing-may-take) says more.
 
 ## Treat drawings as untrusted
 
 This library is made for drawings that come from ChatGPT. It can't check that one did, and even a real one is written by a model, which may have copied something harmful from what it read.
 
 - **The output is not sanitized, on purpose.** The library gives what ChatGPT wrote, so a `<script>`, an `onload` attribute or a link to another host in the drawing is still in the SVG. Show the result where none of that runs or loads, such as in an `<img>` element or drawn to a picture, or sanitize it first. Don't insert it into a page's HTML as it is.
-- **The budget is not a hard limit on time or memory.** It refuses runaway templates it can count, not every one. Run untrusted drawings where they can be stopped, such as in a process of their own with a timeout.
+- **The limit on work is high, and no hard limit on time or memory.** Set [`max_steps`](#drawings-that-take-long) lower for drawings from strangers, and run them where they can be stopped, such as in a process of their own with a timeout.
 - **A small SVG can stand for billions of shapes.** Nested `<use>` copies, patterns, masks, clips, and markers multiply when they are drawn, and the library does not count them. Count them, or draw with a timeout, before giving the result to a browser.
 - **Catch `ExprError`,** and keep the drawing as its source when conversion fails.
 - **Set `ink` and `font` yourself.** They are escaped, so they can't break out of their attribute, but a `url(…)` in one can still load something from another host.
@@ -42,10 +79,10 @@ This library is made for drawings that come from ChatGPT. It can't check that on
 
 Both give the same output for the same drawing, with these exceptions:
 
-- A power such as `x ** 2.4` can have another last digit, in about one value in ten thousand. JavaScript leaves that digit to the computer's own C library, so two computers can also differ.
-- `sin`, `cos` and `tan` have the digits Node.js gives. A browser may round the last one differently.
-- An expression with tens of thousands of operators in a row, or a call with more than a hundred thousand arguments, can fill JavaScript's call stack, which refuses it. Python evaluates it.
-- Python is slower, and one expression of nearly 2,000,000 characters can use more than 1 GB of memory while it is read.
+- `sin`, `cos`, `tan`, `exp`, `log` and the other functions of `Math` have the digits Node.js gives. A browser may round the last one differently. Powers are the same everywhere, because both packages work them out themselves.
+- A place in an answer is counted in Python's characters, and in TypeScript in JavaScript's, which counts an emoji as two.
+- An expression with about ten thousand operators in a row or more, a call with more than a hundred thousand arguments, `JSON.stringify` of more than about a thousand lists inside each other, or dozens of calls inside each other that each hold dozens of nested blocks, can fill JavaScript's call stack. TypeScript then refuses it with the code `native-error`, and Python evaluates it.
+- Python is about ten to twenty times slower, and one expression of nearly 2,000,000 characters can use almost 1 GB of memory while it is read.
 
 ## Develop
 
@@ -63,7 +100,7 @@ uv run --locked pytest
 
 ## Compare with the TypeScript package
 
-The tests run the [shared cases](https://github.com/JJoeFowler/genui-svg-render/blob/main/cases/README.md), which both packages must pass. To look for differences nobody thought of, build the TypeScript package, then run random expressions and drawings through both:
+The tests run the [shared cases](https://github.com/JJoeFowler/genui-svg-render/blob/main/cases/README.md), which both packages must pass. To look for differences nobody thought of, build the TypeScript package, then run random expressions, drawings and answers through both:
 
 ```bash
 npm ci && npm run build                                      # in typescript/

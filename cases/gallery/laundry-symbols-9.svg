@@ -1,0 +1,12 @@
+<svg viewBox="0 0 90 72" xmlns="http://www.w3.org/2000/svg" color="#1f2937" font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+          <g stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none">
+            
+              <rect x="17" y="8" width="56" height="56"/>
+              
+                <circle cx="45" cy="36" r="25"/>
+                <circle cx="45" cy="36" r="3.5" fill="currentColor" stroke="none"/>
+              
+            
+            
+          </g>
+        </svg>

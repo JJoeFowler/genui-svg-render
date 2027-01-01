@@ -1,0 +1,40 @@
+{@module const range=n=>Array.from({length:n},(_,i)=>i)}
+{@module const wallpaperGroups=[{group:"p1",name:"Translation",bg:"#193747",ink:"#e8b66d"},{group:"p2",name:"Half-turn rotation",bg:"#eee2cf",ink:"#396d75"},{group:"pm",name:"Mirror reflection",bg:"#442d49",ink:"#dd9ac6"},{group:"pg",name:"Glide reflection",bg:"#d9e7df",ink:"#387c71"},{group:"p4",name:"Quarter-turn rotation",bg:"#24384f",ink:"#a8c9ef"},{group:"p6",name:"Sixfold rotation",bg:"#472f29",ink:"#f0c574"}]}
+{#each wallpaperGroups as w,k}
+        <svg viewBox="0 0 264 200" width="100%">
+          <defs>
+            <clipPath id={`wallpaper-clip-${k}`}><rect width="264" height="200" rx="6"/></clipPath>
+            <g id={`wallpaper-motif-${k}`}>
+              <path d="M-12 11 Q-11 -17 15 -12 Q6 -4 8 3 L-3 0 Q-5 10 -12 11Z" fill={w.ink}/>
+              <circle cx="12" cy="-14" r="2.7" fill={w.ink}/>
+              <path d="M-10 10 Q-4 -2 10 -11" fill="none" stroke={w.bg} strokeWidth="1.2"/>
+              <circle cx="-9" cy="13" r="2" fill={w.ink}/>
+            </g>
+          </defs>
+          <rect width="264" height="200" rx="6" fill={w.bg}/>
+          <g clipPath={`url(#wallpaper-clip-${k})`}>
+            {#each range(8) as r}
+              {#each range(9) as c}
+                <g transform={`translate(${c*(k===5?50:44)-32+(k===5?r%2*25:0)} ${r*(k===5?43.3013:44)-32})`}>
+                  {#if k===0}
+                    <use href={`#wallpaper-motif-${k}`}/>
+                  {:else if k===1}
+                    <use href={`#wallpaper-motif-${k}`} transform="scale(.75) translate(-10 0)"/>
+                    <use href={`#wallpaper-motif-${k}`} transform="rotate(180) scale(.75) translate(-10 0)"/>
+                  {:else if k===2}
+                    <use href={`#wallpaper-motif-${k}`} transform="translate(-10 0) scale(.65)"/>
+                    <use href={`#wallpaper-motif-${k}`} transform="scale(-1 1) translate(-10 0) scale(.65)"/>
+                  {:else if k===3}
+                    <use href={`#wallpaper-motif-${k}`} transform="translate(0 -11) scale(.75)"/>
+                    <use href={`#wallpaper-motif-${k}`} transform="translate(22 11) scale(1 -1) scale(.75)"/>
+                  {:else}
+                    {#each range(k===4?4:6) as turn}
+                      <use href={`#wallpaper-motif-${k}`} transform={`rotate(${turn*360/(k===4?4:6)}) translate(${k===4?11:13} 0) scale(.57)`}/>
+                    {/each}
+                  {/if}
+                </g>
+              {/each}
+            {/each}
+          </g>
+        </svg>
+{/each}

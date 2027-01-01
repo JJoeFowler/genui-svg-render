@@ -1,0 +1,76 @@
+<svg viewBox="0 0 640 320" xmlns="http://www.w3.org/2000/svg" color="#1f2937" font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="s10-circle" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <circle cx="5" cy="5" r="3.5" fill="#e8f4ef" stroke="#328e81" stroke-width="2"/>
+    </marker>
+    <marker id="s10-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 0 10 2.5 5Z" fill="#328e81"/>
+    </marker>
+    <marker id="s10-diamond" viewBox="0 0 12 12" refX="6" refY="6" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M6 0 L12 6 6 12 0 6Z" fill="#e6a32e"/>
+    </marker>
+    <marker id="s10-square" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto">
+      <rect x="1" y="1" width="8" height="8" rx="1" fill="#9169bb"/>
+    </marker>
+    <marker id="s10-chevron" viewBox="0 0 12 12" refX="6" refY="6" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M2 1 L9 6 2 11" fill="none" stroke="#9169bb" stroke-width="2"/>
+    </marker>
+    <marker id="s10-cross" viewBox="0 0 12 12" refX="6" refY="6" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M2 2 L10 10 M2 10 L10 2" stroke="#d67558" stroke-width="2.5"/>
+    </marker>
+  </defs>
+  <rect width="640" height="320" rx="12" fill="#edf0e9"/>
+  <g fill="none" stroke="#c8d5c5" stroke-width="1">
+    
+      <ellipse cx="321" cy="121" rx="44" ry="19" transform="rotate(-21 321 121)"/>
+    
+      <ellipse cx="321" cy="121" rx="68" ry="31" transform="rotate(-21 321 121)"/>
+    
+      <ellipse cx="321" cy="121" rx="92" ry="43" transform="rotate(-21 321 121)"/>
+    
+      <ellipse cx="321" cy="121" rx="116" ry="55" transform="rotate(-21 321 121)"/>
+    
+      <ellipse cx="321" cy="121" rx="140" ry="67" transform="rotate(-21 321 121)"/>
+    
+      <ellipse cx="321" cy="121" rx="164" ry="79" transform="rotate(-21 321 121)"/>
+    
+      <ellipse cx="321" cy="121" rx="188" ry="91" transform="rotate(-21 321 121)"/>
+    
+      <ellipse cx="321" cy="121" rx="212" ry="103" transform="rotate(-21 321 121)"/>
+    
+  </g>
+  <g stroke-width="3" fill="none">
+    <path d="M90 159 C130 159 145 55 200 55 S300 55 333 130 S440 189 541 80" stroke="#328e81" marker-start="url(#s10-circle)" marker-mid="url(#s10-diamond)" marker-end="url(#s10-arrow)"/>
+    <path d="M90 168 Q160 270 227 208 T375 230 Q474 265 541 80" stroke="#9169bb" stroke-dasharray="8 4" marker-start="url(#s10-square)" marker-mid="url(#s10-chevron)" marker-end="url(#s10-cross)"/>
+    <path d="M550 87 C590 132 574 221 572 240" stroke="#328e81" marker-end="url(#s10-arrow)"/>
+  </g>
+  
+    <rect x="28" y="134" width="66" height="28" rx="6" fill="#253f46"/>
+    <text x="61" y="152" text-anchor="middle" font-size="10.5" fill="white">Origin</text>
+  
+    <rect x="515" y="40" width="100" height="28" rx="6" fill="#253f46"/>
+    <text x="565" y="58" text-anchor="middle" font-size="10.5" fill="white">Rendezvous</text>
+  
+    <rect x="530" y="242" width="84" height="28" rx="6" fill="#253f46"/>
+    <text x="572" y="260" text-anchor="middle" font-size="10.5" fill="white">Finish</text>
+  
+  
+    <path d="M20 285 h27" stroke="#566e72" stroke-width="2" marker-end="url(#s10-circle)"/>
+    <text x="20" y="306" font-size="10" fill="#394c4e">Circle</text>
+  
+    <path d="M125 285 h27" stroke="#566e72" stroke-width="2" marker-end="url(#s10-diamond)"/>
+    <text x="125" y="306" font-size="10" fill="#394c4e">Diamond</text>
+  
+    <path d="M230 285 h27" stroke="#566e72" stroke-width="2" marker-end="url(#s10-arrow)"/>
+    <text x="230" y="306" font-size="10" fill="#394c4e">Arrow</text>
+  
+    <path d="M335 285 h27" stroke="#566e72" stroke-width="2" marker-end="url(#s10-square)"/>
+    <text x="335" y="306" font-size="10" fill="#394c4e">Square</text>
+  
+    <path d="M440 285 h27" stroke="#566e72" stroke-width="2" marker-end="url(#s10-chevron)"/>
+    <text x="440" y="306" font-size="10" fill="#394c4e">Chevron</text>
+  
+    <path d="M545 285 h27" stroke="#566e72" stroke-width="2" marker-end="url(#s10-cross)"/>
+    <text x="545" y="306" font-size="10" fill="#394c4e">Cross</text>
+  
+</svg>

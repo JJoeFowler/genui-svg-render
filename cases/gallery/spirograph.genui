@@ -1,0 +1,25 @@
+{@body const [wheelRatio,setWheelRatio]=DIL.useState(5)}
+{@body const [wheelArm,setWheelArm]=DIL.useState(76)}
+{@body const range=n=>Array.from({length:n},(_,i)=>i)}
+{@body const rad=a=>a*Math.PI/180}
+{@body const polar=(x,y,r,a)=>[x+r*Math.cos(rad(a)),y+r*Math.sin(rad(a))]}
+{@body const pointsPath=pts=>pts.map((p,i)=>(i?"L":"M")+p[0].toFixed(2)+","+p[1].toFixed(2)).join(" ")}
+{@body const spiroR=55}
+{@body const spiroInner=55/wheelRatio}
+{@body const spiroPath=pointsPath(range(2401).map(i=>{const t=i*20*Math.PI/2400;const k=(spiroR-spiroInner)/spiroInner;return [300+(spiroR-spiroInner)*1.65*Math.cos(t)+wheelArm*Math.cos(k*t)+36*Math.cos((k+1.5)*t),230+(spiroR-spiroInner)*1.65*Math.sin(t)-wheelArm*Math.sin(k*t)+36*Math.sin((k+1.5)*t)]}))}
+  <svg viewBox="0 0 600 460" width="100%">
+    <defs><linearGradient id="spiroInk" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#5ad8eb"/><stop offset=".4" stopColor="#b194ff"/><stop offset=".75" stopColor="#e59bb9"/><stop offset="1" stopColor="#f7d798"/></linearGradient></defs>
+    <rect width="600" height="460" rx="10" fill="#111629"/>
+    {#each range(13) as i}<circle cx="300" cy="230" r={25+i*15} stroke="#7685ad" opacity=".11" fill="none"/>{/each}
+    {#each range(36) as i}<line x1="300" y1="230" x2={polar(300,230,214,i*10)[0]} y2={polar(300,230,214,i*10)[1]} stroke="#6c7da0" opacity=".09"/>{/each}
+    <path d={spiroPath} stroke="url(#spiroInk)" strokeWidth="1.15" fill="none"/>
+    <circle cx="300" cy="230" r="4" fill="#fbe2ac"/>
+    <g transform="translate(19 18)" fill="none">
+      <circle cx="38" cy="40" r="33" stroke="#546b8d" strokeDasharray="2 2"/>
+      <circle cx={38+25-33/wheelRatio} cy="40" r={33/wheelRatio} stroke="#a89af0"/>
+      <circle cx="60" cy="40" r="10" stroke="#efba9e"/>
+      <path d={`M38 40L60 40L${60+wheelArm/5} 30`} stroke="#f5d596"/>
+      <circle cx={60+wheelArm/5} cy="30" r="2" fill="#f5d596"/>
+    </g>
+    <text x="580" y="435" textAnchor="end" fill="#8794b9" fontSize="12">Compound rolling-circle curve</text>
+  </svg>

@@ -5,11 +5,12 @@ work limit does not count reading, so only careful code keeps these quick.
 """
 
 import time
+import tracemalloc
 from typing import Final
 
 import pytest
 
-from genui_svg_render import ExprError, eval_expr, genui_svg_to_svg
+from genui_svg_render import ExprError, eval_expr, expand_template, genui_svg_to_svg
 
 # Each takes under 4 seconds on a desktop computer. Reading any of them in the square of
 # its length would take many minutes.
@@ -86,6 +87,10 @@ EXPRESSIONS: Final = {
         f"Array.from({{length: 100000}}, () => ({{'{'k' * 400_000}': 1, "
         f"'{'k' * 400_000}': 2}}) && 1).length"
     ),
+    "a declaration of very many names": (
+        f"(() => {{ const [{','.join(f'n{number}' for number in range(200_000))}] = "
+        "[4, 5]; return n1 })()"
+    ),
     "spaces to trim": "Array.from({length: 100000}, () => ' ').join('').trim()",
 }
 
@@ -135,3 +140,28 @@ def test_slow_expression_ends_soon(source: str) -> None:
     # Assert: it ended within the limit, which leaves room for a slow computer but not
     # for work that grows with the square of the length.
     assert elapsed_seconds < SECONDS
+
+
+def test_empty_texts_are_not_kept() -> None:
+    """A drawing that shows very many empty texts keeps none of them.
+
+    Empty text makes no markup, so it costs no size. A drawing can show a long list of
+    it any number of times, and keeping each one would fill gigabytes that nobody
+    counts.
+    """
+    # Arrange: a list of 100,000 empty texts, shown 40 times.
+    markup = "<svg>{#each Array(40) as _}{empty}{/each}</svg>"
+    scope = {"empty": [""] * 100_000}
+
+    # Act: run the drawing, and note the most memory in use at any time.
+    tracemalloc.start()
+    try:
+        svg = expand_template(markup, scope=scope)
+        _, most = tracemalloc.get_traced_memory()
+    finally:
+        tracemalloc.stop()
+
+    # Assert: nothing was written, and little was in use. Four million places in a list
+    # alone take over 30 million bytes.
+    assert svg == "<svg></svg>"
+    assert most < 10_000_000

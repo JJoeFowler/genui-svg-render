@@ -1,0 +1,20 @@
+{@body const countries=[["USA",79000,79,335,0],["Canada",55000,82,40,0],["Mexico",13300,75,129,0],["Brazil",10200,76,216,0],["Argentina",13900,77,46,0],["Chile",16800,81,20,0],["Germany",54000,81,84,1],["France",46000,83,68,1],["UK",49000,81,68,1],["Spain",33000,84,48,1],["Italy",38000,83,59,1],["Poland",22000,78,38,1],["Norway",89000,83,5.5,1],["Sweden",56000,83,10.5,1],["China",12700,78,1410,2],["India",2700,68,1430,2],["Japan",35000,85,124,2],["South Korea",34000,84,52,2],["Vietnam",4300,74,100,2],["Indonesia",4900,72,279,2],["Thailand",7200,79,72,2],["Singapore",88000,84,5.9,2],["Philippines",3900,71,117,2],["Nigeria",2100,54,224,3],["Kenya",2200,64,55,3],["Egypt",3700,70,112,3],["South Africa",6400,65,62,3],["Morocco",3800,75,38,3],["Australia",65000,84,27,4],["New Zealand",48000,83,5.2,4]]}
+{@body const continentColors=["#f59e0b","#3b82f6","#ec4899","#16a34a","#8b5cf6"]}
+{@body const [continent,setContinent]=DIL.useState("All")}
+{@body const [bubbleScale,setBubbleScale]=DIL.useState(100)}
+{@body const bubbleCountries=countries.filter(c=>continent==="All"||continentNames[c[4]]===continent)}
+{@body const bubbleX=v=>55+Math.log10(v/1000)*265}
+{@body const bubbleY=v=>285-(v-45)*6}
+  <svg viewBox="0 0 640 355" width="100%">
+    {#each [50,60,70,80,90] as v}<line x1="55" x2="595" y1={bubbleY(v)} y2={bubbleY(v)} stroke="currentColor" opacity=".12"/><text x="45" y={bubbleY(v)+4} textAnchor="end" fontSize="10" fill="currentColor">{v}</text>{/each}
+    {#each [1000,2000,5000,10000,20000,50000,100000] as v}
+      <line x1={bubbleX(v)} x2={bubbleX(v)} y1="15" y2="285" stroke="currentColor" opacity=".09"/>
+      <text x={bubbleX(v)} y="304" fontSize="9" textAnchor="middle" fill="currentColor">${v/1000}k</text>
+    {/each}
+    {#each [...bubbleCountries].sort((a,b)=>b[3]-a[3]) as c}
+      <circle cx={bubbleX(c[1])} cy={bubbleY(c[2])} r={Math.max(3,Math.sqrt(c[3])*.86*bubbleScale/100)} fill={continentColors[c[4]]} fillOpacity=".49" stroke={continentColors[c[4]]} strokeWidth="1"/>
+      {#if c[3]>180||continent!=="All"}<text x={bubbleX(c[1])+4} y={bubbleY(c[2])-5} fontSize="9" fill="currentColor">{c[0]}</text>{/if}
+    {/each}
+    <text x="55" y="11" fontSize="11" fill="currentColor">Life expectancy (years)</text>
+    <text x="320" y="337" fontSize="11" textAnchor="middle" fill="currentColor">GDP per capita · logarithmic scale</text>
+  </svg>

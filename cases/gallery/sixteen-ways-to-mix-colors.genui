@@ -1,0 +1,17 @@
+{@body const blendModes = ["normal","multiply","screen","overlay","darken","lighten","color-dodge","color-burn","hard-light","soft-light","difference","exclusion","hue","saturation","color","luminosity"]}
+{@body const blendPalettes = [{name:"Coral & blue",a:"#f4776d",b:"#3b82e4"},{name:"Gold & teal",a:"#efb52b",b:"#139ea3"},{name:"Violet & lime",a:"#985cd6",b:"#a8d34a"}]}
+{@body const [blendPalette,setBlendPalette] = DIL.useState("0")}
+{@body const [blendOpacity,setBlendOpacity] = DIL.useState(1)}
+{@body const bp = blendPalettes[Number(blendPalette)]}
+  <svg viewBox="0 0 640 490" width="100%">
+    {#each blendModes as mode,i}
+      <g transform={`translate(${8+(i%4)*158} ${8+Math.floor(i/4)*120})`}>
+        <rect width="148" height="112" rx="9" fill="#e5e8e9"/>
+        <g style={{isolation:"isolate"}}>
+          <circle cx="53" cy="45" r="30" fill={bp.a}/>
+          <circle cx="95" cy="45" r="30" fill={bp.b} opacity={blendOpacity} style={{mixBlendMode:mode}}/>
+        </g>
+        <text x="74" y="98" fill="#263646" text-anchor="middle" font-size="11.5" font-family="monospace">{mode}</text>
+      </g>
+    {/each}
+  </svg>
