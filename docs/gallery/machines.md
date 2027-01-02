@@ -36,7 +36,7 @@ Gears, engines, circuits and a power plant, with their parts named.
 
 An open pocket watch with its wheels, screws and plates, and labels for the main parts.
 
-**ChatGPT drew this. We set the wheels, the balance wheel and the lever in motion.** [ChatGPT's own picture](https://raw.githubusercontent.com/JJoeFowler/genui-svg-render/main/cases/gallery/pocket-watch-mechanism.svg)
+**ChatGPT drew the original. This is our changed version.** We set the wheels, the balance wheel and the lever in motion. See [ChatGPT's own picture](https://raw.githubusercontent.com/JJoeFowler/genui-svg-render/main/cases/gallery/pocket-watch-mechanism.svg), before we changed it.
 
 [Open it full size](https://raw.githubusercontent.com/JJoeFowler/genui-svg-render/main/docs/images/gallery-changed/pocket-watch-mechanism.svg) · [what ChatGPT wrote](../../cases/gallery/pocket-watch-mechanism.genui) · [what we made of it](../../docs/images/gallery-changed/pocket-watch-mechanism.genui) · [the finished SVG](https://github.com/JJoeFowler/genui-svg-render/blame/main/docs/images/gallery-changed/pocket-watch-mechanism.svg)
 
@@ -46,7 +46,7 @@ An open pocket watch with its wheels, screws and plates, and labels for the main
 
 A gear in the middle, three around it and a ring outside, with the number of teeth of each. On ChatGPT's page you can turn the gears.
 
-**ChatGPT drew this. We let the gears turn by themselves, at the speeds its formula gives.** [ChatGPT's own picture](https://raw.githubusercontent.com/JJoeFowler/genui-svg-render/main/cases/gallery/planetary-gears.svg)
+**ChatGPT drew the original. This is our changed version.** We let the gears turn by themselves, at the speeds its formula gives. See [ChatGPT's own picture](https://raw.githubusercontent.com/JJoeFowler/genui-svg-render/main/cases/gallery/planetary-gears.svg), before we changed it.
 
 [Open it full size](https://raw.githubusercontent.com/JJoeFowler/genui-svg-render/main/docs/images/gallery-changed/planetary-gears.svg) · [what ChatGPT wrote](../../cases/gallery/planetary-gears.genui) · [what we made of it](../../docs/images/gallery-changed/planetary-gears.genui) · [the finished SVG](https://github.com/JJoeFowler/genui-svg-render/blame/main/docs/images/gallery-changed/planetary-gears.svg)
 

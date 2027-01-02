@@ -27,7 +27,7 @@ A cell, a heart, DNA, a honeycomb and a coral reef.
 
 A piece of honeycomb with three bees. Labels point to the honey, the pollen and the cells with young bees.
 
-**ChatGPT drew this. We added the movement: waggling bees, wriggling larvae and gleaming honey.** [ChatGPT's own picture](https://raw.githubusercontent.com/JJoeFowler/genui-svg-render/main/cases/gallery/inside-a-honeycomb.svg)
+**ChatGPT drew the original. This is our changed version.** We added the movement: waggling bees, wriggling larvae and gleaming honey. See [ChatGPT's own picture](https://raw.githubusercontent.com/JJoeFowler/genui-svg-render/main/cases/gallery/inside-a-honeycomb.svg), before we changed it.
 
 [Open it full size](https://raw.githubusercontent.com/JJoeFowler/genui-svg-render/main/docs/images/gallery-changed/inside-a-honeycomb.svg) · [what ChatGPT wrote](../../cases/gallery/inside-a-honeycomb.genui) · [what we made of it](../../docs/images/gallery-changed/inside-a-honeycomb.genui) · [the finished SVG](https://github.com/JJoeFowler/genui-svg-render/blame/main/docs/images/gallery-changed/inside-a-honeycomb.svg)
 

@@ -184,7 +184,7 @@ In October 2026 ChatGPT began to put diagrams, charts and controls into its answ
 - **It can be shown while it's being written,** so you see the first part before the last one is there.
 - **The model already knows the languages it's made of,** from its training.
 
-OpenAI's article is about the format as a whole, and doesn't say how the drawings in it are written. But the drawings show the first reason best. All 165 in the gallery together are about 514,000 characters as ChatGPT wrote them, and about 7.9 million as finished SVG. Every drawing there has a link to both, so you can compare them yourself.
+OpenAI's article is about the format as a whole, and doesn't say how the drawings in it are written. But the drawings show the first reason best. All 165 in the gallery together are about 514,000 characters as ChatGPT wrote them, and about 7.9 million as finished SVG. [How much longer the finished SVGs are](how-much-longer.md) has the numbers for each.
 
 ## How we know the format
 

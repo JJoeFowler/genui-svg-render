@@ -20,7 +20,15 @@ Here are 165 drawings that ChatGPT made in real chats, as this library turns the
 
 There is also a page with [the library's own test pictures](gallery/library-tests.md), small drawings that each check one thing.
 
-**11 of them move by themselves:** [Pomeranian engineering](gallery/art.md#pomeranian-engineering), [The solar system, moving](gallery/space.md#the-solar-system-moving), [Inside a honeycomb](gallery/life.md#inside-a-honeycomb), [The celestial engine](gallery/ornaments.md#the-celestial-engine), [Peacock in stained glass](gallery/ornaments.md#peacock-in-stained-glass), [Dragon curve](gallery/mathematics.md#dragon-curve), [The Lorenz butterfly](gallery/mathematics.md#the-lorenz-butterfly), [Spirograph](gallery/mathematics.md#spirograph), [Inside a pocket watch](gallery/machines.md#inside-a-pocket-watch), [Planetary gears](gallery/machines.md#planetary-gears), [Folding a paper crane](gallery/everyday.md#folding-a-paper-crane).
+## Drawings that move
+
+**11 of the drawings move by themselves.** Only one moved from the start, as ChatGPT wrote it: [The solar system, moving](gallery/space.md#the-solar-system-moving). We added the movement to 10 that were still pictures, to show what an SVG can do. We did it in one of these ways:
+
+- **A control now moves by itself.** On ChatGPT's page, you change the drawing yourself, for example with a slider: [Dragon curve](gallery/mathematics.md#dragon-curve), [The Lorenz butterfly](gallery/mathematics.md#the-lorenz-butterfly), [Spirograph](gallery/mathematics.md#spirograph), [Planetary gears](gallery/machines.md#planetary-gears).
+- **Several pictures became one.** ChatGPT drew each step or scene as a picture of its own. We put them together, and let things happen one after another: [Pomeranian engineering](gallery/art.md#pomeranian-engineering), [Folding a paper crane](gallery/everyday.md#folding-a-paper-crane).
+- **Parts of the picture move.** We chose what should move, and how: [Inside a honeycomb](gallery/life.md#inside-a-honeycomb), [The celestial engine](gallery/ornaments.md#the-celestial-engine), [Peacock in stained glass](gallery/ornaments.md#peacock-in-stained-glass), [Inside a pocket watch](gallery/machines.md#inside-a-pocket-watch).
+
+The text beside each of them says what we did, and has a link to ChatGPT's own picture.
 
 ## Scenes, objects and comics
 
@@ -193,13 +201,11 @@ What SVG can do with type, gradients, blending, markers and strokes. [See all 14
 
 ## About the drawings
 
-**Each drawing has links to its code.** One shows what ChatGPT wrote, and one the finished SVG. Open both, and you see how much work ChatGPT's way of writing saves: [The Mandelbrot set](gallery/mathematics.md#the-mandelbrot-set) is 3,142 characters as ChatGPT wrote it, and more than 830,000 as SVG. A third link opens the picture by itself, where you can zoom in as far as you like without it getting blurry.
+**Each drawing has links to its code.** One shows what ChatGPT wrote, and one the finished SVG. Open both, and you see how much work ChatGPT's way of writing saves: [The Mandelbrot set](gallery/mathematics.md#the-mandelbrot-set) is 3,142 characters as ChatGPT wrote it, and more than 830,000 as SVG. [How much longer the finished SVGs are](how-much-longer.md) compares all of them. A third link opens the picture by itself, where you can zoom in as far as you like without it getting blurry.
 
 **"What ChatGPT wrote" is a part of its answer:** the drawing, with the definitions and loops it needs. We left out the text around it.
 
 **Some drawings have a slider or a menu on ChatGPT's page,** and change when you move it. The library makes a still picture, as the page first shows it. The text beside such a drawing says so.
-
-**Drawings that move:** there are 11. ChatGPT wrote this movement itself: [The solar system, moving](gallery/space.md#the-solar-system-moving). We added the movement to 10, and each of those has a link to ChatGPT's own picture.
 
 **The drawings are as ChatGPT made them.** Where we changed one, the text beside it says so. We haven't checked the facts and numbers in them, and many are made up as examples.
 

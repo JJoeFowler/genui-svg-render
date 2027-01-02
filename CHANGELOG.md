@@ -15,7 +15,7 @@ An entry is written for someone deciding whether to upgrade. When a release chan
 - The part that turns those drawings into SVG, in TypeScript and Python.
 - A set of pages that say [what a drawing may hold](docs/drawings.md), one for each part.
 - A [picture gallery](docs/gallery.md) with the 165 drawings of the shared cases that ChatGPT made, sorted by subject and with the ones that move first, and [a page](docs/gallery/library-tests.md) with the library's own test pictures.
-- A [page](docs/how-the-drawings-differ.md) that explains how ChatGPT's drawings differ from SVG and why it writes them that way, and one about [how the library is tested](docs/how-its-tested.md). The front page answers [common questions](README.md#additional-questions-and-answers).
+- A [page](docs/how-the-drawings-differ.md) that explains how ChatGPT's drawings differ from SVG and why it writes them that way, one that compares [how much longer the finished SVGs are](docs/how-much-longer.md), and one about [how the library is tested](docs/how-its-tested.md). The front page answers [common questions](README.md#additional-questions-and-answers).
 - Shared cases for `Math` and for numbers as text, down to the last digit.
 - 119 SVG files from the tests of [resvg](https://github.com/linebender/resvg), used as shared cases. They aren't in the published packages.
 - 287 pictures from 150 requests to ChatGPT, used as shared cases, beside the 15 drawings from before. They aren't in the published packages either.
