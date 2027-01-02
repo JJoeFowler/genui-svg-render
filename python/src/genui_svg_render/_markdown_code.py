@@ -451,6 +451,13 @@ class MarkdownCode:
         does when it has text and that text starts nothing new; then it may even lack
         the marks of the paragraph's containers, and these stay open.
 
+        A list item with another number than 1 can't start in the middle of a paragraph.
+        It can where the line lacks the marks of the paragraph's containers, as the
+        ``2.`` after ``> text`` does: the paragraph is inside the quotation, and the
+        line is not. CommonMark's words could be read the other way. GitHub and the
+        usual programs for Markdown all start a list there, and what they show is what
+        a reader sees.
+
         Markup of the page at the start of a line counts as a paragraph without that
         last right, up to an empty line. CommonMark wouldn't see a code block in it. A
         person who writes three backticks there means one, though, so it is taken for

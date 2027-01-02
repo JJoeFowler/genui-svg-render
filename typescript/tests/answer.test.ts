@@ -271,6 +271,10 @@ describe("drawingsInAnswer", () => {
       name: "branches that are read at once around each other",
       answer: `{#if 1}${"{:a,".repeat(390_000)}${"}".repeat(390_000)}`,
     },
+    {
+      name: "braces that share a comment and the space after it",
+      answer: `${"{/ /*)".repeat(2000)}*/${" ".repeat(1_950_000)}x`,
+    },
   ])(
     "drawingsInAnswer with $name ends soon",
     ({ answer }) => {

@@ -379,32 +379,62 @@ export function drawingsWithNode(answer: string): string[] {
 const WRITTEN_NUMBER = /-?(?:\d+(?:\.\d*)?|\.\d+)(?:e[-+]?\d+)?/gi;
 
 /**
- * How many characters a number has when a calculation used all of its digits.
- * A shorter one, such as `48` or `0.13`, was written or rounded that way.
+ * How many steps apart two numbers may be when only an engine's rounding differs.
+ * A step is the distance to the next number a computer can hold. In the gallery,
+ * Node.js 22 needs up to 4 on Linux, and newer versions none at all. A few more
+ * are allowed because the next drawing may add up more of them.
  */
-const LONG_NUMBER_LENGTH = 12;
+const ROUNDING_STEPS = 16n;
 
 /**
- * How far apart two long numbers may be: a billionth, which is far less than
- * anyone can see in a picture. Above 1, it's a billionth of the number itself.
+ * Gives a number its place among all numbers a computer can hold.
+ *
+ * @param value - A number.
+ * @returns Its bits, read as a whole number: one more for the next number away
+ *   from 0.
  */
-const LAST_DIGITS = 1e-9;
+function placeOf(value: number): bigint {
+  const bytes = new DataView(new ArrayBuffer(8));
+  bytes.setFloat64(0, Math.abs(value));
+  return bytes.getBigUint64(0);
+}
 
 /**
- * Takes the last digits of long numbers from another text, so that two drawings
- * can be compared as texts although an engine rounded differently.
+ * Whether two numbers differ by no more than an engine's rounding.
  *
  * Node.js leaves `a ** b` to the computer's own mathematical library, and the
  * one on Linux gives another last digit than the one on Windows for some
- * values. The library under test works powers out itself and gives the same
- * digits everywhere, so a comparison with Node.js can't ask for them.
+ * values. So do older versions of Node.js. The library under test works powers
+ * out itself and gives the same digits everywhere, so a comparison with Node.js
+ * can't ask for them.
  *
- * The numbers of both texts are paired in the order they stand in. Where either
- * of a pair is long and both are nearly equal, the result has the one from
- * `reference`. Everything else stays as it is in `text`: other characters, short
- * numbers, and numbers that really differ. So the comparison still shows each
- * true difference, and a number too many or too few shows as well, because the
- * pairs after it no longer match.
+ * A whole number must be exactly the same, because it may be a label, an index
+ * or a part of a name. So must the sign: a shape on the other side of 0 is no
+ * rounding, and neither is a 0 that became something else.
+ *
+ * @param a - A number.
+ * @param b - Another one.
+ * @returns True when they are the same but for rounding.
+ */
+function isRounding(a: number, b: number): boolean {
+  if (Object.is(a, b)) return true;
+  if (Number.isInteger(a) || Number.isInteger(b)) return false;
+  if (!Number.isFinite(a) || !Number.isFinite(b)) return false;
+  if (Math.sign(a) !== Math.sign(b)) return false;
+  const distance = placeOf(a) - placeOf(b);
+  return distance <= ROUNDING_STEPS && distance >= -ROUNDING_STEPS;
+}
+
+/**
+ * Takes the last digits of the numbers in a drawing from another one, so that
+ * both can be compared as texts although an engine rounded differently.
+ *
+ * The numbers of both texts are paired in the order they stand in. Where a pair
+ * differs by no more than rounding (`isRounding`), the result has the one from
+ * `reference`. Everything else stays as it is in `text`: other characters, whole
+ * numbers, numbers that really differ, and the same number written in another
+ * way. So the comparison still shows each true difference, and a number too many
+ * or too few shows as well, because the pairs after it no longer match.
  *
  * @param text - The drawing whose last digits may differ.
  * @param reference - The drawing to take the last digits from.
@@ -417,11 +447,24 @@ export function withLastDigitsOf(text: string, reference: string): string {
   return text.replace(WRITTEN_NUMBER, (written) => {
     const other = wanted[position++];
     if (other === undefined) return written;
-    if (Math.max(written.length, other.length) < LONG_NUMBER_LENGTH)
-      return written;
-
-    const allowed = LAST_DIGITS * Math.max(1, Math.abs(Number(other)));
-    const distance = Math.abs(Number(written) - Number(other));
-    return distance <= allowed ? other : written;
+    const [a, b] = [Number(written), Number(other)];
+    return a !== b && isRounding(a, b) ? other : written;
   });
+}
+
+/**
+ * The same for the value of an expression: takes the last digits of its numbers
+ * from another value, at any depth of a list.
+ *
+ * @param value - The value whose last digits may differ.
+ * @param reference - The value to take the last digits from.
+ * @returns `value`, with the numbers of `reference` where only rounding differs.
+ */
+export function withRoundingOf(value: unknown, reference: unknown): unknown {
+  if (Array.isArray(value) && Array.isArray(reference)) {
+    const others: unknown[] = reference;
+    return value.map((item, index) => withRoundingOf(item, others[index]));
+  }
+  const areNumbers = typeof value === "number" && typeof reference === "number";
+  return areNumbers && isRounding(value, reference) ? reference : value;
 }

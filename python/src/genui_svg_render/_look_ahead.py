@@ -8,9 +8,11 @@ that this happens at each of a million places, and no budget counts it.
 
 So everything that looks ahead goes through the ``LookAhead`` of the answer. It charges
 each character, whether the look was in vain or not, and a reader doesn't have to prove
-that it never comes back to one. The search for the next piece of the answer is charged
-as well, though it seems to go forward only. Once ``_MAX_LOOKED_AHEAD`` is reached, the
-answer is given up at that place, as ``_answer.py`` describes.
+that it never comes back to one. The exception is ``_markdown_code.py``, which finds
+code: it reads each line forward, once or twice, and keeps what it found out. The search
+for the next piece of the answer is charged as well, though it seems to go forward only.
+Once ``_MAX_LOOKED_AHEAD`` is reached, the answer is given up at that place, as
+``_answer.py`` describes.
 """
 
 from __future__ import annotations

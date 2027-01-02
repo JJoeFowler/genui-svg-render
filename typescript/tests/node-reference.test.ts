@@ -19,6 +19,7 @@ import {
   expandWithNode,
   PAGE,
   withLastDigitsOf,
+  withRoundingOf,
 } from "./node-reference.js";
 
 /** The repository's shared cases folder. */
@@ -60,6 +61,12 @@ const expressions = answered.filter(
   ({ raw }) =>
     "expr" in raw && !DIFFERENT_ON_PURPOSE.includes(String(raw["name"])),
 );
+
+/**
+ * What makes a power. Its last digit depends on the computer and on the version
+ * of Node.js. Every other result must be the same everywhere, to the last digit.
+ */
+const POWER = /\*\*|\bpow\b/;
 
 /** The single drawings kept in files. */
 const drawings = answered.filter(
@@ -116,10 +123,12 @@ describe("Node.js on the shared cases", () => {
     // Act: let Node.js compute it. The library isn't used at all.
     const value = evaluate(PAGE, ...Object.values(scope));
 
-    // Assert: the value the case expects, which the library gives as well.
-    expect({ refused: false, output: value }).toStrictEqual(
-      expectedOutcome(CASES_FOLDER, loaded),
-    );
+    // Assert: the value the case expects, which the library gives as well. Only
+    // the last digit of a power may differ.
+    const expected = expectedOutcome(CASES_FOLDER, loaded);
+    const wanted = expected.refused ? undefined : expected.output;
+    const output = POWER.test(source) ? withRoundingOf(value, wanted) : value;
+    expect({ refused: false, output }).toStrictEqual(expected);
   });
 
   /**
@@ -170,8 +179,8 @@ describe("Node.js on the shared cases", () => {
       );
 
       // Assert: as many drawings as the case expects, in the same order, each
-      // the same. Only the last digits of long numbers may differ, because the
-      // ones Node.js gives for a power depend on the computer.
+      // the same. Only the last digits of a number may differ, because the ones
+      // Node.js gives for a power depend on the computer.
       const wanted = expected.output.map(({ svg }) => svg);
       const compared = drawn.map((svg, index) =>
         withLastDigitsOf(svg, wanted[index] ?? ""),
@@ -190,17 +199,26 @@ describe("withLastDigitsOf", () => {
    */
   it.each([
     ["the last digit", "y 164.88210066666664", "y 164.88210066666667", true],
-    ["almost nothing for 0", "x 1.2246467991473532e-16", "x 0", true],
+    ["a letter", "M 2.3333333333333335", "L 2.3333333333333335", false],
     ["a digit that counts", "y 164.88210066666664", "y 164.8821", false],
+    ["a digit a little before the last", "y 2.33333333", "y 2.33333334", false],
     ["a short number", "x 48.1", "x 48.2", false],
     ["another way to write a number", "x 1.50", "x 1.5", false],
+    ["almost nothing for 0", "x 1.2246467991473532e-16", "x 0", false],
+    ["a side of 0", 'cx="-0.0000000001"', 'cx="0.0000000001"', false],
+    [
+      "a label",
+      "<text>123456789012</text>",
+      "<text>123456789013</text>",
+      false,
+    ],
+    ["a long name", 'id="9007199254740990"', 'id="9007199254740991"', false],
     [
       "a number too many",
       "1 2.3333333333333335 4",
       "2.3333333333333335 4",
       false,
     ],
-    ["a letter", "M 2.3333333333333335", "L 2.3333333333333335", false],
   ])(
     "with %s different gives the right verdict",
     (_, text, reference, same) => {
@@ -210,6 +228,37 @@ describe("withLastDigitsOf", () => {
       // Assert: the texts match now if nothing but the last digits differed, and
       // otherwise still don't.
       expect(compared === reference).toBe(same);
+    },
+  );
+});
+
+describe("withRoundingOf", () => {
+  /**
+   * The same for the value of an expression. The first pair is a power as Node.js
+   * 22 and 24 give it.
+   */
+  it.each([
+    [
+      "the last digit",
+      [1.5170120474077277e-308],
+      [1.517012047407727e-308],
+      true,
+    ],
+    ["a list in a list", [[0.1 + 0.2]], [[0.3]], true],
+    ["a whole number", [9007199254740990], [9007199254740991], false],
+    ["a sign", [-5e-324], [5e-324], false],
+    ["a 0", [5e-324], [0], false],
+    ["a digit that counts", [0.3000001], [0.3], false],
+    ["a text", ["0.30000000000000004"], ["0.3"], false],
+    ["an item too many", [0.3, 1], [0.3], false],
+  ])(
+    "with %s different gives the right verdict",
+    (_, value, reference, same) => {
+      // Act: take over what only rounding made different.
+      const compared = withRoundingOf(value, reference);
+
+      // Assert: equal now only if nothing else differed.
+      expect(JSON.stringify(compared) === JSON.stringify(reference)).toBe(same);
     },
   );
 });

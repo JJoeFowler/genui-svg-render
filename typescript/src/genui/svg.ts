@@ -349,10 +349,13 @@ export function blockToken(inner: string): TemplateToken | null {
       if (condition !== undefined) return { t: "elseif", src: condition };
       break;
     }
+    // With anything after its word, as in `{/if note}`, it is a mistake.
     case "/each":
-      return { t: "endeach" };
+      if (rest === "") return { t: "endeach" };
+      break;
     case "/if":
-      return { t: "endif" };
+      if (rest === "") return { t: "endif" };
+      break;
   }
   throw new ExprError(`Unknown block {${inner}}`, "bad-template");
 }
