@@ -422,7 +422,8 @@ def read_block_tag(tag: str) -> TemplateToken | None:
 
     A definition is looked for first. A tag that starts with ``#``, ``:`` or ``/`` and
     is none of the known ones is refused, since no expression starts that way. An
-    unknown one with ``@`` is left to the expression parser, which refuses it.
+    unknown one with ``@`` is left to the expression parser, which refuses it. A closing
+    tag with anything after its word, as in ``{/if note}``, is none of the known ones.
 
     Args:
         tag: The inside of its braces, without space around it.
@@ -454,7 +455,7 @@ def read_block_tag(tag: str) -> TemplateToken | None:
             else_if = _ELSE_IF.fullmatch(rest)
             if else_if is not None:
                 return ElseTag(sys.intern(else_if[1]))
-        case "/each" | "/if":
+        case "/each" | "/if" if not rest:
             return EndTag(word)
     raise _bad_template(f"Unknown block {{{tag}}}")
 

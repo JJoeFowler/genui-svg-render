@@ -61,6 +61,12 @@ type Frame =
        */
       isBody: boolean;
 
+      /**
+       * Whether it is the head of a statement, as in `if (…)`. What follows it
+       * is the next statement, and not something that goes on with a value.
+       */
+      isHead: boolean;
+
       /** How many `?` in it still wait for their `:`. */
       questions: number;
     }
@@ -116,18 +122,39 @@ const NEXT_LINE_BREAK = /[\n\r\u2028\u2029]/g;
 
 /**
  * A name, a word of JavaScript or the digits of a number. Everything outside
- * ASCII counts as a letter, except for space.
+ * ASCII counts as a letter, except for space. Listed are all signs of ASCII
+ * that no name can have.
  */
 // eslint-disable-next-line no-control-regex -- leaves out all other signs
-const WORD = /[^\x00-#%-/:-@[-^`{-\x7f\s]+/y;
+const WORD = /[^\x00-#%&'()*+,\-./:;<=>?@[\\\]^`{|}~\x7f\s]+/y;
 
 /** The words after which a value or a statement follows, or nothing. */
 const WORDS_BEFORE_VALUE = new Set(
   (
-    "async await case catch const delete do else finally for function if let " +
+    "await case catch const delete do else finally for function if let " +
     "new return switch throw try typeof var void while yield"
   ).split(" "),
 );
+
+/**
+ * The words whose `(…)` is the head of a statement. Only there does a slash after
+ * the `)` start a regular expression, as in `if (a) /b/.test(c)`. After any other
+ * it divides, as in `(a + b) / 2`.
+ */
+const WORDS_BEFORE_HEAD = new Set(["for", "if", "while"]);
+
+/** The words that a `*` belongs to when it follows them. */
+const WORDS_BEFORE_STAR = new Set(["function", "yield"]);
+
+/** That `*`. */
+const STAR = /\s*\*/y;
+
+/**
+ * The words that can stand before a name or alone, as in `async x => …`,
+ * `{get size() {…}}` and `break outer`. Some are ordinary names elsewhere, as in
+ * `async = true`.
+ */
+const WORDS_BEFORE_NAME = new Set(["async", "break", "continue", "get", "set"]);
 
 /** The words that stand between two values. */
 const WORDS_BETWEEN_VALUES = new Set(["as", "in", "instanceof", "of"]);
@@ -216,6 +243,13 @@ const SVELTE_TAG = /\{\s*[#:@][A-Za-z]*/y;
  * the slash is a mistake, but it must not make the rest of the line one.
  */
 const SVELTE_END = /\{\s*\/\s*[A-Za-z]+\s*/y;
+
+/**
+ * The same with a space after the word of a block. What follows is a mistake, as
+ * in `{/if note}`, and isn't read as code: a regular expression could reach into
+ * a tag further on, and hide the drawings before that.
+ */
+const MISTAKEN_END = /\/\s*(?:each|if|await)\s/;
 
 /**
  * Matches a pattern at exactly one place.
@@ -338,6 +372,12 @@ class Reading {
   /** Whether a line ended since the last word or sign of code. */
   private isNewLine = false;
 
+  /** Whether the last word of code waits for the head of its statement. */
+  private isBeforeHead = false;
+
+  /** Whether the last word of code may have a name after it, as `async` may. */
+  private isBeforeName = false;
+
   /**
    * Starts at a tag or a brace.
    *
@@ -410,6 +450,9 @@ class Reading {
   /**
    * Passes over a comment of JavaScript, which starts here.
    *
+   * One with a line break in it counts as one, as JavaScript has it: the next
+   * statement can start after it without a `;`.
+   *
    * @returns Whether it ends. One of a line always does.
    */
   private readComment(): boolean {
@@ -421,6 +464,7 @@ class Reading {
     } else {
       end = text.indexOf("*/", at + 2) + 2;
       if (end < 2) return this.failAtEnd();
+      this.isNewLine ||= LINE_BREAK.test(text.slice(at, end));
     }
     if (this.templates === 0) this.comments.push({ start: at, end });
     this.hide(at, end);
@@ -446,13 +490,16 @@ class Reading {
    * shows that as markup, so a drawing in it is a drawing, and nothing may be
    * hidden.
    *
-   * @returns Whether it can be read.
+   * @returns Whether it can be read. The end of a block with more than its word
+   *   can't.
    */
   private openBrace(): boolean {
     const start = this.at;
+    const isOfPage = this.open.length === 0;
     const end = matchAt(SVELTE_END, this.text, start)?.[0] ?? "";
     const isEnd = end !== "" && this.text.charAt(start + end.length) === "}";
     this.reached = Math.max(this.reached, start + end.length);
+    if (isOfPage && !isEnd && MISTAKEN_END.test(end)) return false;
     const tag = isEnd
       ? end
       : (matchAt(SVELTE_TAG, this.text, start)?.[0] ?? "{");
@@ -467,13 +514,22 @@ class Reading {
    * @param start - Where its bracket is.
    * @param closer - The bracket that ends it.
    * @param isBody - Whether it can hold statements or an object's keys.
+   * @param isHead - Whether it is the head of a statement.
    */
   private openCode(
     start: number,
     closer: ")" | "]" | "}",
     isBody: boolean,
+    isHead = false,
   ): void {
-    this.open.push({ type: "code", start, closer, isBody, questions: 0 });
+    this.open.push({
+      type: "code",
+      start,
+      closer,
+      isBody,
+      isHead,
+      questions: 0,
+    });
     this.expected = "start";
     this.isNewLine = false;
   }
@@ -543,7 +599,9 @@ class Reading {
     if (text.startsWith("//", this.at) || text.startsWith("/*", this.at))
       return this.readComment();
 
-    const { at, expected } = this;
+    const { at, expected, isBeforeHead, isBeforeName } = this;
+    this.isBeforeHead = false;
+    this.isBeforeName = false;
     const character = text.charAt(at);
     const isValue = expected === "start" || expected === "value";
     const isStatement =
@@ -556,14 +614,19 @@ class Reading {
     const word = matchAt(WORD, text, at)?.[0];
     if (word !== undefined) {
       this.at += word.length;
-      return this.readWord(word, isValue || isStatement);
+      const canStand = isValue || isStatement || isBeforeName;
+      return this.readWord(word, canStand, frame, isBeforeHead);
     }
     switch (character) {
       case "":
         return false;
       case '"':
       case "'":
-        return (isValue || isStatement) && this.readText(character);
+        // A text can also be the name of a getter, in an object.
+        return (
+          (isValue || isStatement || (isBeforeName && frame.isBody)) &&
+          this.readText(character)
+        );
       case "`":
         // After a value it is the text of a tag function, such as css`…`.
         if (expected === "name") return false;
@@ -575,7 +638,8 @@ class Reading {
       case "[":
         // After a name's dot it can only be that of `?.`.
         this.at++;
-        this.openCode(at, character === "(" ? ")" : "]", false);
+        if (character === "(") this.openCode(at, ")", false, isBeforeHead);
+        else this.openCode(at, "]", false);
         return true;
       case "{":
         if (!isValue && !isStatement && expected !== "after-parenthesis")
@@ -592,8 +656,16 @@ class Reading {
         if (isValue) return this.openElement();
         break;
       case "/":
-        if (isValue) return this.readPattern();
+        // After a `}` in a body the next statement starts. That an object is
+        // divided there makes no sense, so nobody writes it.
+        if (isValue || (frame.isBody && expected === "after-body"))
+          return this.readPattern();
         break;
+      case "#":
+        // The `#` of a private name, as in `this.#count`.
+        if (expected !== "name") return false;
+        this.at++;
+        return true;
     }
     return this.readSign(frame, isValue, isStatement);
   }
@@ -603,9 +675,17 @@ class Reading {
    *
    * @param word - The word.
    * @param isValue - Whether a value can stand here.
+   * @param frame - The brackets around it.
+   * @param isBeforeHead - Whether the word before it waits for the head of its
+   *   statement. Only the `await` of `for await (…)` can stand between the two.
    * @returns Whether it can stand here.
    */
-  private readWord(word: string, isValue: boolean): boolean {
+  private readWord(
+    word: string,
+    isValue: boolean,
+    frame: Frame & { type: "code" },
+    isBeforeHead: boolean,
+  ): boolean {
     if (this.expected === "name") {
       // Any word can name a property, `of` and `default` too.
       this.expected = "sign";
@@ -616,7 +696,15 @@ class Reading {
       return true;
     }
     if (!isValue) return false;
+    this.isBeforeHead =
+      frame.isBody &&
+      (WORDS_BEFORE_HEAD.has(word) || (isBeforeHead && word === "await"));
+    // All but `async` stand in an object or a body only.
+    this.isBeforeName =
+      WORDS_BEFORE_NAME.has(word) && (frame.isBody || word === "async");
     this.expected = WORDS_BEFORE_VALUE.has(word) ? "start" : "sign";
+    if (WORDS_BEFORE_STAR.has(word))
+      this.at += matchAt(STAR, this.text, this.at)?.[0].length ?? 0;
     return true;
   }
 
@@ -714,8 +802,9 @@ class Reading {
     this.open.pop();
     const around = this.open.at(-1);
     if (around?.type === "tag") around.isSeparated = true;
-    this.expected =
-      frame.closer === ")"
+    this.expected = frame.isHead
+      ? "start"
+      : frame.closer === ")"
         ? "after-parenthesis"
         : frame.closer === "}"
           ? "after-body"

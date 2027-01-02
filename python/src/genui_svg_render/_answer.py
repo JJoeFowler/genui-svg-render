@@ -60,12 +60,17 @@ from genui_svg_render._standalone import SvgOptions, draw_template
 from genui_svg_render._template import (
     EachTag,
     ElseTag,
-    EndTag,
     IfTag,
     TemplateBody,
     read_block_tag,
 )
-from genui_svg_render._text import WHITESPACE, WHITESPACE_CLASS, from_units, to_units
+from genui_svg_render._text import (
+    LINE_BREAK_CLASS,
+    WHITESPACE,
+    WHITESPACE_CLASS,
+    from_units,
+    to_units,
+)
 from genui_svg_render._tokens import match_brace
 from genui_svg_render._values import is_true
 
@@ -173,15 +178,35 @@ _PIECE = re.compile(rf"`+|~{{3,}}|<svg(?=[{WHITESPACE_CLASS}/>])|<[A-Za-z]|\{{|<
 # same. That holds for _BRANCH, too.
 #
 # Space after the "#" or "/" is a mistake, as it is in a drawing. Such a tag counts as
-# what it was meant to be, and its block is refused (_read_tag).
+# what it was meant to be, and its block is refused (_read_tag). A definition has no
+# block, and only one meaning, so with space after its "@" it is read like a right one.
+#
+# Only space, a comment or the "}" can follow the word of an end. With another sign
+# there, as in "{/if/.test(name)}", it is a regular expression.
 _TAG_IN_BRACES = re.compile(
-    rf"\{{[{WHITESPACE_CLASS}]*(?:@(?:body|module|const)"
-    rf"|[#/][{WHITESPACE_CLASS}]*(?:each|if|await))\b",
+    rf"\{{[{WHITESPACE_CLASS}]*(?:@[{WHITESPACE_CLASS}]*(?:body|module|const)\b"
+    rf"|#[{WHITESPACE_CLASS}]*(?:each|if|await)\b"
+    rf"|/[{WHITESPACE_CLASS}]*(?:each|if|await)(?=[{WHITESPACE_CLASS}}}]|/\*))",
     re.ASCII,
 )
 
 # The space in such a tag that may not be there.
-_SPACE_IN_TAG = re.compile(rf"^([#/])[{WHITESPACE_CLASS}]+")
+_SPACE_IN_TAG = re.compile(rf"^([#/@])[{WHITESPACE_CLASS}]+")
+
+# What a closing tag holds: its word, and after it what may not be there.
+_CLOSING_TAG = re.compile(
+    rf"/(each|if|await)\b[{WHITESPACE_CLASS}]*([\s\S]*)", re.ASCII
+)
+
+# What ends a comment of one line, as in JavaScript.
+_LINE_END = re.compile(f"[{LINE_BREAK_CLASS}]")
+
+# Space between the parts of a tag's start.
+_SPACE_AT = re.compile(f"[{WHITESPACE_CLASS}]*")
+
+# More characters than the longest word that _TAG_IN_BRACES and _BRANCH look for,
+# together with the one that shows where it ends.
+_WORD_LENGTH = 12
 
 # What can only be meant as a branch of a block, right or wrong: a colon with a word, a
 # number or nothing after it, such as {:else}, {:otherwise} or {:}, and "else" in any
@@ -672,11 +697,24 @@ class _Reader:
             counts, so that reading goes on inside it.
 
         """
+        if self._ahead.is_used_up:
+            return None
         text = self._text
         tag = _TAG_IN_BRACES.match(text, start)
         is_branch = bool(self._open) and _BRANCH.match(text, start) is not None
-        if (tag is None and not is_branch) or self._ahead.is_used_up:
-            return None
+        mistake = None
+        # Where the word of the tag is, when a comment stands before it.
+        word_at: int | None = None
+        if tag is None and not is_branch:
+            found = self._start_behind_comments(start)
+            if found is None:
+                return None
+            behind, word_at = found
+            tag = _TAG_IN_BRACES.match(behind)
+            is_branch = bool(self._open) and _BRANCH.match(behind) is not None
+            if tag is None and not is_branch:
+                return None
+            mistake = "A comment before the word of a tag"
         is_definition = tag is not None and "@" in tag.group()
         close = self._end_of_tag(start, close, is_definition=is_definition)
         inside = None
@@ -686,10 +724,66 @@ class _Reader:
         if is_branch:
             is_read = self._add_branch(inside)
         elif tag is not None and inside is not None:
-            self._read_tag(start, tag.group(), inside)
+            written = inside
+            if word_at is not None:
+                # Without the comment a definition is a right one. Of any other tag only
+                # the word counts, since its block is refused.
+                written = tag.group()[1:]
+                if is_definition:
+                    written = f"@{text[word_at:close]}".strip(WHITESPACE)
+            self._read_tag(start, tag.group(), written, mistake)
         elif tag is not None and "#" in tag.group():
             self._push_mistaken(start, tag.group(), "The tag of a block never closes")
         return close + 1 if is_read and close is not None else None
+
+    def _start_behind_comments(self, start: int) -> tuple[str, int] | None:
+        """Give a brace's start without the comments before its first word.
+
+        It is ``{:else`` for ``{/* note */ :else}``. Svelte allows no comment there, so
+        such a tag is a mistake. It must not be taken for text, though: the drawings of
+        both branches would be shown. Once a comment follows a colon, only a branch can
+        be meant, and which one doesn't matter, since its block is refused.
+
+        Args:
+            start: Where the brace is.
+
+        Returns:
+            Its start without comments, and where its word is; None when it has no
+            comment, or one that never ends.
+
+        """
+        text = self._text
+        position = start + 1
+        sign = ""
+        has_comment = False
+        while True:
+            space = _SPACE_AT.match(text, position)
+            after = position if space is None else space.end()
+            if has_comment:
+                # Many braces can stand in one comment and look at the same space.
+                self._ahead.charge(position, after)
+            position = after
+            if text.startswith(("//", "/*"), position):
+                if sign == ":":
+                    return "{:}", position
+                end: int | None
+                if text.startswith("//", position):
+                    line_end = self._ahead.search(_LINE_END, position)
+                    end = None if line_end is None else line_end.end()
+                else:
+                    end = self._ahead.after("*/", position + 2)
+                if end is None:
+                    return None
+                position = end
+                has_comment = True
+            elif not sign and text.startswith(("#", ":", "@", "/"), position):
+                sign = text[position]
+                position += 1
+            else:
+                break
+        if not has_comment:
+            return None
+        return f"{{{sign}{text[position : position + _WORD_LENGTH]}", position
 
     def _end_of_tag(
         self, start: int, close: int | None, *, is_definition: bool
@@ -812,7 +906,9 @@ class _Reader:
         self._conditions.add_drawing(drawing)
         return end
 
-    def _read_tag(self, start: int, tag: str, written: str) -> None:
+    def _read_tag(
+        self, start: int, tag: str, written: str, mistake: str | None
+    ) -> None:
         """Read the tag of a definition, a block or its end.
 
         A definition goes to the innermost open block, and an opening tag starts a new
@@ -822,22 +918,24 @@ class _Reader:
         its closing tag finds it and the drawings in it are refused and not lost. Blocks
         past ``_MAX_BLOCKS`` are only counted, and refuse the deepest one kept.
 
-        With space after its ``#`` or ``/`` a tag is a mistake. ``{# if a}`` opens a
-        block that is refused, and ``{/ if}`` closes one, which is refused then.
+        With space after its ``#`` or ``/`` a tag is a mistake, and so it is with a
+        comment before its word. ``{# if a}`` opens a block that is refused, and
+        ``{/ if}`` closes one, which is refused then. So does a closing tag with
+        anything after its word, such as ``{/if note}``.
 
         Args:
             start: Where it is.
             tag: How it starts, such as ``{#if``.
             written: What its braces hold.
+            mistake: What is known to be wrong with it, or None.
 
         """
         inside = _SPACE_IN_TAG.sub(r"\1", written)
-        mistake = None
-        if inside != written:
+        if mistake is None and inside != written:
             mistake = f"Space after the {inside[0]} of a tag"
-            if inside.startswith("#"):
-                self._push_mistaken(start, tag, mistake)
-                return
+        if mistake is not None and inside.startswith("#"):
+            self._push_mistaken(start, tag, mistake)
+            return
         is_opening = inside.startswith("#")
         if is_opening and self._is_too_deep():
             return
@@ -849,8 +947,12 @@ class _Reader:
             if inside != "#await":  # with nothing to wait for, it is only mentioned
                 self._push_await(start)
             return
-        if inside == "/await":
-            self._end_block("await", mistake)
+        closing = _CLOSING_TAG.fullmatch(inside)
+        if closing is not None:
+            word, rest = closing.groups()
+            if rest and mistake is None:
+                mistake = "Something after the word of a tag"
+            self._end_block(word, mistake)
             return
         try:
             token = read_block_tag(inside)
@@ -866,8 +968,6 @@ class _Reader:
                 self._push(start, token, None)
             case IfTag(condition):
                 self._push(start, None, condition)
-            case EndTag(block):
-                self._end_block(block, mistake)
 
     def _is_too_deep(self) -> bool:
         """Tell whether another block would be nested too deeply.
@@ -1055,10 +1155,10 @@ _MAX_ANSWER = 2_000_000
 # How many drawings and blocks of an answer are gone through, each round of a loop
 # counted again. Without it a loop could give any number of tiny ones.
 #
-# Every drawing after that is refused with ``too-much-work``, also one in a block that
-# is broken; only one that never ends keeps its own reason. All are still in the list,
-# since a caller must learn about every drawing of the text. What a loop has left is
-# refused only once, so the list can't grow past what the answer's own length allows.
+# Every drawing after that is refused with ``too-much-work`` (_reason_for). All are
+# still in the list, since a caller must learn about every drawing of the text. What a
+# loop has left is refused only once, so the list can't grow past what the answer's own
+# length allows.
 _MAX_PARTS = 50_000
 
 # What a round of a loop around a drawing counts for in size, besides the names copied
@@ -1155,8 +1255,8 @@ class _Run:
         )
         # How many more drawings and blocks may be gone through.
         self._parts = _MAX_PARTS
-        # The refusal of every drawing in a broken block past that.
-        self._too_many_parts = _too_much_work()
+        # The refusal of every drawing that comes after nothing was left.
+        self._nothing_left = _too_much_work()
         # The blocks whose drawings were refused because nothing was left. A loop around
         # one doesn't refuse them again on each round.
         self._given_up: set[_Block] = set()
@@ -1204,6 +1304,23 @@ class _Run:
         """
         budget = self._budget
         return budget.steps <= 0 or budget.size <= 0 or self._parts <= 0
+
+    def _reason_for(self, error: ExprError) -> ExprError:
+        """Say why a drawing is refused that has a reason of its own.
+
+        That is a mistake in its template or in a block around it. Once nothing is left
+        for the answer, that comes first, for every drawing alike. A caller can tell by
+        it that the answer was given up there and that a higher limit may show more.
+        Otherwise the last drawings would seem to have been looked at.
+
+        Args:
+            error: Its own reason.
+
+        Returns:
+            That, or the one for an answer with nothing left.
+
+        """
+        return self._nothing_left if self._is_spent() else error
 
     def _with_budget[Result](
         self,
@@ -1286,7 +1403,7 @@ class _Run:
     def _draw(self, drawing: _WrittenDrawing, layers: tuple[_Layer, ...]) -> None:
         """Convert one drawing.
 
-        A drawing that could not be read has its refusal already. Any other is run and
+        A drawing that could not be read has its reason already. Any other is run and
         finished with what is left of the answer's budget. The length of its SVG is then
         charged to the answer, because the result stays in memory until the caller gets
         the list. It is charged to the answer and not to the drawing, whose own work is
@@ -1302,7 +1419,7 @@ class _Run:
         start, end, template = drawing.start, drawing.end, drawing.template
         result: str | ExprError
         if isinstance(template, ExprError):
-            result = template
+            result = self._reason_for(template)
         else:
             result = self._with_budget(
                 start,
@@ -1328,12 +1445,12 @@ class _Run:
         """Refuse every drawing in a block, once each.
 
         That costs something, too: a loop could do it any number of times. Each is a
-        part, and past ``_MAX_PARTS`` it gets the same refusal as a drawing outside a
-        block does there.
+        part, and once nothing is left it gets the same reason as a drawing outside a
+        block does.
 
         Args:
             block: The block.
-            error: Why, for those within the limit.
+            error: Why, as long as something is left.
 
         """
         if self._is_spent():
@@ -1345,7 +1462,7 @@ class _Run:
                 self._refuse(part, part.error or error)
             else:
                 self._parts -= 1
-                reason = error if self._parts > 0 else self._too_many_parts
+                reason = self._reason_for(error)
                 self.drawings.append(AnswerDrawing(part.start, part.end, error=reason))
 
     def _repeat(self, block: _Block, each: EachTag, layers: tuple[_Layer, ...]) -> None:

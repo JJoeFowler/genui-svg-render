@@ -232,6 +232,9 @@ SLOW_ANSWERS: Final = {
     "branches that are read at once around each other": (
         "{#if 1}" + "{:a," * 390_000 + "}" * 390_000
     ),
+    "braces that share a comment and the space after it": (
+        "{/ /*)" * 2000 + "*/" + " " * 1_950_000 + "x"
+    ),
 }
 
 

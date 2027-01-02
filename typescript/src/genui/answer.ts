@@ -185,13 +185,33 @@ const PIECE = /`+|~{3,}|<svg(?=[\s/>])|<[A-Za-z]|\{|<!--/g;
  * look at, and no other `{` looks at the same. That holds for `BRANCH`, too.
  *
  * Space after the `#` or `/` is a mistake, as it is in a drawing. Such a tag
- * counts as what it was meant to be, and its block is refused (`readTag`).
+ * counts as what it was meant to be, and its block is refused (`readTag`). A
+ * definition has no block, and only one meaning, so with space after its `@` it
+ * is read like a right one.
+ *
+ * Only space, a comment or the `}` can follow the word of an end. With another
+ * sign there, as in `{/if/.test(name)}`, it is a regular expression.
  */
 const TAG_IN_BRACES =
-  /\{\s*(?:@(?:body|module|const)|[#/]\s*(?:each|if|await))\b/y;
+  /\{\s*(?:@\s*(?:body|module|const)\b|#\s*(?:each|if|await)\b|\/\s*(?:each|if|await)(?=[\s}]|\/\*))/y;
 
 /** The space in such a tag that may not be there. */
-const SPACE_IN_TAG = /^([#/])\s+/;
+const SPACE_IN_TAG = /^([#/@])\s+/;
+
+/** What a closing tag holds: its word, and after it what may not be there. */
+const CLOSING_TAG = /^\/(each|if|await)\b\s*([\s\S]*)$/;
+
+/** What ends a comment of one line, as in JavaScript. */
+const LINE_END = /[\n\r\u2028\u2029]/g;
+
+/** Space between the parts of a tag's start. */
+const SPACE_AT = /\s*/y;
+
+/**
+ * More characters than the longest word that `TAG_IN_BRACES` and `BRANCH` look
+ * for, together with the one that shows where it ends.
+ */
+const WORD_LENGTH = 12;
 
 /**
  * What can only be meant as a branch of a block, right or wrong: a colon with a
@@ -590,6 +610,49 @@ function readAnswer(text: string): Contents {
   };
 
   /**
+   * How a brace starts when the comments before its first word are left out, such
+   * as `{:else` for `{/* note *\/ :else}`.
+   *
+   * Svelte allows no comment there, so such a tag is a mistake. It must not be
+   * taken for text, though: the drawings of both branches would be shown. Once
+   * a comment follows a colon, only a branch can be meant, and which one
+   * doesn't matter, since its block is refused.
+   *
+   * @param start - Where the brace is.
+   * @returns Its start without comments, and where its word is; null when it has
+   *   no comment, or one that never ends.
+   */
+  const startBehindComments = (
+    start: number,
+  ): { start: string; wordAt: number } | null => {
+    let at = start + 1;
+    let sign = "";
+    let hasComment = false;
+    for (;;) {
+      const space = matchAt(SPACE_AT, text, at)?.[0].length ?? 0;
+      // Many braces can stand in one comment and look at the same space.
+      if (hasComment) ahead.charge(at, at + space);
+      at += space;
+      const isLineComment = text.startsWith("//", at);
+      if (isLineComment || text.startsWith("/*", at)) {
+        if (sign === ":") return { start: "{:}", wordAt: at };
+        const line = isLineComment ? ahead.search(LINE_END, at) : null;
+        const end = isLineComment
+          ? line && line.index + line[0].length
+          : ahead.after("*/", at + 2);
+        if (end === null) return null;
+        at = end;
+        hasComment = true;
+      } else if (sign === "" && /[#:@/]/.test(text.charAt(at))) {
+        sign = text.charAt(at);
+        at++;
+      } else break;
+    }
+    if (!hasComment) return null;
+    return { start: `{${sign}${text.slice(at, at + WORD_LENGTH)}`, wordAt: at };
+  };
+
+  /**
    * Where the next piece belongs.
    *
    * @returns The contents of the innermost open block, or of the answer.
@@ -824,17 +887,28 @@ function readAnswer(text: string): Contents {
    * that its closing tag finds it. Blocks past `MAX_BLOCKS` are only counted,
    * and refuse the deepest one kept.
    *
-   * With space after its `#` or `/` a tag is a mistake. `{# if a}` opens a block
-   * that is refused, and `{/ if}` closes one, which is refused then.
+   * With space after its `#` or `/` a tag is a mistake, and so it is with a
+   * comment before its word. `{# if a}` opens a block that is refused, and
+   * `{/ if}` closes one, which is refused then. So does a closing tag with
+   * anything after its word, such as `{/if note}`.
    *
    * @param start - Where it is.
    * @param tag - How it starts, such as `{#if`.
    * @param written - What its braces hold.
+   * @param known - What is known to be wrong with it, or null.
    */
-  const readTag = (start: number, tag: string, written: string) => {
+  const readTag = (
+    start: number,
+    tag: string,
+    written: string,
+    known: string | null,
+  ) => {
     const inner = written.replace(SPACE_IN_TAG, "$1");
     const mistake =
-      inner === written ? null : `Space after the ${inner.charAt(0)} of a tag`;
+      known ??
+      (inner === written
+        ? null
+        : `Space after the ${inner.charAt(0)} of a tag`);
     if (mistake !== null && inner.startsWith("#")) {
       pushMistaken(start, tag, mistake);
       return;
@@ -850,8 +924,13 @@ function readAnswer(text: string): Contents {
       if (inner !== "#await") pushAwait(start);
       return;
     }
-    if (inner === "/await") {
-      endBlock("await", mistake);
+    const [, word, rest] = CLOSING_TAG.exec(inner) ?? [];
+    if (word === "each" || word === "if" || word === "await") {
+      const isMistaken = rest !== "";
+      endBlock(
+        word,
+        mistake ?? (isMistaken ? "Something after the word of a tag" : null),
+      );
       return;
     }
     let token: ReturnType<typeof blockToken>;
@@ -876,12 +955,6 @@ function readAnswer(text: string): Contents {
         return;
       case "if":
         push(start, null, token.src, null);
-        return;
-      case "endeach":
-        endBlock("each", mistake);
-        return;
-      case "endif":
-        endBlock("if", mistake);
     }
   };
 
@@ -965,9 +1038,22 @@ function readAnswer(text: string): Contents {
       at = ahead.after("-->", at) ?? at;
     } else if (found === "{") {
       const end = page.read(start);
-      const tag = matchAt(TAG_IN_BRACES, text, start)?.[0];
+      let tag = matchAt(TAG_IN_BRACES, text, start)?.[0];
       // Outside any block the word of a branch is only text.
-      const isBranch = open.length > 0 && matchAt(BRANCH, text, start) !== null;
+      let isBranch = open.length > 0 && matchAt(BRANCH, text, start) !== null;
+      let mistake: string | null = null;
+      // Where the word of the tag is, when a comment stands before it.
+      let wordAt: number | null = null;
+      if (tag === undefined && !isBranch && !ahead.isUsedUp) {
+        const behind = startBehindComments(start);
+        if (behind !== null) {
+          tag = matchAt(TAG_IN_BRACES, behind.start, 0)?.[0];
+          isBranch =
+            open.length > 0 && matchAt(BRANCH, behind.start, 0) !== null;
+          mistake = "A comment before the word of a tag";
+          wordAt = behind.wordAt;
+        }
+      }
       if ((tag !== undefined || isBranch) && !ahead.isUsedUp) {
         const isDefinition = tag?.includes("@") ?? false;
         const close = endOfTag(start, end, isDefinition);
@@ -975,9 +1061,16 @@ function readAnswer(text: string): Contents {
           close === null ? null : ahead.slice(start + 1, close).trim();
         let isRead = inner !== null;
         if (isBranch) isRead = addBranch(inner);
-        else if (tag !== undefined && inner !== null)
-          readTag(start, tag, inner);
-        else if (tag?.includes("#"))
+        else if (tag !== undefined && inner !== null && close !== null) {
+          let written = inner;
+          if (wordAt !== null)
+            // Without the comment a definition is a right one. Of any other tag
+            // only the word counts, since its block is refused.
+            written = isDefinition
+              ? `@${text.slice(wordAt, close)}`.trim()
+              : tag.slice(1);
+          readTag(start, tag, written, mistake);
+        } else if (tag?.includes("#"))
           pushMistaken(start, tag, "The tag of a block never closes");
         if (isRead && close !== null) {
           at = close + 1;
@@ -1044,11 +1137,10 @@ const MAX_ANSWER = 2_000_000;
  * How many drawings and blocks of an answer are gone through, each round of a
  * loop counted again. Without it a loop could give any number of tiny ones.
  *
- * Every drawing after that is refused with `too-much-work`, also one in a block
- * that is broken; only one that never ends keeps its own reason. All are still
- * in the list, since a caller must learn about every drawing of the text. What a
- * loop has left is refused only once, so the list can't grow past what the
- * answer's own length allows.
+ * Every drawing after that is refused with `too-much-work` (`Run.reasonFor`).
+ * All are still in the list, since a caller must learn about every drawing of
+ * the text. What a loop has left is refused only once, so the list can't grow
+ * past what the answer's own length allows.
  */
 const MAX_PARTS = 50_000;
 
@@ -1093,8 +1185,8 @@ class Run {
   /** How many more drawings and blocks may be gone through. */
   private parts = MAX_PARTS;
 
-  /** The refusal of every drawing in a broken block past `MAX_PARTS`. */
-  private readonly tooManyParts = tooMuchWork();
+  /** The refusal of every drawing that comes after nothing was left. */
+  private readonly nothingLeft = tooMuchWork();
 
   /** The caller's names, without those the answer defines itself. */
   private readonly scope: Scope;
@@ -1144,6 +1236,22 @@ class Run {
    */
   private get isSpent(): boolean {
     return this.budget.steps <= 0 || this.budget.size <= 0 || this.parts <= 0;
+  }
+
+  /**
+   * Why a drawing is refused that has a reason of its own, such as a mistake in
+   * its template or in a block around it.
+   *
+   * Once nothing is left for the answer, that comes first, for every drawing
+   * alike. A caller can tell by it that the answer was given up there and that a
+   * higher limit may show more. Otherwise the last drawings would seem to have
+   * been looked at.
+   *
+   * @param error - Its own reason.
+   * @returns That, or the one for an answer with nothing left.
+   */
+  private reasonFor(error: ExprError): ExprError {
+    return this.isSpent ? this.nothingLeft : error;
   }
 
   /**
@@ -1262,7 +1370,7 @@ class Run {
   /**
    * Converts one drawing.
    *
-   * A drawing that could not be read has its refusal already. Any other is run
+   * A drawing that could not be read has its reason already. Any other is run
    * and finished with what is left of the answer's budget. The length of its
    * SVG is then charged to the answer, because the result stays in memory until
    * the caller gets the list. It is charged to the answer and not to the
@@ -1278,7 +1386,7 @@ class Run {
     const { start, end, template } = drawing;
     const svg =
       template instanceof ExprError
-        ? template
+        ? this.reasonFor(template)
         : this.withBudget(start, layers, (budget, around) =>
             drawTemplate(template, budget, around, this.options),
           );
@@ -1299,11 +1407,11 @@ class Run {
 
   /**
    * Refuses every drawing in a block, once each. That costs something, too: a
-   * loop could do it any number of times. Each is a part, and past `MAX_PARTS`
-   * it gets the same refusal as a drawing outside a block does there.
+   * loop could do it any number of times. Each is a part, and once nothing is
+   * left it gets the same reason as a drawing outside a block does.
    *
    * @param block - The block.
-   * @param error - Why, for those within the limit.
+   * @param error - Why, as long as something is left.
    */
   private refuse(block: AnswerBlock, error: ExprError): void {
     if (this.isSpent) {
@@ -1315,8 +1423,7 @@ class Run {
       else {
         this.parts--;
         const { start, end } = part;
-        const reason = this.parts > 0 ? error : this.tooManyParts;
-        this.drawings.push({ start, end, error: reason });
+        this.drawings.push({ start, end, error: this.reasonFor(error) });
       }
   }
 

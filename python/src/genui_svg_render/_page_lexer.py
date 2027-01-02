@@ -44,6 +44,8 @@ class _Code:
         closer: The bracket that ends it.
         is_body: Whether it can hold statements or the keys of an object: a ``{`` inside
             an expression can, and one of the page can't.
+        is_head: Whether it is the head of a statement, as in ``if (…)``. What follows
+            it is the next statement, and not something that goes on with a value.
         questions: How many ``?`` in it still wait for their ``:``.
 
     """
@@ -51,6 +53,7 @@ class _Code:
     start: int
     closer: str
     is_body: bool
+    is_head: bool = False
     questions: int = 0
 
 
@@ -127,17 +130,33 @@ _SPACE = re.compile(f"[{WHITESPACE_CLASS}]+")
 _LINE_BREAK = re.compile(f"[{LINE_BREAK_CLASS}]")
 
 # A name, a word of JavaScript or the digits of a number. Everything outside ASCII
-# counts as a letter, except for space. The ranges are all of ASCII that is no letter,
-# digit, "$" or "_".
-_WORD = re.compile(rf"[^\x00-#%-/:-@\[-^`{{-\x7f{WHITESPACE_CLASS}]+")
+# counts as a letter, except for space. Listed are all signs of ASCII that no name can
+# have.
+_WORD = re.compile(
+    rf"[^\x00-#%&'()*+,\-./:;<=>?@\[\\\]^`{{|}}~\x7f{WHITESPACE_CLASS}]+"
+)
 
 # The words after which a value or a statement follows, or nothing.
 _WORDS_BEFORE_VALUE = frozenset(
     (
-        "async await case catch const delete do else finally for function if let new "
+        "await case catch const delete do else finally for function if let new "
         "return switch throw try typeof var void while yield"
     ).split()
 )
+
+# The words whose "(…)" is the head of a statement. Only there does a slash after the
+# ")" start a regular expression, as in "if (a) /b/.test(c)". After any other it
+# divides, as in "(a + b) / 2".
+_WORDS_BEFORE_HEAD = frozenset(("for", "if", "while"))
+
+# The words that a "*" belongs to when it follows them, and that "*".
+_WORDS_BEFORE_STAR = frozenset(("function", "yield"))
+_STAR = re.compile(rf"[{WHITESPACE_CLASS}]*\*")
+
+# The words that can stand before a name or alone, as in "async x => …",
+# "{get size() {…}}" and "break outer". Some are ordinary names elsewhere, as in
+# "async = true".
+_WORDS_BEFORE_NAME = frozenset(("async", "break", "continue", "get", "set"))
 
 # The words that stand between two values.
 _WORDS_BETWEEN_VALUES = frozenset(("as", "in", "instanceof", "of"))
@@ -217,6 +236,13 @@ _SVELTE_TAG = re.compile(rf"\{{[{WHITESPACE_CLASS}]*[#:@][A-Za-z]*")
 # a mistake, but it must not make the rest of the line one.
 _SVELTE_END = re.compile(
     rf"\{{[{WHITESPACE_CLASS}]*/[{WHITESPACE_CLASS}]*[A-Za-z]+[{WHITESPACE_CLASS}]*"
+)
+
+# The same with a space after the word of a block. What follows is a mistake, as in
+# "{/if note}", and isn't read as code: a regular expression could reach into a tag
+# further on, and hide the drawings before that.
+_MISTAKEN_END = re.compile(
+    rf"/[{WHITESPACE_CLASS}]*(?:each|if|await)[{WHITESPACE_CLASS}]"
 )
 
 
@@ -336,6 +362,10 @@ class _Reading:
         # last word or sign of it.
         self._expected = _Expected.START
         self._is_new_line = False
+        # Whether the last word of code waits for the head of its statement.
+        self._is_before_head = False
+        # Whether the last word of code may have a name after it, as "async" may.
+        self._is_before_name = False
 
     def run(self) -> bool:
         """Read to the end.
@@ -385,6 +415,9 @@ class _Reading:
     def _read_comment(self) -> bool:
         """Pass over a comment of JavaScript, which starts here.
 
+        One with a line break in it counts as one, as JavaScript has it: the next
+        statement can start after it without a ``;``.
+
         Returns:
             Whether it ends. One of a line always does.
 
@@ -398,6 +431,8 @@ class _Reading:
             if close < 0:
                 return self._fail_at_end()
             end = close + len("*/")
+            if _LINE_BREAK.search(self._text[start:end]):
+                self._is_new_line = True
         if not self._templates:
             self.comments.append((start, end))
         self._hide(start, end)
@@ -412,7 +447,7 @@ class _Reading:
         hidden.
 
         Returns:
-            Whether it can be read.
+            Whether it can be read. The end of a block with more than its word can't.
 
         """
         start = self.position
@@ -422,20 +457,25 @@ class _Reading:
             self.reached = max(self.reached, end.end())
             if self._text.startswith("}", end.end()):
                 tag = end
+            elif not self._open and _MISTAKEN_END.search(end.group()):
+                return False
         self.position = start + 1 if tag is None else tag.end()
         self._open_code(start, "}")
         return tag is None or not tag.group().endswith("@html")
 
-    def _open_code(self, start: int, closer: str, *, is_body: bool = False) -> None:
+    def _open_code(
+        self, start: int, closer: str, *, is_body: bool = False, is_head: bool = False
+    ) -> None:
         """Start to read code in brackets.
 
         Args:
             start: Where its bracket is.
             closer: The bracket that ends it.
             is_body: Whether it can hold statements or an object's keys.
+            is_head: Whether it is the head of a statement.
 
         """
-        self._open.append(_Code(start, closer, is_body))
+        self._open.append(_Code(start, closer, is_body, is_head))
         self._expected = _Expected.START
         self._is_new_line = False
 
@@ -509,6 +549,10 @@ class _Reading:
             return self._read_comment()
 
         expected = self._expected
+        is_before_head = self._is_before_head
+        is_before_name = self._is_before_name
+        self._is_before_head = False
+        self._is_before_name = False
         is_value = expected in (_Expected.START, _Expected.VALUE)
         is_statement = code.is_body and (
             expected in (_Expected.AFTER_PARENTHESIS, _Expected.AFTER_BODY)
@@ -519,12 +563,20 @@ class _Reading:
         word = _WORD.match(text, position)
         if word is not None:
             self.position = word.end()
-            return self._read_word(word.group(), is_value=is_value or is_statement)
+            return self._read_word(
+                word.group(),
+                is_value=is_value or is_statement or is_before_name,
+                is_body=code.is_body,
+                is_before_head=is_before_head,
+            )
         match text[position : position + 1]:
             case "":
                 return False
             case '"' | "'" as quote:
-                return (is_value or is_statement) and self._read_text(quote)
+                # A text can also be the name of a getter, in an object.
+                is_name = is_before_name and code.is_body
+                can_stand = is_value or is_statement or is_name
+                return can_stand and self._read_text(quote)
             case "`":
                 # After a value it is the text of a tag function, such as css`…`.
                 if expected is _Expected.NAME:
@@ -536,7 +588,9 @@ class _Reading:
             case "(" | "[" as bracket:
                 # After a name's dot it can only be that of "?.".
                 self.position += 1
-                self._open_code(position, ")" if bracket == "(" else "]")
+                closer = ")" if bracket == "(" else "]"
+                is_head = bracket == "(" and is_before_head
+                self._open_code(position, closer, is_head=is_head)
                 return True
             case "{":
                 can_be_body = expected is _Expected.AFTER_PARENTHESIS
@@ -549,16 +603,28 @@ class _Reading:
                 return bracket == code.closer and self._close_code(code)
             case "<" if is_value:  # after a value it means "less than"
                 return self._open_element()
-            case "/" if is_value:
+            case "/" if is_value or (code.is_body and expected is _Expected.AFTER_BODY):
+                # After a "}" in a body the next statement starts. That an object is
+                # divided there makes no sense, so nobody writes it.
                 return self._read_pattern()
+            case "#" if expected is _Expected.NAME:
+                # The "#" of a private name, as in "this.#count".
+                self.position += 1
+                return True
         return self._read_sign(code, is_value=is_value, is_statement=is_statement)
 
-    def _read_word(self, word: str, *, is_value: bool) -> bool:
+    def _read_word(
+        self, word: str, *, is_value: bool, is_body: bool, is_before_head: bool
+    ) -> bool:
         """Take a word of code.
 
         Args:
             word: The word.
             is_value: Whether a value can stand here.
+            is_body: Whether the brackets around it can hold statements.
+            is_before_head: Whether the word before it waits for the head of its
+                statement. Only the ``await`` of ``for await (…)`` can stand between the
+                two.
 
         Returns:
             Whether it can stand here.
@@ -573,8 +639,17 @@ class _Reading:
             return True
         if not is_value:
             return False
+        self._is_before_head = is_body and (
+            word in _WORDS_BEFORE_HEAD or (is_before_head and word == "await")
+        )
+        # All but "async" stand in an object or a body only.
+        can_have_name = is_body or word == "async"
+        self._is_before_name = can_have_name and word in _WORDS_BEFORE_NAME
         is_before_value = word in _WORDS_BEFORE_VALUE
         self._expected = _Expected.START if is_before_value else _Expected.SIGN
+        if word in _WORDS_BEFORE_STAR:
+            star = _STAR.match(self._text, self.position)
+            self.position = self.position if star is None else star.end()
         return True
 
     def _read_sign(self, code: _Code, *, is_value: bool, is_statement: bool) -> bool:
@@ -686,6 +761,8 @@ class _Reading:
         if self._open and isinstance(around := self._open[-1], _Tag):
             around.is_separated = True
         match code.closer:
+            case ")" if code.is_head:
+                self._expected = _Expected.START
             case ")":
                 self._expected = _Expected.AFTER_PARENTHESIS
             case "}":

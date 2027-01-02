@@ -40,7 +40,7 @@ Whatever the drawing holds, converting it:
 
 So there are three kinds of limits, and only the last one is a guarantee for your program:
 
-- **Counted allowances.** The steps, the size, and the lengths under [Limits](docs/drawings.md#limits) are exact. The same drawing is refused at the same point on every computer and in both packages.
+- **Counted allowances.** The steps, the size, and the lengths under [Limits](docs/drawings.md#limits) are counted exactly. The same drawing with the same values is refused at the same point on every computer and in both packages, with [a few exceptions](docs/drawings.md#limits), such as a drawing that uses random numbers.
 - **Measured times and memory.** The numbers below say what those allowances took on one computer, for the slowest and largest inputs we know. Another computer, or another input that nobody has found yet, can take more.
 - **Hard limits.** Only the calling program can set them: a worker or a process of its own that is stopped after a time limit, with a limit on its memory.
 
