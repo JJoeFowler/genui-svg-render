@@ -240,10 +240,10 @@ SLOW_ANSWERS: Final = {
 
 @pytest.mark.parametrize("answer", SLOW_ANSWERS.values(), ids=SLOW_ANSWERS.keys())
 def test_slow_answer_ends_soon(answer: str) -> None:
-    """An answer is read in time that grows with its length only.
+    """A long answer is read within a minute, whatever it repeats.
 
-    Reading is not counted by any budget. Each of these repeats something whose end a
-    careless reader would look for again and again.
+    The steps of a budget don't count the reading. Each of these repeats something whose
+    end a careless reader would look for again and again, which would take hours.
     """
     # Arrange: start the clock. The table above has already built the answer.
     started_at = time.perf_counter()

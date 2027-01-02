@@ -149,9 +149,8 @@ _WORDS_BEFORE_VALUE = frozenset(
 # divides, as in "(a + b) / 2".
 _WORDS_BEFORE_HEAD = frozenset(("for", "if", "while"))
 
-# The words that a "*" belongs to when it follows them, and that "*".
+# The words that a "*" belongs to when it follows them.
 _WORDS_BEFORE_STAR = frozenset(("function", "yield"))
-_STAR = re.compile(rf"[{WHITESPACE_CLASS}]*\*")
 
 # The words that can stand before a name or alone, as in "async x => …",
 # "{get size() {…}}" and "break outer". Some are ordinary names elsewhere, as in
@@ -187,6 +186,9 @@ _IN_TEMPLATE = re.compile(r"[`\\]|\$\{")
 
 # The same in a regular expression, where brackets hide a slash.
 _IN_PATTERN = re.compile(rf"[/\\\[\]{LINE_BREAK_CLASS}]")
+
+# The letters that can stand behind a regular expression, as in "/a/gi".
+_FLAGS = frozenset("dgimsuvy")
 
 # What matters between a tag and its closing one.
 _IN_CHILDREN = re.compile("[{<]")
@@ -366,6 +368,8 @@ class _Reading:
         self._is_before_head = False
         # Whether the last word of code may have a name after it, as "async" may.
         self._is_before_name = False
+        # Whether the last word of code may have a "*" after it, as "yield" may.
+        self._is_before_star = False
 
     def run(self) -> bool:
         """Read to the end.
@@ -551,8 +555,10 @@ class _Reading:
         expected = self._expected
         is_before_head = self._is_before_head
         is_before_name = self._is_before_name
+        is_before_star = self._is_before_star
         self._is_before_head = False
         self._is_before_name = False
+        self._is_before_star = False
         is_value = expected in (_Expected.START, _Expected.VALUE)
         is_statement = code.is_body and (
             expected in (_Expected.AFTER_PARENTHESIS, _Expected.AFTER_BODY)
@@ -583,6 +589,10 @@ class _Reading:
                     return False
                 self._open.append(_Template(position))
                 self._templates += 1
+                self.position += 1
+                return True
+            case "*" if is_before_star:
+                # What follows is the same as after the word alone.
                 self.position += 1
                 return True
             case "(" | "[" as bracket:
@@ -647,9 +657,7 @@ class _Reading:
         self._is_before_name = can_have_name and word in _WORDS_BEFORE_NAME
         is_before_value = word in _WORDS_BEFORE_VALUE
         self._expected = _Expected.START if is_before_value else _Expected.SIGN
-        if word in _WORDS_BEFORE_STAR:
-            star = _STAR.match(self._text, self.position)
-            self.position = self.position if star is None else star.end()
+        self._is_before_star = word in _WORDS_BEFORE_STAR
         return True
 
     def _read_sign(self, code: _Code, *, is_value: bool, is_statement: bool) -> bool:
@@ -803,10 +811,11 @@ class _Reading:
     def _read_pattern(self) -> bool:
         """Pass over a regular expression with its flags.
 
-        It ends in its line, and a slash between ``[`` and ``]`` doesn't end it.
+        It ends in its line, and a slash between ``[`` and ``]`` doesn't end it. With
+        any other word right behind it, as in ``/if} … {/if}``, it is none.
 
         Returns:
-            Whether it ends.
+            Whether it ends and is one.
 
         """
         text, start = self._text, self.position
@@ -824,6 +833,8 @@ class _Reading:
                 return False
             elif not is_in_brackets:
                 flags = _WORD.match(text, position)
+                if flags is not None and not _FLAGS.issuperset(flags.group()):
+                    return False
                 self._hide(start, position if flags is None else flags.end())
                 self._expected = _Expected.SIGN
                 return True

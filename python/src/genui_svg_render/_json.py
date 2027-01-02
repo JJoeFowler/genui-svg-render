@@ -60,6 +60,9 @@ _SHORT_ESCAPES = {
 # The most characters one constant of Math takes with its name, a colon and a comma.
 _MATH_ITEM_LENGTH = 32
 
+# The most characters the size of a set takes with its name: "size":10000000,
+_SET_SIZE_LENGTH = 16
+
 
 def stringify(budget: Budget, value: Value, replacer: Value, space: Value) -> Value:
     """Write a value as JSON, exactly as ``JSON.stringify(value, replacer, space)``.
@@ -176,7 +179,8 @@ class _Writer:
         The replacer comes first, as in JavaScript, and what it gives is written in
         place of the value. It gets a set, an iterator or empty places as they are, so
         that it can write their items or their number. Only what is written in the end
-        counts: nothing of a set or an iterator, and empty places are refused. It can
+        counts: nothing of a set or an iterator but the size of a set that a list of
+        keys names, and empty places are refused. It can
         wrap every value in another one without end, so with
         a replacer there is a limit on the depth. Without one, only the value's own
         depth counts, and that has an end. Each value is charged before its text is
@@ -202,10 +206,14 @@ class _Writer:
             raise refused_places()
         if self.replacer is not None and depth > _MAX_DEPTH:
             raise ExprError("JSON nested too deeply", RefusalCode.TOO_DEEP)
-        if isinstance(value, JSSet | ListIterator):
-            value = JSObject()  # JSON shows nothing of these
         if self.budget is not None:
             self._charge(value, depth, key_length, self.budget)
+        if isinstance(value, JSSet | ListIterator):
+            # JSON shows nothing of these, except a set's size when a list names it.
+            shown = JSObject()
+            if isinstance(value, JSSet) and self.keys is not None:
+                shown["size"] = float(len(value.items))
+            value = shown
 
         if not isinstance(value, JSArray | JSObject | JSNamespace):
             return _scalar(value)
@@ -261,11 +269,15 @@ class _Writer:
         # An array or object is indented twice: where it opens and where it closes.
         indent_length = 2 * len(self.indent or "") * depth
         spend(budget, key_length + text_length + indent_length)
-        if isinstance(value, JSArray | JSObject | JSNamespace):
+        if isinstance(value, JSArray | JSObject | JSNamespace | JSSet | ListIterator):
             charge_places(budget, self.listed_keys)
         if isinstance(value, JSNamespace) and value.name == "Math" and self.listed_keys:
             # Its constants are written only when they are listed.
             spend(budget, _MATH_ITEM_LENGTH * self.listed_keys)
+        if isinstance(value, JSSet) and self.listed_keys:
+            # So is its size, on a line of its own when there is an indent.
+            line_indent = len(self.indent or "") * (depth + 1)
+            spend(budget, _SET_SIZE_LENGTH + line_indent)
 
     def _properties(self, value: JSObject | JSNamespace) -> list[tuple[str, Value]]:
         """List the properties of an object that are to be written.

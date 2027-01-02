@@ -712,6 +712,11 @@ class _Reader:
             behind, word_at = found
             tag = _TAG_IN_BRACES.match(behind)
             is_branch = bool(self._open) and _BRANCH.match(behind) is not None
+            if tag is not None and "/" in tag.group() and close is not None:
+                # The page lexer could only read it as a regular expression, such as
+                # "/if}/". That is hardly meant, and neither is clear enough to draw.
+                self._refuse_unclear_end(tag.group(), is_mention=False)
+                tag = None
             if tag is None and not is_branch:
                 return None
             mistake = "A comment before the word of a tag"
@@ -734,7 +739,38 @@ class _Reader:
             self._read_tag(start, tag.group(), written, mistake)
         elif tag is not None and "#" in tag.group():
             self._push_mistaken(start, tag.group(), "The tag of a block never closes")
+        elif tag is not None and "/" in tag.group():
+            self._refuse_unclear_end(tag.group(), is_mention=True)
         return close + 1 if is_read and close is not None else None
+
+    def _refuse_unclear_end(self, tag: str, *, is_mention: bool) -> None:
+        """Refuse a block because of an end that may be none.
+
+        That is so in ``{/if it's}``, ``{/if "<svg>…</svg>"}`` or
+        ``{/* c */ /if}/.test(x)}``. Whether the block ends there isn't known either, so
+        it stays open until an end that is right, and the drawings up to there are
+        refused with it.
+
+        It is the innermost block of that kind, and those inside it are refused, too.
+        With none of that kind the end is text, like any end that closes nothing.
+
+        Args:
+            tag: How the end starts, such as ``{/if``.
+            is_mention: Whether it may be only a word in a sentence. Otherwise no
+                open block is one either, and a refused one stays so even without
+                an end.
+
+        """
+        is_open = [tag.endswith(self._word_of(block)) for block in self._open]
+        if not any(is_open):
+            return
+        outermost = len(is_open) - 1 - is_open[::-1].index(True)
+        for block in self._open[outermost:]:
+            error = ExprError("An end that isn't clear", RefusalCode.BAD_TEMPLATE)
+            block.error = block.error or error
+        if not is_mention:
+            for block in self._open:
+                block.is_doubtful = False
 
     def _start_behind_comments(self, start: int) -> tuple[str, int] | None:
         """Give a brace's start without the comments before its first word.

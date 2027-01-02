@@ -146,9 +146,6 @@ const WORDS_BEFORE_HEAD = new Set(["for", "if", "while"]);
 /** The words that a `*` belongs to when it follows them. */
 const WORDS_BEFORE_STAR = new Set(["function", "yield"]);
 
-/** That `*`. */
-const STAR = /\s*\*/y;
-
 /**
  * The words that can stand before a name or alone, as in `async x => …`,
  * `{get size() {…}}` and `break outer`. Some are ordinary names elsewhere, as in
@@ -186,6 +183,9 @@ const IN_TEMPLATE = /[`\\]|\$\{/g;
 
 /** The same in a regular expression, where brackets hide a slash. */
 const IN_PATTERN = /[/\\[\]\n\r\u2028\u2029]/g;
+
+/** The letters that can stand behind a regular expression, as in `/a/gi`. */
+const FLAGS = /^[dgimsuvy]*$/;
 
 /** What matters between a tag and its closing one. */
 const IN_CHILDREN = /[{<]/g;
@@ -377,6 +377,9 @@ class Reading {
 
   /** Whether the last word of code may have a name after it, as `async` may. */
   private isBeforeName = false;
+
+  /** Whether the last word of code may have a `*` after it, as `yield` may. */
+  private isBeforeStar = false;
 
   /**
    * Starts at a tag or a brace.
@@ -599,9 +602,10 @@ class Reading {
     if (text.startsWith("//", this.at) || text.startsWith("/*", this.at))
       return this.readComment();
 
-    const { at, expected, isBeforeHead, isBeforeName } = this;
+    const { at, expected, isBeforeHead, isBeforeName, isBeforeStar } = this;
     this.isBeforeHead = false;
     this.isBeforeName = false;
+    this.isBeforeStar = false;
     const character = text.charAt(at);
     const isValue = expected === "start" || expected === "value";
     const isStatement =
@@ -661,6 +665,11 @@ class Reading {
         if (isValue || (frame.isBody && expected === "after-body"))
           return this.readPattern();
         break;
+      case "*":
+        // What follows is the same as after the word alone.
+        if (!isBeforeStar) break;
+        this.at++;
+        return true;
       case "#":
         // The `#` of a private name, as in `this.#count`.
         if (expected !== "name") return false;
@@ -703,8 +712,7 @@ class Reading {
     this.isBeforeName =
       WORDS_BEFORE_NAME.has(word) && (frame.isBody || word === "async");
     this.expected = WORDS_BEFORE_VALUE.has(word) ? "start" : "sign";
-    if (WORDS_BEFORE_STAR.has(word))
-      this.at += matchAt(STAR, this.text, this.at)?.[0].length ?? 0;
+    this.isBeforeStar = WORDS_BEFORE_STAR.has(word);
     return true;
   }
 
@@ -843,9 +851,10 @@ class Reading {
 
   /**
    * Passes over a regular expression with its flags. It ends in its line, and a
-   * slash between `[` and `]` doesn't end it.
+   * slash between `[` and `]` doesn't end it. With any other word right behind it,
+   * as in `/if} … {/if}`, it is none.
    *
-   * @returns Whether it ends.
+   * @returns Whether it ends and is one.
    */
   private readPattern(): boolean {
     const { text, at: start } = this;
@@ -864,6 +873,7 @@ class Reading {
         return false;
       } else if (!isInBrackets) {
         const flags = matchAt(WORD, text, at)?.[0] ?? "";
+        if (!FLAGS.test(flags)) return false;
         this.hide(start, at + flags.length);
         this.expected = "sign";
         return true;
