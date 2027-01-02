@@ -379,6 +379,15 @@ export function drawingsWithNode(answer: string): string[] {
 const WRITTEN_NUMBER = /-?(?:\d+(?:\.\d*)?|\.\d+)(?:e[-+]?\d+)?/gi;
 
 /**
+ * The same, or a name: an attribute that holds one, or a reference to one. A name
+ * can have a number in it, and must be the same whatever that is.
+ */
+const NUMBER_OR_NAME = new RegExp(
+  `\\b(?:id|href|class)="[^"]*"|url\\([^)]*\\)|${WRITTEN_NUMBER.source}`,
+  "gi",
+);
+
+/**
  * How many steps apart two numbers may be when only an engine's rounding differs.
  * A step is the distance to the next number a computer can hold. In the gallery,
  * Node.js 22 needs up to 4 on Linux, and newer versions none at all. A few more
@@ -432,21 +441,23 @@ function isRounding(a: number, b: number): boolean {
  * The numbers of both texts are paired in the order they stand in. Where a pair
  * differs by no more than rounding (`isRounding`), the result has the one from
  * `reference`. Everything else stays as it is in `text`: other characters, whole
- * numbers, numbers that really differ, and the same number written in another
- * way. So the comparison still shows each true difference, and a number too many
- * or too few shows as well, because the pairs after it no longer match.
+ * numbers, numbers in an `id` or a reference, numbers that really differ, and the
+ * same number written in another way. So the comparison still shows each true
+ * difference, and a number too many or too few shows as well, because the pairs
+ * after it no longer match.
  *
  * @param text - The drawing whose last digits may differ.
  * @param reference - The drawing to take the last digits from.
  * @returns `text`, with the last digits of `reference` where only they differ.
  */
 export function withLastDigitsOf(text: string, reference: string): string {
-  const wanted = reference.match(WRITTEN_NUMBER) ?? [];
+  const wanted = reference.match(NUMBER_OR_NAME) ?? [];
   let position = 0;
 
-  return text.replace(WRITTEN_NUMBER, (written) => {
+  return text.replace(NUMBER_OR_NAME, (written) => {
     const other = wanted[position++];
-    if (other === undefined) return written;
+    // Only a number ends in a digit or its point.
+    if (other === undefined || /[")]$/.test(written)) return written;
     const [a, b] = [Number(written), Number(other)];
     return a !== b && isRounding(a, b) ? other : written;
   });

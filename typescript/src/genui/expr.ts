@@ -254,6 +254,9 @@ export function boundedFrom(budget: Budget) {
  */
 const MATH_ITEM_LENGTH = 32;
 
+/** The most characters the size of a set takes with its name: `"size":10000000,`. */
+const SET_SIZE_LENGTH = 16;
+
 /**
  * The most spaces or characters `JSON.stringify` indents by, whatever it is
  * asked for.
@@ -311,7 +314,7 @@ export function boundedStringify(budget: Budget) {
      * that is a function.
      *
      * The value is read from its holder, because the engine hands over what
-     * `toJSON` made of it. That is an empty object for a set or an iterator,
+     * `toJSON` made of it. That shows nothing of a set or an iterator,
      * while the drawing's replacer must get the set itself, to write its items
      * or its size. What the replacer gives back is not asked for a `toJSON`, and
      * the engine writes a set as `{}` by itself, since it has no properties that
@@ -360,6 +363,13 @@ export function boundedStringify(budget: Budget) {
       // The constants of Math are written only when they are listed.
       if (Array.isArray(replacer) && written === DRAWING_MATH)
         spend(budget, MATH_ITEM_LENGTH * replacer.length);
+      // So is the size of a set, on a line of its own when there is an indent.
+      if (
+        Array.isArray(replacer) &&
+        replacer.length > 0 &&
+        written instanceof DrawingSet
+      )
+        spend(budget, SET_SIZE_LENGTH + indent * (depth + 1));
       return written;
     }
     // JavaScript would look each listed name up in what the object inherits
@@ -376,8 +386,8 @@ export function boundedStringify(budget: Budget) {
     const text = whileWalking(budget, EVERYTHING, () =>
       JSON.stringify(value, charge, indentWith),
     );
-    // A list of keys only leaves some out, so its text is never longer than the
-    // one just charged.
+    // A list of keys only leaves some out, so its text is never longer than what
+    // was just charged.
     // An item of the list that is no key is ignored, too, so any may be in it.
     return Array.isArray(replacer)
       ? // The list may hold more than strings: see above.

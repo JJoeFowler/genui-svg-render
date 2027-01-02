@@ -106,14 +106,16 @@ export class DrawingSet {
   readonly [Symbol.toStringTag] = "Set";
 
   /**
-   * What JSON shows of a set, which is nothing. Without this, a list of keys
-   * for `JSON.stringify` could ask for the members of this class. A drawing's
-   * replacer still gets the set itself (`boundedStringify` in expr.ts).
+   * What JSON shows of a set: nothing, or its size when a list of keys for
+   * `JSON.stringify` names it. That is why the size can be read from the result
+   * but isn't listed. Without this method, such a list could ask for the other
+   * members of this class. A drawing's replacer still gets the set itself
+   * (`boundedStringify` in expr.ts).
    *
-   * @returns An empty object.
+   * @returns An object that holds the size and lists nothing.
    */
   toJSON(): object {
-    return {};
+    return Object.defineProperty({}, "size", { value: this.#items.length });
   }
 }
 

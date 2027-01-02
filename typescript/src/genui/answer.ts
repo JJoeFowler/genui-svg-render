@@ -810,6 +810,29 @@ function readAnswer(text: string): Contents {
   };
 
   /**
+   * Refuses a block because of an end that may be none, as in `{/if it's}`,
+   * `{/if "<svg>…</svg>"}` or `{/* c *\/ /if}/.test(x)}`. Whether the block ends
+   * there isn't known either, so it stays open until an end that is right, and
+   * the drawings up to there are refused with it.
+   *
+   * It is the innermost block of that kind, and those inside it are refused, too.
+   * With none of that kind the end is text, like any end that closes nothing.
+   *
+   * @param tag - How the end starts, such as `{/if`.
+   * @param isMention - Whether it may be only a word in a sentence. Otherwise no
+   *   open block is one either, and a refused one stays so even without an end.
+   */
+  const refuseUnclearEnd = (tag: string, isMention: boolean) => {
+    const outermost = open.findLastIndex((block) =>
+      tag.endsWith(wordOf(block)),
+    );
+    if (outermost < 0) return;
+    for (const block of open.slice(outermost))
+      block.error ??= new ExprError("An end that isn't clear", "bad-template");
+    if (!isMention) for (const block of open) block.isDoubtful = false;
+  };
+
+  /**
    * Opens an `{#await}`, which shows one of its branches as a promise goes on.
    * No drawing can wait for one, so those in it are refused.
    *
@@ -1052,6 +1075,12 @@ function readAnswer(text: string): Contents {
             open.length > 0 && matchAt(BRANCH, behind.start, 0) !== null;
           mistake = "A comment before the word of a tag";
           wordAt = behind.wordAt;
+          if (tag?.includes("/") && end !== null) {
+            // `page` could only read it as a regular expression, such as `/if}/`.
+            // That is hardly meant, and neither is clear enough to draw.
+            refuseUnclearEnd(tag, false);
+            tag = undefined;
+          }
         }
       }
       if ((tag !== undefined || isBranch) && !ahead.isUsedUp) {
@@ -1072,6 +1101,7 @@ function readAnswer(text: string): Contents {
           readTag(start, tag, written, mistake);
         } else if (tag?.includes("#"))
           pushMistaken(start, tag, "The tag of a block never closes");
+        else if (tag?.includes("/")) refuseUnclearEnd(tag, true);
         if (isRead && close !== null) {
           at = close + 1;
           continue;

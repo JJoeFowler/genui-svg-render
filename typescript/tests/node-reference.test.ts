@@ -214,6 +214,24 @@ describe("withLastDigitsOf", () => {
     ],
     ["a long name", 'id="9007199254740990"', 'id="9007199254740991"', false],
     [
+      "the number in a name",
+      'id="node-0.30000000000000004"',
+      'id="node-0.3"',
+      false,
+    ],
+    [
+      "the number in a reference",
+      'fill="url(#a0.30000000000000004)"',
+      'fill="url(#a0.3)"',
+      false,
+    ],
+    [
+      "the last digit after a name",
+      'id="a0.5" cx="0.30000000000000004"',
+      'id="a0.5" cx="0.3"',
+      true,
+    ],
+    [
       "a number too many",
       "1 2.3333333333333335 4",
       "2.3333333333333335 4",
