@@ -1,6 +1,7 @@
 # The repository's own development tools: small Python scripts that check its Markdown,
 # apply its GitHub settings, decide which CI jobs run, check the shared cases'
-# expected SVG, and check a release and its packages. Nothing here is published. The
+# expected SVG, write the picture gallery, and check a release and its packages.
+# Nothing here is published. The
 # Markdown check reads Markdown with markdown-it-py, an MIT-licensed CommonMark parser,
 # and the CI decision reads the template answers with PyYAML, also MIT; everything else
 # is the standard library. This file gives them, their tests, and the development tools
@@ -50,6 +51,7 @@ strict = true
 testpaths = [
     "cases/tests",
     "ci/tests",
+    "gallery/tests",
     "github/tests",
     "markdown/tests",
     "release/tests",

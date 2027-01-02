@@ -1,0 +1,39 @@
+<svg viewBox="0 0 700 330" xmlns="http://www.w3.org/2000/svg" color="#e6edf3" font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+    <defs>
+      <marker id="a6" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 0 6Z" fill="#596779"/></marker>
+    </defs>
+    <path d="M20 145 H680" stroke="currentColor" opacity=".6" stroke-dasharray="6 4"/>
+    <path d="M350 15 Q404 145 350 275 Q296 145 350 15Z" fill="#79c6ed" fill-opacity=".25" stroke="#56a1c9" stroke-width="2"/>
+    <line x1="350" y1="15" x2="350" y2="275" stroke="#56a1c9" stroke-dasharray="3 4"/>
+    
+      <circle cx="220" cy="145" r="3.5" fill="currentColor"/>
+      <text x="220" y="162" text-anchor="middle" fill="currentColor" font-size="12">2F₁</text>
+    
+      <circle cx="285" cy="145" r="3.5" fill="currentColor"/>
+      <text x="285" y="162" text-anchor="middle" fill="currentColor" font-size="12">F₁</text>
+    
+      <circle cx="415" cy="145" r="3.5" fill="currentColor"/>
+      <text x="415" y="162" text-anchor="middle" fill="currentColor" font-size="12">F₂</text>
+    
+      <circle cx="480" cy="145" r="3.5" fill="currentColor"/>
+      <text x="480" y="162" text-anchor="middle" fill="currentColor" font-size="12">2F₂</text>
+    
+    <path d="M190 145 V91" stroke="#238e73" stroke-width="4"/>
+    <path d="M183 103 L190 91 197 103" stroke="#238e73" stroke-width="3" fill="none"/>
+    <path d="M459.4736842105263 145 V181.94736842105263" stroke="#a05cb5" stroke-width="4"/>
+    <path d="M452.4736842105263 169.94736842105263 L459.4736842105263 181.94736842105263 466.4736842105263 169.94736842105263" stroke="#a05cb5" stroke-width="3" fill="none"/>
+    <g fill="none" stroke-width="2">
+      <path d="M190 91 H350 L459.4736842105263 181.94736842105263" stroke="#dc9840"/>
+      <path d="M190 91 L350 145 459.4736842105263 181.94736842105263" stroke="#d45e60"/>
+      <path d="M190 91 L350 181.94736842105263 H459.4736842105263" stroke="#478fcb"/>
+    </g>
+    <g fill="currentColor" font-size="12">
+      <text x="190" y="78" text-anchor="middle">Object</text>
+      <text x="459.4736842105263" y="201.94736842105263" text-anchor="middle">Real image</text>
+      <text x="360" y="137">O</text>
+      <text x="350" y="289" text-anchor="middle">Thin converging lens</text>
+      <text x="270" y="312" text-anchor="middle">u = 160</text>
+      <text x="404.7368421052632" y="312" text-anchor="middle">v = 109.5</text>
+    </g>
+    <path d="M350 298 H190 M350 298 H459.4736842105263" fill="none" stroke="#596779" marker-end="url(#a6)"/>
+  </svg>

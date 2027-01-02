@@ -1,0 +1,47 @@
+{@body const [wheelRatio,setWheelRatio]=DIL.useState(5)}
+{@body const [wheelArm,setWheelArm]=DIL.useState(76)}
+{@body const range=n=>Array.from({length:n},(_,i)=>i)}
+{@body const rad=a=>a*Math.PI/180}
+{@body const polar=(x,y,r,a)=>[x+r*Math.cos(rad(a)),y+r*Math.sin(rad(a))]}
+{@body const pointsPath=pts=>pts.map((p,i)=>(i?"L":"M")+p[0].toFixed(2)+","+p[1].toFixed(2)).join(" ")}
+
+## 6. Three-wheel spirograph
+
+{@body const spiroR=55}
+{@body const spiroInner=55/wheelRatio}
+{@body const spiroPath=pointsPath(range(2401).map(i=>{const t=i*20*Math.PI/2400;const k=(spiroR-spiroInner)/spiroInner;return [300+(spiroR-spiroInner)*1.65*Math.cos(t)+wheelArm*Math.cos(k*t)+36*Math.cos((k+1.5)*t),230+(spiroR-spiroInner)*1.65*Math.sin(t)-wheelArm*Math.sin(k*t)+36*Math.sin((k+1.5)*t)]}))}
+{@body const spiroKeys=(()=>{const keys=[[wheelRatio,wheelArm,0],[wheelRatio,wheelArm,2]];let arm=105,q=wheelRatio,t=2+(105-wheelArm)/27;keys.push([q,arm,t]);for(let i=0;i<9;i++){q=q===10?2:q+1;t+=.9;keys.push([q,arm,t]);const end=i===8?wheelArm:arm===105?12:105;t+=Math.abs(end-arm)/27;arm=end;keys.push([q,arm,t])}return keys})()}
+{@body const spiroTotal=spiroKeys[spiroKeys.length-1][2]}
+{@body const spiroMove=f=>spiroKeys.map(f).join(";")}
+{@body const spiroTimes=spiroKeys.map(k=>(k[2]/spiroTotal).toFixed(4)).join(";")}
+{@body const spiroCurve=(q,arm)=>{const k=q-1,R=(spiroR-spiroR/q)*1.65,h=4*Math.PI/120;const at=(i,s)=>{const t=i*h,m=k+1.5;return (300+R*Math.cos(t)+arm*Math.cos(k*t)+36*Math.cos(m*t)-s*h/3*(R*Math.sin(t)+arm*k*Math.sin(k*t)+36*m*Math.sin(m*t))).toFixed(1)+" "+(230+R*Math.sin(t)-arm*Math.sin(k*t)+36*Math.sin(m*t)+s*h/3*(R*Math.cos(t)-arm*k*Math.cos(k*t)+36*m*Math.cos(m*t))).toFixed(1)};return "M"+at(0,0)+"C"+at(0,1)+" "+at(1,-1)+" "+at(1,0)+range(119).map(i=>"S"+at(i+2,-1)+" "+at(i+2,0)).join("")}}
+{@body const spiroShown=range(Math.floor(spiroTotal*10)).map(n=>{const t=n/10,i=spiroKeys.findIndex((k,j)=>j>0&&t<k[2]),a=spiroKeys[i-1],b=spiroKeys[i],s=(t-a[2])/(b[2]-a[2]),arm=a[1]+(b[1]-a[1])*s;return{t,q:s<.5?a[0]:b[0],arm:t<2||(b[1]===wheelArm||a[1]===wheelArm)&&arm<80?wheelArm:arm>=104.9?105:arm<20?12:Math.floor(arm/10)*10}})}
+{@body const spiroWhen=test=>{const on=spiroShown.filter((x,i)=>i===0||test(x)!==test(spiroShown[i-1]));return{values:on.map(x=>test(x)?1:0).join(";"),times:on.map(x=>(x.t/spiroTotal).toFixed(4)).join(";")}}}
+{@body const spiroLabels=[...range(9).map(i=>({x:86,text:(i+2)+":1",now:i+2===wheelRatio,when:spiroWhen(x=>x.q===i+2)})),...[12,20,30,40,50,60,70,wheelArm,80,90,100,105].map(a=>({x:141,text:a,now:a===wheelArm,when:spiroWhen(x=>x.arm===a)}))]}
+<card gap={3}>
+  <svg viewBox="0 0 600 460" width="100%">
+    <defs><linearGradient id="spiroInk" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#5ad8eb"/><stop offset=".4" stopColor="#b194ff"/><stop offset=".75" stopColor="#e59bb9"/><stop offset="1" stopColor="#f7d798"/></linearGradient></defs>
+    <rect width="600" height="460" rx="10" fill="#111629"/>
+    {#each range(13) as i}<circle cx="300" cy="230" r={25+i*15} stroke="#7685ad" opacity=".11" fill="none"/>{/each}
+    {#each range(36) as i}<line x1="300" y1="230" x2={polar(300,230,214,i*10)[0]} y2={polar(300,230,214,i*10)[1]} stroke="#6c7da0" opacity=".09"/>{/each}
+    <path d={spiroPath} stroke="url(#spiroInk)" strokeWidth="1.15" fill="none"><animate attributeName="d" values={spiroMove(k=>spiroCurve(k[0],k[1]))} keyTimes={spiroTimes} dur={spiroTotal.toFixed(2)+"s"} repeatCount="indefinite"/></path>
+    <circle cx="300" cy="230" r="4" fill="#fbe2ac"/>
+    <g transform="translate(19 18)" fill="none">
+      <circle cx="38" cy="40" r="33" stroke="#546b8d" strokeDasharray="2 2"/>
+      <circle cx={38+25-33/wheelRatio} cy="40" r={33/wheelRatio} stroke="#a89af0"><animate attributeName="cx" values={spiroMove(k=>(63-33/k[0]).toFixed(2))} keyTimes={spiroTimes} dur={spiroTotal.toFixed(2)+"s"} repeatCount="indefinite"/><animate attributeName="r" values={spiroMove(k=>(33/k[0]).toFixed(2))} keyTimes={spiroTimes} dur={spiroTotal.toFixed(2)+"s"} repeatCount="indefinite"/></circle>
+      <circle cx="60" cy="40" r="10" stroke="#efba9e"/>
+      <path d={`M38 40L60 40L${60+wheelArm/5} 30`} stroke="#f5d596"><animate attributeName="d" values={spiroMove(k=>"M38 40L60 40L"+(60+k[1]/5).toFixed(1)+" 30")} keyTimes={spiroTimes} dur={spiroTotal.toFixed(2)+"s"} repeatCount="indefinite"/></path>
+      <circle cx={60+wheelArm/5} cy="30" r="2" fill="#f5d596"><animate attributeName="cx" values={spiroMove(k=>(60+k[1]/5).toFixed(1))} keyTimes={spiroTimes} dur={spiroTotal.toFixed(2)+"s"} repeatCount="indefinite"/></circle>
+    </g>
+    <text x="580" y="435" textAnchor="end" fill="#8794b9" fontSize="12">Compound rolling-circle curve</text>
+    <g fill="#c3cdea" fontSize="12">
+      <text x="20" y="435">Wheel ratio</text><text x="117" y="435">arm</text>
+      {#each spiroLabels as l}<text x={l.x} y="435" opacity={l.now?1:0}>{l.text}<animate attributeName="opacity" values={l.when.values} keyTimes={l.when.times} calcMode="discrete" dur={spiroTotal.toFixed(2)+"s"} repeatCount="indefinite"/></text>{/each}
+    </g>
+  </svg>
+  <row align="center"><label>Wheel ratio</label><spacer/><title size="lg">{wheelRatio}:1</title></row>
+  <slider min={2} max={10} step={1} value={wheelRatio} onChange={setWheelRatio}/>
+  <row align="center"><label>Drawing arm</label><spacer/><title size="lg">{wheelArm}</title></row>
+  <slider min={12} max={105} step={1} value={wheelArm} onChange={setWheelArm}/>
+  <caption>Three superimposed rotary motions with a wheel ratio of {wheelRatio}:1 and an arm length of {wheelArm} drawing units produce the current compound rosette.</caption>
+</card>

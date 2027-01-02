@@ -1,0 +1,26 @@
+<svg viewBox="0 0 160 235" xmlns="http://www.w3.org/2000/svg" color="#e6edf3" font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+          <defs>
+            <marker id="arrow5-2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 0 10Z" fill="#617b94"/></marker>
+          </defs>
+          <path d="M35 39 H125 V159 H35 Z" fill="#8f9ca9" stroke="#667481" stroke-width="2"/>
+          <rect x="43" y="45" width="74" height="76.9" fill="#ffbe65"/>
+          <rect x="43" y="121.9" width="74" height="22" fill="#c1ccd6" stroke="#6b7987" stroke-width="2"/>
+          <path d="M43 126.9 H117 M43 131.9 H117" stroke="#6b7987" stroke-width="2"/>
+          <path d="M13 12 H54 V39 H13 M106 39 V12 H147" fill="none" stroke="#8392a0" stroke-width="7"/>
+          <g stroke="#465463" stroke-width="4">
+            <path d="M54 9 V39 M43 39 H65"/>
+            <path d="M106 9 V39 M95 39 H117"/>
+          </g>
+          <path d="M80 10 V40 M74 18 H86 M74 22 H86 M76 40 V45 H84" stroke="#687480" stroke-width="3" fill="none"/>
+          
+            <path d="M80 43 L73 54 85 52 79 65 92 50 83 51 89 42" fill="#f6e855" stroke="#dc7b20" stroke-width="1.5"/>
+          
+          
+          
+          <circle cx="80" cy="195" r="30" fill="none" stroke="#67798b" stroke-width="5"/>
+          <path d="M80 143.9 L54 195" stroke="#465463" stroke-width="9" stroke-linecap="round"/>
+          <circle cx="54" cy="195" r="7" fill="#aebac5"/>
+          <circle cx="80" cy="195" r="5" fill="#465463"/>
+          <path d="M135 83 V136" stroke="#617b94" stroke-width="3" marker-end="url(#arrow5-2)"/>
+          <g fill="currentColor" font-size="9"><text x="6" y="9">IN</text><text x="128" y="9">EX</text><text x="80" y="232" text-anchor="middle">Crankshaft</text></g>
+        </svg>

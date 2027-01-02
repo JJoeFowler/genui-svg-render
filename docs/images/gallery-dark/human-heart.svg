@@ -1,0 +1,88 @@
+<svg viewBox="0 0 720 455" xmlns="http://www.w3.org/2000/svg" color="#e6edf3" font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="heart18" x2="1" y2="1"><stop stop-color="#d88891"/><stop offset="1" stop-color="#a83f54"/></linearGradient>
+    <marker id="blue18" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerWidth="5" markerHeight="5"><path d="M0 0L10 5 0 10Z" fill="#316cab"/></marker>
+    <marker id="red18" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerWidth="5" markerHeight="5"><path d="M0 0L10 5 0 10Z" fill="#d54a55"/></marker>
+  </defs>
+  <path d="M242 89 C150 100 157 240 218 321 C260 374 334 416 391 423 C428 402 486 318 502 237 C527 137 466 84 391 111 C338 72 293 76 242 89Z" fill="url(#heart18)" stroke="#9d4557" stroke-width="3"/>
+  <path d="M211 16 H246 V132 H211Z M200 241 H238 V375 H200Z" fill="#789fc9" stroke="#467ba9" stroke-width="2.5"/>
+  <path d="M270 146 V72 Q263 36 304 31 H426 V58 H308 Q296 62 302 78 L302 197" fill="#8ab3da" stroke="#457eae" stroke-width="2.5"/>
+  <path d="M364 202 L364 81 Q364 15 410 15 Q474 15 474 83 H440 Q440 49 409 49 Q397 49 397 87 V202Z" fill="#e48b8c" stroke="#ae4b56" stroke-width="2.5"/>
+  <path d="M389 17 V0 M414 15 V0 M441 23 L451 5" stroke="#b85159" stroke-width="8"/>
+  
+    <path d="M475 111 H554 V132 H475Z" fill="#e78b88" stroke="#b6555c" stroke-width="2"/>
+  
+    <path d="M475 142 H554 V163 H475Z" fill="#e78b88" stroke="#b6555c" stroke-width="2"/>
+  
+  <path d="M220 126 Q186 168 216 223 Q250 245 291 217 L300 151 Q269 118 220 126Z" fill="#a4cceb" stroke="#3d80b8" stroke-width="2.5"/>
+  <path d="M220 249 Q248 223 288 247 Q315 252 332 371 Q268 351 238 302Z" fill="#8fbce0" stroke="#3d80b8" stroke-width="2.5"/>
+  <path d="M402 120 Q445 101 480 132 Q497 164 477 208 Q436 229 394 201Z" fill="#f1b1b1" stroke="#c85d66" stroke-width="2.5"/>
+  <path d="M393 241 Q431 215 467 243 Q480 299 433 363 Q406 399 381 403 Q352 336 357 285Z" fill="#eaa1a3" stroke="#bb4e59" stroke-width="3"/>
+  <path d="M344 229 Q314 298 352 394" stroke="#9d4557" stroke-width="13" fill="none"/>
+  <g fill="#f7d5c2" stroke="#9a5962" stroke-width="1.6">
+    <path d="M224 228 Q237 249 249 235 Q260 251 272 232 Q279 244 290 228 L284 240 Q249 257 224 228Z"/>
+    <path d="M393 218 Q411 246 430 226 Q446 246 467 218 Q444 258 423 245 Q409 254 393 218Z"/>
+    <path d="M270 172 Q281 188 286 172 Q293 188 301 172 V182 H270Z"/>
+    <path d="M363 180 Q375 195 380 180 Q388 195 397 180 V191 H363Z"/>
+  </g>
+  <g fill="none" stroke-width="3" stroke-linecap="round">
+    <path d="M229 28 V170 Q229 207 254 222 L263 278 Q278 302 286 277 Q280 224 288 192 V79" stroke="#316cab" marker-end="url(#blue18)"/>
+    <path d="M218 360 V267 Q217 225 233 205" stroke="#316cab" marker-end="url(#blue18)"/>
+    <path d="M547 122 H452 Q428 139 430 205 V284 Q422 342 399 352 Q382 307 379 253 V88 Q379 31 420 32" stroke="#d54a55" marker-end="url(#red18)"/>
+  </g>
+  
+    <path d="M229 57 L130 38 H7" stroke="currentColor" stroke-width=".7" fill="none"/>
+    <circle cx="229" cy="57" r="2.3" fill="currentColor"/>
+    <text x="7" y="35" font-size="11" fill="currentColor">Superior vena cava</text>
+  
+    <path d="M336 45 L130 76 H7" stroke="currentColor" stroke-width=".7" fill="none"/>
+    <circle cx="336" cy="45" r="2.3" fill="currentColor"/>
+    <text x="7" y="73" font-size="11" fill="currentColor">Pulmonary artery</text>
+  
+    <path d="M237 180 L130 154 H7" stroke="currentColor" stroke-width=".7" fill="none"/>
+    <circle cx="237" cy="180" r="2.3" fill="currentColor"/>
+    <text x="7" y="151" font-size="11" fill="currentColor">Right atrium</text>
+  
+    <path d="M251 236 L130 208 H7" stroke="currentColor" stroke-width=".7" fill="none"/>
+    <circle cx="251" cy="236" r="2.3" fill="currentColor"/>
+    <text x="7" y="205" font-size="11" fill="currentColor">Tricuspid valve</text>
+  
+    <path d="M278 287 L130 274 H7" stroke="currentColor" stroke-width=".7" fill="none"/>
+    <circle cx="278" cy="287" r="2.3" fill="currentColor"/>
+    <text x="7" y="271" font-size="11" fill="currentColor">Right ventricle</text>
+  
+    <path d="M218 339 L130 358 H7" stroke="currentColor" stroke-width=".7" fill="none"/>
+    <circle cx="218" cy="339" r="2.3" fill="currentColor"/>
+    <text x="7" y="355" font-size="11" fill="currentColor">Inferior vena cava</text>
+  
+    <path d="M408 17 L545 27 H556" stroke="currentColor" stroke-width=".7" fill="none"/>
+    <circle cx="408" cy="17" r="2.3" fill="currentColor"/>
+    <text x="556" y="24" font-size="11" fill="currentColor">Aorta</text>
+  
+    <path d="M522 121 L545 94 H556" stroke="currentColor" stroke-width=".7" fill="none"/>
+    <circle cx="522" cy="121" r="2.3" fill="currentColor"/>
+    <text x="556" y="91" font-size="11" fill="currentColor">Pulmonary veins</text>
+  
+    <path d="M444 168 L545 165 H556" stroke="currentColor" stroke-width=".7" fill="none"/>
+    <circle cx="444" cy="168" r="2.3" fill="currentColor"/>
+    <text x="556" y="162" font-size="11" fill="currentColor">Left atrium</text>
+  
+    <path d="M429 232 L545 225 H556" stroke="currentColor" stroke-width=".7" fill="none"/>
+    <circle cx="429" cy="232" r="2.3" fill="currentColor"/>
+    <text x="556" y="222" font-size="11" fill="currentColor">Mitral valve</text>
+  
+    <path d="M380 184 L545 264 H556" stroke="currentColor" stroke-width=".7" fill="none"/>
+    <circle cx="380" cy="184" r="2.3" fill="currentColor"/>
+    <text x="556" y="261" font-size="11" fill="currentColor">Aortic valve</text>
+  
+    <path d="M422 310 L545 323 H556" stroke="currentColor" stroke-width=".7" fill="none"/>
+    <circle cx="422" cy="310" r="2.3" fill="currentColor"/>
+    <text x="556" y="320" font-size="11" fill="currentColor">Left ventricle</text>
+  
+    <path d="M344 317 L545 382 H556" stroke="currentColor" stroke-width=".7" fill="none"/>
+    <circle cx="344" cy="317" r="2.3" fill="currentColor"/>
+    <text x="556" y="379" font-size="11" fill="currentColor">Interventricular septum</text>
+  
+  <path d="M45 436 H75" stroke="#316cab" stroke-width="3" marker-end="url(#blue18)"/><text x="84" y="440" fill="currentColor" font-size="12">Oxygen-poor blood</text>
+  <path d="M440 436 H470" stroke="#d54a55" stroke-width="3" marker-end="url(#red18)"/><text x="480" y="440" fill="currentColor" font-size="12">Oxygen-rich blood</text>
+</svg>

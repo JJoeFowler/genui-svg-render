@@ -1,0 +1,35 @@
+{@body const [dayOfYear,setDayOfYear]=DIL.useState(172)}
+{@body const latitude=40*Math.PI/180}
+{@body const solarDeclination=n=>23.44*Math.PI/180*Math.sin(2*Math.PI*(n-81)/365)}
+{@body const daylightLength=n=>24/Math.PI*Math.acos((Math.sin(-.833*Math.PI/180)-Math.sin(latitude)*Math.sin(solarDeclination(n)))/(Math.cos(latitude)*Math.cos(solarDeclination(n))))}
+{@body const daylightNow=daylightLength(dayOfYear)}
+{@body const daylightMonth=["January","February","March","April","May","June","July","August","September","October","November","December"]}
+{@body const daylightMonthStarts=[1,32,60,91,121,152,182,213,244,274,305,335]}
+  <svg viewBox="0 0 360 300" width="100%">
+    <defs>
+      <linearGradient id="daylightfill" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#edbf6e" stopOpacity=".9"/><stop offset="1" stopColor="#edbf6e" stopOpacity=".12"/></linearGradient>
+      <linearGradient id="daylightsky" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#9bc6dc"/><stop offset="1" stopColor="#f8e4b1"/></linearGradient>
+      <radialGradient id="daylightsun"><stop stopColor="#fff3a3"/><stop offset="1" stopColor="#efba46"/></radialGradient>
+    </defs>
+    {#each [9,10,11,12,13,14,15] as h}
+      <path d={`M35 ${135-(h-9)*20} H350`} stroke="currentColor" opacity=".13"/>
+      <text x="29" y={139-(h-9)*20} textAnchor="end" fontSize="9" fill="currentColor">{h}h</text>
+    {/each}
+    <path d={`M35 135 ${Array.from({length:365},(_,i)=>`L${35+i*315/364} ${135-(daylightLength(i+1)-9)*20}`).join(" ")} L350 135Z`} fill="url(#daylightfill)"/>
+    <path d={Array.from({length:365},(_,i)=>`${i===0?"M":"L"}${35+i*315/364} ${135-(daylightLength(i+1)-9)*20}`).join(" ")} fill="none" stroke="#d6a248" strokeWidth="2.5"/>
+    {#each daylightMonthStarts as s,i}
+      <text x={35+(s-1)*315/364} y="154" fontSize="9" textAnchor="middle" fill="currentColor">{daylightMonth[i].slice(0,1)}</text>
+    {/each}
+    <path d={`M${35+(dayOfYear-1)*315/364} 12 V140`} stroke="#8e7548" strokeWidth="1.5" strokeDasharray="4 3"/>
+    <circle cx={35+(dayOfYear-1)*315/364} cy={135-(daylightNow-9)*20} r="4.5" fill="#d6a248" stroke="white" strokeWidth="1.5"/>
+    <rect x="8" y="169" width="344" height="122" rx="8" fill="url(#daylightsky)"/>
+    <path d="M8 264 Q65 254 100 266 L143 251 L175 268 L225 259 L264 247 L305 266 L352 259 V291 H8Z" fill="#c3a771"/>
+    <path d="M17 268 H343" stroke="#a18a59" strokeWidth="1.5"/>
+    <path d={`M34 268 Q180 ${268-2*(55+35*Math.sin(solarDeclination(dayOfYear)))} 326 268`} fill="none" stroke="#fff8df" strokeWidth="2" strokeDasharray="4 4"/>
+    <circle cx="180" cy={268-(55+35*Math.sin(solarDeclination(dayOfYear)))} r="16" fill="url(#daylightsun)" stroke="#f9e7a5"/>
+    {#each Array.from({length:12},(_,i)=>i) as i}
+      <path d={`M180 ${268-(55+35*Math.sin(solarDeclination(dayOfYear)))-21} v-5`} transform={`rotate(${i*30} 180 ${268-(55+35*Math.sin(solarDeclination(dayOfYear)))})`} stroke="#f7e2a4" strokeWidth="2" strokeLinecap="round"/>
+    {/each}
+    <text x="34" y="283" fontSize="10" fill="#67583b">Sunrise</text><text x="326" y="283" textAnchor="end" fontSize="10" fill="#67583b">Sunset</text>
+    <text x="180" y="185" textAnchor="middle" fontSize="10" fontWeight="bold" fill="#4e7388">Illustrative solar path at 40° N</text>
+  </svg>

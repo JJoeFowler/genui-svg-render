@@ -1,0 +1,118 @@
+<svg viewBox="0 0 640 355" xmlns="http://www.w3.org/2000/svg" color="#e6edf3" font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+    <line x1="55" x2="595" y1="255" y2="255" stroke="currentColor" opacity=".12"/><text x="45" y="259" text-anchor="end" font-size="10" fill="currentColor">50</text><line x1="55" x2="595" y1="195" y2="195" stroke="currentColor" opacity=".12"/><text x="45" y="199" text-anchor="end" font-size="10" fill="currentColor">60</text><line x1="55" x2="595" y1="135" y2="135" stroke="currentColor" opacity=".12"/><text x="45" y="139" text-anchor="end" font-size="10" fill="currentColor">70</text><line x1="55" x2="595" y1="75" y2="75" stroke="currentColor" opacity=".12"/><text x="45" y="79" text-anchor="end" font-size="10" fill="currentColor">80</text><line x1="55" x2="595" y1="15" y2="15" stroke="currentColor" opacity=".12"/><text x="45" y="19" text-anchor="end" font-size="10" fill="currentColor">90</text>
+    
+      <line x1="55" x2="55" y1="15" y2="285" stroke="currentColor" opacity=".09"/>
+      <text x="55" y="304" font-size="9" text-anchor="middle" fill="currentColor">$1k</text>
+    
+      <line x1="134.772948850955" x2="134.772948850955" y1="15" y2="285" stroke="currentColor" opacity=".09"/>
+      <text x="134.772948850955" y="304" font-size="9" text-anchor="middle" fill="currentColor">$2k</text>
+    
+      <line x1="240.227051149045" x2="240.227051149045" y1="15" y2="285" stroke="currentColor" opacity=".09"/>
+      <text x="240.227051149045" y="304" font-size="9" text-anchor="middle" fill="currentColor">$5k</text>
+    
+      <line x1="320" x2="320" y1="15" y2="285" stroke="currentColor" opacity=".09"/>
+      <text x="320" y="304" font-size="9" text-anchor="middle" fill="currentColor">$10k</text>
+    
+      <line x1="399.772948850955" x2="399.772948850955" y1="15" y2="285" stroke="currentColor" opacity=".09"/>
+      <text x="399.772948850955" y="304" font-size="9" text-anchor="middle" fill="currentColor">$20k</text>
+    
+      <line x1="505.227051149045" x2="505.227051149045" y1="15" y2="285" stroke="currentColor" opacity=".09"/>
+      <text x="505.227051149045" y="304" font-size="9" text-anchor="middle" fill="currentColor">$50k</text>
+    
+      <line x1="585" x2="585" y1="15" y2="285" stroke="currentColor" opacity=".09"/>
+      <text x="585" y="304" font-size="9" text-anchor="middle" fill="currentColor">$100k</text>
+    
+    
+      <circle cx="169.31139750213165" cy="147" r="32.521193090045145" fill="#ec4899" fill-opacity=".49" stroke="#ec4899" stroke-width="1"/>
+      <text x="173.31139750213165" y="142" font-size="9" fill="currentColor">India</text>
+    
+      <circle cx="347.5079860533286" cy="87" r="32.292971371491966" fill="#ec4899" fill-opacity=".49" stroke="#ec4899" stroke-width="1"/>
+      <text x="351.5079860533286" y="82" font-size="9" fill="currentColor">China</text>
+    
+      <circle cx="557.871179191967" cy="81" r="15.740584487241888" fill="#f59e0b" fill-opacity=".49" stroke="#f59e0b" stroke-width="1"/>
+      <text x="561.871179191967" y="76" font-size="9" fill="currentColor">USA</text>
+    
+      <circle cx="237.90196120755613" cy="123" r="14.364832056101456" fill="#ec4899" fill-opacity=".49" stroke="#ec4899" stroke-width="1"/>
+      <text x="241.90196120755613" y="118" font-size="9" fill="currentColor">Indonesia</text>
+    
+      <circle cx="140.3881131044886" cy="231" r="12.871301410502358" fill="#16a34a" fill-opacity=".49" stroke="#16a34a" stroke-width="1"/>
+      <text x="144.3881131044886" y="226" font-size="9" fill="currentColor">Nigeria</text>
+    
+      <circle cx="322.2790455169081" cy="99" r="12.6393670727612" fill="#f59e0b" fill-opacity=".49" stroke="#f59e0b" stroke-width="1"/>
+      <text x="326.2790455169081" y="94" font-size="9" fill="currentColor">Brazil</text>
+    
+      <circle cx="352.82068485627775" cy="105" r="9.76772235477647" fill="#f59e0b" fill-opacity=".49" stroke="#f59e0b" stroke-width="1"/>
+      
+    
+      <circle cx="464.1780317528231" cy="45" r="9.576554704067636" fill="#ec4899" fill-opacity=".49" stroke="#ec4899" stroke-width="1"/>
+      
+    
+      <circle cx="211.6321208620223" cy="129" r="9.302322290697093" fill="#ec4899" fill-opacity=".49" stroke="#ec4899" stroke-width="1"/>
+      
+    
+      <circle cx="205.57345687775367" cy="135" r="9.101384510062191" fill="#16a34a" fill-opacity=".49" stroke="#16a34a" stroke-width="1"/>
+      
+    
+      <circle cx="222.86914072859042" cy="111" r="8.6" fill="#ec4899" fill-opacity=".49" stroke="#ec4899" stroke-width="1"/>
+      
+    
+      <circle cx="514.0843463530866" cy="69" r="7.882030195324045" fill="#3b82f6" fill-opacity=".49" stroke="#3b82f6" stroke-width="1"/>
+      
+    
+      <circle cx="282.19311155428613" cy="81" r="7.29734198184517" fill="#ec4899" fill-opacity=".49" stroke="#ec4899" stroke-width="1"/>
+      
+    
+      <circle cx="495.63082539561714" cy="57" r="7.091741676062376" fill="#3b82f6" fill-opacity=".49" stroke="#3b82f6" stroke-width="1"/>
+      
+    
+      <circle cx="502.9019612075561" cy="69" r="7.091741676062376" fill="#3b82f6" fill-opacity=".49" stroke="#3b82f6" stroke-width="1"/>
+      
+    
+      <circle cx="268.63769310573014" cy="165" r="6.771646771650158" fill="#16a34a" fill-opacity=".49" stroke="#16a34a" stroke-width="1"/>
+      
+    
+      <circle cx="473.6426531034547" cy="57" r="6.605785343167002" fill="#3b82f6" fill-opacity=".49" stroke="#3b82f6" stroke-width="1"/>
+      
+    
+      <circle cx="145.74201041788467" cy="171" r="6.37793069890227" fill="#16a34a" fill-opacity=".49" stroke="#16a34a" stroke-width="1"/>
+      
+    
+      <circle cx="460.8419130161976" cy="51" r="6.201548193798061" fill="#ec4899" fill-opacity=".49" stroke="#ec4899" stroke-width="1"/>
+      
+    
+      <circle cx="457.4061940676402" cy="51" r="5.958254778036937" fill="#3b82f6" fill-opacity=".49" stroke="#3b82f6" stroke-width="1"/>
+      
+    
+      <circle cx="357.8989220673352" cy="93" r="5.83280378548773" fill="#f59e0b" fill-opacity=".49" stroke="#f59e0b" stroke-width="1"/>
+      
+    
+      <circle cx="516.1961127159746" cy="63" r="5.439117575489613" fill="#f59e0b" fill-opacity=".49" stroke="#f59e0b" stroke-width="1"/>
+      
+    
+      <circle cx="410.7420104178846" cy="87" r="5.3013960425533195" fill="#3b82f6" fill-opacity=".49" stroke="#3b82f6" stroke-width="1"/>
+      
+    
+      <circle cx="208.64265310345468" cy="105" r="5.3013960425533195" fill="#16a34a" fill-opacity=".49" stroke="#16a34a" stroke-width="1"/>
+      
+    
+      <circle cx="535.4220395103566" cy="51" r="4.468691083527704" fill="#8b5cf6" fill-opacity=".49" stroke="#8b5cf6" stroke-width="1"/>
+      
+    
+      <circle cx="379.70695965735365" cy="69" r="3.8460369212996386" fill="#f59e0b" fill-opacity=".49" stroke="#f59e0b" stroke-width="1"/>
+      
+    
+      <circle cx="518.2698271566431" cy="57" r="3" fill="#3b82f6" fill-opacity=".49" stroke="#3b82f6" stroke-width="1"/>
+      
+    
+      <circle cx="570.2879081197947" cy="51" r="3" fill="#ec4899" fill-opacity=".49" stroke="#ec4899" stroke-width="1"/>
+      
+    
+      <circle cx="571.5883517609019" cy="57" r="3" fill="#3b82f6" fill-opacity=".49" stroke="#3b82f6" stroke-width="1"/>
+      
+    
+      <circle cx="500.5289279045306" cy="57" r="3" fill="#8b5cf6" fill-opacity=".49" stroke="#8b5cf6" stroke-width="1"/>
+      
+    
+    <text x="55" y="11" font-size="11" fill="currentColor">Life expectancy (years)</text>
+    <text x="320" y="337" font-size="11" text-anchor="middle" fill="currentColor">GDP per capita · logarithmic scale</text>
+  </svg>

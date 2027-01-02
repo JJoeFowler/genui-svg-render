@@ -1,0 +1,20 @@
+<svg viewBox="0 0 260 162" xmlns="http://www.w3.org/2000/svg" color="#e6edf3" font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+        
+          <circle cx="78" cy="77" r="53" fill="none" stroke="#2563eb" stroke-width="20" stroke-dasharray="139.86419999999998 333.01" stroke-dashoffset="0" transform="rotate(-90 78 77)"/>
+          <rect x="153" y="30" width="9" height="9" rx="2" fill="#2563eb"/>
+          <text x="168" y="38" font-size="10" fill="currentColor">Web 42%</text>
+        
+          <circle cx="78" cy="77" r="53" fill="none" stroke="#14b8a6" stroke-width="20" stroke-dasharray="93.2428 333.01" stroke-dashoffset="-139.86419999999998" transform="rotate(-90 78 77)"/>
+          <rect x="153" y="55" width="9" height="9" rx="2" fill="#14b8a6"/>
+          <text x="168" y="63" font-size="10" fill="currentColor">Store 28%</text>
+        
+          <circle cx="78" cy="77" r="53" fill="none" stroke="#f59e0b" stroke-width="20" stroke-dasharray="63.2719 333.01" stroke-dashoffset="-233.10699999999997" transform="rotate(-90 78 77)"/>
+          <rect x="153" y="80" width="9" height="9" rx="2" fill="#f59e0b"/>
+          <text x="168" y="88" font-size="10" fill="currentColor">Partner 19%</text>
+        
+          <circle cx="78" cy="77" r="53" fill="none" stroke="#a855f7" stroke-width="20" stroke-dasharray="36.631099999999996 333.01" stroke-dashoffset="-296.3789" transform="rotate(-90 78 77)"/>
+          <rect x="153" y="105" width="9" height="9" rx="2" fill="#a855f7"/>
+          <text x="168" y="113" font-size="10" fill="currentColor">Other 11%</text>
+        
+        <text x="78" y="81" text-anchor="middle" font-size="17" font-weight="bold" fill="currentColor">100%</text>
+      </svg>

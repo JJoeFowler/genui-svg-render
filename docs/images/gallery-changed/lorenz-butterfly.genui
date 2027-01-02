@@ -1,0 +1,57 @@
+{@module const pointString=points=>points.map(p=>p.map(n=>Number(n.toFixed(3))).join(",")).join(" ")}
+{@module const range=n=>Array.from({length:n},(_,i)=>i)}
+{@body const [lorenzAngle,setLorenzAngle]=DIL.useState(25)}
+
+## 18. The Lorenz butterfly
+
+{@module const lorenzDerivative=([x,y,z])=>[10*(y-x),x*(28-z)-y,x*y-8*z/3]}
+{@module const lorenzIntegrate=(n,dt)=>{let v=[.1,0,0];const data=[];const add=(a,b,s)=>a.map((x,i)=>x+b[i]*s);for(let i=0;i<n+500;i++){const a=lorenzDerivative(v),b=lorenzDerivative(add(v,a,dt/2)),c=lorenzDerivative(add(v,b,dt/2)),d=lorenzDerivative(add(v,c,dt));v=v.map((x,j)=>x+dt*(a[j]+2*b[j]+2*c[j]+d[j])/6);if(i>=500)data.push(v)}return data}}
+{@body const lorenzData=DIL.useMemo(()=>lorenzIntegrate(6000,.008),[])}
+{@body const lorenzProjection=DIL.useMemo(()=>{const angle=lorenzAngle*Math.PI/180;return lorenzData.map(([x,y,z])=>[300+(x*Math.cos(angle)+y*Math.sin(angle))*7.5,378-z*6.5+(x*Math.sin(angle)-y*Math.cos(angle))*.65])},[lorenzData,lorenzAngle])}
+
+{@body const turnSteps=18}
+{@body const turnSeen=(k,[x,y,z])=>{const a=(lorenzAngle+k*360/turnSteps)*Math.PI/180;return [300+(x*Math.cos(a)+y*Math.sin(a))*7.5,378-z*6.5+(x*Math.sin(a)-y*Math.cos(a))*.65]}}
+{@body const turnText=p=>p.map(n=>n.toFixed(1)).join(" ")}
+{@body const turnPiece=i=>range(turnSteps+1).flatMap(k=>{const a=(lorenzAngle+k*360/turnSteps)*Math.PI/180,c=Math.cos(a),s=Math.sin(a);return [...(k?[";"]:[]),...range(21).flatMap(j=>{const [x,y,z]=lorenzData[Math.min(i*40+j*2,5999)];return [Math.round(3000+(x*c+y*s)*75)/10,Math.round(3780-z*65+(x*s-y*c)*6.5)/10]})]}).join(" ")}
+{@body const turnPoint=n=>{const t=n/2000*72,k=Math.floor(t),f=t-k,p=lorenzData[Math.min(n*3,5999)],a=turnSeen(k,p),b=turnSeen(k+1,p);return turnText([a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f])}}
+{@body const turnEnds=n=>["cx","cy"].map((_,c)=>range(turnSteps+1).map(k=>turnSeen(k,lorenzData[n])[c].toFixed(1)).join(";"))}
+
+<card gap={3}>
+  <svg viewBox="0 0 600 420" width="100%">
+    <defs>
+      <radialGradient id="lorenz-space"><stop stopColor="#202c43"/><stop offset="1" stopColor="#0b101e"/></radialGradient>
+    </defs>
+    <rect width="600" height="420" fill="url(#lorenz-space)"/>
+    <g stroke="#658199" opacity=".23" strokeWidth=".7">
+      {#each range(11) as i}
+        <line x1="40" y1={54+i*32} x2="560" y2={54+i*32}/>
+        <line x1={50+i*50} y1="35" x2={50+i*50} y2="374"/>
+      {/each}
+      <path d="M300 378 L300 32 M40 378 H560" strokeWidth="1.4"/>
+    </g>
+    {#each range(150) as i}
+      <polyline key={i} points={pointString(range(21).map(j=>lorenzProjection[Math.min(i*40+j*2,5999)]))} stroke={`hsl(${190+145*i/149},85%,${48+14*i/149}%)`} strokeWidth="1.05" fill="none" opacity=".95" strokeLinecap="round" strokeLinejoin="round"><animate attributeName="points" values={turnPiece(i)} dur="24s" repeatCount="indefinite"/></polyline>
+    {/each}
+    <circle r="3.4" fill="white" transform={`translate(${lorenzProjection[0].join(" ")})`}><animateTransform attributeName="transform" type="translate" values={range(2001).map(turnPoint).join(";")} dur="96s" repeatCount="indefinite"/></circle>
+    <circle cx={lorenzProjection[0][0]} cy={lorenzProjection[0][1]} r="3.5" fill="#9ceffc" stroke="white" strokeWidth=".7"><animate attributeName="cx" values={turnEnds(0)[0]} dur="24s" repeatCount="indefinite"/><animate attributeName="cy" values={turnEnds(0)[1]} dur="24s" repeatCount="indefinite"/></circle>
+    <circle cx={lorenzProjection[5999][0]} cy={lorenzProjection[5999][1]} r="3.5" fill="#fc90de" stroke="white" strokeWidth=".7"><animate attributeName="cx" values={turnEnds(5999)[0]} dur="24s" repeatCount="indefinite"/><animate attributeName="cy" values={turnEnds(5999)[1]} dur="24s" repeatCount="indefinite"/></circle>
+    <g fill="#b9c9e3" fontSize="11">
+      <text x="20" y="23" fontWeight="bold">LORENZ SYSTEM</text>
+      <text x="580" y="23" textAnchor="end">σ = 10 · ρ = 28 · β = 8/3</text>
+      <text x="20" y="402">Δt = 0.008</text>
+      <text x="300" y="402" textAnchor="middle">{lorenzData.length.toLocaleString()} samples</text>
+      {#each range(72) as k}
+        <text x="580" y="402" textAnchor="end" opacity={k===0?1:0}>Azimuth: {(lorenzAngle+k*5)%360}°<animate attributeName="opacity" calcMode="discrete" values={k===0?"1;0":"0;1;0"} keyTimes={k===0?"0;"+(1/72).toFixed(5):"0;"+(k/72).toFixed(5)+";"+((k+1)/72).toFixed(5)} dur="24s" repeatCount="indefinite"/></text>
+      {/each}
+    </g>
+  </svg>
+  <label>Rotate around the vertical axis</label>
+  <slider min={0} max={180} step={5} value={lorenzAngle} onChange={setLorenzAngle}/>
+  <row>
+    <button size="sm" variant="outline" onClick={()=>setLorenzAngle(0)}>X–Z view</button>
+    <button size="sm" variant="outline" onClick={()=>setLorenzAngle(45)}>Oblique</button>
+    <button size="sm" variant="outline" onClick={()=>setLorenzAngle(90)}>Y–Z view</button>
+  </row>
+</card>
+
+The Lorenz differential equations are integrated using fourth-order Runge–Kutta steps to produce 6,000 samples of a chaotic attractor, currently viewed at an azimuth of {lorenzAngle}°.

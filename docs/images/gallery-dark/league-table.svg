@@ -1,0 +1,367 @@
+<svg viewBox="0 0 720 570" xmlns="http://www.w3.org/2000/svg" color="#e6edf3" font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+    <rect x="0" y="0" width="720" height="35" rx="5" fill="currentColor" opacity=".06"/>
+    <text x="24" y="23" font-size="11" text-anchor="middle" font-weight="600" fill="currentColor">Pos</text><text x="82" y="23" font-size="11" text-anchor="start" font-weight="600" fill="currentColor">Club</text><text x="260" y="23" font-size="11" text-anchor="middle" font-weight="600" fill="currentColor">P</text><text x="293" y="23" font-size="11" text-anchor="middle" font-weight="600" fill="currentColor">W</text><text x="325" y="23" font-size="11" text-anchor="middle" font-weight="600" fill="currentColor">D</text><text x="357" y="23" font-size="11" text-anchor="middle" font-weight="600" fill="currentColor">L</text><text x="397" y="23" font-size="11" text-anchor="middle" font-weight="600" fill="currentColor">GD</text><text x="443" y="23" font-size="11" text-anchor="middle" font-weight="600" fill="currentColor">Pts</text><text x="516" y="23" font-size="11" text-anchor="middle" font-weight="600" fill="currentColor">Trend</text><text x="649" y="23" font-size="11" text-anchor="middle" font-weight="600" fill="currentColor">Last 5</text>
+    
+      <rect x="0" y="38" width="720" height="40" rx="3" fill="#22c55e" opacity="0.07"/>
+      <rect x="1" y="40" width="3" height="36" rx="1.5" fill="#22c55e"/>
+      <text x="24" y="62" font-size="12" text-anchor="middle" font-weight="600" fill="currentColor">1</text>
+      
+        <path d="M 42 56 L 48 50 L 54 56 H 50 V 66 H 46 V 56 Z" fill="#16a34a"/>
+      
+      <path d="M 65 46 L 79 49 V 61 Q 78 67 72 71 Q 66 67 65 61 Z" fill="#2563eb"/>
+      <path d="M 69 54 L 72 51 L 75 54 L 72 65 Z" fill="#fff" opacity=".8"/>
+      <text x="87" y="62" font-size="12" fill="currentColor">Harbor FC</text>
+      <text x="260" y="62" font-size="11" text-anchor="middle" fill="currentColor">26</text><text x="293" y="62" font-size="11" text-anchor="middle" fill="currentColor">18</text><text x="325" y="62" font-size="11" text-anchor="middle" fill="currentColor">5</text><text x="357" y="62" font-size="11" text-anchor="middle" fill="currentColor">3</text><text x="397" y="62" font-size="11" text-anchor="middle" fill="currentColor">+37</text>
+      <text x="443" y="62" font-size="13" font-weight="bold" text-anchor="middle" fill="currentColor">59</text>
+      <path d="M 482,71 L 495,66.05 L 508,61.1 L 521,59.45 L 534,54.5 L 547,49.55 L 547 72 L 482 72 Z" fill="#2563eb" fill-opacity=".12"/>
+      <polyline points="482,71 495,66.05 508,61.1 521,59.45 534,54.5 547,49.55" stroke="#2563eb" fill="none" stroke-width="1.8" stroke-linejoin="round"/>
+      
+        <rect x="586" y="48" width="20" height="20" rx="4" fill="#16a34a"/>
+        <text x="596" y="62" font-size="10" font-weight="bold" text-anchor="middle" fill="#fff">W</text>
+      
+        <rect x="610" y="48" width="20" height="20" rx="4" fill="#16a34a"/>
+        <text x="620" y="62" font-size="10" font-weight="bold" text-anchor="middle" fill="#fff">W</text>
+      
+        <rect x="634" y="48" width="20" height="20" rx="4" fill="#94a3b8"/>
+        <text x="644" y="62" font-size="10" font-weight="bold" text-anchor="middle" fill="#fff">D</text>
+      
+        <rect x="658" y="48" width="20" height="20" rx="4" fill="#16a34a"/>
+        <text x="668" y="62" font-size="10" font-weight="bold" text-anchor="middle" fill="#fff">W</text>
+      
+        <rect x="682" y="48" width="20" height="20" rx="4" fill="#16a34a"/>
+        <text x="692" y="62" font-size="10" font-weight="bold" text-anchor="middle" fill="#fff">W</text>
+      
+    
+      <rect x="0" y="80" width="720" height="40" rx="3" fill="#22c55e" opacity="0.07"/>
+      <rect x="1" y="82" width="3" height="36" rx="1.5" fill="#22c55e"/>
+      <text x="24" y="104" font-size="12" text-anchor="middle" font-weight="600" fill="currentColor">2</text>
+      
+        <path d="M 42 103 L 48 109 L 54 103 H 50 V 93 H 46 V 103 Z" fill="#dc2626"/>
+      
+      <path d="M 65 88 L 79 91 V 103 Q 78 109 72 113 Q 66 109 65 103 Z" fill="#dc2626"/>
+      <path d="M 69 96 L 72 93 L 75 96 L 72 107 Z" fill="#fff" opacity=".8"/>
+      <text x="87" y="104" font-size="12" fill="currentColor">Ironwood United</text>
+      <text x="260" y="104" font-size="11" text-anchor="middle" fill="currentColor">26</text><text x="293" y="104" font-size="11" text-anchor="middle" fill="currentColor">17</text><text x="325" y="104" font-size="11" text-anchor="middle" fill="currentColor">6</text><text x="357" y="104" font-size="11" text-anchor="middle" fill="currentColor">3</text><text x="397" y="104" font-size="11" text-anchor="middle" fill="currentColor">+29</text>
+      <text x="443" y="104" font-size="13" font-weight="bold" text-anchor="middle" fill="currentColor">57</text>
+      <path d="M 482,113 L 495,108.05 L 508,106.4 L 521,101.45 L 534,101.45 L 547,96.5 L 547 114 L 482 114 Z" fill="#dc2626" fill-opacity=".12"/>
+      <polyline points="482,113 495,108.05 508,106.4 521,101.45 534,101.45 547,96.5" stroke="#dc2626" fill="none" stroke-width="1.8" stroke-linejoin="round"/>
+      
+        <rect x="586" y="90" width="20" height="20" rx="4" fill="#16a34a"/>
+        <text x="596" y="104" font-size="10" font-weight="bold" text-anchor="middle" fill="#fff">W</text>
+      
+        <rect x="610" y="90" width="20" height="20" rx="4" fill="#94a3b8"/>
+        <text x="620" y="104" font-size="10" font-weight="bold" text-anchor="middle" fill="#fff">D</text>
+      
+        <rect x="634" y="90" width="20" height="20" rx="4" fill="#16a34a"/>
+        <text x="644" y="104" font-size="10" font-weight="bold" text-anchor="middle" fill="#fff">W</text>
+      
+        <rect x="658" y="90" width="20" height="20" rx="4" fill="#dc2626"/>
+        <text x="668" y="104" font-size="10" font-weight="bold" text-anchor="middle" fill="#fff">L</text>
+      
+        <rect x="682" y="90" width="20" height="20" rx="4" fill="#16a34a"/>
+        <text x="692" y="104" font-size="10" font-weight="bold" text-anchor="middle" fill="#fff">W</text>
+      
+    
+      <rect x="0" y="122" width="720" height="40" rx="3" fill="#22c55e" opacity="0.07"/>
+      <rect x="1" y="124" width="3" height="36" rx="1.5" fill="#22c55e"/>
+      <text x="24" y="146" font-size="12" text-anchor="middle" font-weight="600" fill="currentColor">3</text>
+      
+        <line x1="44" x2="52" y1="142" y2="142" stroke="#94a3b8" stroke-width="2"/>
+      
+      <path d="M 65 130 L 79 133 V 145 Q 78 151 72 155 Q 66 151 65 145 Z" fill="#9333ea"/>
+      <path d="M 69 138 L 72 135 L 75 138 L 72 149 Z" fill="#fff" opacity=".8"/>
+      <text x="87" y="146" font-size="12" fill="currentColor">Summit City</text>
+      <text x="260" y="146" font-size="11" text-anchor="middle" fill="currentColor">26</text><text x="293" y="146" font-size="11" text-anchor="middle" fill="currentColor">16</text><text x="325" y="146" font-size="11" text-anchor="middle" fill="currentColor">4</text><text x="357" y="146" font-size="11" text-anchor="middle" fill="currentColor">6</text><text x="397" y="146" font-size="11" text-anchor="middle" fill="currentColor">+22</text>
+      <text x="443" y="146" font-size="13" font-weight="bold" text-anchor="middle" fill="currentColor">52</text>
+      <path d="M 482,155 L 495,155 L 508,150.05 L 521,145.1 L 534,143.45 L 547,138.5 L 547 156 L 482 156 Z" fill="#9333ea" fill-opacity=".12"/>
+      <polyline points="482,155 495,155 508,150.05 521,145.1 534,143.45 547,138.5" stroke="#9333ea" fill="none" stroke-width="1.8" stroke-linejoin="round"/>
+      
+        <rect x="586" y="132" width="20" height="20" rx="4" fill="#dc2626"/>
+        <text x="596" y="146" font-size="10" font-weight="bold" text-anchor="middle" fill="#fff">L</text>
+      
+        <rect x="610" y="132" width="20" height="20" rx="4" fill="#16a34a"/>
+        <text x="620" y="146" font-size="10" font-weight="bold" text-anchor="middle" fill="#fff">W</text>
+      
+        <rect x="634" y="132" width="20" height="20" rx="4" fill="#16a34a"/>
+        <text x="644" y="146" font-size="10" font-weight="bold" text-anchor="middle" fill="#fff">W</text>
+      
+        <rect x="658" y="132" width="20" height="20" rx="4" fill="#94a3b8"/>
+        <text x="668" y="146" font-size="10" font-weight="bold" text-anchor="middle" fill="#fff">D</text>
+      
+        <rect x="682" y="132" width="20" height="20" rx="4" fill="#16a34a"/>
+        <text x="692" y="146" font-size="10" font-weight="bold" text-anchor="middle" fill="#fff">W</text>
+      
+    
+      <rect x="0" y="164" width="720" height="40" rx="3" fill="#22c55e" opacity="0.07"/>
+      <rect x="1" y="166" width="3" height="36" rx="1.5" fill="#22c55e"/>
+      <text x="24" y="188" font-size="12" text-anchor="middle" font-weight="600" fill="currentColor">4</text>
+      
+        <path d="M 42 182 L 48 176 L 54 182 H 50 V 192 H 46 V 182 Z" fill="#16a34a"/>
+      
+      <path d="M 65 172 L 79 175 V 187 Q 78 193 72 197 Q 66 193 65 187 Z" fill="#d97706"/>
+      <path d="M 69 180 L 72 177 L 75 180 L 72 191 Z" fill="#fff" opacity=".8"/>
+      <text x="87" y="188" font-size="12" fill="currentColor">Desert Athletic</text>
+      <text x="260" y="188" font-size="11" text-anchor="middle" fill="currentColor">26</text><text x="293" y="188" font-size="11" text-anchor="middle" fill="currentColor">14</text><text x="325" y="188" font-size="11" text-anchor="middle" fill="currentColor">7</text><text x="357" y="188" font-size="11" text-anchor="middle" fill="currentColor">5</text><text x="397" y="188" font-size="11" text-anchor="middle" fill="currentColor">+18</text>
+      <text x="443" y="188" font-size="13" font-weight="bold" text-anchor="middle" fill="currentColor">49</text>
+      <path d="M 482,197 L 495,192.05 L 508,187.1 L 521,185.45 L 534,180.5 L 547,178.85 L 547 198 L 482 198 Z" fill="#d97706" fill-opacity=".12"/>
+      <polyline points="482,197 495,192.05 508,187.1 521,185.45 534,180.5 547,178.85" stroke="#d97706" fill="none" stroke-width="1.8" stroke-linejoin="round"/>
+      
+        <rect x="586" y="174" width="20" height="20" rx="4" fill="#16a34a"/>
+        <text x="596" y="188" font-size="10" font-weight="bold" text-anchor="middle" fill="#fff">W</text>
+      
+        <rect x="610" y="174" width="20" height="20" rx="4" fill="#16a34a"/>
+        <text x="620" y="188" font-size="10" font-weight="bold" text-anchor="middle" fill="#fff">W</text>
+      
+        <rect x="634" y="174" width="20" height="20" rx="4" fill="#94a3b8"/>
+        <text x="644" y="188" font-size="10" font-weight="bold" text-anchor="middle" fill="#fff">D</text>
+      
+        <rect x="658" y="174" width="20" height="20" rx="4" fill="#16a34a"/>
+        <text x="668" y="188" font-size="10" font-weight="bold" text-anchor="middle" fill="#fff">W</text>
+      
+        <rect x="682" y="174" width="20" height="20" rx="4" fill="#94a3b8"/>
+        <text x="692" y="188" font-size="10" font-weight="bold" text-anchor="middle" fill="#fff">D</text>
+      
+    
+      <rect x="0" y="206" width="720" height="40" rx="3" fill="currentColor" opacity="0.035"/>
+      
+      <text x="24" y="230" font-size="12" text-anchor="middle" font-weight="600" fill="currentColor">5</text>
+      
+        <path d="M 42 229 L 48 235 L 54 229 H 50 V 219 H 46 V 229 Z" fill="#dc2626"/>
+      
+      <path d="M 65 214 L 79 217 V 229 Q 78 235 72 239 Q 66 235 65 229 Z" fill="#0891b2"/>
+      <path d="M 69 222 L 72 219 L 75 222 L 72 233 Z" fill="#fff" opacity=".8"/>
+      <text x="87" y="230" font-size="12" fill="currentColor">Riverside Rovers</text>
+      <text x="260" y="230" font-size="11" text-anchor="middle" fill="currentColor">26</text><text x="293" y="230" font-size="11" text-anchor="middle" fill="currentColor">13</text><text x="325" y="230" font-size="11" text-anchor="middle" fill="currentColor">7</text><text x="357" y="230" font-size="11" text-anchor="middle" fill="currentColor">6</text><text x="397" y="230" font-size="11" text-anchor="middle" fill="currentColor">+13</text>
+      <text x="443" y="230" font-size="13" font-weight="bold" text-anchor="middle" fill="currentColor">46</text>
+      <path d="M 482,239 L 495,237.35 L 508,237.35 L 521,232.4 L 534,227.45 L 547,225.8 L 547 240 L 482 240 Z" fill="#0891b2" fill-opacity=".12"/>
+      <polyline points="482,239 495,237.35 508,237.35 521,232.4 534,227.45 547,225.8" stroke="#0891b2" fill="none" stroke-width="1.8" stroke-linejoin="round"/>
+      
+        <rect x="586" y="216" width="20" height="20" rx="4" fill="#94a3b8"/>
+        <text x="596" y="230" font-size="10" font-weight="bold" text-anchor="middle" fill="#fff">D</text>
+      
+        <rect x="610" y="216" width="20" height="20" rx="4" fill="#dc2626"/>
+        <text x="620" y="230" font-size="10" font-weight="bold" text-anchor="middle" fill="#fff">L</text>
+      
+        <rect x="634" y="216" width="20" height="20" rx="4" fill="#16a34a"/>
+        <text x="644" y="230" font-size="10" font-weight="bold" text-anchor="middle" fill="#fff">W</text>
+      
+        <rect x="658" y="216" width="20" height="20" rx="4" fill="#16a34a"/>
+        <text x="668" y="230" font-size="10" font-weight="bold" text-anchor="middle" fill="#fff">W</text>
+      
+        <rect x="682" y="216" width="20" height="20" rx="4" fill="#94a3b8"/>
+        <text x="692" y="230" font-size="10" font-weight="bold" text-anchor="middle" fill="#fff">D</text>
+      
+    
+      <rect x="0" y="248" width="720" height="40" rx="3" fill="currentColor" opacity="0"/>
+      
+      <text x="24" y="272" font-size="12" text-anchor="middle" font-weight="600" fill="currentColor">6</text>
+      
+        <path d="M 42 271 L 48 277 L 54 271 H 50 V 261 H 46 V 271 Z" fill="#dc2626"/>
+      
+      <path d="M 65 256 L 79 259 V 271 Q 78 277 72 281 Q 66 277 65 271 Z" fill="#16a34a"/>
+      <path d="M 69 264 L 72 261 L 75 264 L 72 275 Z" fill="#fff" opacity=".8"/>
+      <text x="87" y="272" font-size="12" fill="currentColor">Oakfield Town</text>
+      <text x="260" y="272" font-size="11" text-anchor="middle" fill="currentColor">26</text><text x="293" y="272" font-size="11" text-anchor="middle" fill="currentColor">12</text><text x="325" y="272" font-size="11" text-anchor="middle" fill="currentColor">7</text><text x="357" y="272" font-size="11" text-anchor="middle" fill="currentColor">7</text><text x="397" y="272" font-size="11" text-anchor="middle" fill="currentColor">+8</text>
+      <text x="443" y="272" font-size="13" font-weight="bold" text-anchor="middle" fill="currentColor">43</text>
+      <path d="M 482,281 L 495,276.05 L 508,276.05 L 521,274.4 L 534,274.4 L 547,269.45 L 547 282 L 482 282 Z" fill="#16a34a" fill-opacity=".12"/>
+      <polyline points="482,281 495,276.05 508,276.05 521,274.4 534,274.4 547,269.45" stroke="#16a34a" fill="none" stroke-width="1.8" stroke-linejoin="round"/>
+      
+        <rect x="586" y="258" width="20" height="20" rx="4" fill="#16a34a"/>
+        <text x="596" y="272" font-size="10" font-weight="bold" text-anchor="middle" fill="#fff">W</text>
+      
+        <rect x="610" y="258" width="20" height="20" rx="4" fill="#dc2626"/>
+        <text x="620" y="272" font-size="10" font-weight="bold" text-anchor="middle" fill="#fff">L</text>
+      
+        <rect x="634" y="258" width="20" height="20" rx="4" fill="#94a3b8"/>
+        <text x="644" y="272" font-size="10" font-weight="bold" text-anchor="middle" fill="#fff">D</text>
+      
+        <rect x="658" y="258" width="20" height="20" rx="4" fill="#dc2626"/>
+        <text x="668" y="272" font-size="10" font-weight="bold" text-anchor="middle" fill="#fff">L</text>
+      
+        <rect x="682" y="258" width="20" height="20" rx="4" fill="#16a34a"/>
+        <text x="692" y="272" font-size="10" font-weight="bold" text-anchor="middle" fill="#fff">W</text>
+      
+    
+      <rect x="0" y="290" width="720" height="40" rx="3" fill="currentColor" opacity="0.035"/>
+      
+      <text x="24" y="314" font-size="12" text-anchor="middle" font-weight="600" fill="currentColor">7</text>
+      
+        <path d="M 42 308 L 48 302 L 54 308 H 50 V 318 H 46 V 308 Z" fill="#16a34a"/>
+      
+      <path d="M 65 298 L 79 301 V 313 Q 78 319 72 323 Q 66 319 65 313 Z" fill="#475569"/>
+      <path d="M 69 306 L 72 303 L 75 306 L 72 317 Z" fill="#fff" opacity=".8"/>
+      <text x="87" y="314" font-size="12" fill="currentColor">Northgate FC</text>
+      <text x="260" y="314" font-size="11" text-anchor="middle" fill="currentColor">26</text><text x="293" y="314" font-size="11" text-anchor="middle" fill="currentColor">11</text><text x="325" y="314" font-size="11" text-anchor="middle" fill="currentColor">6</text><text x="357" y="314" font-size="11" text-anchor="middle" fill="currentColor">9</text><text x="397" y="314" font-size="11" text-anchor="middle" fill="currentColor">+2</text>
+      <text x="443" y="314" font-size="13" font-weight="bold" text-anchor="middle" fill="currentColor">39</text>
+      <path d="M 482,323 L 495,318.05 L 508,318.05 L 521,316.4 L 534,314.75 L 547,309.8 L 547 324 L 482 324 Z" fill="#475569" fill-opacity=".12"/>
+      <polyline points="482,323 495,318.05 508,318.05 521,316.4 534,314.75 547,309.8" stroke="#475569" fill="none" stroke-width="1.8" stroke-linejoin="round"/>
+      
+        <rect x="586" y="300" width="20" height="20" rx="4" fill="#16a34a"/>
+        <text x="596" y="314" font-size="10" font-weight="bold" text-anchor="middle" fill="#fff">W</text>
+      
+        <rect x="610" y="300" width="20" height="20" rx="4" fill="#dc2626"/>
+        <text x="620" y="314" font-size="10" font-weight="bold" text-anchor="middle" fill="#fff">L</text>
+      
+        <rect x="634" y="300" width="20" height="20" rx="4" fill="#94a3b8"/>
+        <text x="644" y="314" font-size="10" font-weight="bold" text-anchor="middle" fill="#fff">D</text>
+      
+        <rect x="658" y="300" width="20" height="20" rx="4" fill="#94a3b8"/>
+        <text x="668" y="314" font-size="10" font-weight="bold" text-anchor="middle" fill="#fff">D</text>
+      
+        <rect x="682" y="300" width="20" height="20" rx="4" fill="#16a34a"/>
+        <text x="692" y="314" font-size="10" font-weight="bold" text-anchor="middle" fill="#fff">W</text>
+      
+    
+      <rect x="0" y="332" width="720" height="40" rx="3" fill="currentColor" opacity="0"/>
+      
+      <text x="24" y="356" font-size="12" text-anchor="middle" font-weight="600" fill="currentColor">8</text>
+      
+        <path d="M 42 355 L 48 361 L 54 355 H 50 V 345 H 46 V 355 Z" fill="#dc2626"/>
+      
+      <path d="M 65 340 L 79 343 V 355 Q 78 361 72 365 Q 66 361 65 355 Z" fill="#db2777"/>
+      <path d="M 69 348 L 72 345 L 75 348 L 72 359 Z" fill="#fff" opacity=".8"/>
+      <text x="87" y="356" font-size="12" fill="currentColor">Valley Wanderers</text>
+      <text x="260" y="356" font-size="11" text-anchor="middle" fill="currentColor">26</text><text x="293" y="356" font-size="11" text-anchor="middle" fill="currentColor">9</text><text x="325" y="356" font-size="11" text-anchor="middle" fill="currentColor">8</text><text x="357" y="356" font-size="11" text-anchor="middle" fill="currentColor">9</text><text x="397" y="356" font-size="11" text-anchor="middle" fill="currentColor">-4</text>
+      <text x="443" y="356" font-size="13" font-weight="bold" text-anchor="middle" fill="currentColor">35</text>
+      <path d="M 482,365 L 495,365 L 508,363.35 L 521,358.4 L 534,356.75 L 547,356.75 L 547 366 L 482 366 Z" fill="#db2777" fill-opacity=".12"/>
+      <polyline points="482,365 495,365 508,363.35 521,358.4 534,356.75 547,356.75" stroke="#db2777" fill="none" stroke-width="1.8" stroke-linejoin="round"/>
+      
+        <rect x="586" y="342" width="20" height="20" rx="4" fill="#dc2626"/>
+        <text x="596" y="356" font-size="10" font-weight="bold" text-anchor="middle" fill="#fff">L</text>
+      
+        <rect x="610" y="342" width="20" height="20" rx="4" fill="#94a3b8"/>
+        <text x="620" y="356" font-size="10" font-weight="bold" text-anchor="middle" fill="#fff">D</text>
+      
+        <rect x="634" y="342" width="20" height="20" rx="4" fill="#16a34a"/>
+        <text x="644" y="356" font-size="10" font-weight="bold" text-anchor="middle" fill="#fff">W</text>
+      
+        <rect x="658" y="342" width="20" height="20" rx="4" fill="#94a3b8"/>
+        <text x="668" y="356" font-size="10" font-weight="bold" text-anchor="middle" fill="#fff">D</text>
+      
+        <rect x="682" y="342" width="20" height="20" rx="4" fill="#dc2626"/>
+        <text x="692" y="356" font-size="10" font-weight="bold" text-anchor="middle" fill="#fff">L</text>
+      
+    
+      <rect x="0" y="374" width="720" height="40" rx="3" fill="currentColor" opacity="0.035"/>
+      
+      <text x="24" y="398" font-size="12" text-anchor="middle" font-weight="600" fill="currentColor">9</text>
+      
+        <line x1="44" x2="52" y1="394" y2="394" stroke="#94a3b8" stroke-width="2"/>
+      
+      <path d="M 65 382 L 79 385 V 397 Q 78 403 72 407 Q 66 403 65 397 Z" fill="#ea580c"/>
+      <path d="M 69 390 L 72 387 L 75 390 L 72 401 Z" fill="#fff" opacity=".8"/>
+      <text x="87" y="398" font-size="12" fill="currentColor">Canyon Sporting</text>
+      <text x="260" y="398" font-size="11" text-anchor="middle" fill="currentColor">26</text><text x="293" y="398" font-size="11" text-anchor="middle" fill="currentColor">8</text><text x="325" y="398" font-size="11" text-anchor="middle" fill="currentColor">6</text><text x="357" y="398" font-size="11" text-anchor="middle" fill="currentColor">12</text><text x="397" y="398" font-size="11" text-anchor="middle" fill="currentColor">-13</text>
+      <text x="443" y="398" font-size="13" font-weight="bold" text-anchor="middle" fill="currentColor">30</text>
+      <path d="M 482,407 L 495,407 L 508,407 L 521,402.05 L 534,400.4 L 547,395.45 L 547 408 L 482 408 Z" fill="#ea580c" fill-opacity=".12"/>
+      <polyline points="482,407 495,407 508,407 521,402.05 534,400.4 547,395.45" stroke="#ea580c" fill="none" stroke-width="1.8" stroke-linejoin="round"/>
+      
+        <rect x="586" y="384" width="20" height="20" rx="4" fill="#dc2626"/>
+        <text x="596" y="398" font-size="10" font-weight="bold" text-anchor="middle" fill="#fff">L</text>
+      
+        <rect x="610" y="384" width="20" height="20" rx="4" fill="#dc2626"/>
+        <text x="620" y="398" font-size="10" font-weight="bold" text-anchor="middle" fill="#fff">L</text>
+      
+        <rect x="634" y="384" width="20" height="20" rx="4" fill="#16a34a"/>
+        <text x="644" y="398" font-size="10" font-weight="bold" text-anchor="middle" fill="#fff">W</text>
+      
+        <rect x="658" y="384" width="20" height="20" rx="4" fill="#94a3b8"/>
+        <text x="668" y="398" font-size="10" font-weight="bold" text-anchor="middle" fill="#fff">D</text>
+      
+        <rect x="682" y="384" width="20" height="20" rx="4" fill="#16a34a"/>
+        <text x="692" y="398" font-size="10" font-weight="bold" text-anchor="middle" fill="#fff">W</text>
+      
+    
+      <rect x="0" y="416" width="720" height="40" rx="3" fill="currentColor" opacity="0"/>
+      
+      <text x="24" y="440" font-size="12" text-anchor="middle" font-weight="600" fill="currentColor">10</text>
+      
+        <path d="M 42 434 L 48 428 L 54 434 H 50 V 444 H 46 V 434 Z" fill="#16a34a"/>
+      
+      <path d="M 65 424 L 79 427 V 439 Q 78 445 72 449 Q 66 445 65 439 Z" fill="#0d9488"/>
+      <path d="M 69 432 L 72 429 L 75 432 L 72 443 Z" fill="#fff" opacity=".8"/>
+      <text x="87" y="440" font-size="12" fill="currentColor">Eastbridge</text>
+      <text x="260" y="440" font-size="11" text-anchor="middle" fill="currentColor">26</text><text x="293" y="440" font-size="11" text-anchor="middle" fill="currentColor">6</text><text x="325" y="440" font-size="11" text-anchor="middle" fill="currentColor">7</text><text x="357" y="440" font-size="11" text-anchor="middle" fill="currentColor">13</text><text x="397" y="440" font-size="11" text-anchor="middle" fill="currentColor">-21</text>
+      <text x="443" y="440" font-size="13" font-weight="bold" text-anchor="middle" fill="currentColor">25</text>
+      <path d="M 482,449 L 495,449 L 508,447.35 L 521,447.35 L 534,442.4 L 547,440.75 L 547 450 L 482 450 Z" fill="#0d9488" fill-opacity=".12"/>
+      <polyline points="482,449 495,449 508,447.35 521,447.35 534,442.4 547,440.75" stroke="#0d9488" fill="none" stroke-width="1.8" stroke-linejoin="round"/>
+      
+        <rect x="586" y="426" width="20" height="20" rx="4" fill="#dc2626"/>
+        <text x="596" y="440" font-size="10" font-weight="bold" text-anchor="middle" fill="#fff">L</text>
+      
+        <rect x="610" y="426" width="20" height="20" rx="4" fill="#94a3b8"/>
+        <text x="620" y="440" font-size="10" font-weight="bold" text-anchor="middle" fill="#fff">D</text>
+      
+        <rect x="634" y="426" width="20" height="20" rx="4" fill="#dc2626"/>
+        <text x="644" y="440" font-size="10" font-weight="bold" text-anchor="middle" fill="#fff">L</text>
+      
+        <rect x="658" y="426" width="20" height="20" rx="4" fill="#16a34a"/>
+        <text x="668" y="440" font-size="10" font-weight="bold" text-anchor="middle" fill="#fff">W</text>
+      
+        <rect x="682" y="426" width="20" height="20" rx="4" fill="#94a3b8"/>
+        <text x="692" y="440" font-size="10" font-weight="bold" text-anchor="middle" fill="#fff">D</text>
+      
+    
+      <rect x="0" y="458" width="720" height="40" rx="3" fill="#ef4444" opacity="0.065"/>
+      <rect x="1" y="460" width="3" height="36" rx="1.5" fill="#ef4444"/>
+      <text x="24" y="482" font-size="12" text-anchor="middle" font-weight="600" fill="currentColor">11</text>
+      
+        <path d="M 42 481 L 48 487 L 54 481 H 50 V 471 H 46 V 481 Z" fill="#dc2626"/>
+      
+      <path d="M 65 466 L 79 469 V 481 Q 78 487 72 491 Q 66 487 65 481 Z" fill="#6366f1"/>
+      <path d="M 69 474 L 72 471 L 75 474 L 72 485 Z" fill="#fff" opacity=".8"/>
+      <text x="87" y="482" font-size="12" fill="currentColor">Westmoor</text>
+      <text x="260" y="482" font-size="11" text-anchor="middle" fill="currentColor">26</text><text x="293" y="482" font-size="11" text-anchor="middle" fill="currentColor">5</text><text x="325" y="482" font-size="11" text-anchor="middle" fill="currentColor">6</text><text x="357" y="482" font-size="11" text-anchor="middle" fill="currentColor">15</text><text x="397" y="482" font-size="11" text-anchor="middle" fill="currentColor">-31</text>
+      <text x="443" y="482" font-size="13" font-weight="bold" text-anchor="middle" fill="currentColor">21</text>
+      <path d="M 482,491 L 495,491 L 508,491 L 521,489.35 L 534,489.35 L 547,489.35 L 547 492 L 482 492 Z" fill="#6366f1" fill-opacity=".12"/>
+      <polyline points="482,491 495,491 508,491 521,489.35 534,489.35 547,489.35" stroke="#6366f1" fill="none" stroke-width="1.8" stroke-linejoin="round"/>
+      
+        <rect x="586" y="468" width="20" height="20" rx="4" fill="#dc2626"/>
+        <text x="596" y="482" font-size="10" font-weight="bold" text-anchor="middle" fill="#fff">L</text>
+      
+        <rect x="610" y="468" width="20" height="20" rx="4" fill="#dc2626"/>
+        <text x="620" y="482" font-size="10" font-weight="bold" text-anchor="middle" fill="#fff">L</text>
+      
+        <rect x="634" y="468" width="20" height="20" rx="4" fill="#94a3b8"/>
+        <text x="644" y="482" font-size="10" font-weight="bold" text-anchor="middle" fill="#fff">D</text>
+      
+        <rect x="658" y="468" width="20" height="20" rx="4" fill="#dc2626"/>
+        <text x="668" y="482" font-size="10" font-weight="bold" text-anchor="middle" fill="#fff">L</text>
+      
+        <rect x="682" y="468" width="20" height="20" rx="4" fill="#dc2626"/>
+        <text x="692" y="482" font-size="10" font-weight="bold" text-anchor="middle" fill="#fff">L</text>
+      
+    
+      <rect x="0" y="500" width="720" height="40" rx="3" fill="#ef4444" opacity="0.065"/>
+      <rect x="1" y="502" width="3" height="36" rx="1.5" fill="#ef4444"/>
+      <text x="24" y="524" font-size="12" text-anchor="middle" font-weight="600" fill="currentColor">12</text>
+      
+        <line x1="44" x2="52" y1="520" y2="520" stroke="#94a3b8" stroke-width="2"/>
+      
+      <path d="M 65 508 L 79 511 V 523 Q 78 529 72 533 Q 66 529 65 523 Z" fill="#84cc16"/>
+      <path d="M 69 516 L 72 513 L 75 516 L 72 527 Z" fill="#fff" opacity=".8"/>
+      <text x="87" y="524" font-size="12" fill="currentColor">Pinecrest FC</text>
+      <text x="260" y="524" font-size="11" text-anchor="middle" fill="currentColor">26</text><text x="293" y="524" font-size="11" text-anchor="middle" fill="currentColor">3</text><text x="325" y="524" font-size="11" text-anchor="middle" fill="currentColor">7</text><text x="357" y="524" font-size="11" text-anchor="middle" fill="currentColor">16</text><text x="397" y="524" font-size="11" text-anchor="middle" fill="currentColor">-40</text>
+      <text x="443" y="524" font-size="13" font-weight="bold" text-anchor="middle" fill="currentColor">16</text>
+      <path d="M 482,533 L 495,533 L 508,531.35 L 521,531.35 L 534,531.35 L 547,529.7 L 547 534 L 482 534 Z" fill="#84cc16" fill-opacity=".12"/>
+      <polyline points="482,533 495,533 508,531.35 521,531.35 534,531.35 547,529.7" stroke="#84cc16" fill="none" stroke-width="1.8" stroke-linejoin="round"/>
+      
+        <rect x="586" y="510" width="20" height="20" rx="4" fill="#dc2626"/>
+        <text x="596" y="524" font-size="10" font-weight="bold" text-anchor="middle" fill="#fff">L</text>
+      
+        <rect x="610" y="510" width="20" height="20" rx="4" fill="#94a3b8"/>
+        <text x="620" y="524" font-size="10" font-weight="bold" text-anchor="middle" fill="#fff">D</text>
+      
+        <rect x="634" y="510" width="20" height="20" rx="4" fill="#dc2626"/>
+        <text x="644" y="524" font-size="10" font-weight="bold" text-anchor="middle" fill="#fff">L</text>
+      
+        <rect x="658" y="510" width="20" height="20" rx="4" fill="#dc2626"/>
+        <text x="668" y="524" font-size="10" font-weight="bold" text-anchor="middle" fill="#fff">L</text>
+      
+        <rect x="682" y="510" width="20" height="20" rx="4" fill="#94a3b8"/>
+        <text x="692" y="524" font-size="10" font-weight="bold" text-anchor="middle" fill="#fff">D</text>
+      
+    
+    <line x1="0" x2="720" y1="206" y2="206" stroke="#16a34a" stroke-opacity=".4" stroke-dasharray="4 3"/>
+    <line x1="0" x2="720" y1="458" y2="458" stroke="#dc2626" stroke-opacity=".4" stroke-dasharray="4 3"/>
+  </svg>

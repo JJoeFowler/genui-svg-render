@@ -1,0 +1,77 @@
+<svg viewBox="0 0 180 148" xmlns="http://www.w3.org/2000/svg" color="#e6edf3" font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+        <defs>
+          <pattern id="quilt-gingham" width="30" height="30" patternUnits="userSpaceOnUse">
+            <rect width="30" height="30" fill="#f9dbce"/>
+            <path d="M0 7.5 H30 M7.5 0 V30" stroke="#c65f67" stroke-width="15" opacity=".55"/>
+          </pattern>
+          <pattern id="quilt-herring" width="24" height="32" patternUnits="userSpaceOnUse">
+            <rect width="24" height="32" fill="#e0ead9"/>
+            <path d="M0 0 L12 8 24 0 M0 8 L12 16 24 8 M0 16 L12 24 24 16 M0 24 L12 32 24 24" stroke="#5b806b" fill="none" stroke-width="3"/>
+          </pattern>
+          <pattern id="quilt-stars" width="31" height="31" patternUnits="userSpaceOnUse">
+            <rect width="31" height="31" fill="#29385c"/>
+            <path d="M15 3 L17 12 26 15 17 17 15 27 12 17 4 15 12 12Z" fill="#f8d88c"/>
+            <circle cx="3" cy="3" r="1.2" fill="#fff"/>
+          </pattern>
+          <pattern id="quilt-scales" width="40" height="28" patternUnits="userSpaceOnUse">
+            <rect width="40" height="28" fill="#9ccac5"/>
+            <path d="M-20 0 Q0 32 20 0 T60 0 M-40 14 Q-20 46 0 14 T40 14 T80 14" fill="none" stroke="#377777" stroke-width="2"/>
+          </pattern>
+          <pattern id="quilt-basket" width="32" height="32" patternUnits="userSpaceOnUse">
+            <rect width="32" height="32" fill="#9d673b"/>
+            <path d="M1 5 H15 M1 11 H15 M17 21 H31 M17 27 H31" stroke="#f2c88e" stroke-width="5"/>
+            <path d="M21 1 V15 M27 1 V15 M5 17 V31 M11 17 V31" stroke="#d8a566" stroke-width="5"/>
+          </pattern>
+          <pattern id="quilt-dots" width="24" height="24" patternUnits="userSpaceOnUse" patternTransform="rotate(15)">
+            <rect width="24" height="24" fill="#f6e5b9"/>
+            <circle cx="6" cy="6" r="3.8" fill="#b96b3f"/>
+            <circle cx="18" cy="18" r="3.8" fill="#b96b3f"/>
+          </pattern>
+          <pattern id="quilt-hex" width="36" height="62.354" patternUnits="userSpaceOnUse">
+            <rect width="36" height="62.354" fill="#dfd9f2"/>
+            <g fill="none" stroke="#7865ab" stroke-width="1.5">
+              
+                <path d="M-36 10.392 l18 -10.392 18 10.392 v20.785 l-18 10.392 -18 -10.392Z"/>
+                <path d="M-54 41.569 l18 -10.392 18 10.392 v20.785 l-18 10.392 -18 -10.392Z"/>
+              
+                <path d="M0 10.392 l18 -10.392 18 10.392 v20.785 l-18 10.392 -18 -10.392Z"/>
+                <path d="M-18 41.569 l18 -10.392 18 10.392 v20.785 l-18 10.392 -18 -10.392Z"/>
+              
+                <path d="M36 10.392 l18 -10.392 18 10.392 v20.785 l-18 10.392 -18 -10.392Z"/>
+                <path d="M18 41.569 l18 -10.392 18 10.392 v20.785 l-18 10.392 -18 -10.392Z"/>
+              
+            </g>
+          </pattern>
+          <pattern id="quilt-waves" width="40" height="22" patternUnits="userSpaceOnUse">
+            <rect width="40" height="22" fill="#c6e8ef"/>
+            <path d="M0 6 Q10 -3 20 6 T40 6 M0 17 Q10 8 20 17 T40 17" fill="none" stroke="#4e8baa" stroke-width="3"/>
+          </pattern>
+          <pattern id="quilt-leaves" width="28" height="42" patternUnits="userSpaceOnUse" patternTransform="rotate(24)">
+            <rect width="28" height="42" fill="#f4ebcf"/>
+            <path d="M14 0 V42" stroke="#7b9a64"/>
+            <path d="M14 17 Q-6 14 2 3 Q14 3 14 17 M14 34 Q34 31 26 20 Q14 20 14 34" fill="#759463"/>
+          </pattern>
+          <pattern id="quilt-cross" width="18" height="18" patternUnits="userSpaceOnUse">
+            <rect width="18" height="18" fill="#e5e0d7"/>
+            <path d="M5 5 L13 13 M5 13 L13 5" stroke="#96665f" stroke-width="2.5" stroke-linecap="round"/>
+          </pattern>
+          <pattern id="quilt-argyle" width="30" height="44" patternUnits="userSpaceOnUse">
+            <rect width="30" height="44" fill="#e0b7ba"/>
+            <path d="M15 0 L30 22 15 44 0 22Z" fill="#94647b"/>
+            <path d="M0 0 L30 44 M30 0 L0 44" stroke="#fff5d8" stroke-width="1.1" stroke-dasharray="3 2"/>
+          </pattern>
+          <pattern id="quilt-petal" width="9" height="9" patternUnits="userSpaceOnUse">
+            <rect width="9" height="9" fill="#c97376"/>
+            <circle cx="4.5" cy="4.5" r="1.8" fill="#ffdbbb"/>
+          </pattern>
+          <pattern id="quilt-nested" width="38" height="38" patternUnits="userSpaceOnUse">
+            <rect width="38" height="38" fill="#bad0bb"/>
+            <path d="M19 19 C-3 0 21 -7 19 12 C39 -7 45 19 26 19 C45 39 19 45 19 26 C-1 45 -7 19 12 19Z" fill="url(#quilt-petal)"/>
+            <circle cx="19" cy="19" r="4" fill="#fff0ae"/>
+          </pattern>
+        </defs>
+        <rect x="4" y="4" width="172" height="116" rx="4" fill="#b7a18a"/>
+        <rect x="8" y="8" width="164" height="108" rx="2" fill="url(#quilt-dots)"/>
+        <rect x="13" y="13" width="154" height="98" rx="2" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="1.3" stroke-dasharray="4 3"/>
+        <text x="90" y="138" text-anchor="middle" font-size="12" fill="currentColor">Polka dots</text>
+      </svg>

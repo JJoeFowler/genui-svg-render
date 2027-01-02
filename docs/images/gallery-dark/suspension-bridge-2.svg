@@ -1,0 +1,41 @@
+<svg viewBox="0 0 710 140" xmlns="http://www.w3.org/2000/svg" color="#e6edf3" font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+      <defs><marker id="a12" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 0 10Z" fill="#d46a55"/></marker><marker id="b12" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 0 10Z" fill="#438fbc"/></marker></defs>
+      <path d="M147 65 H563" stroke="#8896a4" stroke-width="6"/>
+      
+        <path d="M152 26 V58" stroke="#d46a55" stroke-width="1.7" marker-end="url(#a12)"/>
+      
+        <path d="M181 26 V58" stroke="#d46a55" stroke-width="1.7" marker-end="url(#a12)"/>
+      
+        <path d="M210 26 V58" stroke="#d46a55" stroke-width="1.7" marker-end="url(#a12)"/>
+      
+        <path d="M239 26 V58" stroke="#d46a55" stroke-width="1.7" marker-end="url(#a12)"/>
+      
+        <path d="M268 26 V58" stroke="#d46a55" stroke-width="1.7" marker-end="url(#a12)"/>
+      
+        <path d="M297 26 V58" stroke="#d46a55" stroke-width="1.7" marker-end="url(#a12)"/>
+      
+        <path d="M326 26 V58" stroke="#d46a55" stroke-width="1.7" marker-end="url(#a12)"/>
+      
+        <path d="M355 26 V58" stroke="#d46a55" stroke-width="1.7" marker-end="url(#a12)"/>
+      
+        <path d="M384 26 V58" stroke="#d46a55" stroke-width="1.7" marker-end="url(#a12)"/>
+      
+        <path d="M413 26 V58" stroke="#d46a55" stroke-width="1.7" marker-end="url(#a12)"/>
+      
+        <path d="M442 26 V58" stroke="#d46a55" stroke-width="1.7" marker-end="url(#a12)"/>
+      
+        <path d="M471 26 V58" stroke="#d46a55" stroke-width="1.7" marker-end="url(#a12)"/>
+      
+        <path d="M500 26 V58" stroke="#d46a55" stroke-width="1.7" marker-end="url(#a12)"/>
+      
+        <path d="M529 26 V58" stroke="#d46a55" stroke-width="1.7" marker-end="url(#a12)"/>
+      
+        <path d="M558 26 V58" stroke="#d46a55" stroke-width="1.7" marker-end="url(#a12)"/>
+      
+      <path d="M147 117 V73 M563 117 V73" stroke="#438fbc" stroke-width="2.5" marker-end="url(#b12)"/>
+      <g fill="currentColor" font-size="12" text-anchor="middle">
+        <text x="355" y="18">Uniform vertical load w = 180 kN/m</text>
+        <text x="147" y="135">Vₐ = 54.0 MN</text>
+        <text x="563" y="135">Vᵦ = 54.0 MN</text>
+      </g>
+    </svg>

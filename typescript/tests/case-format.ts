@@ -40,7 +40,7 @@ const TEMPLATE_FIELDS = [
   "drawings",
 ];
 
-/** The refusal codes of `cases/README.md`. */
+/** The refusal codes of `docs/drawings/error-codes.md`. */
 export const REFUSAL_CODES: readonly RefusalCode[] = [
   "too-much-work",
   "too-large",
@@ -92,7 +92,7 @@ const SPECIAL_NUMBERS: Readonly<Record<string, number>> = {
 
 /**
  * The value a piece of case JSON stands for: an object with one key starting
- * with `$` is a tag (`cases/README.md`), and anything else is itself, decoded
+ * with `$` is a tag (`docs/test-cases/values.md`), and anything else is itself, decoded
  * all the way down.
  *
  * @param json - A value as `JSON.parse` returned it.
