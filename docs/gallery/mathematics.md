@@ -32,7 +32,7 @@ Fractals, impossible shapes, a maze and a few proofs and curves.
 
 One long line, bent by the same simple rule over and over, makes the shape of a dragon. On ChatGPT's page you can choose how often the line is folded.
 
-**ChatGPT drew this. We let it unfold by itself, fold by fold.** [ChatGPT's own picture](https://raw.githubusercontent.com/JJoeFowler/genui-svg-render/main/cases/gallery/dragon-curve.svg)
+**ChatGPT drew the original. This is our changed version.** We let it unfold by itself, fold by fold. See [ChatGPT's own picture](https://raw.githubusercontent.com/JJoeFowler/genui-svg-render/main/cases/gallery/dragon-curve.svg), before we changed it.
 
 [Open it full size](https://raw.githubusercontent.com/JJoeFowler/genui-svg-render/main/docs/images/gallery-changed/dragon-curve.svg) · [what ChatGPT wrote](../../cases/gallery/dragon-curve.genui) · [what we made of it](../../docs/images/gallery-changed/dragon-curve.genui) · [the finished SVG](https://github.com/JJoeFowler/genui-svg-render/blame/main/docs/images/gallery-changed/dragon-curve.svg)
 
@@ -42,7 +42,7 @@ One long line, bent by the same simple rule over and over, makes the shape of a 
 
 The path of a chaotic system. It never settles, and it looks like the wings of a butterfly. On ChatGPT's page you can turn the figure.
 
-**ChatGPT drew this. We let the curve turn by itself, and added the white point that runs along it.** [ChatGPT's own picture](https://raw.githubusercontent.com/JJoeFowler/genui-svg-render/main/cases/gallery/lorenz-butterfly.svg)
+**ChatGPT drew the original. This is our changed version.** We let the curve turn by itself, and added the white point that runs along it. See [ChatGPT's own picture](https://raw.githubusercontent.com/JJoeFowler/genui-svg-render/main/cases/gallery/lorenz-butterfly.svg), before we changed it.
 
 [Open it full size](https://raw.githubusercontent.com/JJoeFowler/genui-svg-render/main/docs/images/gallery-changed/lorenz-butterfly.svg) · [what ChatGPT wrote](../../cases/gallery/lorenz-butterfly.genui) · [what we made of it](../../docs/images/gallery-changed/lorenz-butterfly.genui) · [the finished SVG](https://github.com/JJoeFowler/genui-svg-render/blame/main/docs/images/gallery-changed/lorenz-butterfly.svg)
 
@@ -52,7 +52,7 @@ The path of a chaotic system. It never settles, and it looks like the wings of a
 
 A curve drawn by wheels that roll on each other, with the small machine in the corner. On ChatGPT's page you can change the wheels and the drawing arm.
 
-**ChatGPT drew this. We let its two sliders move by themselves, and wrote their values into the picture.** [ChatGPT's own picture](https://raw.githubusercontent.com/JJoeFowler/genui-svg-render/main/cases/gallery/spirograph.svg)
+**ChatGPT drew the original. This is our changed version.** We let its two sliders move by themselves, and wrote their values into the picture. See [ChatGPT's own picture](https://raw.githubusercontent.com/JJoeFowler/genui-svg-render/main/cases/gallery/spirograph.svg), before we changed it.
 
 [Open it full size](https://raw.githubusercontent.com/JJoeFowler/genui-svg-render/main/docs/images/gallery-changed/spirograph.svg) · [what ChatGPT wrote](../../cases/gallery/spirograph.genui) · [what we made of it](../../docs/images/gallery-changed/spirograph.genui) · [the finished SVG](https://github.com/JJoeFowler/genui-svg-render/blame/main/docs/images/gallery-changed/spirograph.svg)
 

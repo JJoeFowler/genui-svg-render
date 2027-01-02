@@ -32,6 +32,7 @@ from make_gallery import (  # noqa: E402  The script must be loaded from its fil
     CODE,
     DARK,
     END,
+    LENGTHS,
     LIST,
     RAW,
     START,
@@ -47,6 +48,7 @@ CASES = ROOT / "cases"
 #: The pages that show pictures.
 PAGES = (
     *("README.md", "docs/gallery.md", "python/README.md", "typescript/README.md"),
+    LENGTHS,
     *(f"docs/gallery/{path.name}" for path in (ROOT / "docs/gallery").glob("*.md")),
 )
 
@@ -65,6 +67,10 @@ PICTURE = (
     '<svg viewBox="0 0 20 10" xmlns="http://www.w3.org/2000/svg" color="#1f2937">'
     '<text color="#1f2937">A</text></svg>'
 )
+
+
+#: What stands beside the koi pond if we changed it. ChatGPT drew it in two pictures.
+CHANGED_BY_US = "**ChatGPT drew the original pictures. This is our changed version.**"
 
 
 def make_repository(root: Path, pond: dict[str, object]) -> None:
@@ -197,8 +203,9 @@ def test_every_link_with_a_full_address_is_a_file_of_the_repository() -> None:
     missing = [(page, link) for page, link in links if not (ROOT / link).is_file()]
 
     # Assert: the front page, the packages' pages and the gallery's have such links, and
-    # each one names a file that is there. The gallery's first page has none.
-    assert {page for page, _ in links} == {*PAGES} - {"docs/gallery.md"}
+    # each one names a file that is there. The gallery's first page has none, and
+    # neither has the one about lengths, which only leads to places in the gallery.
+    assert {page for page, _ in links} == {*PAGES} - {"docs/gallery.md", LENGTHS}
     assert missing == []
 
 
@@ -216,11 +223,11 @@ def test_one_moving_picture_instead_of_several_still_ones(tmp_path: Path) -> Non
     page = files["docs/gallery/life.md"]
     assert page.count(f'<img src="../../{CHANGED}/koi-pond.svg"') == 1
     assert '<img src="../../cases/gallery/koi-pond' not in page
-    assert "**ChatGPT drew this. We added the movement.**" in page
+    assert CHANGED_BY_US + " We added the movement." in page
     for number in (1, 2):
         assert f"[{number}]({RAW}cases/gallery/koi-pond-{number}.svg)" in page
     assert files["README.md"].count(f'<img src="{CHANGED}/koi-pond.svg"') == 1
-    assert "**One of them moves by itself:** [Koi pond]" in files["docs/gallery.md"]
+    assert "**One of the drawings moves by itself.**" in files["docs/gallery.md"]
 
 
 def test_a_moving_picture_beside_the_still_ones(tmp_path: Path) -> None:
@@ -314,10 +321,31 @@ def test_the_gallery_says_whose_movement_it_is(tmp_path: Path) -> None:
     # Act: work out the gallery's first page.
     page = make_files(tmp_path)["docs/gallery.md"]
 
-    # Assert: the sun is named as ChatGPT's own, and one is counted as ours.
-    by_chatgpt = page.partition("ChatGPT wrote this movement itself: ")[2]
+    # Assert: the sun is named as ChatGPT's own. The pond is counted as ours, and stands
+    # with those made of several pictures, because ChatGPT drew it in two.
+    by_chatgpt = page.partition("Only one moved from the start, as ChatGPT wrote it: ")[
+        2
+    ]
     assert by_chatgpt.startswith("[The sun]")
-    assert "We added the movement to 1," in page
+    assert "We added the movement to 1 that" in page
+    several = page.partition("**Several pictures became one.**")[2].partition("\n")[0]
+    assert several.endswith(": [Koi pond](gallery/life.md#koi-pond).")
+
+
+def test_every_drawing_we_set_in_motion_is_listed_once_with_how() -> None:
+    """Guards against a moving drawing whose movement nobody explains."""
+    # Arrange: the drawings of the real list that we made move.
+    drawings = json.loads((ROOT / LIST).read_text(encoding="utf-8"))["drawings"]
+    ours = [d["title"] for d in drawings if d.get("changed", {}).get("moves")]
+
+    # Act: read the three lists on the gallery's first page.
+    page = (ROOT / "docs/gallery.md").read_text(encoding="utf-8")
+    ways = re.findall(r"^- \*\*[^*]+\*\* [^\[\n]+: (\[.*)\.$", page, re.M)
+
+    # Assert: each list has some, and together they name every drawing once.
+    assert len(ways) == 3
+    titles = [title for way in ways for title in re.findall(r"\[([^\]]+)\]\(", way)]
+    assert sorted(titles) == sorted(ours)
 
 
 def test_the_gallery_says_when_a_template_was_changed(tmp_path: Path) -> None:
@@ -330,10 +358,118 @@ def test_the_gallery_says_when_a_template_was_changed(tmp_path: Path) -> None:
 
     # Assert: it says so, and only the other drawing's template is called ChatGPT's.
     pond, _, sun = page.partition("### The sun")
-    assert "**ChatGPT drew this. We put another pond in it.**" in pond
+    assert CHANGED_BY_US + " We put another pond in it." in pond
     assert "[the changed template](../../cases/gallery/koi-pond.genui)" in pond
     assert "what ChatGPT wrote" not in pond
     assert "[what ChatGPT wrote](../../cases/gallery/sun.genui)" in sun
+
+
+def test_a_changed_drawing_leads_to_the_pictures_from_before(tmp_path: Path) -> None:
+    """Guards against a reader who wonders why ChatGPT's pictures differ from ours."""
+    # Arrange: a pond in two pictures, and our version that is shown instead of them.
+    what = "We put both pictures into one."
+    make_repository(tmp_path, {"changed": {"show": "instead", "what": what}})
+    add_changed_pond(tmp_path)
+
+    # Act
+    page = make_files(tmp_path)["docs/gallery/life.md"]
+
+    # Assert: what we did, and then both pictures, named as those from before.
+    first, second = (f"{RAW}cases/gallery/koi-pond-{number}.svg" for number in (1, 2))
+    assert (
+        f"{CHANGED_BY_US} {what} See ChatGPT's own pictures, before we changed them: "
+        f"[1]({first}), [2]({second})."
+    ) in page
+
+
+def test_the_lengths_are_counted_and_sorted(tmp_path: Path) -> None:
+    """Guards against a wrong number, or a drawing in the wrong place of the table."""
+    # Arrange: the pond has two pictures, so the two count together. The sun's template
+    # is as long as its picture, so the sun doesn't grow at all.
+    make_repository(tmp_path, {})
+    (tmp_path / "cases/gallery/sun.genui").write_text(PICTURE, encoding="utf-8")
+    size = len(PICTURE)
+
+    # Act
+    page = make_files(tmp_path)[LENGTHS]
+
+    # Assert: the pond comes first where growth counts, and has both pictures' length.
+    grown = page.partition("grow the most")[2].partition("</table>")[0]
+    assert grown.index("Koi pond") < grown.index("The sun")
+    times = f"{2 * size / 6:.0f}"
+    assert f"gallery/life.md#koi-pond) | 6 | {2 * size:,} | {times} |" in page
+    assert f"gallery/life.md#the-sun) | {size:,} | {size:,} | 1.0 |" in page
+
+
+def test_the_order_by_growth_has_every_drawing_once() -> None:
+    """Guards against a gap or a repeat where the closed table goes on from the top."""
+    # Arrange: the real page, from the first table to the lists in other orders.
+    page = (ROOT / LENGTHS).read_text(encoding="utf-8")
+    both = page.partition("grow the most")[2].partition("in another order")[0]
+    drawings = json.loads((ROOT / LIST).read_text(encoding="utf-8"))["drawings"]
+
+    # Act: read the places, the links, and how many times longer each drawing is.
+    rows = re.findall(
+        r'<tr><td align="right">(\d+)</td><td><a href="([^"]+)".*<b>([\d.]+)</b>', both
+    )
+
+    # Assert
+    assert [int(place) for place, _, _ in rows] == [*range(1, len(drawings) + 1)]
+    assert len({link for _, link, _ in rows}) == len(drawings)
+    times = [float(number) for _, _, number in rows]
+    assert times == sorted(times, reverse=True)
+
+
+def test_every_picture_beside_the_lengths_is_there() -> None:
+    """Guards against a missing copy for the dark theme.
+
+    The page shows ChatGPT's own pictures. Two of them had no dark copy, because the
+    gallery shows only our changed version of them, and looked broken in the dark theme.
+    """
+    # Arrange
+    page = (ROOT / LENGTHS).read_text(encoding="utf-8")
+
+    # Act: the pictures for the light theme, and the copies for the dark one.
+    paths = re.findall(r'src(?:set)?="\.\./([^"]+)"', page)
+
+    # Assert
+    assert paths
+    assert [path for path in paths if not (ROOT / path).is_file()] == []
+
+
+def test_the_order_by_name_leaves_out_a_leading_article() -> None:
+    """Guards against "A year of steps" under A, and "The unit circle" under T."""
+    # Arrange
+    page = (ROOT / LENGTHS).read_text(encoding="utf-8")
+
+    # Act: read the titles of the last list, which is the one by name.
+    titles = re.findall(r"^\| \[([^\]]+)\]", page.partition("Sorted by name")[2], re.M)
+
+    # Assert: an article doesn't count, but a word that only begins with an A does.
+    assert titles.index("Woven gold band") < titles.index("A year of steps")
+    assert titles.index("The Mandelbrot set") < titles.index("Penrose tiling")
+    assert titles.index("Autumn tree") < titles.index("Badge for a mountain club")
+
+
+def test_the_numbers_on_the_front_page_are_right() -> None:
+    """Guards against a number in README.md, which is written by hand, going stale."""
+    # Arrange: the lines of its table, each with a link to a drawing and three numbers.
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    lines = re.findall(r"\| \[([^\]]+)\]\(docs/gallery/\S+\)[^|]*(\|.*\d \|)", readme)
+    page = (ROOT / LENGTHS).read_text(encoding="utf-8")
+
+    # Act: find the same drawings on the page that the script counts.
+    counted = [
+        found[1]
+        for title, _ in lines
+        if (found := re.search(rf"\| \[{re.escape(title)}\]\(\S+\) (\|.*\|)", page))
+    ]
+
+    # Assert: both say the same, but the front page leaves out a decimal.
+    assert len(lines) == 3
+    assert [re.sub(r"\.\d \|$", " |", row) for row in counted] == [
+        numbers for _, numbers in lines
+    ]
 
 
 def test_a_page_where_nothing_moves_speaks_of_no_movement(tmp_path: Path) -> None:

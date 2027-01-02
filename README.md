@@ -4,7 +4,7 @@
 
 Ask ChatGPT for a diagram, a chart or a clock face, and it can draw one right in its answer. What it writes looks a lot like SVG, the usual format for drawings on the web, but it's a small program that browsers and image viewers can't read. Take the answer out of ChatGPT, and you have a block of code instead of a picture. This library safely works out what the program draws, and gives you the picture.
 
-**Below are eleven drawings that ChatGPT made and this library turned into SVG pictures.** We picked them because they show movement well. They aren't meant as the best ones: many of the still drawings are just as good, and which you like most is a matter of taste. The solar system moves as ChatGPT wrote it, and we added the movement to the other ten. In the comic, we also changed some of the words. Click a drawing to see it full size.
+**Below are eleven drawings that ChatGPT made and this library turned into SVG pictures.** We picked them because they show movement well. They aren't meant as the best ones: many of the still drawings are just as good, and which you like most is a matter of taste. The solar system moves as ChatGPT wrote it. The other ten were still pictures, and we added the movement to show what an SVG can do. In the comic, we also changed some of the words, so that the story makes more sense. Click a drawing to see it full size.
 
 **[See the gallery: all 165 drawings, sorted by subject](docs/gallery.md)**
 
@@ -120,7 +120,15 @@ The list has three numbers, so the circle is drawn three times. Each time, `x` i
 </tr>
 </table>
 
-**Most likely it does this to save tokens,** the pieces of text that a language model writes one by one. OpenAI gives that as a reason for the format of these answers as a whole. One drawing in our gallery, [the Mandelbrot set](docs/gallery/mathematics.md#the-mandelbrot-set), is about 3,000 characters as ChatGPT wrote it, and more than 830,000 as SVG.
+**Most likely it does this to save tokens,** the pieces of text that a language model writes one by one. OpenAI gives that as a reason for the format of these answers as a whole. And it saves a lot. These are three drawings from our gallery, counted in characters:
+
+| Drawing | ChatGPT wrote | Finished SVG | Times longer |
+| --- | ---: | ---: | ---: |
+| [Pomeranian engineering](docs/gallery/art.md#pomeranian-engineering), the comic above | 6,795 | 55,751 | 8 |
+| [The Mandelbrot set](docs/gallery/mathematics.md#the-mandelbrot-set) | 3,142 | 836,973 | 266 |
+| [Carpet and snowflake](docs/gallery/mathematics.md#carpet-and-snowflake) | 1,808 | 587,606 | 325 |
+
+[How much longer the finished SVGs are](docs/how-much-longer.md) shows the 20 that grow the most, and the numbers for all 165.
 
 [How ChatGPT's drawings differ from SVG](docs/how-the-drawings-differ.md) has more examples, and OpenAI's own reasons.
 
@@ -306,6 +314,7 @@ It's made for ChatGPT. We know of no other chat program that writes its drawings
 | Use it in Python | [python/](python/) |
 | See what the drawings look like | [Picture gallery](docs/gallery.md) |
 | Understand ChatGPT's way of drawing | [How ChatGPT's drawings differ from SVG](docs/how-the-drawings-differ.md) |
+| See how much shorter ChatGPT's way of drawing is | [How much longer the finished SVGs are](docs/how-much-longer.md) |
 | Know what a drawing may contain | [What a drawing may hold](docs/drawings.md) |
 | Know how the library is checked | [How it's tested](docs/how-its-tested.md) |
 | See or add the examples both packages must pass | [cases/](cases/) |

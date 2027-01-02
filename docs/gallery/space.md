@@ -89,7 +89,7 @@ The Earth cut open: crust, mantle, outer core and inner core, with the depth and
 
 Seven small clocks with the time in Los Angeles, Denver, New York, London, Delhi, Tokyo and Sydney when it is noon in Denver. On ChatGPT's page you can choose the hour and the season. The library makes a still picture, as the page first shows it.
 
-**ChatGPT drew this. We put Denver in it as the home town.**
+**ChatGPT drew the original. This is our changed version.** We put Denver in it as the home town.
 
 [Open it full size](https://raw.githubusercontent.com/JJoeFowler/genui-svg-render/main/cases/gallery/world-time-zones.svg) · [the changed template](../../cases/gallery/world-time-zones.genui) · [the finished SVG](https://github.com/JJoeFowler/genui-svg-render/blame/main/cases/gallery/world-time-zones.svg)
 
@@ -99,7 +99,7 @@ Seven small clocks with the time in Los Angeles, Denver, New York, London, Delhi
 
 A curve of how long the day is from January to December at 40 degrees north, and below it the path of the sun on June 21. On ChatGPT's page you can choose the day. The library makes a still picture, as the page first shows it.
 
-**ChatGPT drew this. We put another latitude in it, with a scale that fits.**
+**ChatGPT drew the original. This is our changed version.** We put another latitude in it, with a scale that fits.
 
 [Open it full size](https://raw.githubusercontent.com/JJoeFowler/genui-svg-render/main/cases/gallery/daylight-through-the-year.svg) · [the changed template](../../cases/gallery/daylight-through-the-year.genui) · [the finished SVG](https://github.com/JJoeFowler/genui-svg-render/blame/main/cases/gallery/daylight-through-the-year.svg)
 

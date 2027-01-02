@@ -5,6 +5,8 @@ reads the list ``docs/gallery/drawings.json`` and writes:
 
 - ``docs/gallery.md``, the first page, with a few small pictures of each subject;
 - ``docs/gallery/<subject>.md``, one page for each subject, with all its drawings;
+- ``docs/how-much-longer.md``, which compares the length of what ChatGPT wrote with that
+  of the finished SVG, for every drawing;
 - the pictures in ``README.md``, between the two comments that mark their place. The
   text around them is written by hand; and
 - ``docs/images/gallery-dark/``, a copy for GitHub's dark theme of each drawing that
@@ -97,6 +99,34 @@ MAXIMUM_PAGE_BYTES: Final = 4_000_000
 #: A picture whose height is more than this share of its width is shown narrower,
 #: because it would be higher than a screen.
 TALL: Final = 0.95
+
+#: The page that compares the lengths, and how many drawings its first table has.
+LENGTHS: Final = "docs/how-much-longer.md"
+MOST_GROWN: Final = 20
+
+#: How wide the small pictures in that table are, in pixels.
+LENGTHS_PICTURE_WIDTH: Final = "110"
+
+#: The columns of that table: the heading, the side it stands on, and the width in
+#: pixels, without the space around the text. The widths are fixed, because the table is
+#: in two parts, and a browser would otherwise fit the columns of each part to its own
+#: content. GitHub adds 27 pixels to each column, and together they stay below the 830
+#: pixels of the page: a browser narrows a wider table, differently for each part.
+LENGTHS_COLUMNS: Final = (
+    ("", "right", 27),
+    ("", "left", 110),
+    ("Drawing", "left", 230),
+    ("ChatGPT wrote", "right", 106),
+    ("Finished SVG", "right", 96),
+    ("Times longer", "right", 96),
+)
+
+#: The most bytes of pictures on that page, which shows one of every drawing. GitHub
+#: sends them compressed, and then all 165 together are less than 1.5 million bytes.
+LENGTHS_PAGE_BYTES: Final = 8_000_000
+
+#: The drawing that the page explains its numbers with.
+LENGTHS_EXAMPLE: Final = "pomeranian-engineering"
 
 #: The most drawings in a row of the front page.
 FRONT_PAGE_COLUMNS: Final = 2
@@ -393,10 +423,13 @@ def make_files(root: Path) -> dict[str, str]:
         files[page] = _subject_page(root, gallery, number)
         pictures[page] = [p for d in subject.drawings for p in d.all_shown]
 
+    files[LENGTHS], pictures[LENGTHS] = _lengths_page(root, gallery)
+
     problems = []
     for page, paths in pictures.items():
         size = sum((root / path).stat().st_size for path in paths)
-        if size > MAXIMUM_PAGE_BYTES:
+        most = LENGTHS_PAGE_BYTES if page == LENGTHS else MAXIMUM_PAGE_BYTES
+        if size > most:
             problems.append(f"{page}: {size:,} bytes of pictures are too many")
 
     readme = (root / "README.md").read_text(encoding="utf-8")
@@ -407,7 +440,10 @@ def make_files(root: Path) -> dict[str, str]:
     files["README.md"] = f"{before}{START}\n\n{front_page}\n\n{END}{after}"
 
     for drawing in gallery.by_name.values():
-        for path in drawing.all_shown if drawing.dark else ():
+        # The page about lengths shows ChatGPT's own picture, also where the gallery has
+        # only ours. Most drawings have the same one in both, and need it once.
+        needed = dict.fromkeys((*drawing.all_shown, drawing.pictures[0]))
+        for path in needed if drawing.dark else ():
             # Only the first tag is changed, so a color inside the drawing stays. Bytes
             # are read, because reading text would turn "\r\n" into "\n".
             picture = (root / path).read_bytes().decode("utf-8")
@@ -509,6 +545,28 @@ def _numbered(paths: tuple[str, ...], word: str, address: str) -> str:
     return f"{word}s: {', '.join(numbers)}"
 
 
+def _changed_by_us(drawing: Drawing) -> str:
+    """Says whose drawing it is, before the sentences that say what we changed.
+
+    The picture beside it is our version. So "ChatGPT drew this" alone would be wrong.
+    """
+    original = "original" if len(drawing.pictures) == 1 else "original pictures"
+    return f"**ChatGPT drew the {original}. This is our changed version.**"
+
+
+def _before_our_changes(drawing: Drawing) -> str:
+    """Leads from a drawing we changed to the pictures as ChatGPT made them.
+
+    The sentence says that those are from before our changes. Somebody who opens one and
+    finds other words in it than in ours would otherwise wonder which of them is right.
+    """
+    paths = drawing.pictures
+    if len(paths) == 1:
+        return f"See [ChatGPT's own picture]({RAW}{paths[0]}), before we changed it."
+    links = ", ".join(f"[{i}]({RAW}{path})" for i, path in enumerate(paths, start=1))
+    return f"See ChatGPT's own pictures, before we changed them: {links}."
+
+
 def _entry(root: Path, drawing: Drawing) -> str:
     """One drawing on its subject's page: heading, text, links and pictures."""
     up = "../../"
@@ -524,10 +582,11 @@ def _entry(root: Path, drawing: Drawing) -> str:
             )
     paragraphs = [f"### {drawing.title}", " ".join(text)]
     if drawing.edited:
-        paragraphs.append(f"**ChatGPT drew this. {drawing.edited}**")
+        paragraphs.append(f"{_changed_by_us(drawing)} {drawing.edited}")
     if replaced:
-        original = _numbered(drawing.pictures, "ChatGPT's own picture", RAW)
-        paragraphs.append(f"**ChatGPT drew this. {drawing.what}** {original}")
+        paragraphs.append(
+            f"{_changed_by_us(drawing)} {drawing.what} {_before_our_changes(drawing)}"
+        )
 
     shown = drawing.shown
     links = ["Click a picture to open it full size"]
@@ -543,7 +602,8 @@ def _entry(root: Path, drawing: Drawing) -> str:
     if drawing.changed == "beside":
         template, picture = _changed_files(drawing)
         paragraphs += [
-            f"**ChatGPT drew this. {drawing.what}** [Open it full size]({RAW}{picture})"
+            f"{_changed_by_us(drawing)} {drawing.what} "
+            f"[Open it full size]({RAW}{picture})"
             f" · [what we made of it]({up}{template})"
             f" · [the finished SVG]({CODE}{picture})",
             _pictures(root, drawing, (picture,), up),
@@ -635,15 +695,7 @@ def _entrance(root: Path, gallery: Gallery) -> tuple[str, list[str]]:
         "There is also a page with [the library's own test pictures]"
         "(gallery/library-tests.md), small drawings that each check one thing.",
     ]
-    if moving:
-        names = ", ".join(f"[{d.title}]({_link(d)})" for d in moving)
-        count = len(moving)
-        start = (
-            f"{count} of them move by themselves"
-            if count > 1
-            else "One of them moves by itself"
-        )
-        blocks.append(f"**{start}:** {names}.")
+    blocks += _about_movement(moving)
 
     pictures: list[str] = []
     for subject in gallery.subjects:
@@ -667,15 +719,15 @@ def _entrance(root: Path, gallery: Gallery) -> tuple[str, list[str]]:
         "**Each drawing has links to its code.** One shows what ChatGPT wrote, and one "
         "the finished SVG. Open both, and you see how much work ChatGPT's way of "
         f"writing saves: [{largest.title}]({_link(largest)}) is {written:,} characters "
-        f"as ChatGPT wrote it, and more than {rounded:,} as SVG. A third link opens "
-        "the picture by itself, where you can zoom in as far as you like without it "
-        "getting blurry.",
+        f"as ChatGPT wrote it, and more than {rounded:,} as SVG. "
+        "[How much longer the finished SVGs are](how-much-longer.md) compares all of "
+        "them. A third link opens the picture by itself, where you can zoom in as far "
+        "as you like without it getting blurry.",
         '**"What ChatGPT wrote" is a part of its answer:** the drawing, with the '
         "definitions and loops it needs. We left out the text around it.",
         "**Some drawings have a slider or a menu on ChatGPT's page,** and change when "
         "you move it. The library makes a still picture, as the page first shows it. "
         "The text beside such a drawing says so.",
-        *_about_movement(moving),
         "**The drawings are as ChatGPT made them.** Where we changed one, the text "
         "beside it says so. We haven't checked the facts and numbers in them, and many "
         "are made up as examples.",
@@ -690,28 +742,273 @@ def _about_movement(moving: list[Drawing]) -> list[str]:
     """What the gallery says about its moving drawings.
 
     Some move because ChatGPT wrote them that way, and to others we added the
-    movement. A reader should know which is which, so the first kind is named.
+    movement. A reader should know which is which, and what was there before. So the
+    first kind is named, and the others are listed by how we made them move:
+
+    - One that had a control on ChatGPT's page, which now moves by itself.
+    - One that was several pictures, which are now one.
+    - Any other, where we set parts of a still picture in motion.
 
     Args:
         moving: The drawings that move, in the order of the gallery.
 
     Returns:
-        One paragraph, or nothing if no drawing moves.
+        The heading, the paragraphs and the list, or nothing if no drawing moves.
     """
     if not moving:
         return []
 
-    by_chatgpt = ", ".join(f"[{d.title}]({_link(d)})" for d in moving if d.moves)
-    added = sum(1 for d in moving if not d.moves)
-    sentences = [f"**Drawings that move:** there are {len(moving)}."]
-    if by_chatgpt:
-        sentences.append(f"ChatGPT wrote this movement itself: {by_chatgpt}.")
-    if added:
+    def names(drawings: list[Drawing]) -> str:
+        return ", ".join(f"[{d.title}]({_link(d)})" for d in drawings)
+
+    count = len(moving)
+    some = "One of the drawings moves by itself"
+    if count > 1:
+        some = f"{count} of the drawings move by themselves"
+    blocks = ["## Drawings that move"]
+    added = [d for d in moving if not d.moves]
+    if not added:
+        return [*blocks, f"**{some},** as ChatGPT wrote them: {names(moving)}."]
+
+    sentences = [f"**{some}.**"]
+    if by_chatgpt := [d for d in moving if d.moves]:
+        number = "one" if len(by_chatgpt) == 1 else len(by_chatgpt)
         sentences.append(
-            f"We added the movement to {added}, and each of those has a link to "
-            "ChatGPT's own picture."
+            f"Only {number} moved from the start, as ChatGPT wrote it: "
+            f"{names(by_chatgpt)}."
         )
-    return [" ".join(sentences)]
+    sentences.append(
+        f"We added the movement to {len(added)} that were still pictures, to show what "
+        "an SVG can do. We did it in one of these ways:"
+    )
+    ways: dict[str, list[Drawing]] = {
+        "**A control now moves by itself.** On ChatGPT's page, you change the drawing "
+        "yourself, for example with a slider": [],
+        "**Several pictures became one.** ChatGPT drew each step or scene as a picture "
+        "of its own. We put them together, and let things happen one after another": [],
+        "**Parts of the picture move.** We chose what should move, and how": [],
+    }
+    control, several, parts = ways.values()
+    for drawing in added:
+        if drawing.you_can:
+            control.append(drawing)
+        elif len(drawing.pictures) > 1:
+            several.append(drawing)
+        else:
+            parts.append(drawing)
+    return [
+        *blocks,
+        " ".join(sentences),
+        "\n".join(f"- {way}: {names(made)}." for way, made in ways.items() if made),
+        "The text beside each of them says what we did, and has a link to ChatGPT's "
+        "own picture.",
+    ]
+
+
+@dataclass(frozen=True, kw_only=True)
+class Length:
+    """How long a drawing is before and after, in characters with spaces.
+
+    Attributes:
+        drawing: The drawing.
+        written: The length of its template.
+        finished: The length of its finished pictures together.
+    """
+
+    drawing: Drawing
+    written: int
+    finished: int
+
+    @property
+    def times(self) -> float:
+        """How many times longer the finished pictures are."""
+        return self.finished / self.written
+
+
+def _sorting_name(title: str) -> str:
+    """The title as a library's catalog would sort it: without a leading "A" or "The".
+
+    Nobody looks for "A year of steps" under the letter A. The word that is left out has
+    to have a space behind it, so "Autumn tree" keeps its A.
+    """
+    return re.sub(r"^(a|an|the) ", "", title.casefold())
+
+
+def _times(length: Length) -> str:
+    """How many times longer, to the whole number, or to one decimal below 10."""
+    return f"{length.times:.0f}" if length.times >= 10 else f"{length.times:.1f}"
+
+
+def _lengths_page(root: Path, gallery: Gallery) -> tuple[str, list[str]]:
+    """The page that compares the lengths, and the pictures it loads.
+
+    GitHub can't sort a table when it is clicked, so the page has the same list in three
+    orders. The first, by how much the drawings grow, has small pictures. It is in two
+    parts that look like one table, because GitHub can't close only some of the rows.
+    Every number is counted from the files the tests compare, always from ChatGPT's own
+    drawing and not from a version that we changed.
+
+    Args:
+        root: The repository's root folder.
+        gallery: The list.
+
+    Returns:
+        The page, and the paths of the pictures on it.
+    """
+
+    def count(path: str) -> int:
+        # Bytes are read, because reading text would turn "\r\n" into "\n".
+        return len((root / path).read_bytes().decode("utf-8"))
+
+    lengths = [
+        Length(
+            drawing=drawing,
+            written=count(drawing.source),
+            finished=sum(count(path) for path in drawing.pictures),
+        )
+        for drawing in gallery.by_name.values()
+    ]
+    by_times = sorted(lengths, key=lambda length: -length.times)
+    grown, others = by_times[:MOST_GROWN], by_times[MOST_GROWN:]
+    written = sum(length.written for length in lengths)
+    finished = sum(length.finished for length in lengths)
+    ten_times = sum(1 for length in lengths if length.times >= 10)
+
+    blocks = [
+        "# How much longer the finished SVGs are",
+        "ChatGPT writes short instructions for making a picture, and an SVG file "
+        "spells the whole picture out. Here is how much of a difference that makes, "
+        f"for every one of the {len(lengths)} drawings in our [gallery](gallery.md).",
+        f"- **All together,** ChatGPT wrote about {_rounded(written)} characters. The "
+        f"finished SVGs have about {_rounded(finished)}, which is "
+        f"{finished / written:.0f} times as many.\n"
+        f"- **{ten_times} of the {len(lengths)}** become at least 10 times longer.\n"
+        f"- **The record** is [{grown[0].drawing.title}]({_link(grown[0].drawing)}), "
+        f"which becomes {_times(grown[0])} times longer.",
+        "That is most likely why ChatGPT writes its drawings this way: a language "
+        "model writes its answer piece by piece, so a shorter drawing is done sooner. "
+        "[How ChatGPT's drawings differ from SVG](how-the-drawings-differ.md) "
+        "says more.",
+        *_lengths_example(gallery, lengths),
+        f"## The {len(grown)} that grow the most",
+        "Click a picture or a name to see the drawing in the gallery.",
+        _grown_table(grown, first=1),
+        # A small gallery, such as those in the tests, can have no others.
+        *(
+            [
+                f"<details><summary><b>Show the other {len(others)}</b></summary>",
+                _grown_table(others, first=len(grown) + 1),
+                "</details>",
+            ]
+            if others
+            else []
+        ),
+        f"## All {len(lengths)} in another order",
+        "Click a line to open its list.",
+        _all_lengths(
+            "Sorted by the finished SVG, longest first",
+            sorted(lengths, key=lambda length: -length.finished),
+        ),
+        _all_lengths(
+            "Sorted by name",
+            sorted(lengths, key=lambda length: _sorting_name(length.drawing.title)),
+        ),
+        "## How we counted",
+        "- **Characters, with spaces and line breaks.** ChatGPT counts in tokens, "
+        "which are pieces of words, so this isn't exactly its own measure.\n"
+        '- **"ChatGPT wrote"** is the drawing with the definitions and loops it needs, '
+        "without the text of the answer around it.\n"
+        '- **"Finished SVG"** is what this library makes of it. When an answer has '
+        "several pictures, they count together.\n"
+        "- **Drawings that we changed count as ChatGPT wrote them,** without the "
+        "movement we added. In the few where we changed the place they show, it's "
+        "the changed text that counts.",
+    ]
+    return "\n\n".join(blocks) + "\n", [x.drawing.pictures[0] for x in lengths]
+
+
+def _rounded(number: int) -> str:
+    """A large number for a sentence, such as ``514,000`` or ``7.9 million``."""
+    if number >= 1_000_000:
+        return f"{number / 1_000_000:.1f} million"
+    return f"{round(number, -3):,}"
+
+
+def _lengths_example(gallery: Gallery, lengths: list[Length]) -> list[str]:
+    """Explains the numbers with one drawing in which the reason can be seen.
+
+    What it says about the drawing is written for that one. So a gallery without it,
+    such as the small ones in the tests, has no example.
+    """
+    example = gallery.by_name.get(LENGTHS_EXAMPLE)
+    if example is None:
+        return []
+    length = next(x for x in lengths if x.drawing is example)
+    return [
+        "## Where the length comes from",
+        f"The comic [{example.title}]({_link(example)}) shows it well. ChatGPT wrote "
+        f"{length.written:,} characters, and its {len(example.pictures)} finished "
+        f"pictures have {length.finished:,} together, {_times(length)} times as many:",
+        "- **The scene is written once.** The dogs, their machine and the floor stand "
+        "in a loop that goes through the four pictures. Each finished picture is a "
+        "file of its own, so it has to hold all of that again.\n"
+        "- **The spilled treats are one short loop.** In the third picture, 40 of them "
+        "lie on the floor. ChatGPT wrote one treat and a formula for the places, and "
+        "the SVG has all 40, each with its own place and angle.",
+        "Most drawings at the top of the table below go further with the same idea: a "
+        "few lines that are repeated hundreds or thousands of times.",
+    ]
+
+
+def _grown_table(lengths: list[Length], *, first: int) -> str:
+    """One part of the table by growth, with a small picture of each drawing.
+
+    Args:
+        lengths: The drawings of this part, in their order.
+        first: The place of the first of them in the whole list.
+
+    Returns:
+        The table, as HTML, because Markdown can't set the width of a column.
+    """
+    headings = "".join(
+        f'<th align="{side}" width="{width}">{heading}</th>'
+        for heading, side, width in LENGTHS_COLUMNS
+    )
+    lines = ["<table>", f"<tr>{headings}</tr>"]
+    for place, length in enumerate(lengths, start=first):
+        drawing = length.drawing
+        link = _link(drawing)
+        picture = _image(drawing, drawing.pictures[0], "../", LENGTHS_PICTURE_WIDTH)
+        title = html.escape(drawing.title)
+        lines.append(
+            f'<tr><td align="right">{place}</td>'
+            f'<td><a href="{link}">{picture}</a></td>'
+            f'<td><a href="{link}">{title}</a></td>'
+            f'<td align="right">{length.written:,}</td>'
+            f'<td align="right">{length.finished:,}</td>'
+            f'<td align="right"><b>{_times(length)}</b></td></tr>'
+        )
+    return "\n".join([*lines, "</table>"])
+
+
+def _all_lengths(heading: str, lengths: list[Length]) -> str:
+    """Every drawing in one order, without pictures. The list opens with a click."""
+    rows = [
+        f"| [{x.drawing.title}]({_link(x.drawing)}) | {x.written:,} | {x.finished:,} "
+        f"| {_times(x)} |"
+        for x in lengths
+    ]
+    return "\n".join(
+        [
+            f"<details><summary><b>{heading}</b></summary>",
+            "",
+            "| Drawing | ChatGPT wrote | Finished SVG | Times longer |",
+            "| --- | ---: | ---: | ---: |",
+            *rows,
+            "",
+            "</details>",
+        ]
+    )
 
 
 def _front_page(gallery: Gallery) -> tuple[str, list[str]]:

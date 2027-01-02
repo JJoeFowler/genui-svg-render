@@ -29,7 +29,7 @@ A sunflower, a peacock, a carpet and other pictures made from repeated shapes.
 
 A star clock with gears, feathers and an island in the middle. Below it are four small pictures: a maze, a tree, a dragon curve and a chaotic orbit.
 
-**ChatGPT drew this. We added the movement, and made the frame taller, so that the whole title fits.** [ChatGPT's own picture](https://raw.githubusercontent.com/JJoeFowler/genui-svg-render/main/cases/gallery/celestial-engine.svg)
+**ChatGPT drew the original. This is our changed version.** We added the movement, and made the frame taller, so that the whole title fits. See [ChatGPT's own picture](https://raw.githubusercontent.com/JJoeFowler/genui-svg-render/main/cases/gallery/celestial-engine.svg), before we changed it.
 
 [Open it full size](https://raw.githubusercontent.com/JJoeFowler/genui-svg-render/main/docs/images/gallery-changed/celestial-engine.svg) · [what ChatGPT wrote](../../cases/gallery/celestial-engine.genui) · [what we made of it](../../docs/images/gallery-changed/celestial-engine.genui) · [the finished SVG](https://github.com/JJoeFowler/genui-svg-render/blame/main/docs/images/gallery-changed/celestial-engine.svg)
 
@@ -39,7 +39,7 @@ A star clock with gears, feathers and an island in the middle. Below it are four
 
 A peacock with its tail spread, in an arched window of colored glass.
 
-**ChatGPT drew this. We added the light that runs over the feathers.** [ChatGPT's own picture](https://raw.githubusercontent.com/JJoeFowler/genui-svg-render/main/cases/gallery/peacock-window.svg)
+**ChatGPT drew the original. This is our changed version.** We added the light that runs over the feathers. See [ChatGPT's own picture](https://raw.githubusercontent.com/JJoeFowler/genui-svg-render/main/cases/gallery/peacock-window.svg), before we changed it.
 
 [Open it full size](https://raw.githubusercontent.com/JJoeFowler/genui-svg-render/main/docs/images/gallery-changed/peacock-window.svg) · [what ChatGPT wrote](../../cases/gallery/peacock-window.genui) · [what we made of it](../../docs/images/gallery-changed/peacock-window.genui) · [the finished SVG](https://github.com/JJoeFowler/genui-svg-render/blame/main/docs/images/gallery-changed/peacock-window.svg)
 
