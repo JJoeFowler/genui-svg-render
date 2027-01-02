@@ -12,7 +12,7 @@ Both packages work in the same steps: cut the template into text, expressions, a
 
 - [docs/drawings.md](docs/drawings.md): what a drawing may hold, and the limits.
 - [cases/README.md](cases/README.md): the shared cases, which define the behavior of both packages.
-- In TypeScript, `typescript/src/genui/expr.ts` for expressions, `svg.ts` beside it for a drawing, `answer.ts` for a whole answer, and the top of `budget.ts` for what counts as work. In Python, `python/src/genui_svg_render/_evaluator.py`, `_template.py`, `_renderer.py`, `_standalone.py`, `_answer.py`, and `_budget.py`.
+- In TypeScript, `typescript/src/genui/expr.ts` for expressions, `svg.ts` beside it for a drawing, `answer.ts` for a whole answer, with `markdown-code.ts` for its code blocks, `page-lexer.ts` for the texts in its tags and braces, and `look-ahead.ts` for the count of what is read ahead, and the top of `budget.ts` for what counts as work. In Python, `python/src/genui_svg_render/_evaluator.py`, `_template.py`, `_renderer.py`, `_standalone.py`, `_answer.py`, `_markdown_code.py`, `_page_lexer.py`, `_look_ahead.py`, and `_budget.py`.
 
 Read [README.md](README.md) first, and the README of the part you're working on before changing it.
 

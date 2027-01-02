@@ -25,9 +25,21 @@ _LN2: _Pair = (0.6931471805599453, 2.3190468138462996e-17)
 # Whole powers up to this are worked out by multiplying.
 _LARGEST_MULTIPLIED = 64
 
-# Past this many times the logarithm of 2, a power is past the largest double or below
-# the smallest one.
+# A power whose natural logarithm is past this is past the largest double, and one whose
+# logarithm is below minus this is below the smallest one. Both are so from about 745
+# on, so nothing that a double can hold is lost.
 _LARGEST_EXPONENT = 1100
+
+# Past this power of two, ``_scale`` gives infinity or 0 without working anything out. A
+# double goes from 2 ** -1075, which rounds to 0, to 2 ** 1024. The number that is
+# scaled can itself be as large as 2 ** 32 or as small as 2 ** -32, for
+# ``_LARGEST_MULTIPLIED`` factors of up to the square root of 2, so the power alone is
+# out of range only beyond 1107.
+_LARGEST_SCALE = 1120
+
+# The smallest double above 0, and the smallest one that still has all its digits.
+_SMALLEST = 5e-324
+_SMALLEST_WHOLE = 2.2250738585072014e-308
 
 # How many terms each series has. The next one would change nothing in the first 80
 # bits.
@@ -131,24 +143,48 @@ def _divide(a: _Pair, b: _Pair) -> _Pair:
     return _exact_sum(first, rest[0] / b[0])
 
 
-def _scale(x: float, exponent: int) -> float:
-    """Multiply a number by a power of two, rounded once.
+def _scale(x: _Pair, exponent: int) -> float:
+    """Multiply a pair by a power of two, rounded to one double as if only once.
+
+    What is out of range is decided by the product and not by the power alone: a
+    fraction to the power of 58 can be a hundred million, and then a product with
+    2 ** -1102 is still a number above 0.
+
+    The high part of a pair is the pair rounded to a double. Below ``_SMALLEST_WHOLE`` a
+    double has fewer digits, so there it is rounded again. That goes wrong only when the
+    high part lies exactly in the middle between two of those: then the multiplication
+    picks the even one, although the low part says on which side of the middle the
+    number is. So that case is looked for, and the result moved to the other neighbor
+    when the low part points there.
 
     Args:
-        x: A number near 1.
+        x: A positive pair from 2 ** -32 to 2 ** 32.
         exponent: The power.
 
     Returns:
         The product; infinity or 0 when it is out of a double's range.
 
     """
-    if exponent > _LARGEST_EXPONENT:
+    if exponent > _LARGEST_SCALE:
         return math.inf
-    if exponent < -_LARGEST_EXPONENT:
+    if exponent < -_LARGEST_SCALE:
         return 0.0
-    # Two steps, as the power alone may be out of range. The first is exact.
+    # Two steps, as the power alone may be out of range. The first is exact: it stays
+    # above 2 ** -953, where a double still has all its digits.
     half = -200 if exponent < 0 else 200
-    return x * 2.0 ** (exponent - half) * 2.0**half
+    high, low = x
+    exact = high * 2.0 ** (exponent - half)
+    result = exact * 2.0**half
+    if result >= _SMALLEST_WHOLE:
+        return result
+
+    # Exact as well: what the last multiplication rounded off, still without the second
+    # step. Half of _SMALLEST is no double, but 2 ** 200 times that is one.
+    rest = exact - result * 2.0**-half
+    is_middle = abs(rest) == _SMALLEST * 2.0 ** (-half - 1)
+    if is_middle and low != 0 and (rest > 0) == (low > 0):
+        return result + math.copysign(_SMALLEST, rest)
+    return result
 
 
 def _normalize(x: float) -> tuple[float, int]:
@@ -277,7 +313,7 @@ def _exponential(x: _Pair) -> float:
     total = _series(_EXP_FACTORS, (rest[0] * small, rest[1] * small))
     for _ in range(_HALVINGS):
         total = _multiply(total, total)
-    return _scale(total[0], twos)
+    return _scale(total, twos)
 
 
 def is_multiplied(exponent: float) -> bool:
@@ -315,8 +351,8 @@ def _positive_power(base: float, exponent: float) -> float:
         fraction, twos = _normalize(base)
         result = _multiplied((fraction, 0.0), count)
         if exponent > 0:
-            return _scale(result[0], twos * count)
-        return _scale(_divide((1.0, 0.0), result)[0], -twos * count)
+            return _scale(result, twos * count)
+        return _scale(_divide((1.0, 0.0), result), -twos * count)
     log = _logarithm(base)
     # Far out of range, and perhaps too large to be split into halves.
     reach = log[0] * exponent

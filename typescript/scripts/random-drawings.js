@@ -118,6 +118,11 @@ const BUILT_INS =
 const OBJECT_KEYS =
   "a b 'k-1' 3 1 toString valueOf length toJSON constructor".split(" ");
 
+/** Lengths and counts at and past the end of what can be counted or made. */
+const ENDLESS = "Infinity -Infinity NaN 1e300 2**53 2**53-1 2**32 1e7".split(
+  " ",
+);
+
 /**
  * Expressions with a mistake, or with a comment where one is easily misread.
  */
@@ -321,6 +326,89 @@ const methodCall = (depth, names) => {
 };
 
 /**
+ * A function that fills the places of `Array(n)`, all of them or a part, and
+ * uses the array under two names before, between and after.
+ *
+ * @param depth - How many levels of expressions may still open.
+ * @param names - The parameters it can see.
+ * @returns Its source, as a call of a function with statements.
+ */
+const filledPlaces = (depth, names) => {
+  /**
+   * One thing to do with the array.
+   *
+   * @returns Its source.
+   */
+  const use = () =>
+    pick([
+      () => `places.fill(${expression(depth - 1, names)})`,
+      () => `same.fill(${below(9)}, ${below(7) - 3}, ${below(7) - 3})`,
+      () => `places.fill(${below(9)}, ${pick(["0", "1", "-1", "NaN", "x"])})`,
+      () => `same.fill(same.length)`,
+      () => `places.fill([])`,
+      () => `seen.push(...places)`,
+      () => `seen.push([places.length, Array.isArray(same), places === same])`,
+      () => `for (const v of places) { seen.push(v); same.fill(1) }`,
+      () => `seen.push(...places.${pick(["keys", "entries", "values"])}())`,
+      () => `places${pick(["[0] = 1", "[1]++", ".length = 1", ".push(1)"])}`,
+      () => `seen.push(same.${pick(ARRAY_METHODS)}(${list(depth, names, 2)}))`,
+      () =>
+        `seen.push([places, 1].${pick(["flat()", "join()", "concat(same)"])})`,
+      () =>
+        `seen.push(JSON.stringify(${pick(["places", "{a: 1}, same", "[same], (k, v) => v"])}))`,
+      () => `seen.push(Array.from(same, (v, k) => v ?? k))`,
+    ])();
+  return `(() => { const places = Array(${below(5)}), same = places, seen = []; ${some(5, use).join("; ")}; return ${pick(["[seen, places]", "seen", "places", "same.length"])} })()`;
+};
+
+/**
+ * A function that builds objects with numbers among their keys, in any order,
+ * which may hold each other or themselves, and has them measured.
+ *
+ * @returns Its source, as a call of a function with statements.
+ */
+const linkedObjects = () => {
+  /**
+   * One property put on one of two objects.
+   *
+   * @returns Its source.
+   */
+  const link = () =>
+    `${pick("op")}[${pick(["'a'", "'b'", "0", "1", "2", "10", "'x1'"])}] = ${pick(["o", "p", "[p]", "[[1], [2, 3]]", "{2: [1], a: [2]}", "1", "'text'"])}`;
+  const links = Array.from({ length: 1 + below(5) }, link).join("; ");
+  return `(() => { const o = {}, p = {}; ${links}; return ${pick(["[o]", "[o, p].length", "`${[[1], 2]}`.length + [p].length", "JSON.stringify(o)", "Object.values(o)", "[...Object.entries(p)]"])} })()`;
+};
+
+/**
+ * A request for a length that can't be had, or only just.
+ *
+ * @returns Its source.
+ */
+const endlessRequest = () => {
+  const length = pick(ENDLESS);
+  return pick([
+    `'ab'.${pick(["padEnd", "padStart"])}(${length}${pick(["", ", 'xy'", ", ''"])})`,
+    `${pick(["'ab'", "''"])}.repeat(${length})`,
+    `Array.from({length: ${length}})`,
+    `Array(${length})`,
+    `Array(3).fill(1, 0, ${length})`,
+    `arr.slice(${length})`,
+  ]);
+};
+
+/**
+ * A whole power whose result is near the smallest or the largest number, where
+ * a double has fewer digits or none left.
+ *
+ * @returns Its source.
+ */
+const extremePower = () => {
+  const exponent = (2 + below(70)) * pick([1, -1]);
+  const edge = pick([-1074, -1060, -1022, 1023]) + 4 * random() - 2;
+  return `${String(2 ** Math.max(-1000, Math.min(1000, edge / exponent)))} ** ${String(exponent)}`;
+};
+
+/**
  * What an assignment or `++` can change: a variable, an item or a property.
  *
  * @param depth - How many levels of expressions may still open.
@@ -461,6 +549,13 @@ function expression(depth, names = []) {
     () => methodCall(depth, names),
     () => `(() => { ${statements(depth - 1, names)} })()`,
     () => `(() => { ${statements(depth - 1, names)} })()`,
+    () =>
+      pick([
+        () => filledPlaces(depth, names),
+        linkedObjects,
+        endlessRequest,
+        extremePower,
+      ])(),
     () => `({...${inner()}, ${some(2, property).join(", ")}})`,
     () => `Math.${pick(MATH)}(${inner()})`,
     () => `${pick(BUILT_INS)}(${list(depth, names)})`,
@@ -528,6 +623,7 @@ function markup(depth, names = []) {
     () =>
       `{#each ${pick(["arr", "{length: 3}", "e", "[' as ']", expression(2, names)])} as ${pick(["v, k", "v, k", "v, k (v.id)", ...PATTERNS])}}${inner(["v", "k"])}{/each}`,
     () => `{${definition()}}${inner(["d0", "d1"])}`,
+    () => repeatedDefinitions(names),
     () =>
       `{#if ${expression(2, names)}}${inner()}{:else if ${expression(1, names)}}${inner()}{:else}${inner()}{/if}`,
     () => (random() < 0.3 ? pick(ODD_BLOCKS) : inner()),
@@ -553,6 +649,50 @@ const definition = () => {
 };
 
 /**
+ * A block that defines the same names several times and shows them in between,
+ * also through functions made before and in a block inside.
+ *
+ * @param names - The loop variables it can see.
+ * @param show - Gives the markup that shows some source: an expression in
+ *   braces when left out, and for an answer a drawing with it.
+ * @param between - Gives something else that can stand between them, such as
+ *   the parts of a page; nothing when left out.
+ * @returns Its source.
+ */
+function repeatedDefinitions(
+  names,
+  show = (source) => `{${source}}`,
+  between = () => "",
+) {
+  /**
+   * One definition or one use.
+   *
+   * @returns Its source.
+   */
+  const part = () =>
+    pick([
+      () => `{${definition()}}`,
+      () => `{@body const ${pick(["d0", "d1"])} = ${below(100)}}`,
+      () =>
+        `{@body const ${pick(["d0", "d1", "f"])} = ${pick(["d0 + 1", "d1 * 2", "() => d0", "[d1]", "typeof d1"])}}`,
+      () => show(pick(["d0", "d1", "typeof d0", "f()", "[d0, d1]"])),
+      () => show(pick(["d0", "d1"])),
+      () =>
+        `{#if d0 !== d1}${show("d0")}{@body const d0 = d1}${show("d0")}{/if}`,
+      () => `{#each [d0, 1] as d1}${show("[d0, d1]")}{/each}`,
+      between,
+      between,
+    ])();
+  const body = Array.from({ length: 3 + below(5) }, part).join("");
+  return pick([
+    body,
+    `{#if 1}${body}{/if}`,
+    `{#each [1, 2] as ${pick(["v", "d0", "v, d1"])}}${body}{/each}`,
+    `{#if ${expression(1, names)}}${body}{:else}${body}{/if}`,
+  ]);
+}
+
+/**
  * A list of functions for a loop around drawings. They use the answer's names,
  * and a drawing calls them later, so a mix-up of whose names or whose work
  * limit counts shows.
@@ -571,6 +711,80 @@ const drawingWithOwnNames = (names) =>
   `<svg>{@const ${pick(["d0", "d1"])} = ${expression(1, names)}}{${pick(names)}(${pick(names)})}{d0}{d1}</svg>`;
 
 /**
+ * Parts of a page, whole and broken, whose texts and comments hold what means
+ * something elsewhere.
+ */
+const PAGE_PARTS = [
+  '<box title="<svg>t</svg>">',
+  "<box title='} ? <svg>",
+  "</box>",
+  "{'<svg>t</svg>'}",
+  "{`}${'`'}<svg>`}",
+  "{/[/}'\"]/.test(x)}",
+  "{/* } <svg>t</svg> */",
+  "{f(x) // it's }\n}",
+  '{[1].map(x => <p title="}">Don\'t {x}<svg>{x}</svg></p>)}',
+  "{:other}",
+  "{#await p}",
+  "{/await}",
+  "a <b",
+  "don't",
+  '"',
+  "{",
+  "}",
+  "/>",
+  "\\`",
+  "</",
+  "</b",
+  "{elsewhere}",
+  "{else <svg>t</svg>}",
+  "{@else}",
+  "{elsif x}",
+  "{:}",
+  "{:else it's}",
+  "{:else if 'x}",
+  "{:else ",
+  "{#if it's}",
+  "{#each ",
+  "{#await it's}",
+  "{/if}",
+  "{# if 1}",
+  "{# each [1, 2] as q}",
+  "{# await p}",
+  "{/ if}",
+  "{/ each}",
+  "{:a, {:1 b ",
+];
+
+/** What a condition of JSX starts with, or what only looks like one. */
+const PAGE_CONDITIONS = [
+  "'}' && ",
+  "x /* } */ ? null : ",
+  "x || /* c */ ",
+  "x ?? // }\n",
+  "this && ",
+  "see this: ",
+  "x, ",
+];
+
+/** What a line of Markdown can start with. */
+const LINE_STARTS = ["", "", "- ", "1. ", "3) ", "> ", "  ", "    ", "\t"];
+
+/** What can stand in a line of Markdown, as far as it is about code. */
+const LINE_TEXTS = [
+  "```",
+  "~~~",
+  "````svg",
+  "<svg>l</svg>",
+  "a ` b",
+  "`<svg>l</svg>`",
+  "# h",
+  "---",
+  "text",
+  "",
+];
+
+/**
  * An answer with drawings, code, and loops and conditions around them.
  *
  * @param depth - How many blocks may still open.
@@ -582,11 +796,33 @@ function answer(depth, names = ["d0", "d1"]) {
     pick([
       () => pick(TEXTS),
       () => pick(["`", "```", "\n```\n", "\n\n", "<Card a={() => {}}>", "{x}"]),
+      () => pick(PAGE_PARTS),
+      () => `\n${pick(LINE_STARTS)}${pick(LINE_STARTS)}${pick(LINE_TEXTS)}\n`,
+      () => `{${pick(PAGE_CONDITIONS)}(<svg>{${pick(names)}}</svg>)}`,
       () => `{${definition()}}`,
       () => `{${definition()}}`,
       () => `<svg${attributes(names)}>${markup(1, names)}</svg>`,
       () => `<svg>{${expression(1, names)}}</svg>`,
       () => drawingWithOwnNames(names),
+      () =>
+        repeatedDefinitions(
+          names,
+          (source) =>
+            `<svg>{${source}}${pick(["", `{@body const d0 = 7}{d0}`])}</svg>`,
+          pick([
+            () => "",
+            () =>
+              pick([
+                () => pick(PAGE_PARTS),
+                () => `{${pick(PAGE_CONDITIONS)}(<svg>{d0}</svg>)}`,
+                () =>
+                  `\n${pick(LINE_STARTS)}\`\`\`\n{@body const d0 = 8}\n${pick(LINE_STARTS)}\`\`\`\n`,
+                () => `{"{@body const d0 = 9}"}`,
+                () => "<svg>{#if 1}",
+              ])(),
+          ]),
+        ),
+      () => `<svg>{${endlessRequest()}}</svg>`,
       () =>
         depth <= 0
           ? ""
@@ -638,9 +874,10 @@ function encode(value) {
   if (
     typeof value === "object" &&
     value !== null &&
-    !Array.isArray(value) &&
     value !== DRAWING_MATH &&
-    ![Object.prototype, null].includes(Object.getPrototypeOf(value))
+    ![Object.prototype, Array.prototype, null].includes(
+      Object.getPrototypeOf(value),
+    )
   )
     return { $other: true };
   if (value === undefined) return { $undefined: true };
@@ -728,6 +965,12 @@ for (let index = 0; index < count; index += 1) {
     const template = random() < 0.3 ? damaged(pick(realDrawings)) : drawing();
     record("template", template, (text, budget) =>
       toValidSvg(expandTemplate(text, budget)),
+    );
+    // By itself as well: among other markup, something else is often refused.
+    record(
+      "template",
+      `<svg>${repeatedDefinitions([])}</svg>`,
+      (source, budget) => toValidSvg(expandTemplate(source, budget)),
     );
     const text = answer(2);
     recordAnswer(random() < 0.2 ? damaged(text) : text);

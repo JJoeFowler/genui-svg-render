@@ -221,6 +221,25 @@ def _drawing(budget: Budget) -> _Drawing:
     return drawing
 
 
+def _has_variables(node: Function) -> bool:
+    """Say whether the parameters of a function are variables and not plain values.
+
+    Args:
+        node: The function.
+
+    Returns:
+        True for one with statements, for one with a fallback, which may ask for a
+        parameter before it has a value, and for one whose expression changes a
+        parameter, in a function inside it.
+
+    """
+    return (
+        isinstance(node.body, Block)
+        or node.parameters.has_fallbacks
+        or node.changes_parameters
+    )
+
+
 @dataclass
 class _Loop:
     """A loop whose instructions are being made.
@@ -603,7 +622,8 @@ class _Compiler:
         which puts the arguments under their names. All others take their arguments
         apart with instructions of their own. With statements or a fallback the
         parameters are variables, which have no value until their turn: a fallback that
-        asks for a later one is refused, as in JavaScript.
+        asks for a later one is refused, as in JavaScript. They are variables, too, when
+        a function inside an expression changes one. Both ways cost the same steps.
 
         Args:
             node: The function.
@@ -611,9 +631,13 @@ class _Compiler:
         """
         parameters, body = node.parameters, node.body
         inner = _Compiler(self._drawing)
-        is_plain = parameters.rest is None and all(
-            isinstance(item.target, str) and item.fallback is None
-            for item in parameters.items
+        is_plain = (
+            not node.changes_parameters
+            and parameters.rest is None
+            and all(
+                isinstance(item.target, str) and item.fallback is None
+                for item in parameters.items
+            )
         )
         if is_plain and not isinstance(body, Block):
             yield inner._node(body)
@@ -629,7 +653,7 @@ class _Compiler:
         variables: list[Declared] = []
         if isinstance(body, Block):
             names += len(body.names)
-        if isinstance(body, Block) or parameters.has_fallbacks:
+        if _has_variables(node):
             variables = [Declared(name, is_constant=False) for name in parameters.names]
         plan = _statements.FunctionPlan(node.name, variables, names, inner._code)
         self._emit(
@@ -651,10 +675,7 @@ class _Compiler:
 
         """
         body, parameters = node.body, node.parameters
-        # The parameters of a function with statements are variables, too, and those
-        # that a fallback may ask for before they have a value.
-        has_variables = isinstance(body, Block) or parameters.has_fallbacks
-        store = _statements.initialize if has_variables else _statements.store
+        store = _statements.initialize if _has_variables(node) else _statements.store
         for index, item in enumerate(parameters.items):
             self._emit(_statements.pick_item(index))
             yield from self._element(item, store)

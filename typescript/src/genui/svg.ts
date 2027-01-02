@@ -29,10 +29,20 @@ import {
   spend,
   type Budget,
 } from "./budget.js";
-import { DrawingSet, ListIterator, share, type Scope } from "./containers.js";
 import {
-  LazyDefinition,
+  DrawingSet,
+  EmptyPlaces,
+  ListIterator,
+  refusedPlaces,
+  share,
+  type Scope,
+} from "./containers.js";
+import {
+  DefinitionList,
+  enterDefinitions,
   readDefinition,
+  type DefinitionPlace,
+  type Surroundings,
   type WrittenDefinition,
 } from "./definitions.js";
 import {
@@ -48,7 +58,6 @@ import {
   skipComment,
   useDefinitions,
   type Pattern,
-  type Resolver,
 } from "./expr.js";
 import { NAMED_CHARACTERS } from "./entities.js";
 import { rawSections, readDoctype } from "./raw-sections.js";
@@ -120,8 +129,29 @@ type TemplateNode =
       quote: Quote | null;
     }
   | { type: "define"; written: WrittenDefinition }
-  | ({ type: "each"; body: TemplateNode[] } & EachHead)
-  | { type: "if"; branches: { src: string | null; body: TemplateNode[] }[] };
+  | ({ type: "each"; body: TemplateBody } & EachHead)
+  | { type: "if"; branches: TemplateBranch[] };
+
+/** What a drawing or one of its blocks holds. */
+interface TemplateBody {
+  /** The nodes, in order. */
+  nodes: TemplateNode[];
+
+  /**
+   * The definitions among them, each with its place in `nodes`. They are listed
+   * here while the template is read, since every round of a loop needs them.
+   */
+  definitions: DefinitionList;
+}
+
+/** One branch of an `#if`. */
+interface TemplateBranch {
+  /** Its condition, or null for `:else`. */
+  src: string | null;
+
+  /** What it shows. */
+  body: TemplateBody;
+}
 
 /**
  * A block tag's inside: `#each`, `#if`, `:else` or `/each`, and whatever
@@ -446,11 +476,11 @@ function tokenizeTemplate(src: string): TemplateToken[] {
  * kept as its source rather than drawn wrong.
  *
  * @param tokens - The tokens, as `tokenizeTemplate` gives them.
- * @returns The outermost nodes, in order.
+ * @returns The outermost nodes, in order, with the definitions among them.
  * @throws {ExprError} With `bad-template` for blocks that do not match each
  *   other, or `too-deep` past `MAX_BLOCKS`.
  */
-function buildTree(tokens: TemplateToken[]): TemplateNode[] {
+function buildTree(tokens: TemplateToken[]): TemplateBody {
   let k = 0;
   let depth = 0;
 
@@ -466,10 +496,11 @@ function buildTree(tokens: TemplateToken[]): TemplateNode[] {
    *   is none left.
    * @throws {ExprError} As `buildTree` does.
    */
-  const block = (stops: TemplateToken["t"][]): TemplateNode[] => {
+  const block = (stops: TemplateToken["t"][]): TemplateBody => {
     if (++depth > MAX_BLOCKS)
       throw new ExprError("Blocks nested too deeply", "too-deep");
     const nodes: TemplateNode[] = [];
+    const definitions = new DefinitionList();
     for (let tok = tokens[k]; tok && !stops.includes(tok.t); tok = tokens[k]) {
       k++;
       switch (tok.t) {
@@ -485,6 +516,7 @@ function buildTree(tokens: TemplateToken[]): TemplateNode[] {
           });
           break;
         case "define":
+          definitions.add({ start: nodes.length, written: tok.written });
           nodes.push({ type: "define", written: tok.written });
           break;
         case "each": {
@@ -503,7 +535,7 @@ function buildTree(tokens: TemplateToken[]): TemplateNode[] {
           break;
         }
         case "if": {
-          const branches: { src: string | null; body: TemplateNode[] }[] = [
+          const branches: TemplateBranch[] = [
             { src: tok.src, body: block(["elseif", "else", "endif"]) },
           ];
           for (let b = tokens[k]; b && b.t !== "endif"; b = tokens[k]) {
@@ -526,7 +558,7 @@ function buildTree(tokens: TemplateToken[]): TemplateNode[] {
       }
     }
     depth--;
-    return nodes;
+    return { nodes, definitions };
   };
   return block([]);
 }
@@ -708,8 +740,8 @@ class Writer {
    * @param v - The value. Functions show nothing.
    * @param escape - What makes a text safe where it goes.
    * @param separator - What goes between an array's items, at every depth.
-   * @throws {ExprError} With `bad-type` for an object, `too-large` past
-   *   `MAX_MARKUP`, or `too-much-work` when the budget runs out.
+   * @throws {ExprError} With `bad-type` for an object or an `Array(n)` that is
+   *   not filled, `too-large` past `MAX_MARKUP`, or `too-much-work` when the budget runs out.
    */
   value(v: unknown, escape: (s: string) => string, separator = ""): void {
     /** The arrays begun, each with the place of its next item. */
@@ -725,6 +757,7 @@ class Writer {
      */
     const show = (item: unknown) => {
       spend(this.budget);
+      if (item instanceof EmptyPlaces) throw refusedPlaces();
       if (Array.isArray(item)) {
         // Measuring it refuses an array that holds itself. Its size is not
         // charged, so the walk is.
@@ -865,96 +898,41 @@ export function listItems(list: unknown, budget: Budget): unknown[] {
 }
 
 /**
- * The scope of a block with the names its definitions give.
+ * Sets which definitions the expressions that run next can see.
  *
- * Setting up a definition is charged like copying a name, whether it gives a
- * name or not: a line that can't be read gives none, and a loop could hold
- * thousands of those.
- *
- * @param definitions - The definitions in the block, in order. When two give
- *   the same name, the last one counts.
- * @param scope - The names around it.
- * @param budget - The drawing's budget, charged for the names copied and the
- *   definitions.
- * @returns A new scope, or the same one when nothing is defined.
+ * @param budget - The drawing's budget.
+ * @param place - Where they stand, or null where nothing is defined.
  */
-export function defineIn(
-  definitions: WrittenDefinition[],
-  scope: Scope,
-  budget: Budget,
-): Scope {
-  if (definitions.length === 0) return scope;
-  chargeNames(budget, Object.keys(scope).length + setUpCount(definitions));
-  // As in `render`.
-  const inner: Scope = Object.assign(Object.create(null) as Scope, scope);
-  for (const written of definitions) {
-    const definition = new LazyDefinition(written, inner, budget);
-    for (const name of written.names) inner[name] = definition;
-  }
-  return inner;
-}
+const standAt = (budget: Budget, place: DefinitionPlace | null): void => {
+  useDefinitions(budget, place?.find ?? (() => undefined));
+};
 
 /**
- * What setting up some definitions counts for, in names.
- *
- * @param definitions - The definitions.
- * @returns One for each and one for each name it gives.
- */
-const setUpCount = (definitions: WrittenDefinition[]): number =>
-  definitions.reduce((sum, { names }) => sum + 1 + names.length, 0);
-
-/**
- * A scope without the names that definitions inside it give again: those are
- * looked up last, and would be hidden by the names from further out.
- *
- * @param names - The names the definitions give.
- * @param scope - The names from further out.
- * @param budget - The drawing's budget, charged for a copy.
- * @returns A new scope, or the same one when no name is in both.
- */
-export function withoutNames(
-  names: string[],
-  scope: Scope,
-  budget: Budget,
-): Scope {
-  const hidden = new Set(names.filter((name) => name in scope));
-  if (hidden.size === 0) return scope;
-  chargeNames(budget, Object.keys(scope).length);
-  // As in `render`.
-  const left: Scope = Object.assign(Object.create(null) as Scope, scope);
-  for (const name of hidden) Reflect.deleteProperty(left, name);
-  return left;
-}
-
-/**
- * The definitions among some nodes, without those in blocks inside.
- *
- * @param nodes - The nodes.
- * @returns The definitions, in order.
- */
-const definitionsIn = (nodes: TemplateNode[]): WrittenDefinition[] =>
-  nodes.flatMap((node) => (node.type === "define" ? [node.written] : []));
-
-/**
- * Runs the body of a block: its definitions are set up, and then its nodes run.
+ * Runs the body of a block, or a whole drawing: its definitions are set up, and
+ * then its nodes run.
  *
  * Its nodes are charged each time, all at once. Text and definitions cost no
- * step when they are passed, and a loop could go past any number of them.
+ * step when they are passed, and a loop could go past any number of them. An
+ * answer can run the same drawing thousands of times, too.
  *
- * @param nodes - What the block holds.
- * @param scope - The names around it.
+ * @param body - What the block holds.
+ * @param around - What the code around it can see, which holds again once it is
+ *   done.
  * @param budget - The drawing's budget.
  * @param out - Where the markup goes.
  * @throws {ExprError} As `render` does.
  */
 function runBody(
-  nodes: TemplateNode[],
-  scope: Scope,
+  body: TemplateBody,
+  around: Surroundings,
   budget: Budget,
   out: Writer,
 ): void {
-  chargePlaces(budget, nodes.length);
-  render(nodes, defineIn(definitionsIn(nodes), scope, budget), budget, out);
+  chargePlaces(budget, body.nodes.length);
+  const inside = enterDefinitions(body.definitions, 0, around, budget);
+  standAt(budget, inside.place);
+  render(body.nodes, inside, budget, out);
+  standAt(budget, around.place);
 }
 
 /**
@@ -963,15 +941,17 @@ function runBody(
  * an unquoted attribute value it is quoted and escaped, and a `style` object
  * becomes CSS without the properties that are not set. An attribute whose value
  * is null, undefined, false or a function is left out. A definition gives its
- * names to everything beside it and inside that, wherever it stands. An `#each`
- * renders its body once per item of an array, a set, a string or anything
+ * names to everything beside it and inside that, wherever it stands; of two with
+ * the same name the last one before a node counts for it (`DefinitionPlace`), so
+ * the place moves on with each definition passed. An `#each` renders its body once per item of an array, a set, a string or anything
  * with a `length` (Svelte's `{#each {length: 5} as _, i}`), with the item and
  * its index added to a fresh scope; null or undefined render nothing, as in
  * Svelte. An `#if` renders its first branch whose condition holds. Every
  * expression and loop round spends from `budget`.
  *
  * @param nodes - The nodes to run, in order.
- * @param scope - The names of the blocks around them.
+ * @param inside - What the first node can see. `useDefinitions` has been given
+ *   its place already.
  * @param budget - The drawing's budget.
  * @param out - Where the markup goes.
  * @throws {ExprError} With `bad-template` when an `#each` is given no list, and
@@ -979,13 +959,18 @@ function runBody(
  */
 function render(
   nodes: TemplateNode[],
-  scope: Scope,
+  inside: Surroundings,
   budget: Budget,
   out: Writer,
 ): void {
-  for (const n of nodes) {
-    if (n.type === "define") continue;
-    if (n.type === "text") out.add(n.s);
+  const { scope } = inside;
+  let { place } = inside;
+  for (const [position, n] of nodes.entries()) {
+    if (n.type === "define") {
+      // What follows sees this one. It stands before the next node's place.
+      const next = place?.moveTo(position + 1) ?? null;
+      if (next !== place) standAt(budget, (place = next));
+    } else if (n.type === "text") out.add(n.s);
     else if (n.type === "expr") {
       const v = evalInDrawing(n.src, scope, budget);
       if (!n.attribute) {
@@ -1030,13 +1015,13 @@ function render(
         bindItem(n.item, item, inner, budget);
         for (const name of n.names) share(inner[name]);
         if (n.index) inner[n.index] = i;
-        runBody(n.body, inner, budget, out);
+        runBody(n.body, { scope: inner, place }, budget, out);
       }
     } else {
       const branch = n.branches.find(
         (b) => b.src === null || evalInDrawing(b.src, scope, budget),
       );
-      if (branch) runBody(branch.body, scope, budget, out);
+      if (branch) runBody(branch.body, { scope, place }, budget, out);
     }
   }
 }
@@ -1062,7 +1047,9 @@ export const expandTemplate = (
   scope: Scope = {},
 ): string => {
   const names = callerScope(scope);
-  return refusing(() => runTemplate(readTemplate(markup), budget, names));
+  return refusing(() =>
+    runTemplate(readTemplate(markup), budget, { scope: names, place: null }),
+  );
 };
 
 /**
@@ -1072,59 +1059,29 @@ export const expandTemplate = (
  * @returns Its tree.
  * @throws {ExprError} When the template is broken or too large.
  */
-export const readTemplate = (markup: string): TemplateNode[] =>
+export const readTemplate = (markup: string): TemplateBody =>
   buildTree(tokenizeTemplate(markup));
 
 /**
  * Runs a template that has been read.
  *
  * The definitions around the drawing see each other and not the drawing's own,
- * which are written inside it (`LazyDefinition`).
+ * which are written inside it (`DefinitionPlace`).
  *
- * @param nodes - Its tree.
+ * @param template - Its tree.
  * @param budget - The drawing's budget.
- * @param scope - The names it can see. Unlike `expandTemplate`, this trusts
- *   them.
- * @param outside - Finds the definitions around the drawing. Its own come
- *   first.
+ * @param around - What it can see of the names around it. Unlike
+ *   `expandTemplate`, this trusts them.
  * @returns The markup.
  * @throws {ExprError} As `expandTemplate` does.
  */
 export function runTemplate(
-  nodes: TemplateNode[],
+  template: TemplateBody,
   budget: Budget,
-  scope: Scope,
-  outside: Resolver = () => undefined,
+  around: Surroundings,
 ): string {
-  // These are looked up and not put into the scope, which each function call
-  // copies: an answer can have a hundred of them.
-  const own = new Map<string, LazyDefinition>();
-
-  /**
-   * Finds a definition: the drawing's own first, then one from around it.
-   *
-   * @param name - The name.
-   * @returns The definition, or undefined when neither has the name.
-   */
-  const visible: Resolver = (name) => own.get(name) ?? outside(name);
-
-  // An answer can run the same drawing thousands of times, so its nodes and
-  // definitions are charged as those of a block are.
-  chargePlaces(budget, nodes.length);
-  const definitions = definitionsIn(nodes);
-  chargeNames(budget, setUpCount(definitions));
-  const seen = withoutNames(
-    definitions.flatMap(({ names }) => names),
-    scope,
-    budget,
-  );
-  for (const written of definitions) {
-    const definition = new LazyDefinition(written, seen, budget, visible);
-    for (const name of written.names) own.set(name, definition);
-  }
-  useDefinitions(budget, visible);
   const out = new Writer(budget);
-  render(nodes, seen, budget, out);
+  runBody(template, around, budget, out);
   return out.toString();
 }
 
@@ -1135,22 +1092,20 @@ export function runTemplate(
  * attributes no reader accepts, is in no result that could be charged. So the
  * markup costs its length before it is finished.
  *
- * @param nodes - The template's tree.
+ * @param template - Its tree.
  * @param budget - The drawing's budget.
- * @param scope - The names it can see, as for `runTemplate`.
+ * @param around - What it can see of the names around it, as for `runTemplate`.
  * @param options - The color and font of the page.
- * @param outside - Finds the definitions around the drawing.
  * @returns The SVG.
  * @throws {ExprError} As `runTemplate` and `toValidSvg` do.
  */
 export function drawTemplate(
-  nodes: TemplateNode[],
+  template: TemplateBody,
   budget: Budget,
-  scope: Scope,
+  around: Surroundings,
   options: SvgOptions,
-  outside?: Resolver,
 ): string {
-  const markup = runTemplate(nodes, budget, scope, outside);
+  const markup = runTemplate(template, budget, around);
   spend(budget, markup.length);
   return toValidSvg(markup, options);
 }
@@ -1597,9 +1552,10 @@ export interface DrawingOptions extends SvgOptions {
 
   /**
    * How many steps of work each drawing may take before it is refused with
-   * `too-much-work`: a whole number from 1 up, 85,000,000 when left out. All
-   * drawings of one answer together may take twice as many. Lower it where a
-   * drawing must be done soon, and raise it for one that needs more.
+   * `too-much-work`: a whole number from 1 up to 2^53 - 1, 85,000,000 when left
+   * out. All drawings of one answer together may take twice as many, and at
+   * most 2^53 - 1. Lower it where a drawing must be done soon, and raise it for
+   * one that needs more. It limits counted steps and not seconds.
    */
   maxSteps?: number | undefined;
 }
@@ -1771,6 +1727,11 @@ export function genuiSvgToSvg(
   const budget = drawingBudget(maxSteps);
   const names = callerScope(scope ?? {});
   return refusing(() =>
-    drawTemplate(readTemplate(markup), budget, names, options),
+    drawTemplate(
+      readTemplate(markup),
+      budget,
+      { scope: names, place: null },
+      options,
+    ),
   );
 }

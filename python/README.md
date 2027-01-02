@@ -82,6 +82,7 @@ Both give the same output for the same drawing, with these exceptions:
 - `sin`, `cos`, `tan`, `exp`, `log` and the other functions of `Math` have the digits Node.js gives. A browser may round the last one differently. Powers are the same everywhere, because both packages work them out themselves.
 - A place in an answer is counted in Python's characters, and in TypeScript in JavaScript's, which counts an emoji as two.
 - An expression with about ten thousand operators in a row or more, a call with more than a hundred thousand arguments, `JSON.stringify` of more than about a thousand lists inside each other, or dozens of calls inside each other that each hold dozens of nested blocks, can fill JavaScript's call stack. TypeScript then refuses it with the code `native-error`, and Python evaluates it.
+- `toUpperCase()` and `toLowerCase()` know the letters of the Unicode version that Python has, and in TypeScript those of the JavaScript engine. For a letter that is newer than one of them, the two can differ.
 - Python is about ten to twenty times slower, and one expression of nearly 2,000,000 characters can use almost 1 GB of memory while it is read.
 
 ## Develop

@@ -2,6 +2,13 @@
  * The limit on how much work one drawing may do, the size its values count for,
  * and the one error a refusal is.
  *
+ * These are counted allowances: exact, and the same on every computer and in
+ * the Python package. What they take in seconds and bytes depends on the
+ * computer and is measured nowhere here. The prices below are chosen so that
+ * both stay in proportion, and the documentation says what was measured. A hard
+ * limit on time or memory is for the calling program to set, around the whole
+ * conversion.
+ *
  * The rule for every change: whatever loops, copies, sets up, keeps, looks up
  * or writes something whose amount the drawing decides is charged here first,
  * steps for the time and size for the memory. These are the places, and what
@@ -159,24 +166,24 @@ export interface Budget {
 const DEFAULT_MAX_STEPS = 85_000_000;
 
 /**
- * The size of what one drawing may make. It keeps the memory within bounds, so
- * unlike the steps it is no choice of the caller's.
+ * The size of what one drawing may make. It stands for the memory, so unlike
+ * the steps it is no choice of the caller's.
  */
 const MAX_SIZE = 8_000_000;
 
 /**
  * A fresh budget.
  *
- * @param maxSteps - How many steps it allows: a whole number from 1 up. There is
- *   no value for "no limit", because a drawing can go on without end, but the
- *   number may be as large as you like.
+ * @param maxSteps - How many steps it allows: a whole number from 1 up to 2^53 -
+ *   1, the last one that can be counted down to one by one. There is no value
+ *   for "no limit", because a drawing can go on without end.
  * @returns A new budget, which one drawing uses up.
  * @throws {RangeError} For anything else.
  */
 export function drawingBudget(maxSteps: number = DEFAULT_MAX_STEPS): Budget {
   if (!Number.isSafeInteger(maxSteps) || maxSteps < 1)
     throw new RangeError(
-      `maxSteps must be a whole number from 1 up, not ${String(maxSteps)}`,
+      `maxSteps must be a whole number from 1 to ${String(Number.MAX_SAFE_INTEGER)}, not ${String(maxSteps)}`,
     );
   return { steps: maxSteps, size: MAX_SIZE, depth: 0 };
 }
@@ -204,6 +211,9 @@ interface DrawingState {
 
   /** Whether the drawing has changed an array or object it made. */
   hasChanged: boolean;
+
+  /** How often it did, for `changeCount`. */
+  changes: number;
 
   /** Whether it did so since `sizes` was last emptied. */
   isStale: boolean;
@@ -247,6 +257,7 @@ function stateOf(budget: Budget): DrawingState {
       sizes: new WeakMap(),
       holdsFunction: new WeakSet(),
       hasChanged: false,
+      changes: 0,
       isStale: false,
       walked: [],
     };
@@ -266,8 +277,19 @@ function stateOf(budget: Budget): DrawingState {
 export function noteChange(budget: Budget): void {
   const state = stateOf(budget);
   state.hasChanged = true;
+  state.changes++;
   state.isStale = true;
 }
+
+/**
+ * How many changes `noteChange` has been told of. A method that calls the
+ * drawing's own code compares it with the count before, to see whether that code
+ * changed anything.
+ *
+ * @param budget - The drawing's budget.
+ * @returns The count, which only ever grows while a drawing runs.
+ */
+export const changeCount = (budget: Budget): number => stateOf(budget).changes;
 
 /**
  * Runs a built-in that walks an array while it calls the drawing's own code.
@@ -323,6 +345,16 @@ function isList(value: object): boolean {
 }
 
 /**
+ * Whether a value takes one place and holds nothing, so that putting another
+ * such value in its place leaves every size as it was.
+ *
+ * @param value - Any value.
+ * @returns True for numbers, booleans, null and undefined.
+ */
+export const isSmall = (value: Value): boolean =>
+  value === null || !/^(?:object|string|function)$/.test(typeof value);
+
+/**
  * How many values an array or object stands for: one for itself plus the size
  * of everything it holds, counted once per place it appears, so `[a, a, a]`
  * stands for three times `a`. An item counts for at least one, because an empty
@@ -343,12 +375,20 @@ function isList(value: object): boolean {
  * in any case. So is a walk that ends in a refusal, because the next drawing
  * may do the same again.
  *
+ * What a walk that ends in a refusal has measured until then depends on the
+ * order it goes in, and so does its charge. So the order is fixed: an object's
+ * properties come in the order of `Object.values`, which is numbers first, and
+ * of several containers not measured yet the last one is done first. Each is
+ * looked at twice, once to find the containers in it and once to add them up. A
+ * container that is found inside another one while that one is being added up
+ * can only be one that holds it.
+ *
  * @param v - Any value.
  * @param budget - The drawing's budget.
  * @param isWalkPaid - Whether the caller charges the size this returns, or has
  *   charged it, which pays for the walk as well.
  * @returns A string's length, 1 for any other value that holds nothing, and for
- *   a container 1 more than all that is in it.
+ *   a container 1 more than all that is in it, but at most `PAST_ANY_BUDGET`.
  * @throws {ExprError} With `too-deep` for a value that holds itself, or
  *   `too-much-work` when the budget runs out.
  */
@@ -412,7 +452,8 @@ export function logicalSize(
       continue;
     }
     waiting.pop();
-    sizes.set(next, size);
+    // A caller's value can hold the same list so often that the sum is endless.
+    sizes.set(next, Math.min(size, PAST_ANY_BUDGET));
     // A set, an iterator or empty places hold nothing that is looked at.
     if (isList(next)) places += 1 + items.length;
     if (
@@ -478,8 +519,23 @@ export function chargeCoercion(budget: Budget, v: Value): void {
 }
 
 /**
+ * A size no budget can pay, one more than a number can count exactly. Whatever
+ * is larger, endless or not a number is taken for this much, so that no such
+ * value ever gets into a budget.
+ */
+export const PAST_ANY_BUDGET = 2 ** 53;
+
+/**
  * Spends steps and `size` items or characters; past the budget the drawing is
  * refused. So is one whose budget is not a number, which is never past 0.
+ *
+ * What can't be paid uses up everything that was left, whether it asks for a
+ * little too much or for an endless amount, as `"x".padEnd(Infinity)` does. So
+ * in an answer it takes the same share from the drawings after it. A size from
+ * `PAST_ANY_BUDGET` up is refused for any budget, and leaves a fixed number: by
+ * plain subtraction an endless one would leave -Infinity, or NaN when a caller
+ * gave an endless budget, and large ones would round another way than in the
+ * Python package.
  *
  * @param budget - The drawing's budget, which this lowers.
  * @param size - Items or characters about to be made; 0 for a step that makes
@@ -491,7 +547,8 @@ export function chargeCoercion(budget: Budget, v: Value): void {
  */
 export function spend(budget: Budget, size = 0, steps = 1): void {
   budget.steps -= steps;
-  budget.size -= size;
+  // Asked this way round, NaN is too much as well.
+  budget.size = size < PAST_ANY_BUDGET ? budget.size - size : -PAST_ANY_BUDGET;
   if (!(budget.steps >= 0))
     throw new ExprError(
       "The drawing needs too much work: more steps than maxSteps allows",

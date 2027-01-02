@@ -14,7 +14,12 @@ import {
   expectedOutcome,
   loadCases,
 } from "./case-format.js";
-import { drawingsWithNode, expandWithNode, PAGE } from "./node-reference.js";
+import {
+  drawingsWithNode,
+  expandWithNode,
+  PAGE,
+  withLastDigitsOf,
+} from "./node-reference.js";
 
 /** The repository's shared cases folder. */
 const CASES_FOLDER = join(import.meta.dirname, "..", "..", "cases");
@@ -164,10 +169,47 @@ describe("Node.js on the shared cases", () => {
         toValidSvg(markup),
       );
 
-      // Assert: as many drawings as the case expects, in the same order, each the
-      // same to the last digit.
-      expect(drawn).toStrictEqual(expected.output.map(({ svg }) => svg));
+      // Assert: as many drawings as the case expects, in the same order, each
+      // the same. Only the last digits of long numbers may differ, because the
+      // ones Node.js gives for a power depend on the computer.
+      const wanted = expected.output.map(({ svg }) => svg);
+      const compared = drawn.map((svg, index) =>
+        withLastDigitsOf(svg, wanted[index] ?? ""),
+      );
+      expect(compared).toStrictEqual(wanted);
     },
     ONE_ANSWER_TIMEOUT,
+  );
+});
+
+describe("withLastDigitsOf", () => {
+  /**
+   * The comparison with Node.js is only worth something if it forgives the last
+   * digit and nothing else. The first pair is from a real drawing, as Linux and
+   * Windows gave it.
+   */
+  it.each([
+    ["the last digit", "y 164.88210066666664", "y 164.88210066666667", true],
+    ["almost nothing for 0", "x 1.2246467991473532e-16", "x 0", true],
+    ["a digit that counts", "y 164.88210066666664", "y 164.8821", false],
+    ["a short number", "x 48.1", "x 48.2", false],
+    ["another way to write a number", "x 1.50", "x 1.5", false],
+    [
+      "a number too many",
+      "1 2.3333333333333335 4",
+      "2.3333333333333335 4",
+      false,
+    ],
+    ["a letter", "M 2.3333333333333335", "L 2.3333333333333335", false],
+  ])(
+    "with %s different gives the right verdict",
+    (_, text, reference, same) => {
+      // Act: bring the first text's last digits in line with the second's.
+      const compared = withLastDigitsOf(text, reference);
+
+      // Assert: the texts match now if nothing but the last digits differed, and
+      // otherwise still don't.
+      expect(compared === reference).toBe(same);
+    },
   );
 });

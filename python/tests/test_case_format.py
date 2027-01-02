@@ -7,6 +7,7 @@ itself, so they cannot be shared cases.
 
 import json
 import math
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -15,6 +16,7 @@ from case_format import (
     Implementation,
     LoadedCase,
     Refusal,
+    WithBudgetLeft,
     decode,
     expected_outcome,
     is_same,
@@ -281,6 +283,52 @@ def test_load_cases_with_a_line_separator_in_a_string_reads_one_case(
             {
                 "a.jsonl": lines(
                     {
+                        "name": "d",
+                        "guards": "g",
+                        "op": "drawing",
+                        "markup": "<svg/>",
+                        "svg": "<svg/>",
+                        "budgetLeft": {"steps": 1},
+                    }
+                )
+            },
+            "budgetLeft is for expand only",
+            id="budget-left-of-a-drawing",
+        ),
+        pytest.param(
+            {
+                "a.jsonl": lines(
+                    {
+                        "name": "d",
+                        "guards": "g",
+                        "expr": "1",
+                        "value": 1,
+                        "budgetLeft": {},
+                    }
+                )
+            },
+            "budgetLeft is empty",
+            id="budget-left-that-says-nothing",
+        ),
+        pytest.param(
+            {
+                "a.jsonl": lines(
+                    {
+                        "name": "d",
+                        "guards": "g",
+                        "expr": "1",
+                        "value": 1,
+                        "budgetLeft": {"depth": 1},
+                    }
+                )
+            },
+            "unknown budgetLeft field depth",
+            id="budget-left-with-an-unknown-field",
+        ),
+        pytest.param(
+            {
+                "a.jsonl": lines(
+                    {
                         "name": "e",
                         "guards": "g",
                         "op": "answer",
@@ -499,6 +547,62 @@ def test_run_case_with_an_expression_passes_its_decoded_parts_on(
     # Assert: the source was written out, the tag became the library's own undefined,
     # and the budget has the case's size and the usual steps.
     assert output == ["xx", {"x": UNDEFINED}, {"steps": 8_000_000, "size": 5}]
+
+
+@pytest.mark.parametrize(
+    ("size_spent", "size_left"),
+    [(2, 3), pytest.param(9, 0, id="more-than-there-was")],
+)
+def test_run_case_with_budget_left_gives_what_is_left(
+    tmp_path: Path, size_spent: int, size_left: int
+) -> None:
+    """What is left is the only sign of work that one package pays for and one doesn't.
+
+    A number below 0 only says that it ran out.
+    """
+    # Arrange: a case with a budget and what must be left of it, and a stand-in that
+    # takes a fixed amount from the budget and then refuses.
+    left = {"steps": 70, "size": size_left}
+    loaded = only_case(
+        tmp_path,
+        {
+            "a.jsonl": lines(
+                {
+                    "name": "a",
+                    "guards": "g",
+                    "expr": "x",
+                    "budget": {"steps": 100, "size": 5},
+                    "refuses": "syntax",
+                    "budgetLeft": left,
+                }
+            )
+        },
+    )
+
+    def spend_and_refuse(
+        _source: str, _scope: dict[str, object], budget: dict[str, int]
+    ) -> Refusal:
+        """Take 30 steps and some size.
+
+        Args:
+            budget: The budget to take them from.
+
+        Returns:
+            A refusal.
+
+        """
+        budget["steps"] -= 30
+        budget["size"] -= size_spent
+        return Refusal("syntax")
+
+    # Act: run it, and read what it expects.
+    actual = run_case(tmp_path, loaded, replace(ECHO, evaluate=spend_and_refuse))
+    expected = expected_outcome(tmp_path, loaded, UNDEFINED)
+
+    # Assert: both say what is left beside the refusal, and another number is no match.
+    assert actual == WithBudgetLeft(Refusal("syntax"), left)
+    assert is_same(actual, expected)
+    assert not is_same(actual, WithBudgetLeft(Refusal("syntax"), {**left, "steps": 1}))
 
 
 def test_run_case_with_a_drawing_in_a_file_trims_it_and_passes_the_options(

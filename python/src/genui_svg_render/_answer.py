@@ -10,32 +10,51 @@ that was not meant.
 
 It works in two steps: ``_Reader`` finds the pieces and nests them, and ``_Run`` goes
 through them, with one budget for the whole answer. No refusal goes further than the
-drawings it is about.
+drawings it is about. For the first step, ``MarkdownCode`` knows where the code in the
+text ends, and ``PageLexer`` which parts of a tag or of a ``{…}`` are only text or a
+comment.
+
+Reading costs no steps, so the first step keeps a count of its own: whatever it looks at
+ahead of its place goes through ``LookAhead``.
 """
 
 from __future__ import annotations
 
 import re
 from bisect import bisect_left
-from collections.abc import Callable, Sequence
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from functools import partial
 
-from genui_svg_render._budget import Budget, charge_names, drawing_budget, spend
-from genui_svg_render._containers import Definition, Scope, share
-from genui_svg_render._definitions import LazyDefinition, WrittenDefinition
+from genui_svg_render._budget import (
+    LARGEST_COUNT,
+    Budget,
+    charge_names,
+    drawing_budget,
+    spend,
+)
+from genui_svg_render._containers import Scope, share
+from genui_svg_render._definitions import (
+    DefinitionList,
+    DefinitionPlace,
+    RunningDefinitions,
+    Surroundings,
+    WrittenDefinition,
+    enter_definitions,
+    without_names,
+)
 from genui_svg_render._errors import ExprError, RefusalCode, as_refusal
 from genui_svg_render._evaluator import (
     bind_item,
     evaluate,
     start_next,
-    use_definitions,
 )
+from genui_svg_render._look_ahead import LookAhead
+from genui_svg_render._markdown_code import MarkdownCode
+from genui_svg_render._page_lexer import PageLexer
+from genui_svg_render._randomness import next_random
 from genui_svg_render._renderer import (
-    define_in,
     list_items,
     read_template,
-    without_names,
 )
 from genui_svg_render._standalone import SvgOptions, draw_template
 from genui_svg_render._template import (
@@ -43,7 +62,7 @@ from genui_svg_render._template import (
     ElseTag,
     EndTag,
     IfTag,
-    TemplateNode,
+    TemplateBody,
     read_block_tag,
 )
 from genui_svg_render._text import WHITESPACE, WHITESPACE_CLASS, from_units, to_units
@@ -82,7 +101,7 @@ class _WrittenDrawing:
 
     start: int
     end: int
-    template: list[TemplateNode] | ExprError
+    template: TemplateBody | ExprError
 
 
 @dataclass(eq=False)
@@ -91,28 +110,22 @@ class _Contents:
 
     Attributes:
         parts: The drawings, and the blocks that hold any, in order.
-        definitions: The definitions, with their places.
-        written: The same definitions without their places, as a drawing in a block
-            needs them: there the last one of a name counts, wherever it stands. The
-            list is made while the answer is read, since every round of a loop asks for
-            it.
+        definitions: The definitions, each with the place where its tag stands.
 
     """
 
     parts: list[_WrittenDrawing | _Block] = field(default_factory=list)
-    definitions: list[tuple[int, WrittenDefinition]] = field(default_factory=list)
-    written: list[WrittenDefinition] = field(default_factory=list)
+    definitions: DefinitionList = field(default_factory=DefinitionList)
 
     def add_definition(self, start: int, written: WrittenDefinition) -> None:
-        """Add a definition to both lists, after those already there.
+        """Add a definition, which stands after those already there.
 
         Args:
             start: Where its tag stands.
             written: The definition.
 
         """
-        self.definitions.append((start, written))
-        self.written.append(written)
+        self.definitions.add(start, written)
 
 
 @dataclass(eq=False)
@@ -125,8 +138,10 @@ class _Block:
         branches: One, or those of an ``{#if}`` with their conditions, None for
             ``{:else}``.
         error: Why nothing in it can be shown, or None.
-        is_doubtful: Whether its tag stands in a drawing that never ends. Then it may be
-            a part of that drawing, and is only text when it never closes.
+        is_doubtful: Whether its tag is only text when its end never comes. So it is for
+            one in a drawing that never ends, which may be a part of that drawing. And
+            so it is, outside all other blocks, for an ``{#await}`` and for a tag
+            without its ``}``, which may be a word in a sentence.
         held: The drawings and blocks of all branches together, once it is closed.
             Refusing it goes through these and not through the branches: it can have
             hundreds of thousands without a drawing, and stand in a loop.
@@ -141,40 +156,60 @@ class _Block:
     held: list[_WrittenDrawing | _Block] = field(default_factory=list)
 
 
+# What stands for the list of an {#each} whose tag can't be read.
+_UNREAD_EACH = EachTag("", "_", [], None)
+
 # Blocks nested deeper than this are not nested any further, and nothing in them is
 # shown.
 _MAX_BLOCKS = 64
 
-# How many characters may be read in vain for the end of a brace or a drawing that never
-# ends. Each such search goes on to the end of the answer, and after so many characters
-# no further end is looked for. It counts characters and not searches, because a short
-# answer can mention ``<svg`` in its sentences hundreds of times and still have a
-# drawing at the end, while a few dozen searches through the longest answer take most of
-# a minute.
-_MAX_SEARCHED = 16_000_000
+# What can start something that matters between drawings: code, a drawing, a brace, a
+# comment, or any other tag, whose attributes can hold source that is only text.
+_PIECE = re.compile(rf"`+|~{{3,}}|<svg(?=[{WHITESPACE_CLASS}/>])|<[A-Za-z]|\{{|<!--")
 
-_BLANK = WHITESPACE_CLASS.replace(r"\n", "")
-
-# What can start something that matters between drawings: code, a drawing, a tag in
-# braces or a comment.
-_PIECE = re.compile(rf"`+|~{{3,}}|<svg(?=[{WHITESPACE_CLASS}/>])|\{{|<!--")
-
-# The {…} this reads; any other belongs to a part of the page. What starts a branch
-# counts however it is misspelled, such as {:elseif …}, {:elsif …} or {else}: taken for
-# a part of the page, it would put the drawings of two branches into one.
+# How a definition, a block or its end starts. Together with _BRANCH these are the {…}
+# this reads; any other belongs to a part of the page. Any amount of space may stand in
+# it. Each "{" has only the space after it to look at, and no other "{" looks at the
+# same. That holds for _BRANCH, too.
+#
+# Space after the "#" or "/" is a mistake, as it is in a drawing. Such a tag counts as
+# what it was meant to be, and its block is refused (_read_tag).
 _TAG_IN_BRACES = re.compile(
-    rf"\{{[{WHITESPACE_CLASS}]*(?:@(?:body|module|const)|[#/](?:each|if|else)"
-    rf"|:[{WHITESPACE_CLASS}]*(?:each|if|[Ee][Ll][A-Za-z]*)|else(?:if)?|elif)\b",
+    rf"\{{[{WHITESPACE_CLASS}]*(?:@(?:body|module|const)"
+    rf"|[#/][{WHITESPACE_CLASS}]*(?:each|if|await))\b",
     re.ASCII,
 )
 
-# What a tag starts with that is no branch: a definition, a block or its end.
-_NO_BRANCH = ("@", "#", "/")
+# The space in such a tag that may not be there.
+_SPACE_IN_TAG = re.compile(rf"^([#/])[{WHITESPACE_CLASS}]+")
 
-# How far to look for that. The same limit holds in the TypeScript package.
-_TAG_START = 64
+# What can only be meant as a branch of a block, right or wrong: a colon with a word, a
+# number or nothing after it, such as {:else}, {:otherwise} or {:}, and "else" in any
+# other spelling, such as {else if b}, {elsif b}, {@else} or {/else}. Everything outside
+# ASCII counts as a letter.
+#
+# In an open block it must not be taken for a part of the page, since that would put the
+# drawings of two branches into one. No expression starts with a colon or with the word
+# "else". "elseif", "elsif" and "elif" could be names, but who writes them in an {#if}
+# means a branch. A longer word such as {elsewhere} is an expression, and a colon with
+# another sign, as in {:)}, is text.
+_NO_ASCII = rf"[^\x00-\x7f{WHITESPACE_CLASS}]"
+_BRANCH = re.compile(
+    rf"\{{[{WHITESPACE_CLASS}]*(?:(?:[:@#/][{WHITESPACE_CLASS}]*)?"
+    rf"(?:else(?:if)?|elsif|elif)(?![\w$]|{_NO_ASCII})"
+    rf"|:[{WHITESPACE_CLASS}]*(?:[\w$}}]|{_NO_ASCII}))",
+    re.ASCII,
+)
 
-# What can end a drawing or hide its end, outside its tags and inside one.
+# What a block's tag can't hold when its end was found by its braces alone: the next
+# tag, or a drawing. An end found behind these belongs to something else.
+_PAST_TAG = re.compile(
+    rf"{_TAG_IN_BRACES.pattern}|{_BRANCH.pattern}|<svg(?=[{WHITESPACE_CLASS}/>])",
+    re.ASCII,
+)
+
+# What can end a drawing or hide its end, outside its tags and inside one. A "</svg"
+# with space but no ">" after it is read no further than that space.
 _IN_CONTENT = re.compile(
     rf"\{{|<svg(?=[{WHITESPACE_CLASS}/>])|</svg[{WHITESPACE_CLASS}]*>|<!--"
     r"|<!\[CDATA\[|<[A-Za-z/]"
@@ -190,27 +225,6 @@ _OPENS_SVG = "<svg"
 # Where a drawing that never ends is taken to end.
 _SVG_TAG = re.compile(rf"<svg(?=[{WHITESPACE_CLASS}/>])|</svg[{WHITESPACE_CLASS}]*>")
 
-# The end of a paragraph, past which inline code does not go.
-_BLANK_LINE = re.compile(rf"\n[{_BLANK}]*\n")
-
-# What may stand before the marks of a code block in their line: space, and the marks of
-# a quotation.
-_BEFORE_FENCE = frozenset(WHITESPACE.replace("\n", "") + ">")
-
-# So many marks or more make a code block when they start a line.
-_FENCE = 3
-
-_BACKTICK_OR_LINE_END = re.compile("[`\n]")
-
-_BACKTICKS = re.compile("`+")
-
-# A line that can end a block of code: nothing but marks, in a quotation too. The lines
-# end where JavaScript ends them.
-_FENCE_LINE = re.compile(
-    r"(?:\A|(?<=[\n\r\u2028\u2029]))[ \t>]*(`{3,}|~{3,})[ \t\r]*"
-    r"(?=[\n\r\u2028\u2029]|\Z)"
-)
-
 # What matters for a condition of JSX in the text between drawings.
 _IN_PAGE = re.compile(r"\}|\?\.|\?\?|\?")
 
@@ -220,7 +234,7 @@ _BEFORE_CHOSEN = frozenset(WHITESPACE + "(")
 _AFTER_CHOSEN = frozenset(WHITESPACE + ")]")
 
 # What can follow a choice.
-_ENDS_CHOICE = ("}", ";", ",", ":")
+_ENDS_CHOICE = ("}", ";", ",", ":", "&&", "||", "??")
 
 _SURROGATE_PAIR = re.compile("[\ud800-\udbff][\udc00-\udfff]")
 
@@ -247,90 +261,98 @@ def _never_ends() -> ExprError:
     return ExprError("The drawing never ends", RefusalCode.BAD_TEMPLATE)
 
 
-class _CodeEnds:
-    """Finds where the pieces of code in an answer end, from front to back.
+def _given_up() -> ExprError:
+    """Make the refusal of everything that stands where the answer was given up.
 
-    The runs of backticks are listed by their length when the first inline code is met,
-    and the next empty line is kept until the reading has passed it. So the answer is
-    gone through once, however many pieces of code it has.
+    Returns:
+        The refusal.
+
     """
+    return ExprError(
+        "The answer makes its reader look ahead too often", RefusalCode.TOO_MUCH_WORK
+    )
 
-    def __init__(self, text: str) -> None:
-        """Prepare for one answer.
 
-        Args:
-            text: The answer, as UTF-16 units.
+def _end_of_drawing(text: str, start: int) -> int:
+    """Find where a drawing ends: after the ``</svg>`` that belongs to its ``<svg``.
 
-        """
-        self._text = text
-        # Where the runs of backticks start, in order, by their length.
-        self._runs: dict[int, list[int]] | None = None
-        # Where the last empty line looked for starts; -1 before the first.
-        self._blank_line = -1
+    One in a comment, an expression or an attribute does not count.
 
-    def find(self, start: int, marks: str) -> int:
-        """Find where a piece of code in Markdown ends.
+    It goes from one character that matters to the next and counts the ``<svg`` tags
+    open: one that closes itself, or a ``</svg>``, takes one off, and the drawing
+    ends when none is left. What matters differs inside a tag, where quotes hide a
+    ``>``, and outside one.
 
-        A block starts at the beginning of its line, after nothing but spaces and ``>``,
-        with three marks or more. It ends at a line that holds only the same mark, at
-        least as many times, or at the end of the answer. Backticks with another
-        backtick later in their line can't start a block, since Markdown allows none in
-        a block's first line; they are inline code, which ends at the next run of
-        exactly as many backticks, unless an empty line comes first. Marks that start
-        neither are plain text, so only they are passed over: skipping more would hide a
-        drawing after them.
+    Args:
+        text: The answer.
+        start: Where its ``<svg`` is.
 
-        Args:
-            start: Where its first mark is, never before that of an earlier call.
-            marks: Its marks: backticks, or tildes for a block.
+    Returns:
+        The place after it. Nothing behind that was read.
 
-        Returns:
-            The place after it. That is the end of the text for a block that never
-            closes, and just after the marks when they start no code.
+    Raises:
+        ExprError: If the drawing or a brace in it never ends.
 
-        """
-        text = self._text
-        after = start + len(marks)
-        before = start
-        while before > 0 and text[before - 1] in _BEFORE_FENCE:
-            before -= 1
-        starts_line = before == 0 or text[before - 1] == "\n"
-        # Backticks with another one later in their line are inline code.
-        following = _BACKTICK_OR_LINE_END.search(text, after)
-        is_inline = marks.startswith("`") and following and following.group() == "`"
-        if len(marks) >= _FENCE and starts_line and not is_inline:
-            for line in _FENCE_LINE.finditer(text, after):
-                if line[1].startswith(marks):
-                    return line.end()
-            return len(text)
-        if marks.startswith("~"):
-            return after
-        close = self._next_run(len(marks), after)
-        if close is None:
-            return after
-        if self._blank_line < after:
-            blank = _BLANK_LINE.search(text, after)
-            self._blank_line = len(text) if blank is None else blank.start()
-        return close + len(marks) if close < self._blank_line else after
+    """
+    depth = 0
+    position: int | None = start
+    # Whether the tag being read is an <svg …>; None outside a tag.
+    is_svg_tag: bool | None = None
+    while position is not None:
+        pattern = _IN_CONTENT if is_svg_tag is None else _IN_TAG
+        stop = pattern.search(text, position)
+        if stop is None:
+            break
+        found = stop.group()
+        position = stop.end()
+        if found == "{":
+            position = match_brace(text, stop.start()) + 1
+        elif found in _IN_QUOTES:
+            position = _end_of_quotes(text, position, found)
+        elif found == ">":
+            if is_svg_tag and text[stop.start() - 1] == "/":
+                depth -= 1
+            if is_svg_tag and depth == 0:
+                return position
+            is_svg_tag = None
+        elif found in _HIDES:
+            end = text.find(_HIDES[found], position)
+            position = None if end < 0 else end + len(_HIDES[found])
+        elif found == _OPENS_SVG:
+            depth += 1
+            is_svg_tag = True
+        elif found.startswith("</svg"):
+            depth -= 1
+            if depth == 0:
+                return position
+        else:
+            is_svg_tag = False
+    raise _never_ends()
 
-    def _next_run(self, length: int, position: int) -> int | None:
-        """Find the next run of exactly as many backticks.
 
-        Args:
-            length: How many.
-            position: Where to start.
+def _end_of_quotes(text: str, position: int, quote: str) -> int | None:
+    """Find where an attribute in quotes ends.
 
-        Returns:
-            Where it starts, or None when there is none.
+    An expression inside the quotes can hold the same quote.
 
-        """
-        if self._runs is None:
-            self._runs = {}
-            for run in _BACKTICKS.finditer(self._text):
-                self._runs.setdefault(len(run.group()), []).append(run.start())
-        places = self._runs.get(length, [])
-        index = bisect_left(places, position)
-        return places[index] if index < len(places) else None
+    Args:
+        text: The answer.
+        position: The place after the opening quote.
+        quote: The quote.
+
+    Returns:
+        The place after the closing one, or None when there is none.
+
+    Raises:
+        ExprError: If a brace in it never closes.
+
+    """
+    pattern = _IN_QUOTES[quote]
+    while (part := pattern.search(text, position)) is not None:
+        if part.group() == quote:
+            return part.end()
+        position = match_brace(text, part.start()) + 1
+    return None
 
 
 @dataclass(eq=False)
@@ -360,22 +382,28 @@ class _Conditions:
 
     Text around a drawing can hold a stray ``{`` or a question mark as well, and that
     must never cost a picture. So three things have to hold: the sign of the condition
-    stands directly before the drawing, with only space and ``(`` between; what can
-    follow a choice stands directly after it; and the brace around both is closed
-    further on. For a ``:`` a ``?`` must have come before it in the same brace, too.
+    stands directly before the drawing, with only space, comments and ``(`` between;
+    what can follow a choice stands directly after it; and the brace around both is
+    closed further on. For a ``:`` a ``?`` must have come before it in the same brace,
+    too. What can follow includes the sign of another condition: in
+    ``{a && <svg>…</svg> || b}`` the drawing is a choice as well.
 
-    It is told of everything in the order it stands, and looks at each character a fixed
-    number of times.
+    It is told of everything in the order it stands, but for the texts and comments of
+    the page, where a brace or a ``?`` means nothing.
     """
 
-    def __init__(self, text: str) -> None:
+    def __init__(self, text: str, page: PageLexer, ahead: LookAhead) -> None:
         """Start at the beginning of an answer.
 
         Args:
             text: The answer, as UTF-16 units.
+            page: Knows the comments in the braces read so far.
+            ahead: Counts what is looked at.
 
         """
         self._text = text
+        self._page = page
+        self._ahead = ahead
         # The braces open now, the innermost last.
         self._open: list[_OpenBrace] = []
 
@@ -393,17 +421,38 @@ class _Conditions:
         """
         if not self._open:
             return
+        self._ahead.charge(start, end)
         for found in _IN_PAGE.finditer(self._text, start, end):
             if found.group() == "?" and self._open:
                 self._open[-1].has_question = True
             elif found.group() == "}" and self._open:
-                for drawing in self._open.pop().chosen:
-                    if not isinstance(drawing.template, ExprError):
-                        drawing.template = ExprError(
-                            "A condition such as {a ? b : c} around a drawing is not "
-                            "supported; {#if} is",
-                            RefusalCode.BAD_TEMPLATE,
-                        )
+                self._refuse_chosen(
+                    ExprError(
+                        "A condition such as {a ? b : c} around a drawing is not "
+                        "supported; {#if} is",
+                        RefusalCode.BAD_TEMPLATE,
+                    )
+                )
+
+    def give_up(self) -> None:
+        """Refuse the drawings that a condition may choose in any brace still open.
+
+        That is for an answer that is given up: nobody knows whether the brace would
+        have been closed.
+        """
+        while self._open:
+            self._refuse_chosen(_given_up())
+
+    def _refuse_chosen(self, error: ExprError) -> None:
+        """Close the innermost brace and refuse the drawings noted in it.
+
+        Args:
+            error: Why, for those that have no refusal of their own.
+
+        """
+        for drawing in self._open.pop().chosen:
+            if not isinstance(drawing.template, ExprError):
+                drawing.template = error
 
     def open_brace(self, start: int) -> None:
         """Note a brace of the page.
@@ -428,10 +477,24 @@ class _Conditions:
         around = self._open[-1]
         text = self._text
         before, after = drawing.start, drawing.end
-        while text[before - 1] in _BEFORE_CHOSEN:
-            before -= 1
-        while after < len(text) and text[after] in _AFTER_CHOSEN:
-            after += 1
+        while True:
+            comment_start = self._page.comment_starts.get(before)
+            if comment_start is not None:
+                before = comment_start
+            elif text[before - 1] in _BEFORE_CHOSEN:
+                before -= 1
+            else:
+                break
+        while True:
+            comment_end = self._page.comment_ends.get(after)
+            if comment_end is not None:
+                after = comment_end
+            elif after < len(text) and text[after] in _AFTER_CHOSEN:
+                after += 1
+            else:
+                break
+        self._ahead.charge(before, drawing.start)
+        self._ahead.charge(drawing.end, after)
 
         sign = text[max(around.start + 1, before - 2) : before]
         if sign in ("&&", "||", "??"):
@@ -464,23 +527,45 @@ class _Reader:
         # _MAX_BLOCKS and are not nested.
         self._open: list[_Block] = []
         self._ignored = 0
-        # How many characters were read for an end that never came.
-        self._searched = 0
+        # The blocks that an {#await} opened. They count as an {#if} that is refused,
+        # and are only kept apart to find their own {/await}.
+        self._awaits: set[_Block] = set()
         # Where the last drawing that never ended is taken to end.
         self._doubtful_until = 0
-        self._code_ends = _CodeEnds(text)
-        self._conditions = _Conditions(text)
+        self._code = MarkdownCode(text)
+        self._ahead = LookAhead(text)
+        self._page = PageLexer(text, self._ahead, self._end_for_page)
+        # Where the drawings end that the page lexer came to first, by their start, and
+        # how many of the texts and comments it found were passed.
+        self._known_ends: dict[int, int] = {}
+        self._passed = 0
+        self._conditions = _Conditions(text, self._page, self._ahead)
 
     def read(self) -> _Contents:
         """Read the answer.
 
-        One pattern finds the next piece that could matter: an ``<svg``, a comment, a
-        code mark, or a ``{``. Each is read to its end, and the search goes on after it,
-        so what is inside a comment or a code block is never taken for a drawing. Once a
-        comment has turned out never to end, later ones aren't searched for their end
-        again, since each search would go through the rest of the answer. A brace that
-        is no tag is part of the page, and reading goes on inside it. It is only noted,
-        for a drawing that a condition in it chooses (``_Conditions``).
+        One pattern finds the next piece that could matter: an ``<svg`` or other tag, a
+        comment, a code mark, or a ``{``. Code, comments and the tags of blocks are
+        passed over as a whole, so what is inside them is never taken for a drawing. Of
+        any other tag or brace of the page only the texts and comments are passed over
+        (``PageLexer``), since a drawing can stand in it: ``<Card icon={<svg>…</svg>}>``
+        holds one, and ``<Card title="<svg>…</svg>">`` doesn't.
+
+        A comment that never ends is only text, and reading goes on right after its
+        ``<!--``. An XML or
+        HTML reader would hide the rest of the answer. Here the mark is far more often a
+        word in a sentence about comments, and then every drawing after it would be
+        lost.
+
+        A brace that is no block's tag is part of the page, and reading goes on inside
+        it. It is noted for a drawing that a condition in it chooses (``_Conditions``).
+
+        Once the ``LookAhead`` of the answer is used up, the answer is given up at that
+        place. What was finished before stays. From there on no end is looked for any
+        more: each further drawing is refused, each ``{`` is only text, and so the
+        blocks that are open never close. They are refused with all that is in them, the
+        doubtful ones too, since nobody knows what would have come. So is a drawing that
+        a condition may choose in a brace that is still open.
 
         Returns:
             Its contents. A block without a drawing in it is left out.
@@ -488,61 +573,157 @@ class _Reader:
         """
         text = self._text
         position = 0
-        # Whether a comment never ended, so that no later one does.
-        has_open_comment = False
-        while (piece := _PIECE.search(text, position)) is not None:
+        while (piece := self._ahead.search(_PIECE, position)) is not None:
             found, start = piece.group(), piece.start()
-            self._conditions.skip(position, start)
+            position = self._pass_over(position, start)
+            if position > start:
+                continue
             position = piece.end()
             if found == _OPENS_SVG:
                 position = self._read_drawing(start)
             elif found == "<!--":
-                end = -1 if has_open_comment else text.find("-->", position)
-                has_open_comment = end < 0
-                if end >= 0:
-                    position = end + len("-->")
-            elif found != "{":
-                position = self._code_ends.find(start, found)
-            else:
-                is_tag = _TAG_IN_BRACES.match(text, start, start + _TAG_START)
-                if not is_tag and not text.startswith("{/*", start):
-                    self._conditions.open_brace(start)
+                position = self._ahead.after("-->", position) or position
+            elif found == "{":
+                close = self._page.read(start)
+                tag_end = self._read_page_tag(start, close)
+                if tag_end is not None:
+                    position = tag_end
                     continue
-                try:
-                    end = self._close_brace(start)
-                except ExprError:
-                    continue  # a brace that never closes is only text
-                position = end + 1
-                if is_tag:
-                    self._read_tag(start, text[start + 1 : end].strip(WHITESPACE))
-        self._conditions.skip(position, len(text))
+                if close is None and text.startswith("{/*", start):
+                    # No expression, but what starts so is a comment all the same.
+                    end = self._ahead.after("*/", start + len("{/*"))
+                    position = end or position
+                self._conditions.open_brace(start)
+            elif found.startswith("<"):
+                # Only for what it hides; a drawing in it is found on the way.
+                self._page.read(start)
+            else:
+                position = self._code.end_of(start, found)
+        self._pass_over(position, len(text))
+        is_given_up = self._ahead.is_used_up
+        if is_given_up:
+            self._conditions.give_up()
         while self._open:
-            self._close(_never_closed())
+            if is_given_up:
+                self._open[-1].is_doubtful = False
+            self._close(_given_up() if is_given_up else _never_closed())
         return self._top
 
-    def _close_brace(self, opening: int) -> int:
-        """Find the end of a ``{…}``, giving up after too many searches in vain.
+    def _pass_over(self, position: int, goal: int) -> int:
+        """Go over the page up to a place, without the texts and comments before it.
 
-        Each failure has read the rest of the answer, so thousands of them would take
-        the square of its length, and no budget counts that. ``_MAX_SEARCHED`` does.
+        One that holds the place, or starts there, is passed over to its end, and so is
+        each that follows it at once. A row of a million backticks can be half a million
+        empty texts, and the reading would take up the rest of the row again after each.
 
         Args:
-            opening: Where the ``{`` is.
+            position: Where the reading is.
+            goal: The place.
 
         Returns:
-            Where its ``}`` is.
-
-        Raises:
-            ExprError: If it never closes.
+            Where to read on: the place, or the end of what holds it.
 
         """
-        if self._searched >= _MAX_SEARCHED:
-            raise ExprError("Unbalanced braces", RefusalCode.SYNTAX)
+        hidden = self._page.hidden
+        while self._passed < len(hidden):
+            start, end = hidden[self._passed]
+            if start > max(position, goal):
+                break
+            self._passed += 1
+            # A tag or a drawing that was read as a whole can hold some, too.
+            if start >= position:
+                self._conditions.skip(position, start)
+                position = end
+        if position < goal:
+            self._conditions.skip(position, goal)
+        return max(position, goal)
+
+    def _end_for_page(self, start: int) -> int | None:
+        """Find where a drawing in a tag or a brace of the page ends.
+
+        The end is kept, since the reading comes to the same drawing later.
+
+        Args:
+            start: Where its ``<svg`` is.
+
+        Returns:
+            The place after it, or None when it never ends.
+
+        """
         try:
-            return match_brace(self._text, opening)
+            end = self._ahead.end_from(start, _end_of_drawing)
         except ExprError:
-            self._searched += len(self._text) - opening
-            raise
+            return None
+        self._known_ends[start] = end
+        return end
+
+    def _read_page_tag(self, start: int, close: int | None) -> int | None:
+        """Read a brace of the page if it is a tag.
+
+        That is the tag of a definition, a block, its end or, in an open block, a
+        branch. Outside any block the word of a branch is only text.
+
+        Args:
+            start: Where its ``{`` is.
+            close: Where the page lexer found its ``}``, or None.
+
+        Returns:
+            The place after it. None when it is no tag, or one of which only the start
+            counts, so that reading goes on inside it.
+
+        """
+        text = self._text
+        tag = _TAG_IN_BRACES.match(text, start)
+        is_branch = bool(self._open) and _BRANCH.match(text, start) is not None
+        if (tag is None and not is_branch) or self._ahead.is_used_up:
+            return None
+        is_definition = tag is not None and "@" in tag.group()
+        close = self._end_of_tag(start, close, is_definition=is_definition)
+        inside = None
+        if close is not None:
+            inside = self._ahead.slice(start + 1, close).strip(WHITESPACE)
+        is_read = inside is not None
+        if is_branch:
+            is_read = self._add_branch(inside)
+        elif tag is not None and inside is not None:
+            self._read_tag(start, tag.group(), inside)
+        elif tag is not None and "#" in tag.group():
+            self._push_mistaken(start, tag.group(), "The tag of a block never closes")
+        return close + 1 if is_read and close is not None else None
+
+    def _end_of_tag(
+        self, start: int, close: int | None, *, is_definition: bool
+    ) -> int | None:
+        """Find where the tag of a block or a definition ends.
+
+        The page lexer is asked first, because only it knows a regular expression: the
+        quote in ``{#if /'/.test(a)}`` starts no text. What it can't read may still be a
+        tag with a mistake in it, whose drawings have to be refused, so then the braces
+        are only counted.
+
+        For a block or a branch, an end that is found so counts only when no other tag
+        and no drawing stands before it. In ``{:else it's}B{/if} isn't }`` the quotes
+        would pair up, and the last brace would close the tag.
+
+        Args:
+            start: Where its ``{`` is.
+            close: Where the page lexer found its ``}``, or None.
+            is_definition: Whether it is the tag of a definition.
+
+        Returns:
+            Where its ``}`` is, or None when it never closes.
+
+        """
+        if close is not None:
+            return close
+        try:
+            close = self._ahead.end_from(start, match_brace)
+        except ExprError:
+            return None
+        if is_definition:
+            return close
+        is_past_tag = _PAST_TAG.search(self._ahead.slice(start + 1, close)) is not None
+        return None if is_past_tag else close
 
     def _innermost(self) -> _Contents:
         """Give the place the next piece belongs to.
@@ -571,8 +752,7 @@ class _Reader:
             around = self._innermost()
             for _, body in block.branches:
                 around.parts += body.parts
-                for placed in body.definitions:
-                    around.add_definition(*placed)
+                around.definitions.add_all(body.definitions)
             return
         block.error = block.error or error
         block.held = [part for _, body in block.branches for part in body.parts]
@@ -603,12 +783,15 @@ class _Reader:
 
         """
         text = self._text
-        end: int | None = None
         position: int | None = None
-        template: list[TemplateNode] | ExprError
+        template: TemplateBody | ExprError
+        end = self._known_ends.get(start)
         try:
-            end = self._end_of_drawing(start)
-            template = read_template(text[start:end])
+            if self._ahead.is_used_up:
+                raise _given_up()
+            if end is None:
+                end = self._ahead.end_from(start, _end_of_drawing)
+            template = read_template(self._ahead.slice(start, end))
         except (ExprError, RecursionError) as error:
             template = as_refusal(error)
             if end is None:
@@ -616,9 +799,8 @@ class _Reader:
                 # </svg>, or else the next drawing. Then this one was cut off, or it is
                 # only a word in a sentence, and what stands between the two may belong
                 # to the next one.
-                self._searched += len(text) - start
                 after = start + len(_OPENS_SVG)
-                tag = _SVG_TAG.search(text, after)
+                tag = self._ahead.search(_SVG_TAG, after)
                 end = len(text) if tag is None else tag.end()
                 if tag is not None and tag.group() == _OPENS_SVG:
                     end = self._doubtful_until = tag.start()
@@ -630,128 +812,52 @@ class _Reader:
         self._conditions.add_drawing(drawing)
         return end
 
-    def _end_of_drawing(self, start: int) -> int:
-        """Find where a drawing ends: after the ``</svg>`` that belongs to its ``<svg``.
-
-        One in a comment, an expression or an attribute does not count.
-
-        It goes from one character that matters to the next and counts the ``<svg`` tags
-        open: one that closes itself, or a ``</svg>``, takes one off, and the drawing
-        ends when none is left. What matters differs inside a tag, where quotes hide a
-        ``>``, and outside one.
-
-        Args:
-            start: Where its ``<svg`` is.
-
-        Returns:
-            The place after it.
-
-        Raises:
-            ExprError: If the drawing or a brace in it never ends.
-
-        """
-        if self._searched >= _MAX_SEARCHED:
-            raise _never_ends()
-        text = self._text
-        depth = 0
-        position: int | None = start
-        # Whether the tag being read is an <svg …>; None outside a tag.
-        is_svg_tag: bool | None = None
-        while position is not None:
-            pattern = _IN_CONTENT if is_svg_tag is None else _IN_TAG
-            stop = pattern.search(text, position)
-            if stop is None:
-                break
-            found = stop.group()
-            position = stop.end()
-            if found == "{":
-                position = self._close_brace(stop.start()) + 1
-            elif found in _IN_QUOTES:
-                position = self._end_of_quotes(position, found)
-            elif found == ">":
-                if is_svg_tag and text[stop.start() - 1] == "/":
-                    depth -= 1
-                if is_svg_tag and depth == 0:
-                    return position
-                is_svg_tag = None
-            elif found in _HIDES:
-                end = text.find(_HIDES[found], position)
-                position = None if end < 0 else end + len(_HIDES[found])
-            elif found == _OPENS_SVG:
-                depth += 1
-                is_svg_tag = True
-            elif found.startswith("</svg"):
-                depth -= 1
-                if depth == 0:
-                    return position
-            else:
-                is_svg_tag = False
-        raise _never_ends()
-
-    def _end_of_quotes(self, position: int, quote: str) -> int | None:
-        """Find where an attribute in quotes ends.
-
-        An expression inside the quotes can hold the same quote.
-
-        Args:
-            position: The place after the opening quote.
-            quote: The quote.
-
-        Returns:
-            The place after the closing one, or None when there is none.
-
-        Raises:
-            ExprError: If a brace in it never closes.
-
-        """
-        pattern = _IN_QUOTES[quote]
-        while (part := pattern.search(self._text, position)) is not None:
-            if part.group() == quote:
-                return part.end()
-            position = self._close_brace(part.start()) + 1
-        return None
-
-    def _read_tag(self, start: int, inside: str) -> None:
-        """Read a tag in braces.
+    def _read_tag(self, start: int, tag: str, written: str) -> None:
+        """Read the tag of a definition, a block or its end.
 
         A definition goes to the innermost open block, and an opening tag starts a new
-        one. The tag of a branch goes to ``_add_branch``. A closing tag closes the
-        innermost block of its kind, and those opened inside it with a refusal, since
-        they never closed. One that closes nothing is only text.
+        one. A closing tag goes to ``_end_block``.
 
         An opening tag that can't be read still opens a block, with its refusal, so that
         its closing tag finds it and the drawings in it are refused and not lost. Blocks
         past ``_MAX_BLOCKS`` are only counted, and refuse the deepest one kept.
 
+        With space after its ``#`` or ``/`` a tag is a mistake. ``{# if a}`` opens a
+        block that is refused, and ``{/ if}`` closes one, which is refused then.
+
         Args:
             start: Where it is.
-            inside: What its braces hold.
+            tag: How it starts, such as ``{#if``.
+            written: What its braces hold.
 
         """
+        inside = _SPACE_IN_TAG.sub(r"\1", written)
+        mistake = None
+        if inside != written:
+            mistake = f"Space after the {inside[0]} of a tag"
+            if inside.startswith("#"):
+                self._push_mistaken(start, tag, mistake)
+                return
         is_opening = inside.startswith("#")
-        if is_opening and len(self._open) >= _MAX_BLOCKS:
-            self._ignored += 1
-            deepest = self._open[-1]
-            deepest.error = deepest.error or ExprError(
-                "Blocks nested too deeply", RefusalCode.TOO_DEEP
-            )
+        if is_opening and self._is_too_deep():
             return
         if self._ignored and not inside.startswith("@"):
             if inside.startswith("/"):
                 self._ignored -= 1
             return
+        if inside.startswith("#await"):
+            if inside != "#await":  # with nothing to wait for, it is only mentioned
+                self._push_await(start)
+            return
+        if inside == "/await":
+            self._end_block("await", mistake)
+            return
         try:
             token = read_block_tag(inside)
         except ExprError as error:
-            if not inside.startswith(_NO_BRANCH):
-                self._add_branch(as_refusal(error))
-            elif is_opening:
-                is_each = inside.startswith("#each")
-                each = EachTag("", "_", [], None) if is_each else None
+            if is_opening:
+                each = _UNREAD_EACH if inside.startswith("#each") else None
                 self._push(start, each, None, as_refusal(error))
-            return
-        if not inside.startswith(_NO_BRANCH):
-            self._add_branch(token)
             return
         match token:
             case WrittenDefinition():
@@ -761,30 +867,61 @@ class _Reader:
             case IfTag(condition):
                 self._push(start, None, condition)
             case EndTag(block):
-                self._end_block(is_each=block == "each")
+                self._end_block(block, mistake)
 
-    def _add_branch(self, token: object) -> None:
+    def _is_too_deep(self) -> bool:
+        """Tell whether another block would be nested too deeply.
+
+        Then it is only counted, and the deepest one kept is refused.
+
+        Returns:
+            True when it must not be opened.
+
+        """
+        if len(self._open) < _MAX_BLOCKS:
+            return False
+        self._ignored += 1
+        deepest = self._open[-1]
+        deepest.error = deepest.error or ExprError(
+            "Blocks nested too deeply", RefusalCode.TOO_DEEP
+        )
+        return True
+
+    def _add_branch(self, inside: str | None) -> bool:
         """Read the tag of a branch, such as ``{:else}``, into the innermost block.
 
         Only an ``{#if}`` has branches here, and none after its ``{:else}``. With any
         other tag nobody knows which of the block's drawings was meant, so the block
-        gets a refusal and all of them are refused. Outside any block the tag is only
-        text.
+        gets a refusal and all of them are refused. So it does when the tag never
+        closes: what comes after it may belong to the next branch.
+
+        It is only called inside a block. Outside one such a tag is text.
 
         Args:
-            token: The tag, or why it can't be read. Any other value than an ``ElseTag``
-                starts no branch.
+            inside: What its braces hold, or None when it never closes.
+
+        Returns:
+            Whether it is one of the two that are known, ``{:else}`` and
+            ``{:else if …}``. Of any other only the start was understood, and a drawing
+            can stand in the rest.
 
         """
-        if not self._open:
-            return
+        if self._ignored:
+            return inside is not None
         block = self._open[-1]
-        error: ExprError | None = None
-        if isinstance(token, ExprError):
-            error = token
-        elif not isinstance(token, ElseTag):
-            error = ExprError("Unknown branch", RefusalCode.BAD_TEMPLATE)
-        elif block.each is not None:
+        message = "A branch that never closes" if inside is None else "Unknown branch"
+        error: ExprError | None = ExprError(message, RefusalCode.BAD_TEMPLATE)
+        token: object = None
+        try:
+            if inside is not None:
+                token = read_block_tag(inside)
+        except ExprError as refusal:
+            error = as_refusal(refusal)
+        if not isinstance(token, ElseTag):
+            block.error = block.error or error
+            return False
+        error = None
+        if block.each is not None:
             error = ExprError(
                 "{:else} in an {#each} around a drawing is not supported",
                 RefusalCode.BAD_TEMPLATE,
@@ -794,6 +931,7 @@ class _Reader:
                 error = ExprError("A branch after {:else}", RefusalCode.BAD_TEMPLATE)
             block.branches.append((token.source, _Contents()))
         block.error = block.error or error
+        return True
 
     def _push(
         self,
@@ -801,6 +939,8 @@ class _Reader:
         each: EachTag | None,
         condition: str | None,
         error: ExprError | None = None,
+        *,
+        is_mention: bool = False,
     ) -> None:
         """Open a block.
 
@@ -809,24 +949,95 @@ class _Reader:
             each: What an ``{#each}`` repeats, or None.
             condition: The condition of an ``{#if}``, or None.
             error: Why the tag can't be read, or None.
+            is_mention: Whether its tag may be only a word in a sentence. Then it is
+                doubtful, unless it stands in a block that is not.
 
         """
-        is_doubtful = start < self._doubtful_until
+        is_doubtful = start < self._doubtful_until or (
+            is_mention and all(block.is_doubtful for block in self._open)
+        )
         branches = [(condition, _Contents())]
         self._open.append(_Block(start, each, branches, error, is_doubtful))
 
-    def _end_block(self, *, is_each: bool) -> None:
-        """Close the innermost block of a kind, and those left open inside it.
+    def _push_await(self, start: int) -> None:
+        """Open an ``{#await}``, which shows one of its branches as a promise goes on.
+
+        No drawing can wait for one, so those in it are refused.
+
+        Outside any other block it can be a mention, which is doubtful like a tag in a
+        drawing that was cut off: without its end it is taken for a word in a sentence
+        and costs no drawing. Inside another block it is not. There a ``{:else}`` after
+        it may be the other block's, and as plain text it would let both branches be
+        shown.
 
         Args:
-            is_each: Whether it is an ``{#each}``. An end that closes nothing is only
-                text.
+            start: Where its tag is.
 
         """
-        if all((block.each is not None) != is_each for block in self._open):
+        error = ExprError(
+            "An {#await} around a drawing is not supported", RefusalCode.BAD_TEMPLATE
+        )
+        self._push(start, None, None, error, is_mention=True)
+        self._awaits.add(self._open[-1])
+
+    def _push_mistaken(self, start: int, tag: str, mistake: str) -> None:
+        """Open a block whose tag has a mistake that a mention in a sentence has, too.
+
+        It never closes, as in ``{#if it's false}…{/if}``, or it has space after its
+        ``#``, as in ``{# if a}…{/if}``.
+
+        Its drawings are refused when its end comes, such as ``{/if}``, because then a
+        block was meant. Without an end it is a word in a sentence, such as "Svelte has
+        {#if for this", and costs no drawing. Inside another block it is taken for a
+        block in any case: it may have been meant to hide what follows.
+
+        Args:
+            start: Where its tag is.
+            tag: How the tag starts, such as ``{#if``.
+            mistake: What is wrong with it.
+
+        """
+        if self._is_too_deep():
             return
-        while (self._open[-1].each is not None) != is_each:
+        if tag.endswith("await"):
+            self._push_await(start)
+            return
+        each = _UNREAD_EACH if tag.endswith("each") else None
+        error = ExprError(mistake, RefusalCode.BAD_TEMPLATE)
+        self._push(start, each, None, error, is_mention=True)
+
+    def _word_of(self, block: _Block) -> str:
+        """Give the word of a block.
+
+        Args:
+            block: The block.
+
+        Returns:
+            What stands in its closing tag: ``each``, ``if`` or ``await``.
+
+        """
+        if block.each is not None:
+            return "each"
+        return "await" if block in self._awaits else "if"
+
+    def _end_block(self, word: str, mistake: str | None) -> None:
+        """Close the innermost block of a kind, and those left open inside it.
+
+        The latter get a refusal, since they never closed. An end that closes nothing is
+        only text.
+
+        Args:
+            word: The word in the closing tag.
+            mistake: What is wrong with that tag, or None. Then the block is refused.
+
+        """
+        if all(self._word_of(block) != word for block in self._open):
+            return
+        while self._word_of(self._open[-1]) != word:
             self._close(_never_closed())
+        ended = self._open[-1]
+        if mistake is not None and ended.error is None:
+            ended.error = ExprError(mistake, RefusalCode.BAD_TEMPLATE)
         self._close(None)
 
 
@@ -841,14 +1052,36 @@ _SIZE_BUDGETS = 3
 # less than a tenth of that.
 _MAX_ANSWER = 2_000_000
 
-# How many drawings and blocks of an answer are gone through or refused, each round of a
-# loop counted again. Without it a loop could give any number of tiny ones.
+# How many drawings and blocks of an answer are gone through, each round of a loop
+# counted again. Without it a loop could give any number of tiny ones.
+#
+# Every drawing after that is refused with ``too-much-work``, also one in a block that
+# is broken; only one that never ends keeps its own reason. All are still in the list,
+# since a caller must learn about every drawing of the text. What a loop has left is
+# refused only once, so the list can't grow past what the answer's own length allows.
 _MAX_PARTS = 50_000
 
 # What a round of a loop around a drawing counts for in size, besides the names copied
 # for it. The variables of all rounds are kept until the last one is shown, and this
 # many rounds more than _MAX_PARTS could never be shown.
 _ROUND_COST = 64
+
+
+def steps_of_answer(max_steps: int) -> int:
+    """Work out the steps a whole answer may use.
+
+    Past ``LARGEST_COUNT`` the TypeScript package can't count one by one any more, and
+    ``max_steps`` may be as large as that. Python could, but both stop there, so that
+    they stay alike. Nobody can wait for so many steps, so no answer notices.
+
+    Args:
+        max_steps: The steps of one drawing.
+
+    Returns:
+        ``_STEP_BUDGETS`` times as many, but no more than ``LARGEST_COUNT``.
+
+    """
+    return min(max_steps * _STEP_BUDGETS, LARGEST_COUNT)
 
 
 def _too_much_work() -> ExprError:
@@ -867,16 +1100,20 @@ def _too_much_work() -> ExprError:
 
 @dataclass(frozen=True, eq=False)
 class _Layer:
-    """What a block around a drawing adds to its scope.
+    """What a block around a drawing adds to its names.
 
     Attributes:
         names: The variables of a loop's round.
         definitions: The definitions beside the drawing or around it.
+        round: Tells this block, and this round of it, from all others. It is a part of
+            what decides the random numbers of its definitions, so that each round has
+            its own.
 
     """
 
     names: Scope
-    definitions: list[WrittenDefinition]
+    definitions: DefinitionList
+    round: str
 
 
 class _Run:
@@ -913,22 +1150,25 @@ class _Run:
         # object, so that a function a loop made still does when a drawing inside the
         # loop calls it.
         self._budget = Budget(
-            steps=self._full.steps * _STEP_BUDGETS,
+            steps=steps_of_answer(self._full.steps),
             size=self._full.size * _SIZE_BUDGETS,
         )
         # How many more drawings and blocks may be gone through.
         self._parts = _MAX_PARTS
+        # The refusal of every drawing in a broken block past that.
+        self._too_many_parts = _too_much_work()
         # The blocks whose drawings were refused because nothing was left. A loop around
         # one doesn't refuse them again on each round.
         self._given_up: set[_Block] = set()
-        # The answer's definitions outside any block, by each name they give.
-        self._by_name: dict[str, list[tuple[int, WrittenDefinition]]] = {}
-        for start, written in top.definitions:
-            for name in written.names:
-                self._by_name.setdefault(name, []).append((start, written))
+        # The definitions outside any block.
+        self._definitions = top.definitions
+        # What decides the random numbers of the answer's definitions, together with
+        # where each stands. It is another one each time an answer is converted, and
+        # stays the same for all of its drawings (_randomness).
+        self._seed = f"{next_random()}{next_random()}"
         # The caller's names, without those the answer defines itself.
         # They are the caller's to limit.
-        self._scope = without_names(self._by_name, scope, drawing_budget())
+        self._scope = without_names(self._definitions.by_name, scope, drawing_budget())
 
     def show(
         self, parts: list[_WrittenDrawing | _Block], layers: tuple[_Layer, ...] = ()
@@ -969,7 +1209,7 @@ class _Run:
         self,
         start: int,
         layers: tuple[_Layer, ...],
-        work: Callable[[Budget, Scope, Callable[[str], Definition | None]], Result],
+        work: Callable[[Budget, Surroundings], Result],
     ) -> Result | ExprError:
         """Run something with no more than one drawing may use.
 
@@ -983,8 +1223,7 @@ class _Run:
         Args:
             start: Where in the answer it stands.
             layers: What the blocks around it add.
-            work: What to do, given the budget, the names it can see, and what finds
-                the definitions of the answer.
+            work: What to do, given the budget and what it can see.
 
         Returns:
             What ``work`` returned, or the refusal.
@@ -999,10 +1238,10 @@ class _Run:
         budget.size -= size_aside
         steps, size = budget.steps, budget.size
         start_next(budget)
-        find = self._definitions_at(start)
-        use_definitions(budget, find)
         try:
-            return work(budget, self._scope_in(layers, budget), find)
+            around = self._surroundings_of(start, layers)
+            around.use(budget)
+            return work(budget, around)
         except (ExprError, RecursionError) as error:
             is_answer_spent = (budget.steps < 0 and steps < full.steps) or (
                 budget.size < 0 and size < full.size
@@ -1013,82 +1252,47 @@ class _Run:
             budget.steps = max(0, budget.steps) + steps_aside
             budget.size = max(0, budget.size) + size_aside
 
-    def _definitions_at(self, start: int) -> Callable[[str], Definition | None]:
-        """Find the answer's definitions as a place in it sees them.
+    def _surroundings_of(self, start: int, layers: tuple[_Layer, ...]) -> Surroundings:
+        """Give what a place in the answer can see.
 
-        An answer that defines a name again, for its next drawing, means the last one
-        before that drawing. In the same way a definition means the last one before
-        itself, wherever it is used. A name only defined further down is found, too.
-
-        Args:
-            start: The place.
-
-        Returns:
-            What finds a definition by its name, for one drawing: it keeps what it has
-            worked out.
-
-        """
-        found: dict[WrittenDefinition, LazyDefinition] = {}
-
-        def find_at(place: int, name: str) -> Definition | None:
-            """Find one definition.
-
-            The nearest one written before the place counts. It gets a finder of its
-            own, for the place where it is written, so the names in it mean what they
-            mean there and not where it is used. One that was found before is the same
-            object, so its line runs once for a drawing.
-
-            Args:
-                place: Where the name is read.
-                name: The name.
-
-            Returns:
-                The definition, or None.
-
-            """
-            every = self._by_name.get(name)
-            if every is None:
-                return None
-            written_at, written = last_before(every, place)
-            if written not in found:
-                found[written] = LazyDefinition(
-                    written, self._scope, self._budget, partial(find_at, written_at)
-                )
-            return found[written]
-
-        return partial(find_at, start)
-
-    def _scope_in(self, layers: tuple[_Layer, ...], budget: Budget) -> Scope:
-        """Give the scope inside some blocks.
-
-        It is made anew for each budget, because a definition in a block is worked out,
-        and paid for, by the drawing that uses it.
+        These are the caller's names, the definitions outside any block, and what each
+        block around the place adds. They are made anew for each budget, because a
+        definition is worked out, and paid for, by the drawing that uses it. What a
+        loop's round and the definitions of a block need is charged. Those outside any
+        block are not gone through here, but looked up by name.
 
         Args:
+            start: The place. It tells also which definitions of the blocks around it
+                stand before it, since the places in an answer count through.
             layers: What the blocks add.
-            budget: Who pays.
 
         Returns:
-            The scope.
+            The names and definitions.
 
         Raises:
             ExprError: If the budget runs out.
 
         """
-        inner = self._scope
+        budget, seed = self._budget, self._seed
+        outermost = RunningDefinitions(self._definitions, self._scope, budget, seed)
+        around = Surroundings(self._scope, DefinitionPlace(outermost, start, None))
         for layer in layers:
-            charge_names(budget, len(inner) + len(layer.names))
-            inner = {**inner, **layer.names}
-            inner = define_in(layer.definitions, inner, budget)
-        return inner
+            charge_names(budget, len(around.scope) + len(layer.names))
+            inner = Surroundings({**around.scope, **layer.names}, around.place)
+            seed += f":{layer.round}"
+            around = enter_definitions(layer.definitions, start, inner, budget, seed)
+        return around
 
     def _draw(self, drawing: _WrittenDrawing, layers: tuple[_Layer, ...]) -> None:
         """Convert one drawing.
 
         A drawing that could not be read has its refusal already. Any other is run and
         finished with what is left of the answer's budget. The length of its SVG is then
-        taken off the answer's size for good, because the result stays in memory until
-        the caller gets the list.
+        charged to the answer, because the result stays in memory until the caller gets
+        the list. It is charged to the answer and not to the drawing, whose own work is
+        done by then. An SVG the answer can't pay is dropped, and the drawing refused
+        like any other for which nothing is left: the finished SVG can be a few times
+        longer than the markup that was paid for.
 
         Args:
             drawing: The drawing.
@@ -1103,25 +1307,33 @@ class _Run:
             result = self._with_budget(
                 start,
                 layers,
-                lambda budget, scope, find: draw_template(
-                    template, budget, scope, self._page, find
+                lambda budget, around: draw_template(
+                    template, budget, around, self._page
                 ),
             )
         if isinstance(result, ExprError):
             self.drawings.append(AnswerDrawing(start, end, error=result))
             return
-        # It is kept until the whole answer is done.
-        self._budget.size -= len(result)
+        try:
+            spend(self._budget, len(result), steps=0)
+        except ExprError:
+            # It refuses for no other reason, and its message is about a single drawing.
+            # Below 0 means that it asked for more than there was.
+            self._budget.size = 0
+            self.drawings.append(AnswerDrawing(start, end, error=_too_much_work()))
+            return
         self.drawings.append(AnswerDrawing(start, end, svg=from_units(result)))
 
     def _refuse(self, block: _Block, error: ExprError) -> None:
         """Refuse every drawing in a block, once each.
 
-        That costs something, too: a loop could do it any number of times.
+        That costs something, too: a loop could do it any number of times. Each is a
+        part, and past ``_MAX_PARTS`` it gets the same refusal as a drawing outside a
+        block does there.
 
         Args:
             block: The block.
-            error: Why.
+            error: Why, for those within the limit.
 
         """
         if self._is_spent():
@@ -1133,7 +1345,8 @@ class _Run:
                 self._refuse(part, part.error or error)
             else:
                 self._parts -= 1
-                self.drawings.append(AnswerDrawing(part.start, part.end, error=error))
+                reason = error if self._parts > 0 else self._too_many_parts
+                self.drawings.append(AnswerDrawing(part.start, part.end, error=reason))
 
     def _repeat(self, block: _Block, each: EachTag, layers: tuple[_Layer, ...]) -> None:
         """Show what an ``{#each}`` holds, once for each item.
@@ -1155,7 +1368,7 @@ class _Run:
 
         """
 
-        def list_rounds(budget: Budget, scope: Scope, _find: object) -> list[Scope]:
+        def list_rounds(budget: Budget, around: Surroundings) -> list[Scope]:
             """Work out the variables of each round.
 
             Each round costs a step, ``_ROUND_COST`` and the names it copies. The
@@ -1164,7 +1377,7 @@ class _Run:
 
             Args:
                 budget: Who pays.
-                scope: The names the list can see.
+                around: What the list can see.
 
             Returns:
                 The variables.
@@ -1174,6 +1387,7 @@ class _Run:
 
             """
             rounds: list[Scope] = []
+            scope = around.scope
             items = list_items(evaluate(each.source, scope, budget), budget)
             for index, item in enumerate(items):
                 spend(budget, _ROUND_COST)
@@ -1196,13 +1410,13 @@ class _Run:
             self._refuse(block, rounds)
             return
         _, body = block.branches[0]
-        definitions = body.written
-        for names in rounds:
+        for index, names in enumerate(rounds):
             if self._is_spent():
                 # One refusal of each drawing stands for all rounds that are left.
                 self._refuse(block, _too_much_work())
                 return
-            self.show(body.parts, (*layers, _Layer(names, definitions)))
+            layer = _Layer(names, body.definitions, f"{block.start}/{index}")
+            self.show(body.parts, (*layers, layer))
 
     def _choose(self, block: _Block, layers: tuple[_Layer, ...]) -> None:
         """Show the branch of an ``{#if}`` whose condition holds, if any does.
@@ -1218,14 +1432,12 @@ class _Run:
 
         """
 
-        def find_branch(
-            budget: Budget, scope: Scope, _find: object
-        ) -> _Contents | None:
+        def find_branch(budget: Budget, around: Surroundings) -> _Contents | None:
             """Work out the conditions, up to the first that holds.
 
             Args:
                 budget: Who pays.
-                scope: The names the conditions can see.
+                around: What the conditions can see.
 
             Returns:
                 The branch, or None.
@@ -1235,7 +1447,9 @@ class _Run:
 
             """
             for condition, body in block.branches:
-                if condition is None or is_true(evaluate(condition, scope, budget)):
+                if condition is None or is_true(
+                    evaluate(condition, around.scope, budget)
+                ):
                     return body
             return None
 
@@ -1243,27 +1457,8 @@ class _Run:
         if isinstance(body, ExprError):
             self._refuse(block, body)
         elif body is not None:
-            self.show(body.parts, (*layers, _Layer({}, body.written)))
-
-
-def last_before[Item](
-    places: Sequence[tuple[int, Item]], place: int
-) -> tuple[int, Item]:
-    """Find the last of some places before another one, by halving the list again.
-
-    An answer can define a name thousands of times and read it in thousands of drawings,
-    and no budget counts this search.
-
-    Args:
-        places: Places in order, at least one, each with what stands there.
-        place: The other place.
-
-    Returns:
-        The last one that starts before it, or the first of all when none does.
-
-    """
-    before = bisect_left(places, place, key=lambda placed: placed[0])
-    return places[max(0, before - 1)]
+            layer = _Layer({}, body.definitions, str(block.start))
+            self.show(body.parts, (*layers, layer))
 
 
 def find_drawings(

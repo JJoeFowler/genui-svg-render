@@ -16,7 +16,14 @@ export class CaseFormatError extends Error {
 }
 
 /** The fields every case may have, whatever its kind. */
-const COMMON_FIELDS = ["name", "guards", "refuses", "budget", "scope"];
+const COMMON_FIELDS = [
+  "name",
+  "guards",
+  "refuses",
+  "budget",
+  "budgetLeft",
+  "scope",
+];
 
 /** The fields only an expression case may have. */
 const EXPRESSION_FIELDS = ["expr", "value"];
@@ -155,6 +162,28 @@ const textField = (
 };
 
 /**
+ * Checks a case's `budget` or `budgetLeft`.
+ *
+ * @param budget - The field's value.
+ * @param field - Which of the two it is.
+ * @param where - The file and line, for the messages.
+ * @throws {@link CaseFormatError} When it is no object with a count for
+ *   `steps`, `size` or both. One without any would check nothing.
+ */
+function checkBudget(budget: unknown, field: string, where: string): void {
+  if (!isObject(budget))
+    throw new CaseFormatError(`${where}: ${field} must be an object`);
+  const entries = Object.entries(budget);
+  if (entries.length === 0)
+    throw new CaseFormatError(`${where}: ${field} is empty`);
+  for (const [key, value] of entries) {
+    if (key !== "steps" && key !== "size")
+      throw new CaseFormatError(`${where}: unknown ${field} field ${key}`);
+    count(value);
+  }
+}
+
+/**
  * Checks one case's fields and returns it. With `requireExpectation` false, a
  * case may still lack its expected result, for the script that writes it.
  *
@@ -195,16 +224,8 @@ function checkCase(
     !REFUSAL_CODES.includes(raw["refuses"] as RefusalCode)
   )
     throw new CaseFormatError(`${where}: unknown refusal code`);
-  if ("budget" in raw) {
-    const budget = raw["budget"];
-    if (!isObject(budget))
-      throw new CaseFormatError(`${where}: budget must be an object`);
-    for (const [key, value] of Object.entries(budget)) {
-      if (key !== "steps" && key !== "size")
-        throw new CaseFormatError(`${where}: unknown budget field ${key}`);
-      count(value);
-    }
-  }
+  for (const field of ["budget", "budgetLeft"])
+    if (field in raw) checkBudget(raw[field], field, where);
   if (!isExpression) checkTemplateFields(raw, where);
   else if (textField(raw, "expr", where) === undefined)
     throw new CaseFormatError(`${where}: needs an expr`);
@@ -328,8 +349,9 @@ function checkTemplateFields(raw: JsonObject, where: string): void {
         throw new CaseFormatError(`${where}: bad option ${key}`);
     }
   }
-  if ("budget" in raw && op !== "expand")
-    throw new CaseFormatError(`${where}: budget is for expand only`);
+  for (const field of ["budget", "budgetLeft"])
+    if (field in raw && op !== "expand")
+      throw new CaseFormatError(`${where}: ${field} is for expand only`);
   if (
     "reviewed" in raw &&
     (typeof raw["reviewed"] !== "boolean" ||
@@ -500,10 +522,47 @@ export interface Implementation {
   ) => Error & { readonly code: RefusalCode };
 }
 
-/** What running a case gave: a value or SVG, or a refusal. */
-export type Outcome =
+/** What is left of a budget, as far as a case's `budgetLeft` names it. */
+interface BudgetLeft {
+  readonly steps?: number;
+  readonly size?: number;
+}
+
+/**
+ * What running a case gave: a value or SVG, or a refusal. `left` is only there
+ * for a case with `budgetLeft`.
+ */
+export type Outcome = { readonly left?: BudgetLeft } & (
   | { readonly refused: false; readonly output: unknown }
-  | { readonly refused: true; readonly code: RefusalCode };
+  | { readonly refused: true; readonly code: RefusalCode }
+);
+
+/**
+ * What a case's `budgetLeft` asks about a budget that was used.
+ *
+ * Below 0 counts as 0. It means that more was asked for than there was, and how
+ * much more depends on how an implementation puts its charges together.
+ *
+ * @param raw - The case's JSON, checked before.
+ * @param budget - The budget after the case ran.
+ * @returns Nothing for a case without the field, or else `left` with the same
+ *   keys as the field.
+ */
+function leftOf(
+  raw: JsonObject,
+  budget: { readonly steps: number; readonly size: number },
+): { left?: BudgetLeft } {
+  if (!("budgetLeft" in raw)) return {};
+  // checkBudget let nothing but these two counts through.
+  const asked = Object.keys(raw["budgetLeft"] as BudgetLeft) as (
+    "steps" | "size"
+  )[];
+  return {
+    left: Object.fromEntries(
+      asked.map((key) => [key, Math.max(0, budget[key])]),
+    ),
+  };
+}
 
 /**
  * Runs one case against an implementation.
@@ -541,16 +600,12 @@ export function runCase(
   // checkCase made sure that this is an object.
   const scope = decode(raw["scope"] ?? {}) as Record<string, unknown>;
   try {
-    if ("expr" in raw)
-      return {
-        refused: false,
-        output: library.evalExpr(
-          // checkCase made sure that this is a text.
-          decode(raw["expr"]) as string,
-          scope,
-          budget,
-        ),
-      };
+    if ("expr" in raw) {
+      // checkCase made sure that this is a text.
+      const source = decode(raw["expr"]) as string;
+      const output = library.evalExpr(source, scope, budget);
+      return { refused: false, output, ...leftOf(raw, budget) };
+    }
     const markup =
       typeof raw["markupFile"] === "string"
         ? readFileSync(
@@ -585,10 +640,11 @@ export function runCase(
           );
       }
     };
-    return { refused: false, output: run() };
+    const output = run();
+    return { refused: false, output, ...leftOf(raw, budget) };
   } catch (error) {
     if (!(error instanceof library.ExprError)) throw error;
-    return { refused: true, code: error.code };
+    return { refused: true, code: error.code, ...leftOf(raw, budget) };
   }
 }
 
@@ -601,9 +657,12 @@ export function runCase(
  */
 export function expectedOutcome(folder: string, loaded: LoadedCase): Outcome {
   const { raw } = loaded;
+  // checkBudget let nothing but the two counts through.
+  const left =
+    "budgetLeft" in raw ? { left: raw["budgetLeft"] as BudgetLeft } : {};
   if ("refuses" in raw)
     // checkCase let nothing but a known code through.
-    return { refused: true, code: raw["refuses"] as RefusalCode };
+    return { refused: true, code: raw["refuses"] as RefusalCode, ...left };
   /**
    * What an `svgFile` holds.
    *
@@ -613,7 +672,7 @@ export function expectedOutcome(folder: string, loaded: LoadedCase): Outcome {
   const read = (name: string) =>
     readFileSync(caseFilePath(folder, loaded, name), "utf8");
   if (typeof raw["svgFile"] === "string")
-    return { refused: false, output: read(raw["svgFile"]) };
+    return { refused: false, output: read(raw["svgFile"]), ...left };
   if ("drawings" in raw)
     return {
       refused: false,
@@ -626,5 +685,6 @@ export function expectedOutcome(folder: string, loaded: LoadedCase): Outcome {
   return {
     refused: false,
     output: decode(raw["value"] ?? raw["svg"] ?? null),
+    ...left,
   };
 }

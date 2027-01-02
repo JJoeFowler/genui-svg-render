@@ -6,7 +6,8 @@ import { setFlagsFromString } from "node:v8";
 import { runInNewContext } from "node:vm";
 import { describe, expect, it } from "vitest";
 import { drawingsInAnswer, ExprError } from "../src/index.js";
-import { lastBefore } from "../src/genui/answer.js";
+import { stepsOfAnswer } from "../src/genui/answer.js";
+import { lastBefore } from "../src/genui/places.js";
 
 /**
  * Far above what careful code takes for any answer here, even on a busy
@@ -44,6 +45,67 @@ describe("drawingsInAnswer", () => {
     ]);
     expect(drawings[2]?.svg).toContain(">3,1,2</svg>");
     expect(scope).toEqual({ points: [3, 1, 2] });
+  });
+
+  /**
+   * JavaScript works a definition out once, so all drawings that use a random
+   * one show the same picture, such as the same stars. Here each drawing works
+   * it out again. No shared case can hold a random number.
+   */
+  it("drawingsInAnswer with a random definition gives all drawings its value", () => {
+    // Arrange: two random definitions, one that needs both of them and more
+    // numbers, and a function that gives another number each time. The drawings
+    // ask for them in another order, with numbers of their own in between.
+    const answer = [
+      "{@body const a = Math.random()}{@body const b = Math.random()}",
+      "{@body const c = [b, a, ...[1, 2].map(Math.random)]}",
+      "{@body const next = () => Math.random()}",
+      "<svg>{[a, b, c, next(), next(), Math.random()].flat().join()}</svg>",
+      "<svg>{[[Math.random(), c], [b, a]].flat(2).join()}</svg>",
+    ].join("");
+
+    // Act: convert the answer twice, as a page does that is opened again.
+    const [first, second] = randomNumbers(answer);
+    const [again] = randomNumbers(answer);
+
+    // Assert: both drawings show the same values, all other numbers differ, and
+    // so does everything in the second conversion.
+    const [a, b, ...others] = first ?? [];
+    expect(others.slice(0, 2)).toEqual([b, a]);
+    expect(second?.slice(1)).toEqual([...others.slice(0, 4), b, a]);
+    const each = [a, b, ...others.slice(2), second?.[0], ...(again ?? [])];
+    expect(each).toHaveLength(7 + 1 + 9);
+    expect(new Set(each).size).toBe(each.length - 2);
+  });
+
+  /**
+   * Each round of a loop is a picture of its own, and the drawings within one
+   * belong together.
+   */
+  it("drawingsInAnswer with a random definition in loops gives each round its own", () => {
+    // Arrange: a loop in a loop around two drawings, a random definition in
+    // each loop, and one in an `{#if}` inside both.
+    const answer = [
+      "{#each [1, 2] as i}{@body const a = Math.random()}",
+      "{#each [1, 2] as j}{@body const b = Math.random()}",
+      "{#if true}{@body const c = Math.random()}",
+      "<svg>{[a, b, c].join()}</svg><svg>{[c, b, a].reverse().join()}</svg>",
+      "{/if}{/each}{/each}",
+    ].join("");
+
+    // Act: convert it.
+    const drawings = randomNumbers(answer);
+
+    // Assert: eight drawings, of which each two that stand together are alike.
+    // The outer definition has a value for each of its two rounds, and the
+    // inner ones have one for each of the four.
+    expect(drawings).toHaveLength(8);
+    const rounds = drawings.filter((_, i) => i % 2 === 0);
+    expect(drawings.filter((_, i) => i % 2 === 1)).toEqual(rounds);
+    const valuesAt = (place: number) =>
+      new Set(rounds.map((numbers) => numbers[place])).size;
+    expect([valuesAt(0), valuesAt(1), valuesAt(2)]).toEqual([2, 4, 4]);
+    expect(new Set(rounds.flat()).size).toBe(10);
   });
 
   /**
@@ -128,6 +190,87 @@ describe("drawingsInAnswer", () => {
       name: "drawings that never end before very many braces",
       answer: "<svg>".repeat(64) + "{}".repeat(990_000),
     },
+    { name: "brackets that never close", answer: "{[".repeat(1_000_000) },
+    {
+      name: "tags in braces that never close",
+      answer: "{(<a x=".repeat(280_000),
+    },
+    {
+      name: "drawings in brackets that never close",
+      answer: "{(<svg>".repeat(280_000),
+    },
+    {
+      name: "texts in braces that start in each other",
+      answer: '{"+'.repeat(660_000),
+    },
+    {
+      name: "template literals that never close",
+      answer: "{`${".repeat(500_000),
+    },
+    {
+      name: "comments in braces that never close",
+      answer: "{/*".repeat(660_000),
+    },
+    {
+      name: "comments before a drawing in a condition",
+      answer: `{a && ${"/**/(".repeat(300_000)}<svg/>`,
+    },
+    {
+      name: "empty lines after very many lists",
+      answer: `${"- ".repeat(500_000)}${"\n".repeat(900_000)}\`\`\``,
+    },
+    {
+      name: "a line of dashes that is no rule",
+      answer: `${"- ".repeat(900_000)}x\n\`\`\``,
+    },
+    {
+      name: "code marks in the lines of one paragraph",
+      answer: "a ` b\n".repeat(330_000),
+    },
+    {
+      name: "backslashes before a code mark",
+      answer: `${"\\".repeat(1_900_000)}\``,
+    },
+    {
+      name: "closing tags that never end",
+      answer: `{<a>${"</".repeat(999_998)}`,
+    },
+    {
+      name: "a long name after brackets that never close",
+      answer: `${"{(".repeat(2000)}<${"a".repeat(1_990_000)}"`,
+    },
+    {
+      name: "a long space after the end of a block in tags that never close",
+      answer: `${"{<a {".repeat(1500)}/a\n${" ".repeat(1_990_000)}`,
+    },
+    {
+      name: "branches that never close in a block",
+      answer: `{#if 1}${"{:else it's ".repeat(160_000)}`,
+    },
+    {
+      name: "branches with a mistake in a block",
+      answer: `{#if 1}${"{else a b}".repeat(190_000)}`,
+    },
+    {
+      name: "branches around each other in a block",
+      answer: `{#if 1}${"{:a b ".repeat(280_000)}${"}".repeat(280_000)}`,
+    },
+    {
+      name: "a row of empty texts behind very many braces",
+      answer: `${"${".repeat(480_000)}${"`".repeat(960_000)}}`,
+    },
+    {
+      name: "numbers after a colon around each other",
+      answer: `{#if 1}${"{:1 b ".repeat(280_000)}${"}".repeat(280_000)}`,
+    },
+    {
+      name: "branches without their colon around each other",
+      answer: `{#if 1}${"{else b c ".repeat(180_000)}${"}".repeat(180_000)}`,
+    },
+    {
+      name: "branches that are read at once around each other",
+      answer: `{#if 1}${"{:a,".repeat(390_000)}${"}".repeat(390_000)}`,
+    },
   ])(
     "drawingsInAnswer with $name ends soon",
     ({ answer }) => {
@@ -144,6 +287,35 @@ describe("drawingsInAnswer", () => {
     },
     TEST_TIMEOUT,
   );
+
+  /**
+   * Nobody knows what the unread rest would have said about a drawing. So none in
+   * it is shown, and none in a block that it may end.
+   */
+  it("drawingsInAnswer gives an answer up that looks ahead too often", () => {
+    // Arrange: 6,000 drawings without an end, each of which looks through the
+    // rest of the answer for it. One drawing stands before them and one behind,
+    // and two more before them, after the mention of a block and after a brace
+    // with a condition.
+    const endless = `${"<svg ".repeat(6000)}>`;
+
+    // Act: read the answers, and the last two with one endless drawing as well.
+    const codesOf = (answer: string) =>
+      drawingsInAnswer(answer).map(({ error }) => error?.code ?? "shown");
+    const around = codesOf(`<svg/>${endless}<svg/>`);
+    const inBlock = codesOf(`{#if it's <svg/>${endless}`);
+    const inShortBlock = codesOf("{#if it's <svg/><svg >");
+    const inBrace = codesOf(`{a && <svg/>; ${endless}`);
+    const inShortBrace = codesOf("{a && <svg/>; <svg >");
+
+    // Assert: the drawing behind them says that the answer was given up, and the
+    // one before them stays. In the others nobody knows whether the end of the
+    // block or the brace would have come. In the short ones it is known not to.
+    expect([around[0], around.at(-1)]).toEqual(["shown", "too-much-work"]);
+    expect(inBlock).not.toContain("shown");
+    expect(inBrace).not.toContain("shown");
+    expect([inShortBlock[0], inShortBrace[0]]).toEqual(["shown", "shown"]);
+  });
 
   /**
    * One drawing that never stops may take a while, so that elaborate ones are
@@ -170,30 +342,34 @@ describe("drawingsInAnswer", () => {
    * that a refused drawing had made. An answer has many drawings, and a caller
    * keeps the list.
    */
-  it("drawingsInAnswer with refused drawings doesn't keep what they made", () => {
-    // Arrange: drawings that fill a list until they are refused, a way to have
-    // the memory cleared, and what is in use before.
-    const answer =
-      "<svg>{(() => { const a = []; while (true) a.push([1]) })()}</svg>".repeat(
-        3,
+  it(
+    "drawingsInAnswer with refused drawings doesn't keep what they made",
+    () => {
+      // Arrange: drawings that fill a list until they are refused, a way to have
+      // the memory cleared, and what is in use before.
+      const answer =
+        "<svg>{(() => { const a = []; while (true) a.push([1]) })()}</svg>".repeat(
+          3,
+        );
+      setFlagsFromString("--expose-gc");
+      const clearMemory = runInNewContext("gc") as () => void;
+      clearMemory();
+      const before = process.memoryUsage().heapUsed;
+
+      // Act: convert them and keep the result, as a caller does.
+      const drawings = drawingsInAnswer(answer);
+      clearMemory();
+      const kept = process.memoryUsage().heapUsed - before;
+
+      // Assert: all refused, and hardly anything kept. Each list alone takes over
+      // 30 million bytes.
+      expect(drawings.map(({ error }) => error?.code)).toEqual(
+        Array(3).fill("too-much-work"),
       );
-    setFlagsFromString("--expose-gc");
-    const clearMemory = runInNewContext("gc") as () => void;
-    clearMemory();
-    const before = process.memoryUsage().heapUsed;
-
-    // Act: convert them and keep the result, as a caller does.
-    const drawings = drawingsInAnswer(answer);
-    clearMemory();
-    const kept = process.memoryUsage().heapUsed - before;
-
-    // Assert: all refused, and hardly anything kept. Each list alone takes over
-    // 30 million bytes.
-    expect(drawings.map(({ error }) => error?.code)).toEqual(
-      Array(3).fill("too-much-work"),
-    );
-    expect(kept).toBeLessThan(10_000_000);
-  });
+      expect(kept).toBeLessThan(10_000_000);
+    },
+    TEST_TIMEOUT,
+  );
 
   /**
    * A block inside three loops can come up any number of times after the work
@@ -276,6 +452,41 @@ describe("lastBefore", () => {
     expect(found).toBe(all[765_432]);
   });
 });
+
+describe("stepsOfAnswer", () => {
+  /**
+   * Twice the largest `maxSteps` is a number that stays the same when 1 is
+   * taken off it, so a limit counted down from there would be wrong. No test
+   * can wait for that many steps, so this looks at the number itself.
+   */
+  it.each([
+    ["an ordinary limit", 85_000_000, 170_000_000],
+    ["the largest limit", Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER],
+  ])(
+    "stepsOfAnswer with %s gives a number that can be counted down",
+    (_, maxSteps, expected) => {
+      // Act: work out what an answer may use.
+      const steps = stepsOfAnswer(maxSteps);
+
+      // Assert: twice as many where that can be counted, and otherwise the most
+      // that can. Each step taken off it makes a difference.
+      expect(steps).toBe(expected);
+      expect(Number.isSafeInteger(steps)).toBe(true);
+    },
+  );
+});
+
+/**
+ * The numbers that the drawings of an answer show, with commas between them.
+ *
+ * @param answer - The answer.
+ * @returns For each drawing its numbers. One that is refused gives none.
+ */
+function randomNumbers(answer: string): number[][] {
+  return drawingsInAnswer(answer).map(({ svg }) =>
+    (/>([^<]+)</.exec(svg ?? "")?.[1] ?? "").split(",").map(Number),
+  );
+}
 
 /**
  * A loop around part of an answer.

@@ -374,3 +374,54 @@ export function drawingsWithNode(answer: string): string[] {
   }
   return drawings;
 }
+
+/** A number as it is written in a drawing, such as `48`, `-0.5` or `1e-7`. */
+const WRITTEN_NUMBER = /-?(?:\d+(?:\.\d*)?|\.\d+)(?:e[-+]?\d+)?/gi;
+
+/**
+ * How many characters a number has when a calculation used all of its digits.
+ * A shorter one, such as `48` or `0.13`, was written or rounded that way.
+ */
+const LONG_NUMBER_LENGTH = 12;
+
+/**
+ * How far apart two long numbers may be: a billionth, which is far less than
+ * anyone can see in a picture. Above 1, it's a billionth of the number itself.
+ */
+const LAST_DIGITS = 1e-9;
+
+/**
+ * Takes the last digits of long numbers from another text, so that two drawings
+ * can be compared as texts although an engine rounded differently.
+ *
+ * Node.js leaves `a ** b` to the computer's own mathematical library, and the
+ * one on Linux gives another last digit than the one on Windows for some
+ * values. The library under test works powers out itself and gives the same
+ * digits everywhere, so a comparison with Node.js can't ask for them.
+ *
+ * The numbers of both texts are paired in the order they stand in. Where either
+ * of a pair is long and both are nearly equal, the result has the one from
+ * `reference`. Everything else stays as it is in `text`: other characters, short
+ * numbers, and numbers that really differ. So the comparison still shows each
+ * true difference, and a number too many or too few shows as well, because the
+ * pairs after it no longer match.
+ *
+ * @param text - The drawing whose last digits may differ.
+ * @param reference - The drawing to take the last digits from.
+ * @returns `text`, with the last digits of `reference` where only they differ.
+ */
+export function withLastDigitsOf(text: string, reference: string): string {
+  const wanted = reference.match(WRITTEN_NUMBER) ?? [];
+  let position = 0;
+
+  return text.replace(WRITTEN_NUMBER, (written) => {
+    const other = wanted[position++];
+    if (other === undefined) return written;
+    if (Math.max(written.length, other.length) < LONG_NUMBER_LENGTH)
+      return written;
+
+    const allowed = LAST_DIGITS * Math.max(1, Math.abs(Number(other)));
+    const distance = Math.abs(Number(written) - Number(other));
+    return distance <= allowed ? other : written;
+  });
+}

@@ -8,7 +8,7 @@ JavaScript                Here
 a boolean                 ``bool``
 a number                  ``float``, never ``int``
 a string                  ``str``, as UTF-16 units (see ``_text``)
-an array                  ``JSArray``
+an array                  ``JSArray``, and ``EmptyPlaces`` for ``Array(5)``
 an object                 ``JSObject``
 ``Math``                  ``JSNamespace``, as are a set and an iterator
 a function                ``JSFunction``
@@ -27,7 +27,7 @@ from collections.abc import Callable, Iterable, Mapping
 from enum import Enum
 from typing import ClassVar, Final
 
-from genui_svg_render._budget import Budget, charge_places
+from genui_svg_render._budget import PAST_ANY_BUDGET, Budget, charge_places
 from genui_svg_render._errors import ExprError, RefusalCode, native_error
 from genui_svg_render._numbers import number_to_text, text_to_number
 from genui_svg_render._walk import Walk, run_walk
@@ -105,10 +105,11 @@ class JSArray(list["Value"]):
         known_size: What ``logical_size`` found.
         holds_function: Whether ``logical_size`` found a function in it or in an array
             inside it. Its text would then hold the source of that function.
+        filled: For ``EmptyPlaces`` which places were filled; None for any other array.
 
     """
 
-    __slots__ = ("holds_function", "is_shared", "known_size", "stamp")
+    __slots__ = ("filled", "holds_function", "is_shared", "known_size", "stamp")
 
     def __init__(self, items: Iterable[Value] = ()) -> None:
         """Make an array.
@@ -122,6 +123,102 @@ class JSArray(list["Value"]):
         self.stamp: object = None
         self.known_size = 1
         self.holds_function = False
+        self.filled: FilledPlaces | None = None
+
+
+class FilledPlaces:
+    """Which places of an ``Array(n)`` were filled.
+
+    The number of empty ones is kept beside the marks. Counting the marks each time
+    would take time that grows with the array, and that nobody pays when only one place
+    is filled.
+
+    Attributes:
+        marks: A 1 for each place that was filled and a 0 for each that is empty.
+        empty: How many are empty.
+
+    """
+
+    __slots__ = ("empty", "marks")
+
+    def __init__(self, length: int) -> None:
+        """Start with all of them empty.
+
+        Args:
+            length: How many there are.
+
+        """
+        self.marks = bytearray(length)
+        self.empty = length
+
+
+class EmptyPlaces(JSArray):
+    """What ``Array(5)`` gives before it is filled: five places with nothing in them.
+
+    In JavaScript its ``map`` calls nothing, which surprises people. Here it has only
+    the uses that make sense: filling it, spreading it, joining it, looping over it and
+    asking for its keys or length. Any other use is refused, so code that takes an array
+    has to ask first whether it is one of these.
+
+    It is a kind of array, because filling it has to change the array that the drawing
+    already holds and not give another one: after ``const a = Array(2); const b = a;
+    a.fill(7)`` both names see the sevens. Once no place is empty any more,
+    ``fill_places`` turns this same object into an ordinary ``JSArray``. While only a
+    part is filled, the rest can still be filled, and spreading or looping gives
+    undefined for what is empty.
+    """
+
+    # None of its own: an object can only change its class when both keep the same.
+    __slots__ = ()
+
+    def __init__(self, length: int) -> None:
+        """Make the places. An empty one holds undefined, for whoever reads it.
+
+        Args:
+            length: How many, already charged for.
+
+        """
+        super().__init__([UNDEFINED] * length)
+        self.filled = FilledPlaces(length)
+
+    @property
+    def is_untouched(self) -> bool:
+        """Whether nothing was filled so far."""
+        return self.filled is not None and self.filled.empty == len(self)
+
+    def fill_places(self, value: Value, start: int, end: int) -> None:
+        """Put one value in every place from one to another.
+
+        Filling a place again leaves the number of empty ones as it is. When none is
+        empty any more, the object becomes an ordinary array, also for whoever had it
+        before. ``Array(0)`` has no empty place from the start, so any filling turns it
+        into ``[]``.
+
+        Args:
+            value: The value.
+            start: The first place.
+            end: The place after the last one, not before ``start``.
+
+        """
+        count = end - start
+        self[start:end] = [value] * count
+        filled = self.filled
+        if filled is not None:
+            filled.empty -= filled.marks.count(0, start, end)
+            filled.marks[start:end] = b"\x01" * count
+            if filled.empty == 0:
+                self.filled = None
+                self.__class__ = JSArray  # type: ignore[assignment]  # as planned
+
+
+def refused_places() -> ExprError:
+    """Make the refusal of an ``Array(5)`` used before it is filled.
+
+    Returns:
+        The error, to be raised.
+
+    """
+    return ExprError("Array(n) must be filled before it is used", RefusalCode.BAD_TYPE)
 
 
 class JSObject(dict[str, "Value"]):
@@ -325,6 +422,13 @@ def logical_size(value: Value, budget: Budget, *, is_walk_paid: bool = True) -> 
     each measures it anew, so for such a value the walk is charged in any case. So is a
     walk that ends in a refusal, because the next drawing may do the same again.
 
+    What a walk that ends in a refusal has measured until then depends on the order it
+    goes in, and so does its charge. So the order is fixed: an object's properties come
+    in JavaScript's order, which is numbers first, and of several containers not
+    measured yet the last one is done first. Each is looked at twice, once to find the
+    containers in it and once to add them up. A container that is found inside another
+    one while that one is being added up can only be one that holds it.
+
     Args:
         value: Any value.
         budget: The drawing's budget.
@@ -332,8 +436,9 @@ def logical_size(value: Value, budget: Budget, *, is_walk_paid: bool = True) -> 
             it, which pays for the walk as well.
 
     Returns:
-        The size: a text's length, 1 for a value that holds nothing. It is remembered in
-        each array and object, so a new array costs only its own items.
+        The size: a text's length, 1 for a value that holds nothing, and at most
+        ``PAST_ANY_BUDGET``. It is remembered in each array and object, so a new array
+        costs only its own items.
 
     Raises:
         ExprError: If an array or object holds itself, or the budget runs out.
@@ -366,6 +471,14 @@ def logical_size(value: Value, budget: Budget, *, is_walk_paid: bool = True) -> 
                 for item in items
                 if isinstance(item, JSArray | JSObject) and item.stamp is not stamp
             ]
+            if len(inner) > 1 and isinstance(container, JSObject):
+                # Python keeps the order in which they were added. Putting them in
+                # JavaScript's takes time, and with a single one there is no order.
+                inner = [
+                    item
+                    for _, item in container.listed_items()
+                    if isinstance(item, JSArray | JSObject) and item.stamp is not stamp
+                ]
             if inner:
                 open_places += 1 + len(container)
                 waiting.extend(inner)
@@ -377,7 +490,9 @@ def logical_size(value: Value, budget: Budget, *, is_walk_paid: bool = True) -> 
             except ExprError:  # it holds itself
                 charge_places(budget, places + open_places)
                 raise
-            container.known_size = size
+            # A caller's value can hold the same list so often that JavaScript could no
+            # longer count it.
+            container.known_size = min(size, PAST_ANY_BUDGET)
             if isinstance(container, JSArray):
                 container.holds_function = any(map(is_text_of_function, container))
             container.stamp = stamp
@@ -542,7 +657,13 @@ def _join_walk(
     Returns:
         The text.
 
+    Raises:
+        ExprError: If the array, or one inside it, is an ``Array(n)`` that is not
+            filled, and as ``to_text`` does.
+
     """
+    if isinstance(items, EmptyPlaces):
+        raise refused_places()
     parts: list[str] = []
     for item in items:
         if isinstance(item, JSArray):

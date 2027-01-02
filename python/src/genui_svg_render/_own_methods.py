@@ -16,17 +16,16 @@ from typing import cast
 from genui_svg_render._budget import (
     CONTAINER_COST,
     NEW_KEY_COST,
+    PAST_ANY_BUDGET,
     Budget,
     charge_scan,
+    last_change,
     note_change,
-    out_of_budget,
     spend,
 )
 from genui_svg_render._containers import (
-    EmptyPlaces,
     JSSet,
     ListIterator,
-    refused_places,
     require_own,
     require_resizable,
     spread_items,
@@ -37,12 +36,15 @@ from genui_svg_render._operators import charge_conversion
 from genui_svg_render._values import (
     UNDEFINED,
     ChargedCode,
+    EmptyPlaces,
     JSArray,
     JSFunction,
     JSObject,
     Value,
+    is_small,
     is_text_of_function,
     logical_size,
+    refused_places,
     to_number,
     to_text,
 )
@@ -173,12 +175,13 @@ def object_from(
         The object.
 
     Raises:
-        ExprError: If a pair is no array, and as ``refuse_key`` does.
+        ExprError: If a pair is no array or an ``Array(n)`` that is not filled, and as
+            ``refuse_key`` does.
 
     """
     made = JSObject()
     for entry in spread_items(budget, entries):
-        if not isinstance(entry, JSArray):
+        if not isinstance(entry, JSArray) or isinstance(entry, EmptyPlaces):
             raise ExprError("Object.fromEntries needs pairs", RefusalCode.BAD_TYPE)
         key, value = argument(entry, 0), argument(entry, 1)
         charge_conversion(budget, key)
@@ -354,9 +357,16 @@ def _array_entries(items: JSArray, _arguments: list[Value], _budget: Budget) -> 
 def _array_fill(items: JSArray, arguments: list[Value], budget: Budget) -> Value:
     """``fill``: puts one value in every place, or in those between two.
 
+    It is the same for an array and for the places of ``Array(n)``. Each place is
+    charged for everything the value stands for, before any is filled. Sizes worked out
+    before are forgotten, with one exception: an empty place counts for one, and so does
+    a number, so ``Array(5).fill(0)`` changes no size. That is how most drawings start a
+    list, and each measuring after a change is charged.
+
     Args:
         items: The array the method is called on.
-        arguments: The value and the two places, the second one not included.
+        arguments: The value and the two places, the second one not included. A negative
+            place counts from the end.
         budget: The drawing's budget.
 
     Returns:
@@ -372,8 +382,13 @@ def _array_fill(items: JSArray, arguments: list[Value], budget: Budget) -> Value
     end = place_in(argument(arguments, 2), len(items), len(items))
     count = max(0, end - start)
     spend(budget, count * max(1, logical_size(value, budget)))
-    note_change(budget)
-    items[start : start + count] = [value] * count
+    if isinstance(items, EmptyPlaces):
+        if not items.is_untouched or not is_small(value):
+            note_change(budget)
+        items.fill_places(value, start, start + count)
+    else:
+        note_change(budget)
+        items[start : start + count] = [value] * count
     return items
 
 
@@ -433,6 +448,10 @@ def _array_push(items: JSArray, arguments: list[Value], budget: Budget) -> Value
 def _array_reverse(items: JSArray, _arguments: list[Value], budget: Budget) -> Value:
     """``reverse``: turns the order round, in place.
 
+    The items are paid for by ``call_function``, before and after: for walking the array
+    and for returning it. There is no ``note_change``, because the same items in another
+    order have the same size.
+
     Args:
         items: The array the method is called on.
         budget: The drawing's budget.
@@ -473,6 +492,11 @@ def _array_shift(items: JSArray, _arguments: list[Value], budget: Budget) -> Val
 def _array_sort(items: JSArray, arguments: list[Value], budget: Budget) -> Value:
     """``sort``: puts the items in order, in place.
 
+    Another order has the same size, as for ``reverse``. But the comparison may have put
+    something else in the array and had that measured, and then the old items come back.
+    So the sizes are forgotten when it changed anything. Otherwise a long text could be
+    in the array and count for nothing.
+
     Args:
         items: The array the method is called on.
         arguments: A function that compares two items, or none.
@@ -486,7 +510,10 @@ def _array_sort(items: JSArray, arguments: list[Value], budget: Budget) -> Value
 
     """
     require_own(items, budget)
+    before = last_change(budget)
     items[:] = _sorted(items, arguments, budget)
+    if last_change(budget) is not before:
+        note_change(budget)
     return items
 
 
@@ -543,7 +570,8 @@ def _pad(text: str, arguments: list[Value], budget: Budget, *, is_start: bool) -
     """Make a text as long as asked, for ``padStart`` and ``padEnd``.
 
     The filling is repeated and cut off where the length is reached, and the added
-    characters are charged before they are made. A length counts characters as
+    characters are charged before they are made. An endless length is charged like any
+    other that is past the budget. A length counts characters as
     JavaScript does.
 
     Args:
@@ -567,9 +595,8 @@ def _pad(text: str, arguments: list[Value], budget: Budget, *, is_start: bool) -
     )
     if missing <= 0 or not filling:
         return text
-    if math.isinf(missing):
-        raise out_of_budget(budget)
-    count = int(missing)
+    # An endless length has to be a whole number to be charged.
+    count = int(min(missing, PAST_ANY_BUDGET))
     spend(budget, count)
     full = (filling * (count // len(filling) + 1))[:count]
     return full + text if is_start else text + full
@@ -806,45 +833,6 @@ def _set_has(items: JSSet, arguments: list[Value], _budget: Budget) -> Value:
     return items.has(argument(arguments, 0))
 
 
-def _places_fill(places: EmptyPlaces, arguments: list[Value], budget: Budget) -> Value:
-    """``fill``: an array with one value in every place.
-
-    Args:
-        places: The empty places.
-        arguments: The value.
-        budget: The drawing's budget.
-
-    Returns:
-        A new array.
-
-    Raises:
-        ExprError: If only a part is to be filled, which would leave the rest empty, or
-            the budget runs out.
-
-    """
-    if any(value is not UNDEFINED for value in arguments[1:3]):
-        raise refused_places()
-    value = argument(arguments, 0)
-    spend(budget, places.length * max(1, logical_size(value, budget)))
-    return JSArray([value] * places.length)
-
-
-def _places_keys(
-    places: EmptyPlaces, _arguments: list[Value], _budget: Budget
-) -> Value:
-    """``keys``: the places.
-
-    Args:
-        places: The empty places.
-
-    Returns:
-        An iterator, which whoever reads it pays for, of numbers.
-
-    """
-    # Only their count is read, never an item.
-    return ListIterator(range(places.length), "keys")
-
-
 def _places_join(places: EmptyPlaces, arguments: list[Value], budget: Budget) -> Value:
     """``join``: only what goes between the places, one time less than there are.
 
@@ -857,12 +845,15 @@ def _places_join(places: EmptyPlaces, arguments: list[Value], budget: Budget) ->
         The text.
 
     Raises:
-        ExprError: If the argument holds a function, or the budget runs out.
+        ExprError: If a part is filled already, which would be left out of the text, the
+            argument holds a function, or the budget runs out.
 
     """
+    if not places.is_untouched:
+        raise refused_places()
     separator = argument(arguments, 0)
     between = "," if separator is UNDEFINED else _as_text(separator)
-    count = max(0, places.length - 1)
+    count = max(0, len(places) - 1)
     spend(budget, count * len(between))
     return between * count
 
@@ -946,4 +937,7 @@ OWN_NUMBER_METHODS = _named_methods(float, (_number_to_locale_string,))
 
 SET_METHODS = _named_methods(JSSet, (_set_add, _set_has))
 
-PLACES_METHODS = _named_methods(EmptyPlaces, (_places_fill, _places_join, _places_keys))
+PLACES_METHODS = {
+    **_named_methods(JSArray, (_array_fill, _array_keys)),
+    **_named_methods(EmptyPlaces, (_places_join,)),
+}

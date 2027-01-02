@@ -44,6 +44,7 @@ from genui_svg_render._properties import read_property, refuse_key
 from genui_svg_render._tree import Declared
 from genui_svg_render._values import (
     UNDEFINED,
+    EmptyPlaces,
     JSArray,
     JSFunction,
     JSNamespace,
@@ -565,7 +566,7 @@ def _set_property(owner: Value, key: Value, value: Value, budget: Budget) -> Non
     """Do ``owner[key] = value``, for an array or object the same code made.
 
     An array takes one at a place it has, or at its end. A place further on would leave
-    holes.
+    holes. The places of ``Array(n)`` can only be filled with ``fill``.
 
     Args:
         owner: What is changed.
@@ -584,7 +585,7 @@ def _set_property(owner: Value, key: Value, value: Value, budget: Budget) -> Non
         raise ExprError(f"Cannot set {name} of {to_text(owner)}", RefusalCode.BAD_TYPE)
     refuse_key(name, value)
     before: Value = UNDEFINED
-    if isinstance(owner, JSArray):
+    if isinstance(owner, JSArray) and not isinstance(owner, EmptyPlaces):
         require_own(owner, budget)
         if not is_array_index(name):
             raise ExprError(

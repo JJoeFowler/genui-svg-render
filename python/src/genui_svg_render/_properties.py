@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 
-from genui_svg_render._containers import EmptyPlaces, JSSet, ListIterator
+from genui_svg_render._containers import JSSet, ListIterator
 from genui_svg_render._errors import ExprError, RefusalCode
 from genui_svg_render._methods import (
     ARRAY_METHODS,
@@ -14,6 +14,7 @@ from genui_svg_render._methods import (
 from genui_svg_render._own_methods import PLACES_METHODS, SET_METHODS
 from genui_svg_render._values import (
     UNDEFINED,
+    EmptyPlaces,
     JSArray,
     JSFunction,
     JSNamespace,
@@ -94,7 +95,11 @@ def read_property(owner: Value, key: Value, *, is_called: bool) -> Value:
     """
     if isinstance(key, float) and isinstance(owner, JSArray | str):
         # The usual case, an item by its position.
-        if 0 <= key < len(owner) and key.is_integer():
+        if (
+            0 <= key < len(owner)
+            and key.is_integer()
+            and not isinstance(owner, EmptyPlaces)
+        ):
             return owner[int(key)]
     name = to_text(key)
     if owner is None or owner is UNDEFINED:
@@ -192,7 +197,7 @@ def _container_property(
         methods = SET_METHODS
     elif isinstance(owner, EmptyPlaces):
         if name == "length":
-            return float(owner.length)
+            return float(len(owner))
         methods = PLACES_METHODS
     method = methods.get(name)
     if method is None:

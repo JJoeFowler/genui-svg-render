@@ -13,10 +13,11 @@ import { expectedOutcome, loadCases, runCase } from "./case-format.js";
 const CASES_FOLDER = join(import.meta.dirname, "..", "..", "cases");
 
 /**
- * The longest a refusal may take, in milliseconds: a limit must stop a runaway
- * long before a user would notice.
+ * The longest a refusal may take, in milliseconds. A desktop computer needs
+ * under two seconds for the slowest of these cases, and GitHub's computers have
+ * taken four. A limit that doesn't work would let a case run for minutes.
  */
-const MAXIMUM_REFUSAL_MILLISECONDS = 3000;
+const MAXIMUM_REFUSAL_MILLISECONDS = 20_000;
 
 /**
  * How long one case may take, in milliseconds, before it counts as stuck. The

@@ -16,7 +16,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-COMMON_FIELDS = frozenset({"name", "guards", "refuses", "budget", "scope"})
+COMMON_FIELDS = frozenset(
+    {"name", "guards", "refuses", "budget", "budgetLeft", "scope"}
+)
 EXPRESSION_FIELDS = frozenset({"expr", "value"})
 TEMPLATE_FIELDS = frozenset(
     {
@@ -111,11 +113,26 @@ class Refusal:
     code: str
 
 
+@dataclass(frozen=True)
+class WithBudgetLeft:
+    """What a case with ``budgetLeft`` gave, and what it left of its budget.
+
+    Attributes:
+        outcome: The output, or a :class:`Refusal`.
+        left: The ``steps``, the ``size`` or both, whichever the case names.
+
+    """
+
+    outcome: object
+    left: dict[str, int]
+
+
 @dataclass(frozen=True, kw_only=True)
 class Implementation:
     """The library's functions, in the form a case needs them.
 
-    Each takes a budget as ``{"steps": …, "size": …}`` and options as
+    Each takes a budget as ``{"steps": …, "size": …}``, in which it puts what is left of
+    it afterwards, and options as
     ``{"ink": …, "font": …, "maxSteps": …}`` with only what the case gives. Each returns
     its output, or a :class:`Refusal` when the library refused; any other error is left
     to rise, because it is a bug.
@@ -290,8 +307,9 @@ def _check_case(raw: object, file: str, line: int) -> LoadedCase:
 
     if "refuses" in raw and raw["refuses"] not in REFUSAL_CODES:
         raise CaseFormatError(f"{where}: unknown refusal code")
-    if "budget" in raw:
-        _check_budget(raw["budget"], where)
+    for field in ("budget", "budgetLeft"):
+        if field in raw:
+            _check_budget(raw[field], field, where)
     if is_expression:
         if _text_field(raw, "expr", where) is None:
             raise CaseFormatError(f"{where}: needs an expr")
@@ -305,22 +323,26 @@ def _check_case(raw: object, file: str, line: int) -> LoadedCase:
     return LoadedCase(file=file, line=line, raw=raw, name=name, guards=guards)
 
 
-def _check_budget(budget: object, where: str) -> None:
-    """Check a case's ``budget``.
+def _check_budget(budget: object, field: str, where: str) -> None:
+    """Check a case's ``budget`` or ``budgetLeft``.
 
     Args:
         budget: The field's value.
+        field: Which of the two it is.
         where: The case's file and line, for messages.
 
     Raises:
-        CaseFormatError: If it is not an object of ``steps`` and ``size`` counts.
+        CaseFormatError: If it is not an object with a count for ``steps``, ``size`` or
+            both. One without any would check nothing.
 
     """
     if not isinstance(budget, dict):
-        raise CaseFormatError(f"{where}: budget must be an object")
+        raise CaseFormatError(f"{where}: {field} must be an object")
+    if not budget:
+        raise CaseFormatError(f"{where}: {field} is empty")
     for key, value in budget.items():
         if key not in DEFAULT_BUDGET:
-            raise CaseFormatError(f"{where}: unknown budget field {key}")
+            raise CaseFormatError(f"{where}: unknown {field} field {key}")
         _count(value)
 
 
@@ -370,8 +392,9 @@ def _check_template_fields(raw: Mapping[str, object], where: str) -> None:
             )
             if not is_text and not is_limit:
                 raise CaseFormatError(f"{where}: bad option {key}")
-    if "budget" in raw and operation != "expand":
-        raise CaseFormatError(f"{where}: budget is for expand only")
+    for field in ("budget", "budgetLeft"):
+        if field in raw and operation != "expand":
+            raise CaseFormatError(f"{where}: {field} is for expand only")
     if "reviewed" in raw and not (
         isinstance(raw["reviewed"], bool) and _expected_files(raw)
     ):
@@ -552,20 +575,47 @@ def _read_data_file(folder: Path, loaded: LoadedCase, field: str) -> str | None:
 def run_case(folder: Path, loaded: LoadedCase, library: Implementation) -> object:
     """Run one case.
 
+    What is left of a budget below 0 counts as 0. It means that more was asked for than
+    there was, and how much more depends on how an implementation puts its charges
+    together.
+
     Args:
         folder: The cases folder, for the files the case names.
         loaded: The case.
         library: The implementation to run it with.
 
     Returns:
+        The output, or a :class:`Refusal`; for a case with ``budgetLeft`` a
+        :class:`WithBudgetLeft` with that in it.
+
+    """
+    budget = dict(DEFAULT_BUDGET)
+    case_budget = loaded.raw.get("budget")
+    if isinstance(case_budget, dict):
+        budget.update(case_budget)
+    outcome = _run_with(folder, loaded, library, budget)
+    asked = loaded.raw.get("budgetLeft")
+    if not isinstance(asked, dict):
+        return outcome
+    return WithBudgetLeft(outcome, {key: max(0, budget[key]) for key in asked})
+
+
+def _run_with(
+    folder: Path, loaded: LoadedCase, library: Implementation, budget: dict[str, int]
+) -> object:
+    """Run one case with a budget.
+
+    Args:
+        folder: As in ``run_case``.
+        loaded: The case.
+        library: The implementation to run it with.
+        budget: The budget, which holds what is left of it afterwards.
+
+    Returns:
         The output, or a :class:`Refusal`.
 
     """
     raw = loaded.raw
-    budget = dict(DEFAULT_BUDGET)
-    case_budget = raw.get("budget")
-    if isinstance(case_budget, dict):
-        budget.update(case_budget)
     options = raw.get("options")
     options = dict(options) if isinstance(options, dict) else {}
     scope = decode(raw.get("scope", {}), undefined=library.undefined)
@@ -599,6 +649,23 @@ def expected_outcome(folder: Path, loaded: LoadedCase, undefined: object) -> obj
 
     Args:
         folder: The cases folder, for each ``svgFile``.
+        loaded: The case.
+        undefined: The library's value for ``undefined``.
+
+    Returns:
+        The same as ``run_case`` when the case is met.
+
+    """
+    outcome = _expected_output(folder, loaded, undefined)
+    left = loaded.raw.get("budgetLeft")
+    return WithBudgetLeft(outcome, left) if isinstance(left, dict) else outcome
+
+
+def _expected_output(folder: Path, loaded: LoadedCase, undefined: object) -> object:
+    """Say what a case must give, without what it must leave of its budget.
+
+    Args:
+        folder: As in ``expected_outcome``.
         loaded: The case.
         undefined: The library's value for ``undefined``.
 
@@ -662,6 +729,10 @@ def is_same(actual: object, expected: object) -> bool:
         order, and values; everything else by type and value.
 
     """
+    if isinstance(expected, WithBudgetLeft) and isinstance(actual, WithBudgetLeft):
+        return actual.left == expected.left and is_same(
+            actual.outcome, expected.outcome
+        )
     if isinstance(expected, bool) or isinstance(actual, bool):
         return actual is expected
     if isinstance(expected, int | float):

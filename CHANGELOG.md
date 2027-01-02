@@ -19,7 +19,7 @@ An entry is written for someone deciding whether to upgrade. When a release chan
 - 119 SVG files from the tests of [resvg](https://github.com/linebender/resvg), used as shared cases. They aren't in the published package.
 - 285 pictures from 148 requests to ChatGPT, used as shared cases, beside the 15 drawings from before. They aren't in the published packages either.
 - A `code` on every refusal, so a program can tell why a drawing was refused without reading the message.
-- `drawingsInAnswer` in TypeScript and `drawings_in_answer` in Python find every drawing in a whole ChatGPT answer and convert each, with the definitions, loops and conditions around it. Many drawings use names that are defined elsewhere in the answer, and could not be converted before. A drawing in a condition that can't be followed, such as `{a ? (<svg>…</svg>) : (<svg>…</svg>)}` or an `{#each}` with an `{:else}`, is refused, so that no picture is shown that the page would hide.
+- `drawingsInAnswer` in TypeScript and `drawings_in_answer` in Python find every drawing in a whole ChatGPT answer and convert each, with the definitions, loops and conditions around it. Many drawings use names that are defined elsewhere in the answer, and could not be converted before. A drawing in a condition that can't be followed, such as `{a ? (<svg>…</svg>) : (<svg>…</svg>)}` or an `{#each}` with an `{:else}`, is refused, so that no picture is shown that the page would hide. Source that is only an example or a text is left out: in a code block, also in a list or a quotation, in inline code, in a comment, in the quotes of an attribute, and in a text inside braces.
 - A `scope` option gives a drawing values by name.
 - A minus right before a power, as in `Math.exp(-x ** 2)`, means `-(x ** 2)`, as in mathematics. JavaScript refuses it.
 - A setting for how much work a drawing may take before it is refused: `maxSteps` in TypeScript, `max_steps` in Python. The usual limit is 85,000,000 steps, five times what the heaviest real drawing we know needs. The message of the refusal names the setting.
@@ -32,6 +32,12 @@ An entry is written for someone deciding whether to upgrade. When a release chan
 Compared with ai-chat-exporter 0.11.2, whose code the library started from:
 
 - An apostrophe, a quote or a brace in a comment no longer deletes part of a drawing or refuses it, and an expression beside a comment is drawn.
+- A name that is defined twice beside each other means the last definition before the place where it's used, in a drawing and in its blocks. The last one counted everywhere before, so a part of the picture above it was drawn with the wrong value.
+- `fill` on `Array(n)` fills that array and gives it back. It gave a new one, so `const a = Array(3); a.fill(0)` left `a` empty.
+- A power of a small fraction that is close to the smallest number JavaScript has, such as `(1.41 * 2 ** -19) ** 58`, is no longer 0, and such small results are rounded correctly.
+- Numbers JavaScript can't hold, such as the length in `'x'.padEnd(Infinity)`, use up the same amount of work in both packages, so the drawings after one in an answer come out the same.
+- All drawings of an answer see the same value of a definition with `Math.random()`. Each had another one.
+- An SVG that an answer has no size left for is refused with `too-much-work` and no longer kept.
 - `{:else if(…)}` without a space is an else-if. A block the library doesn't know, such as `{#key}` or a mistyped `{:elseif}`, is refused; its source used to be drawn as text.
 - `Array.from({length: 100 / 7})` rounds the length down, as in JavaScript; it used to refuse the drawing. Picking one item from a list no longer counts as work on the whole list.
 - `\b`, `\f`, `\v` and a backslash at the end of a line mean what they do in JavaScript. A function used as text is refused.

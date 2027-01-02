@@ -15,6 +15,7 @@ from case_format import (
     Implementation,
     LoadedCase,
     Refusal,
+    WithBudgetLeft,
     expected_outcome,
     is_same,
     load_cases,
@@ -110,13 +111,30 @@ def find_drawings(
     return found
 
 
+def with_budget(limits: dict[str, int], run: Callable[[Budget], object]) -> object:
+    """Call the library with a budget, and note what is left of it.
+
+    Args:
+        limits: The steps and the size. What is left of each is put there afterwards.
+        run: The call.
+
+    Returns:
+        What it returned, or the refusal's code.
+
+    """
+    budget = Budget(**limits)
+    outcome = code_if_refused(lambda: run(budget))
+    limits.update(steps=budget.steps, size=budget.size)
+    return outcome
+
+
 LIBRARY: Final = Implementation(
     undefined=UNDEFINED,
-    evaluate=lambda source, scope, limits: code_if_refused(
-        lambda: eval_expr(source, scope, Budget(**limits))
+    evaluate=lambda source, scope, limits: with_budget(
+        limits, lambda budget: eval_expr(source, scope, budget)
     ),
-    expand=lambda markup, scope, limits: code_if_refused(
-        lambda: expand_template(markup, Budget(**limits), scope=scope)
+    expand=lambda markup, scope, limits: with_budget(
+        limits, lambda budget: expand_template(markup, budget, scope=scope)
     ),
     make_valid=lambda markup, options: code_if_refused(
         lambda: to_valid_svg(markup, SvgOptions(**options))
@@ -149,7 +167,8 @@ def test_shared_case_gives_its_expected_result(case: LoadedCase) -> None:
     # if it isn't. A refusal must also come in time, since one that takes minutes
     # protects nobody.
     assert is_same(actual, expected), case.guards
-    if isinstance(actual, Refusal):
+    outcome = actual.outcome if isinstance(actual, WithBudgetLeft) else actual
+    if isinstance(outcome, Refusal):
         assert elapsed_seconds < MAXIMUM_REFUSAL_SECONDS
 
 

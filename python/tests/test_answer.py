@@ -9,7 +9,8 @@ import pytest
 from python_stack import run_with_room_for
 
 from genui_svg_render import ExprError, RefusalCode, drawings_in_answer
-from genui_svg_render._answer import last_before
+from genui_svg_render._answer import steps_of_answer
+from genui_svg_render._definitions import last_before
 
 # Far above what careful code takes for any answer here, even on a busy computer.
 # Reading one of them in the square of its length would take far longer.
@@ -55,6 +56,77 @@ def test_scope_is_left_alone() -> None:
     assert reading.svg is not None
     assert reading.svg.endswith(">3,1,2</svg>")
     assert scope == {"points": [3, 1, 2]}
+
+
+def random_numbers(answer: str) -> list[list[str]]:
+    """Give the numbers that the drawings of an answer show, with commas between them.
+
+    Args:
+        answer: The answer.
+
+    Returns:
+        For each drawing its numbers, as they are written.
+
+    """
+    found = []
+    for drawing in drawings_in_answer(answer):
+        assert drawing.svg is not None
+        found.append(drawing.svg.partition(">")[2].partition("<")[0].split(","))
+    return found
+
+
+def test_drawings_share_the_value_of_a_random_definition() -> None:
+    """All drawings of an answer see the same value of a random definition.
+
+    JavaScript works a definition out once, so all drawings that use a random one show
+    the same picture, such as the same stars. Here each drawing works it out again. No
+    shared case can hold a random number.
+    """
+    # Arrange: two random definitions, one that needs both of them and more numbers, and
+    # a function that gives another number each time. The drawings ask for them in
+    # another order, with numbers of their own in between.
+    answer = (
+        "{@body const a = Math.random()}{@body const b = Math.random()}"
+        "{@body const c = [b, a, ...[1, 2].map(Math.random)]}"
+        "{@body const next = () => Math.random()}"
+        "<svg>{[a, b, c, next(), next(), Math.random()].flat().join()}</svg>"
+        "<svg>{[[Math.random(), c], [b, a]].flat(2).join()}</svg>"
+    )
+
+    # Act: convert the answer twice, as a page does that is opened again.
+    first, second = random_numbers(answer)
+    again, _ = random_numbers(answer)
+
+    # Assert: both drawings show the same values, all other numbers differ, and so does
+    # everything in the second conversion.
+    a, b, *others = first
+    assert others[:2] == [b, a]
+    assert second[1:] == [*others[:4], b, a]
+    assert len({a, b, *others[2:], second[0], *again}) == 7 + 1 + 7
+
+
+def test_each_round_has_its_own_random_definition() -> None:
+    """Each round of a loop is a picture, and its drawings belong together."""
+    # Arrange: a loop in a loop around two drawings, a random definition in each loop,
+    # and one in an ``{#if}`` inside both.
+    answer = (
+        "{#each [1, 2] as i}{@body const a = Math.random()}"
+        "{#each [1, 2] as j}{@body const b = Math.random()}"
+        "{#if true}{@body const c = Math.random()}"
+        "<svg>{[a, b, c].join()}</svg><svg>{[c, b, a].reverse().join()}</svg>"
+        "{/if}{/each}{/each}"
+    )
+
+    # Act: convert it.
+    drawings = random_numbers(answer)
+
+    # Assert: eight drawings, of which each two that stand together are alike. The outer
+    # definition has a value for each of its two rounds, and the inner ones have one for
+    # each of the four.
+    assert len(drawings) == 8
+    rounds = drawings[::2]
+    assert drawings[1::2] == rounds
+    assert [len(set(values)) for values in zip(*rounds, strict=True)] == [2, 4, 4]
 
 
 def test_unusable_scope_is_a_caller_s_mistake() -> None:
@@ -125,6 +197,41 @@ SLOW_ANSWERS: Final = {
         + "{/if}{/each}"
     ),
     "drawings that never end before very many braces": ("<svg>" * 64 + "{}" * 990_000),
+    "brackets that never close": "{[" * 1_000_000,
+    "tags in braces that never close": "{(<a x=" * 280_000,
+    "drawings in brackets that never close": "{(<svg>" * 280_000,
+    "texts in braces that start in each other": '{"+' * 660_000,
+    "template literals that never close": "{`${" * 500_000,
+    "comments in braces that never close": "{/*" * 660_000,
+    "comments before a drawing in a condition": "{a && " + "/**/(" * 300_000 + "<svg/>",
+    "empty lines after very many lists": "- " * 500_000 + "\n" * 900_000 + "```",
+    "a line of dashes that is no rule": "- " * 900_000 + "x\n```",
+    "code marks in the lines of one paragraph": "a ` b\n" * 330_000,
+    "backslashes before a code mark": "\\" * 1_900_000 + "`",
+    "closing tags that never end": "{<a>" + "</" * 999_998,
+    "a long name after brackets that never close": (
+        "{(" * 2000 + "<" + "a" * 1_990_000 + '"'
+    ),
+    "a long space after the end of a block in tags that never close": (
+        "{<a {" * 1500 + "/a\n" + " " * 1_990_000
+    ),
+    "branches that never close in a block": "{#if 1}" + "{:else it's " * 160_000,
+    "branches with a mistake in a block": "{#if 1}" + "{else a b}" * 190_000,
+    "branches around each other in a block": (
+        "{#if 1}" + "{:a b " * 280_000 + "}" * 280_000
+    ),
+    "a row of empty texts behind very many braces": (
+        "${" * 480_000 + "`" * 960_000 + "}"
+    ),
+    "numbers after a colon around each other": (
+        "{#if 1}" + "{:1 b " * 280_000 + "}" * 280_000
+    ),
+    "branches without their colon around each other": (
+        "{#if 1}" + "{else b c " * 180_000 + "}" * 180_000
+    ),
+    "branches that are read at once around each other": (
+        "{#if 1}" + "{:a," * 390_000 + "}" * 390_000
+    ),
 }
 
 
@@ -145,6 +252,37 @@ def test_slow_answer_ends_soon(answer: str) -> None:
 
     # Assert: it ended within the limit.
     assert elapsed_seconds < SECONDS
+
+
+def test_answer_that_looks_ahead_too_often_is_given_up() -> None:
+    """Nothing behind the place where an answer is given up is shown.
+
+    Nobody knows what the unread rest would have said about a drawing. So none in it is
+    shown, and none in a block that it may end.
+    """
+    # Arrange: 6,000 drawings without an end, each of which looks through the rest of
+    # the answer for it. One drawing stands before them and one behind, and two more
+    # before them, after the mention of a block and after a brace with a condition.
+    endless = "<svg " * 6000 + ">"
+
+    def codes_of(answer: str) -> list[RefusalCode | None]:
+        errors = [drawing.error for drawing in drawings_in_answer(answer)]
+        return [None if error is None else error.code for error in errors]
+
+    # Act: read the answers, and the last two with one endless drawing as well.
+    around = codes_of("<svg/>" + endless + "<svg/>")
+    in_block = codes_of("{#if it's <svg/>" + endless)
+    in_short_block = codes_of("{#if it's <svg/><svg >")
+    in_brace = codes_of("{a && <svg/>; " + endless)
+    in_short_brace = codes_of("{a && <svg/>; <svg >")
+
+    # Assert: the drawing behind them says that the answer was given up, and the one
+    # before them stays. In the others nobody knows whether the end of the block or the
+    # brace would have come. In the short ones it is known not to.
+    assert (around[0], around[-1]) == (None, RefusalCode.TOO_MUCH_WORK)
+    assert None not in in_block
+    assert None not in in_brace
+    assert (in_short_block[0], in_short_brace[0]) == (None, None)
 
 
 def test_many_endless_drawings_stop_after_two() -> None:
@@ -240,6 +378,24 @@ def test_last_before_looks_at_few_of_a_million_places() -> None:
     # million can be halved 20 times.
     assert found == (7_654_320, "765432")
     assert places.looks <= 21
+
+
+@pytest.mark.parametrize(
+    ("max_steps", "expected"),
+    [(85_000_000, 170_000_000), (2**53 - 1, 2**53 - 1)],
+    ids=["an ordinary limit", "the largest limit"],
+)
+def test_steps_of_an_answer_can_be_counted(max_steps: int, expected: int) -> None:
+    """An answer's limit is the same number in both packages, also the largest.
+
+    The TypeScript package can't count one by one past 2^53 - 1. No test can wait for
+    that many steps, so this looks at the number itself.
+    """
+    # Act: work out what an answer may use.
+    steps = steps_of_answer(max_steps)
+
+    # Assert: twice as many where that can be counted, and otherwise the most that can.
+    assert steps == expected
 
 
 def test_answer_past_the_longest_is_refused() -> None:
