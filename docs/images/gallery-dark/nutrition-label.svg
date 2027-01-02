@@ -1,0 +1,115 @@
+<svg viewBox="0 0 380 365" xmlns="http://www.w3.org/2000/svg" color="#e6edf3" font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+  <rect x="9" y="8" width="202" height="347" rx="2" fill="#fff" stroke="#171717" stroke-width="2"/>
+  <text x="19" y="35" fill="#111" font-size="25" font-weight="900" letter-spacing="-1">Nutrition Facts</text>
+  <path d="M19 42 H201" stroke="#111"/>
+  <text x="19" y="55" font-size="10" fill="#111">4 servings per container</text>
+  <text x="19" y="71" font-size="11" font-weight="700" fill="#111">Serving size</text>
+  <text x="201" y="71" font-size="11" text-anchor="end" font-weight="700" fill="#111">1 cup (150 g)</text>
+  <path d="M19 80 H201" stroke="#111" stroke-width="7"/>
+  <text x="19" y="94" font-size="9" font-weight="700" fill="#111">Amount per serving</text>
+  <text x="19" y="119" font-size="25" font-weight="800" fill="#111">Calories</text>
+  <text x="201" y="119" font-size="32" text-anchor="end" font-weight="800" fill="#111">230</text>
+  <path d="M19 127 H201" stroke="#111" stroke-width="4"/>
+  <text x="201" y="141" font-size="10" font-weight="700" text-anchor="end" fill="#111">% Daily Value</text>
+  
+    <path d="M19 146 H201" stroke="#111" stroke-width=".65"/>
+    <text x="19" y="158" font-size="10" font-weight="700" fill="#111">Total Fat</text>
+    <text x="169" y="158" text-anchor="end" font-size="10" fill="#111">8 g</text>
+    <text x="201" y="158" text-anchor="end" font-size="10" font-weight="700" fill="#111">10%</text>
+  
+    <path d="M19 162 H201" stroke="#111" stroke-width=".65"/>
+    <text x="27" y="174" font-size="10" font-weight="400" fill="#111">Saturated Fat</text>
+    <text x="169" y="174" text-anchor="end" font-size="10" fill="#111">2 g</text>
+    <text x="201" y="174" text-anchor="end" font-size="10" font-weight="700" fill="#111">10%</text>
+  
+    <path d="M19 178 H201" stroke="#111" stroke-width=".65"/>
+    <text x="27" y="190" font-size="10" font-weight="400" fill="#111">Trans Fat</text>
+    <text x="169" y="190" text-anchor="end" font-size="10" fill="#111">0 g</text>
+    <text x="201" y="190" text-anchor="end" font-size="10" font-weight="700" fill="#111"></text>
+  
+    <path d="M19 194 H201" stroke="#111" stroke-width=".65"/>
+    <text x="19" y="206" font-size="10" font-weight="700" fill="#111">Cholesterol</text>
+    <text x="169" y="206" text-anchor="end" font-size="10" fill="#111">15 mg</text>
+    <text x="201" y="206" text-anchor="end" font-size="10" font-weight="700" fill="#111">5%</text>
+  
+    <path d="M19 210 H201" stroke="#111" stroke-width=".65"/>
+    <text x="19" y="222" font-size="10" font-weight="700" fill="#111">Sodium</text>
+    <text x="169" y="222" text-anchor="end" font-size="10" fill="#111">460 mg</text>
+    <text x="201" y="222" text-anchor="end" font-size="10" font-weight="700" fill="#111">20%</text>
+  
+    <path d="M19 226 H201" stroke="#111" stroke-width=".65"/>
+    <text x="19" y="238" font-size="10" font-weight="700" fill="#111">Total Carbohydrate</text>
+    <text x="169" y="238" text-anchor="end" font-size="10" fill="#111">29 g</text>
+    <text x="201" y="238" text-anchor="end" font-size="10" font-weight="700" fill="#111">11%</text>
+  
+    <path d="M19 242 H201" stroke="#111" stroke-width=".65"/>
+    <text x="27" y="254" font-size="10" font-weight="400" fill="#111">Dietary Fiber</text>
+    <text x="169" y="254" text-anchor="end" font-size="10" fill="#111">5 g</text>
+    <text x="201" y="254" text-anchor="end" font-size="10" font-weight="700" fill="#111">18%</text>
+  
+    <path d="M19 258 H201" stroke="#111" stroke-width=".65"/>
+    <text x="27" y="270" font-size="10" font-weight="400" fill="#111">Total Sugars</text>
+    <text x="169" y="270" text-anchor="end" font-size="10" fill="#111">4 g</text>
+    <text x="201" y="270" text-anchor="end" font-size="10" font-weight="700" fill="#111"></text>
+  
+    <path d="M19 274 H201" stroke="#111" stroke-width=".65"/>
+    <text x="35" y="286" font-size="10" font-weight="400" fill="#111">Added Sugars</text>
+    <text x="169" y="286" text-anchor="end" font-size="10" fill="#111">2 g</text>
+    <text x="201" y="286" text-anchor="end" font-size="10" font-weight="700" fill="#111">4%</text>
+  
+    <path d="M19 290 H201" stroke="#111" stroke-width=".65"/>
+    <text x="19" y="302" font-size="10" font-weight="700" fill="#111">Protein</text>
+    <text x="169" y="302" text-anchor="end" font-size="10" fill="#111">12 g</text>
+    <text x="201" y="302" text-anchor="end" font-size="10" font-weight="700" fill="#111"></text>
+  
+  <path d="M19 309 H201" stroke="#111" stroke-width="5"/>
+  <text x="19" y="322" font-size="9" fill="#111">Vitamin D 2 mcg · Calcium 130 mg</text>
+  <text x="19" y="336" font-size="9" fill="#111">Iron 1.8 mg · Potassium 260 mg</text>
+  <text x="19" y="347" font-size="7.5" fill="#52525b">Daily Values use a 2,000-calorie reference.</text>
+  
+    <path d="M211 70 H224 L238 45" stroke="#4b9582" stroke-width="1.5" fill="none"/>
+    <circle cx="211" cy="70" r="3" fill="#4b9582"/>
+    <text x="242" y="48" font-size="12" font-weight="700" fill="currentColor">Serving size</text>
+    
+      <text x="242" y="62" font-size="10" fill="currentColor" opacity=".75">All amounts refer</text>
+    
+      <text x="242" y="74" font-size="10" fill="currentColor" opacity=".75">to this quantity.</text>
+    
+  
+    <path d="M211 110 H224 L238 106" stroke="#4b9582" stroke-width="1.5" fill="none"/>
+    <circle cx="211" cy="110" r="3" fill="#4b9582"/>
+    <text x="242" y="109" font-size="12" font-weight="700" fill="currentColor">Calories</text>
+    
+      <text x="242" y="123" font-size="10" fill="currentColor" opacity=".75">Energy in one</text>
+    
+      <text x="242" y="135" font-size="10" fill="currentColor" opacity=".75">serving.</text>
+    
+  
+    <path d="M211 141 H224 L238 166" stroke="#4b9582" stroke-width="1.5" fill="none"/>
+    <circle cx="211" cy="141" r="3" fill="#4b9582"/>
+    <text x="242" y="169" font-size="12" font-weight="700" fill="currentColor">% Daily Value</text>
+    
+      <text x="242" y="183" font-size="10" fill="currentColor" opacity=".75">5% or less: low</text>
+    
+      <text x="242" y="195" font-size="10" fill="currentColor" opacity=".75">20% or more: high</text>
+    
+  
+    <path d="M211 222 H224 L238 226" stroke="#4b9582" stroke-width="1.5" fill="none"/>
+    <circle cx="211" cy="222" r="3" fill="#4b9582"/>
+    <text x="242" y="229" font-size="12" font-weight="700" fill="currentColor">Sodium</text>
+    
+      <text x="242" y="243" font-size="10" fill="currentColor" opacity=".75">Compare products</text>
+    
+      <text x="242" y="255" font-size="10" fill="currentColor" opacity=".75">per serving.</text>
+    
+  
+    <path d="M211 254 H224 L238 294" stroke="#4b9582" stroke-width="1.5" fill="none"/>
+    <circle cx="211" cy="254" r="3" fill="#4b9582"/>
+    <text x="242" y="297" font-size="12" font-weight="700" fill="currentColor">Fiber and protein</text>
+    
+      <text x="242" y="311" font-size="10" fill="currentColor" opacity=".75">Useful measures</text>
+    
+      <text x="242" y="323" font-size="10" fill="currentColor" opacity=".75">of nutrient content.</text>
+    
+  
+</svg>

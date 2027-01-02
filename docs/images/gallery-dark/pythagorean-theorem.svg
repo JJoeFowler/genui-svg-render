@@ -1,0 +1,39 @@
+<svg viewBox="0 0 710 400" xmlns="http://www.w3.org/2000/svg" color="#e6edf3" font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+  <g transform="translate(44 46)">
+    <rect width="245" height="245" fill="#efb875" stroke="currentColor" stroke-width="2"/>
+    <polygon points="105,0 245,105 140,245 0,140" fill="#74a5db" stroke="currentColor" stroke-width="2"/>
+    <g fill="none" stroke="#705c48" stroke-width="1.6">
+      <path d="M0 14 H14 V0 M231 0 V14 H245 M245 231 H231 V245 M14 245 V231 H0"/>
+      <path d="M105 0 L115 7 108 17 98 10Z"/>
+    </g>
+    <g font-size="14" fill="#573b23">
+      <text x="45" y="34">a</text><text x="175" y="20">b</text>
+      <text x="12" y="100">b</text><text x="218" y="59">a</text>
+      <text x="188" y="231">a</text><text x="65" y="231">b</text>
+      <text x="16" y="194">a</text><text x="219" y="185">b</text>
+    </g>
+    <path d="M24 0 A24 24 0 0 1 0 24" fill="none" stroke="#985f37"/>
+    <text x="122" y="117" text-anchor="middle" fill="#173f6d" font-size="25" font-weight="bold">c²</text>
+    <text x="122" y="137" text-anchor="middle" fill="#173f6d" font-size="12">90° at each vertex</text>
+    <text x="185" y="40" fill="#173f6d" font-size="15">c</text>
+  </g>
+  <g transform="translate(419 46)">
+    <rect width="245" height="245" fill="#efb875" stroke="currentColor" stroke-width="2"/>
+    <rect width="105" height="105" fill="#84c5a7" stroke="currentColor" stroke-width="1.6"/>
+    <rect x="105" y="105" width="140" height="140" fill="#b5a6e2" stroke="currentColor" stroke-width="1.6"/>
+    <path d="M105 0 L245 105 M0 105 L105 245" stroke="currentColor" stroke-width="1.6"/>
+    <g text-anchor="middle" font-size="24" font-weight="bold">
+      <text x="52.5" y="60.5" fill="#235b46">a²</text>
+      <text x="175" y="183" fill="#5b4388">b²</text>
+    </g>
+    <path d="M91 105 V91 H105 M105 119 H119 V105" fill="none" stroke="currentColor"/>
+  </g>
+  <path d="M316 160 H388 L377 149 M388 160 L377 171" stroke="#8c98a8" stroke-width="3" fill="none"/>
+  <g fill="currentColor" text-anchor="middle">
+    <text x="166" y="20" font-size="13">Arrangement A</text><text x="541" y="20" font-size="13">Arrangement B</text>
+    <text x="166" y="317" font-size="13">(a + b)² − 4(ab/2) = c²</text>
+    <text x="541" y="317" font-size="13">(a + b)² − 4(ab/2) = a² + b²</text>
+    <text x="355" y="361" font-size="25" font-weight="bold">a² + b² = c²</text>
+    <text x="355" y="385" font-size="13">3² + 4² = 5²  ⟹  9 + 16 = 25</text>
+  </g>
+</svg>

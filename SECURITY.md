@@ -40,13 +40,24 @@ Whatever the drawing holds, converting it:
 
 So there are three kinds of limits, and only the last one is a guarantee for your program:
 
-- **Counted allowances.** The steps, the size, and the lengths under [Limits](docs/drawings.md#limits) are counted exactly. The same drawing with the same values is refused at the same point on every computer and in both packages, with [a few exceptions](docs/drawings.md#limits), such as a drawing that uses random numbers.
+- **Counted allowances.** The steps, the size, and the lengths under [Limits](docs/drawings/limits.md) are counted exactly. The same drawing with the same values is refused at the same point on every computer and in both packages, with [a few exceptions](docs/drawings/limits.md), such as a drawing that uses random numbers.
 - **Measured times and memory.** The numbers below say what those allowances took on one computer, for the slowest and largest inputs we know. Another computer, or another input that nobody has found yet, can take more.
 - **Hard limits.** Only the calling program can set them: a worker or a process of its own that is stopped after a time limit, with a limit on its memory.
 
-The usual allowance is high on purpose, so that elaborate drawings are drawn. These are the most that the slowest and largest inputs we know took on a desktop computer. With the usual limit, a drawing took about 10 seconds in TypeScript and almost 2 minutes in Python, and a whole answer about 20 seconds and 4 and a half minutes. A drawing took up to about 0.5 GB of memory in TypeScript and 0.9 GB in Python, and a whole answer up to about 1.3 GB in either, whatever the limit on steps. In Python an answer took 2 GB when it also held a single expression of nearly 2,000,000 characters. For drawings from strangers, set `maxSteps` in TypeScript or `max_steps` in Python lower: with 8,000,000 a drawing took about 1 second in TypeScript and 25 in Python, and a whole answer about 3 seconds and a little over a minute. That makes them quicker and is still no limit on time. For one, run the conversion in a worker or a process of its own and stop it after a while. [How long a drawing may take](docs/drawings.md#how-long-a-drawing-may-take) has the numbers.
+The usual allowance is high on purpose, so that elaborate drawings are drawn. These are the most that the slowest and largest inputs we know took on a desktop computer:
 
-**The result is not sanitized, on purpose.** The library gives what ChatGPT wrote, so this isn't a promise the project makes: a script, an event handler, or a link to another host in the drawing is still in the SVG. The packages' READMEs say how to show it safely.
+| | TypeScript | Python |
+| --- | --- | --- |
+| Time for a drawing, usual limit | About 10 seconds | Almost 2 minutes |
+| Time for a whole answer, usual limit | About 20 seconds | About 4 and a half minutes |
+| Time for a drawing, limit of 8,000,000 | About 1 second | About 25 seconds |
+| Time for a whole answer, limit of 8,000,000 | About 3 seconds | A little over a minute |
+| Memory for a drawing, any limit | Up to about 0.5 GB | Up to about 0.9 GB |
+| Memory for a whole answer, any limit | Up to about 1.3 GB | Up to about 1.3 GB, or 2 GB with a single expression of nearly 2,000,000 characters |
+
+For drawings from strangers, set `maxSteps` in TypeScript or `max_steps` in Python lower, for example to 8,000,000. That makes them quicker and is still no limit on time. For one, run the conversion in a worker or a process of its own and stop it after a while. [How long a drawing may take](docs/drawings/how-long.md) says more.
+
+**The result is not sanitized, on purpose.** The library gives what ChatGPT wrote, so this isn't a promise the project makes: a script, an event handler, or a link to another host in the drawing is still in the SVG. [Drawings from other sources](docs/drawings/from-other-sources.md) says how to show it safely.
 
 ### What counts as a vulnerability
 
@@ -54,7 +65,7 @@ Anything that breaks one of the promises above, such as a drawing that:
 
 - runs code while it is converted, or gets hold of a function or object it wasn't given;
 - changes a built-in object, so that it affects the next drawing or the program;
-- keeps either package busy for much longer than these times, or fills the memory of an ordinary computer.
+- keeps either package busy for much longer than the times in the table above, or fills the memory of an ordinary computer.
 
 These are known and documented, and aren't vulnerabilities:
 

@@ -8,16 +8,17 @@ An entry is written for someone deciding whether to upgrade. When a release chan
 
 ### Added
 
-- The repository's starting files, generated from the maintainer's repository template.
 - A TypeScript package, in `typescript/`. Not published yet.
 - A Python package, in `python/`. Not published yet.
 - Shared cases, in `cases/`: the behavior every implementation of the library must have, as plain data.
-- The expression evaluator for generative-UI drawings, in TypeScript and Python.
-- The SVG renderer for generative-UI drawings, in TypeScript and Python.
-- A page that says [what a drawing may hold](docs/drawings.md).
+- The part that works out the expressions in ChatGPT's drawings, in TypeScript and Python.
+- The part that turns those drawings into SVG, in TypeScript and Python.
+- A set of pages that say [what a drawing may hold](docs/drawings.md), one for each part.
+- A [picture gallery](docs/gallery.md) with the 165 drawings of the shared cases that ChatGPT made, sorted by subject and with the ones that move first, and [a page](docs/gallery/library-tests.md) with the library's own test pictures.
+- A [page](docs/how-the-drawings-differ.md) that explains how ChatGPT's drawings differ from SVG and why it writes them that way, and one about [how the library is tested](docs/how-its-tested.md). The front page answers [common questions](README.md#additional-questions-and-answers).
 - Shared cases for `Math` and for numbers as text, down to the last digit.
-- 119 SVG files from the tests of [resvg](https://github.com/linebender/resvg), used as shared cases. They aren't in the published package.
-- 285 pictures from 148 requests to ChatGPT, used as shared cases, beside the 15 drawings from before. They aren't in the published packages either.
+- 119 SVG files from the tests of [resvg](https://github.com/linebender/resvg), used as shared cases. They aren't in the published packages.
+- 287 pictures from 150 requests to ChatGPT, used as shared cases, beside the 15 drawings from before. They aren't in the published packages either.
 - A `code` on every refusal, so a program can tell why a drawing was refused without reading the message.
 - `drawingsInAnswer` in TypeScript and `drawings_in_answer` in Python find every drawing in a whole ChatGPT answer and convert each, with the definitions, loops and conditions around it. Many drawings use names that are defined elsewhere in the answer, and could not be converted before. A drawing in a condition that can't be followed, such as `{a ? (<svg>…</svg>) : (<svg>…</svg>)}` or an `{#each}` with an `{:else}`, is refused, so that no picture is shown that the page would hide. Source that is only an example or a text is left out: in a code block, also in a list or a quotation, in inline code, in a comment, in the quotes of an attribute, and in a text inside braces.
 - A `scope` option gives a drawing values by name.

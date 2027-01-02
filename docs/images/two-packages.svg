@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 430" width="640" height="430" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="18" fill="#1f2937" text-anchor="middle">
+  <title id="title">One conformance suite, two languages</title>
+  <desc id="desc">The conformance suite holds more than 1,200 test cases in plain data. A TypeScript test runner and a Python test runner each read every case and run it through their own package. Both must give exactly the result in the suite.</desc>
+  <defs>
+    <marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#64748b"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="638" height="428" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <rect x="100" y="20" width="440" height="90" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <text x="320" y="47" font-weight="600">The conformance suite</text>
+  <text x="320" y="71" fill="#4b5563" font-size="16">more than 1,200 test cases, in plain data</text>
+  <text x="320" y="95" fill="#4b5563" font-size="16">that belongs to no language</text>
+  <line x1="230" y1="110" x2="170" y2="138" stroke="#64748b" stroke-width="2" marker-end="url(#tip)"/>
+  <line x1="410" y1="110" x2="470" y2="138" stroke="#64748b" stroke-width="2" marker-end="url(#tip)"/>
+  <rect x="20" y="140" width="290" height="70" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
+  <text x="165" y="169" font-weight="600">TypeScript test runner</text>
+  <text x="165" y="193" fill="#4b5563" font-size="16">reads every test case</text>
+  <rect x="330" y="140" width="290" height="70" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
+  <text x="475" y="169" font-weight="600">Python test runner</text>
+  <text x="475" y="193" fill="#4b5563" font-size="16">reads every test case</text>
+  <line x1="165" y1="210" x2="165" y2="238" stroke="#64748b" stroke-width="2" marker-end="url(#tip)"/>
+  <line x1="475" y1="210" x2="475" y2="238" stroke="#64748b" stroke-width="2" marker-end="url(#tip)"/>
+  <rect x="20" y="240" width="290" height="70" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
+  <text x="165" y="269" font-weight="600">TypeScript package</text>
+  <text x="165" y="293" fill="#4b5563" font-size="16">converts it</text>
+  <rect x="330" y="240" width="290" height="70" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
+  <text x="475" y="269" font-weight="600">Python package</text>
+  <text x="475" y="293" fill="#4b5563" font-size="16">converts it</text>
+  <line x1="170" y1="310" x2="230" y2="338" stroke="#64748b" stroke-width="2" marker-end="url(#tip)"/>
+  <line x1="470" y1="310" x2="410" y2="338" stroke="#64748b" stroke-width="2" marker-end="url(#tip)"/>
+  <rect x="100" y="340" width="440" height="70" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <text x="320" y="369" font-weight="600">The same result from both</text>
+  <text x="320" y="393" fill="#4b5563" font-size="16">exactly as the suite says</text>
+</svg>

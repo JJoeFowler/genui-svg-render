@@ -1,0 +1,939 @@
+<svg viewBox="0 0 648 564" xmlns="http://www.w3.org/2000/svg" color="#1f2937" font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+  <defs><clipPath id="comic-frame"><rect width="320" height="278"/></clipPath></defs>
+  
+      <g transform="translate(0 0)" clip-path="url(#comic-frame)">
+        <defs>
+          <g id="comic-dog-0" stroke="#493b32" stroke-width="1.5" stroke-linejoin="round">
+            <path d="M-18 30 Q-41 8 -26 -3 Q-16 -8 -15 4 Q-28 10 -9 17" fill="#d99b49"><animateTransform attributeName="transform" type="rotate" values="0 -13 24;0 -13 24;-12 -13 24;6 -13 24;-12 -13 24;6 -13 24;-12 -13 24;0 -13 24;0 -13 24;-12 -13 24;6 -13 24;-12 -13 24;6 -13 24;-12 -13 24;0 -13 24;0 -13 24;-12 -13 24;6 -13 24;-12 -13 24;6 -13 24;-12 -13 24;0 -13 24;0 -13 24" keyTimes="0;0.0320;0.0443;0.0567;0.0690;0.0813;0.0937;0.1060;0.1120;0.1243;0.1367;0.1490;0.1613;0.1737;0.1860;0.1920;0.2007;0.2093;0.2180;0.2267;0.2353;0.2440;1" calcMode="spline" keySplines=".4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1" dur="25s" repeatCount="indefinite"/></path>
+            <ellipse cy="25" rx="26" ry="25" fill="#d99b49"/>
+            <path d="M-20 -8 L-24 -37 L-3 -20 L17 -36 L23 -8Z" fill="#dc9a47"/>
+            <path d="M-20 -29 L-17 -10 L-7 -17Z M15 -29 L7 -17 L18 -10Z" fill="#b97156" stroke-width=".8"/>
+            <path d="M-27 0 L-19 -5 L-24 -16 L-10 -13 L0 -20 L10 -13 L24 -16 L19 -6 L27 0 L19 7 L25 13 L10 17 L0 23 L-10 17 L-25 13 L-19 7Z" fill="#f2cc89"/>
+            <ellipse cx="-9" cy="-5" rx="4" ry="5.4" fill="#443932"><animate attributeName="ry" values="5.4;5.4;5.4;5.4;5.4;5.4;0.7;5.4;5.4;5.4;5.4;5.4;5.4;5.4;5.4;5.4;5.4;0.7;5.4;5.4;5.4;5.4;5.4;5.4;5.4;5.4;5.4;5.4;0.7;5.4;5.4;5.4;5.4;5.4;5.4" keyTimes="0;0.0320;0.0394;0.0468;0.0542;0.0616;0.0690;0.0764;0.0838;0.0912;0.0986;0.1060;0.1120;0.1194;0.1268;0.1342;0.1416;0.1490;0.1564;0.1638;0.1712;0.1786;0.1860;0.1920;0.1972;0.2024;0.2076;0.2128;0.2180;0.2232;0.2284;0.2336;0.2388;0.2440;1" dur="25s" repeatCount="indefinite"/></ellipse>
+            <ellipse cx="9" cy="-5" rx="4" ry="5.4" fill="#443932"><animate attributeName="ry" values="5.4;5.4;5.4;5.4;5.4;5.4;0.7;5.4;5.4;5.4;5.4;5.4;5.4;5.4;5.4;5.4;5.4;0.7;5.4;5.4;5.4;5.4;5.4;5.4;5.4;5.4;5.4;5.4;0.7;5.4;5.4;5.4;5.4;5.4;5.4" keyTimes="0;0.0320;0.0394;0.0468;0.0542;0.0616;0.0690;0.0764;0.0838;0.0912;0.0986;0.1060;0.1120;0.1194;0.1268;0.1342;0.1416;0.1490;0.1564;0.1638;0.1712;0.1786;0.1860;0.1920;0.1972;0.2024;0.2076;0.2128;0.2180;0.2232;0.2284;0.2336;0.2388;0.2440;1" dur="25s" repeatCount="indefinite"/></ellipse>
+            <circle cx="-8" cy="-7" r="1.3" fill="white" stroke="none"><animate attributeName="r" values="1.3;1.3;1.3;1.3;1.3;1.3;0;1.3;1.3;1.3;1.3;1.3;1.3;1.3;1.3;1.3;1.3;0;1.3;1.3;1.3;1.3;1.3;1.3;1.3;1.3;1.3;1.3;0;1.3;1.3;1.3;1.3;1.3;1.3" keyTimes="0;0.0320;0.0394;0.0468;0.0542;0.0616;0.0690;0.0764;0.0838;0.0912;0.0986;0.1060;0.1120;0.1194;0.1268;0.1342;0.1416;0.1490;0.1564;0.1638;0.1712;0.1786;0.1860;0.1920;0.1972;0.2024;0.2076;0.2128;0.2180;0.2232;0.2284;0.2336;0.2388;0.2440;1" dur="25s" repeatCount="indefinite"/></circle><circle cx="10" cy="-7" r="1.3" fill="white" stroke="none"><animate attributeName="r" values="1.3;1.3;1.3;1.3;1.3;1.3;0;1.3;1.3;1.3;1.3;1.3;1.3;1.3;1.3;1.3;1.3;0;1.3;1.3;1.3;1.3;1.3;1.3;1.3;1.3;1.3;1.3;0;1.3;1.3;1.3;1.3;1.3;1.3" keyTimes="0;0.0320;0.0394;0.0468;0.0542;0.0616;0.0690;0.0764;0.0838;0.0912;0.0986;0.1060;0.1120;0.1194;0.1268;0.1342;0.1416;0.1490;0.1564;0.1638;0.1712;0.1786;0.1860;0.1920;0.1972;0.2024;0.2076;0.2128;0.2180;0.2232;0.2284;0.2336;0.2388;0.2440;1" dur="25s" repeatCount="indefinite"/></circle>
+            <ellipse cy="9" rx="12" ry="8" fill="#fce4ba" stroke-width=".7"/>
+            <ellipse cy="4" rx="4.6" ry="3" fill="#413930"/>
+            <path d="M-4 12 Q0 15 4 12" fill="none" stroke-width="1.1"/>
+            <ellipse cx="-14" cy="45" rx="10" ry="6" fill="#e5b46d"/>
+            <ellipse cx="14" cy="45" rx="10" ry="6" fill="#e5b46d"/>
+          </g>
+        </defs>
+        <rect x="2" y="2" width="316" height="274" rx="6" fill="#f1dfbc" stroke="#403a36" stroke-width="3"/>
+        <path d="M4 226 H316 V274 H4Z" fill="#b4b3a3"/>
+        
+          <line x1="-32" y1="274" x2="90" y2="226" stroke="#7e8277" stroke-width=".8"/>
+        
+          <line x1="32" y1="274" x2="114" y2="226" stroke="#7e8277" stroke-width=".8"/>
+        
+          <line x1="96" y1="274" x2="138" y2="226" stroke="#7e8277" stroke-width=".8"/>
+        
+          <line x1="160" y1="274" x2="162" y2="226" stroke="#7e8277" stroke-width=".8"/>
+        
+          <line x1="224" y1="274" x2="186" y2="226" stroke="#7e8277" stroke-width=".8"/>
+        
+          <line x1="288" y1="274" x2="210" y2="226" stroke="#7e8277" stroke-width=".8"/>
+        
+        <rect x="10" y="9" width="146" height="18" rx="2" fill="#454249"/>
+        <text x="16" y="22" font-size="10" font-weight="bold" fill="#fff7e7">THE INVENTION</text>
+        <g><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.0320;0.0460;0.9520;0.9760;1" dur="25s" repeatCount="indefinite"/>
+        <path d="M13 43 Q13 34 23 34 H185 Q195 34 195 43 V85 Q195 94 185 94 H69 L58 113 L54 94 H23 Q13 94 13 85Z" fill="#fffdf5" stroke="#453f3b" stroke-width="1.6"/>
+        
+          <text x="104" y="57" text-anchor="middle" font-size="12" fill="#302d2c"><tspan x="104">I have perfected the</tspan><tspan x="104" dy="17">treat dispenser.</tspan></text>
+        
+        </g>
+        <g><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.1120;0.1260;0.9520;0.9760;1" dur="25s" repeatCount="indefinite"/>
+        <path d="M202 91 Q202 82 212 82 H303 Q310 82 310 91 V126 Q310 134 303 134 H265 L249 148 L251 134 H212 Q202 134 202 126Z" fill="#fffdf5" stroke="#453f3b" stroke-width="1.5"/>
+        
+          <text x="256" y="103" text-anchor="middle" font-size="11" fill="#302d2c"><tspan x="256">Have you</tspan><tspan x="256" dy="15">tested it?</tspan></text>
+        
+        </g>
+        <g transform="translate(146 134)" stroke="#454e51" stroke-width="1.6">
+          <rect x="-35" y="6" width="70" height="91" rx="7" fill="#768d91"/>
+          <rect x="-24" y="-17" width="48" height="37" rx="7" fill="#e5eee7"/>
+          
+            <g transform="translate(2.033918288303539 5.252171069048927)" fill="#c88e43" stroke="#885e35" stroke-width=".6">
+              <rect x="-5" y="-2" width="10" height="4"/><circle cx="-5" cy="-2" r="2.7"/><circle cx="-5" cy="2" r="2.7"/><circle cx="5" cy="-2" r="2.7"/><circle cx="5" cy="2" r="2.7"/>
+            </g>
+          
+            <g transform="translate(-6.683399112895131 -11.44878606356724)" fill="#c88e43" stroke="#885e35" stroke-width=".6">
+              <rect x="-5" y="-2" width="10" height="4"/><circle cx="-5" cy="-2" r="2.7"/><circle cx="-5" cy="2" r="2.7"/><circle cx="5" cy="-2" r="2.7"/><circle cx="5" cy="2" r="2.7"/>
+            </g>
+          
+            <g transform="translate(1.7639319318113849 6.751143227200373)" fill="#c88e43" stroke="#885e35" stroke-width=".6">
+              <rect x="-5" y="-2" width="10" height="4"/><circle cx="-5" cy="-2" r="2.7"/><circle cx="-5" cy="2" r="2.7"/><circle cx="5" cy="-2" r="2.7"/><circle cx="5" cy="2" r="2.7"/>
+            </g>
+          
+            <g transform="translate(-0.8298400701023638 0.29993666402151575)" fill="#c88e43" stroke="#885e35" stroke-width=".6">
+              <rect x="-5" y="-2" width="10" height="4"/><circle cx="-5" cy="-2" r="2.7"/><circle cx="-5" cy="2" r="2.7"/><circle cx="5" cy="-2" r="2.7"/><circle cx="5" cy="2" r="2.7"/>
+            </g>
+          
+            <g transform="translate(7.3318580482155085 -5.354125836594903)" fill="#c88e43" stroke="#885e35" stroke-width=".6">
+              <rect x="-5" y="-2" width="10" height="4"/><circle cx="-5" cy="-2" r="2.7"/><circle cx="-5" cy="2" r="2.7"/><circle cx="5" cy="-2" r="2.7"/><circle cx="5" cy="2" r="2.7"/>
+            </g>
+          
+            <g transform="translate(4.448488723603077 6.768747241028905)" fill="#c88e43" stroke="#885e35" stroke-width=".6">
+              <rect x="-5" y="-2" width="10" height="4"/><circle cx="-5" cy="-2" r="2.7"/><circle cx="-5" cy="2" r="2.7"/><circle cx="5" cy="-2" r="2.7"/><circle cx="5" cy="2" r="2.7"/>
+            </g>
+          
+            <g transform="translate(-1.5156816609669477 11.984013625249645)" fill="#c88e43" stroke="#885e35" stroke-width=".6">
+              <rect x="-5" y="-2" width="10" height="4"/><circle cx="-5" cy="-2" r="2.7"/><circle cx="-5" cy="2" r="2.7"/><circle cx="5" cy="-2" r="2.7"/><circle cx="5" cy="2" r="2.7"/>
+            </g>
+          
+            <g transform="translate(-8.959565050317906 3.611152012934326)" fill="#c88e43" stroke="#885e35" stroke-width=".6">
+              <rect x="-5" y="-2" width="10" height="4"/><circle cx="-5" cy="-2" r="2.7"/><circle cx="-5" cy="2" r="2.7"/><circle cx="5" cy="-2" r="2.7"/><circle cx="5" cy="2" r="2.7"/>
+            </g>
+          
+            <g transform="translate(3.269120477605611 -7.307727147155674)" fill="#c88e43" stroke="#885e35" stroke-width=".6">
+              <rect x="-5" y="-2" width="10" height="4"/><circle cx="-5" cy="-2" r="2.7"/><circle cx="-5" cy="2" r="2.7"/><circle cx="5" cy="-2" r="2.7"/><circle cx="5" cy="2" r="2.7"/>
+            </g>
+          
+            <g transform="translate(-14.142288456554525 8.468692475151329)" fill="#c88e43" stroke="#885e35" stroke-width=".6">
+              <rect x="-5" y="-2" width="10" height="4"/><circle cx="-5" cy="-2" r="2.7"/><circle cx="-5" cy="2" r="2.7"/><circle cx="5" cy="-2" r="2.7"/><circle cx="5" cy="2" r="2.7"/>
+            </g>
+          
+            <g transform="translate(-1.1335145076736808 1.2527467710247038)" fill="#c88e43" stroke="#885e35" stroke-width=".6">
+              <rect x="-5" y="-2" width="10" height="4"/><circle cx="-5" cy="-2" r="2.7"/><circle cx="-5" cy="2" r="2.7"/><circle cx="5" cy="-2" r="2.7"/><circle cx="5" cy="2" r="2.7"/>
+            </g>
+          
+            <g transform="translate(-15.441801746477722 -6.268729216673819)" fill="#c88e43" stroke="#885e35" stroke-width=".6">
+              <rect x="-5" y="-2" width="10" height="4"/><circle cx="-5" cy="-2" r="2.7"/><circle cx="-5" cy="2" r="2.7"/><circle cx="5" cy="-2" r="2.7"/><circle cx="5" cy="2" r="2.7"/>
+            </g>
+          
+          <rect x="-23" y="31" width="46" height="20" rx="3" fill="#32474b"/>
+          <text x="0" y="44" text-anchor="middle" font-family="monospace" font-size="10" stroke="none" fill="#b8e3ab">READY</text>
+          <circle cx="0" cy="65" r="8" fill="#cf6551"></circle>
+          <path d="M-19 97 V83 H19 V97Z" fill="#35464a"/>
+        </g>
+        <g transform="translate(58 195)"><animateTransform attributeName="transform" type="rotate" additive="sum" values="0 0 48;0 0 48;4 0 48;0 0 48;4 0 48;0 0 48;0 0 48;0 0 48;0 0 48;4 0 48;0 0 48;4 0 48;0 0 48;0 0 48;0 0 48;0 0 48;4 0 48;0 0 48;4 0 48;0 0 48;0 0 48;0 0 48;0 0 48" keyTimes="0;0.0320;0.0443;0.0567;0.0690;0.0813;0.0937;0.1060;0.1120;0.1243;0.1367;0.1490;0.1613;0.1737;0.1860;0.1920;0.2007;0.2093;0.2180;0.2267;0.2353;0.2440;1" calcMode="spline" keySplines=".4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1" dur="25s" repeatCount="indefinite"/>
+          <use href="#comic-dog-0"/>
+          <path d="M-31 -12 H31 M-13 -7 H-3 M3 -7 H13" stroke="#475563" stroke-width="2" fill="none"/>
+          <rect x="-18" y="-13" width="15" height="12" rx="4" fill="#9fc1cb" fill-opacity=".3" stroke="#475563"/>
+          <rect x="3" y="-13" width="15" height="12" rx="4" fill="#9fc1cb" fill-opacity=".3" stroke="#475563"/>
+        </g>
+        <g transform="translate(251 205) scale(0.88)"><animateTransform attributeName="transform" type="rotate" additive="sum" values="0 0 48;0 0 48;0 0 48;-9 0 48;-9 0 48;-9 0 48;0 0 48;0 0 48;0 0 48;0 0 48;-9 0 48;-9 0 48;-9 0 48;0 0 48;0 0 48;0 0 48;0 0 48;-9 0 48;-9 0 48;-9 0 48;0 0 48;0 0 48;0 0 48" keyTimes="0;0.0320;0.0443;0.0567;0.0690;0.0813;0.0937;0.1060;0.1120;0.1243;0.1367;0.1490;0.1613;0.1737;0.1860;0.1920;0.2007;0.2093;0.2180;0.2267;0.2353;0.2440;1" calcMode="spline" keySplines=".4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1" dur="25s" repeatCount="indefinite"/>
+          <use href="#comic-dog-0"/>
+          <path d="M-16 20 Q0 25 16 20" stroke="#628baa" stroke-width="5" fill="none"/>
+          <circle cy="27" r="3.5" fill="#ead392" stroke="#8b7045"/>
+          
+        </g>
+        
+        <g><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.1920;0.2060;0.9520;0.9760;1" dur="25s" repeatCount="indefinite"/>
+          <text x="153" y="116" transform="rotate(9 153 110)" text-anchor="middle" font-size="13" font-weight="bold" font-style="italic" stroke="#fff2b9" stroke-width="3" paint-order="stroke" fill="#a7523d">CLICK!</text>
+        </g>
+      </g>
+  
+      <g transform="translate(328 0)" clip-path="url(#comic-frame)">
+        <defs>
+          <g id="comic-dog-1" stroke="#493b32" stroke-width="1.5" stroke-linejoin="round">
+            <path d="M-18 30 Q-41 8 -26 -3 Q-16 -8 -15 4 Q-28 10 -9 17" fill="#d99b49"><animateTransform attributeName="transform" type="rotate" values="0 -13 24;0 -13 24;-12 -13 24;6 -13 24;-12 -13 24;6 -13 24;-12 -13 24;0 -13 24;0 -13 24;-12 -13 24;6 -13 24;-12 -13 24;6 -13 24;-12 -13 24;0 -13 24;0 -13 24;-12 -13 24;6 -13 24;-12 -13 24;6 -13 24;-12 -13 24;0 -13 24;0 -13 24" keyTimes="0;0.2480;0.2603;0.2727;0.2850;0.2973;0.3097;0.3220;0.3280;0.3403;0.3527;0.3650;0.3773;0.3897;0.4020;0.4080;0.4167;0.4253;0.4340;0.4427;0.4513;0.4600;1" calcMode="spline" keySplines=".4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1" dur="25s" repeatCount="indefinite"/></path>
+            <ellipse cy="25" rx="26" ry="25" fill="#d99b49"/>
+            <path d="M-20 -8 L-24 -37 L-3 -20 L17 -36 L23 -8Z" fill="#dc9a47"/>
+            <path d="M-20 -29 L-17 -10 L-7 -17Z M15 -29 L7 -17 L18 -10Z" fill="#b97156" stroke-width=".8"/>
+            <path d="M-27 0 L-19 -5 L-24 -16 L-10 -13 L0 -20 L10 -13 L24 -16 L19 -6 L27 0 L19 7 L25 13 L10 17 L0 23 L-10 17 L-25 13 L-19 7Z" fill="#f2cc89"/>
+            <ellipse cx="-9" cy="-5" rx="4" ry="5.4" fill="#443932"><animate attributeName="ry" values="5.4;5.4;5.4;5.4;5.4;5.4;0.7;5.4;5.4;5.4;5.4;5.4;5.4;5.4;5.4;5.4;5.4;0.7;5.4;5.4;5.4;5.4;5.4;5.4;5.4;5.4;5.4;5.4;0.7;5.4;5.4;5.4;5.4;5.4;5.4" keyTimes="0;0.2480;0.2554;0.2628;0.2702;0.2776;0.2850;0.2924;0.2998;0.3072;0.3146;0.3220;0.3280;0.3354;0.3428;0.3502;0.3576;0.3650;0.3724;0.3798;0.3872;0.3946;0.4020;0.4080;0.4132;0.4184;0.4236;0.4288;0.4340;0.4392;0.4444;0.4496;0.4548;0.4600;1" dur="25s" repeatCount="indefinite"/></ellipse>
+            <ellipse cx="9" cy="-5" rx="4" ry="5.4" fill="#443932"><animate attributeName="ry" values="5.4;5.4;5.4;5.4;5.4;5.4;0.7;5.4;5.4;5.4;5.4;5.4;5.4;5.4;5.4;5.4;5.4;0.7;5.4;5.4;5.4;5.4;5.4;5.4;5.4;5.4;5.4;5.4;0.7;5.4;5.4;5.4;5.4;5.4;5.4" keyTimes="0;0.2480;0.2554;0.2628;0.2702;0.2776;0.2850;0.2924;0.2998;0.3072;0.3146;0.3220;0.3280;0.3354;0.3428;0.3502;0.3576;0.3650;0.3724;0.3798;0.3872;0.3946;0.4020;0.4080;0.4132;0.4184;0.4236;0.4288;0.4340;0.4392;0.4444;0.4496;0.4548;0.4600;1" dur="25s" repeatCount="indefinite"/></ellipse>
+            <circle cx="-8" cy="-7" r="1.3" fill="white" stroke="none"><animate attributeName="r" values="1.3;1.3;1.3;1.3;1.3;1.3;0;1.3;1.3;1.3;1.3;1.3;1.3;1.3;1.3;1.3;1.3;0;1.3;1.3;1.3;1.3;1.3;1.3;1.3;1.3;1.3;1.3;0;1.3;1.3;1.3;1.3;1.3;1.3" keyTimes="0;0.2480;0.2554;0.2628;0.2702;0.2776;0.2850;0.2924;0.2998;0.3072;0.3146;0.3220;0.3280;0.3354;0.3428;0.3502;0.3576;0.3650;0.3724;0.3798;0.3872;0.3946;0.4020;0.4080;0.4132;0.4184;0.4236;0.4288;0.4340;0.4392;0.4444;0.4496;0.4548;0.4600;1" dur="25s" repeatCount="indefinite"/></circle><circle cx="10" cy="-7" r="1.3" fill="white" stroke="none"><animate attributeName="r" values="1.3;1.3;1.3;1.3;1.3;1.3;0;1.3;1.3;1.3;1.3;1.3;1.3;1.3;1.3;1.3;1.3;0;1.3;1.3;1.3;1.3;1.3;1.3;1.3;1.3;1.3;1.3;0;1.3;1.3;1.3;1.3;1.3;1.3" keyTimes="0;0.2480;0.2554;0.2628;0.2702;0.2776;0.2850;0.2924;0.2998;0.3072;0.3146;0.3220;0.3280;0.3354;0.3428;0.3502;0.3576;0.3650;0.3724;0.3798;0.3872;0.3946;0.4020;0.4080;0.4132;0.4184;0.4236;0.4288;0.4340;0.4392;0.4444;0.4496;0.4548;0.4600;1" dur="25s" repeatCount="indefinite"/></circle>
+            <ellipse cy="9" rx="12" ry="8" fill="#fce4ba" stroke-width=".7"/>
+            <ellipse cy="4" rx="4.6" ry="3" fill="#413930"/>
+            <path d="M-4 12 Q0 15 4 12" fill="none" stroke-width="1.1"/>
+            <ellipse cx="-14" cy="45" rx="10" ry="6" fill="#e5b46d"/>
+            <ellipse cx="14" cy="45" rx="10" ry="6" fill="#e5b46d"/>
+          </g>
+        </defs>
+        <rect x="2" y="2" width="316" height="274" rx="6" fill="#dfebdf" stroke="#403a36" stroke-width="3"/>
+        <path d="M4 226 H316 V274 H4Z" fill="#b4b3a3"/>
+        
+          <line x1="-32" y1="274" x2="90" y2="226" stroke="#7e8277" stroke-width=".8"/>
+        
+          <line x1="32" y1="274" x2="114" y2="226" stroke="#7e8277" stroke-width=".8"/>
+        
+          <line x1="96" y1="274" x2="138" y2="226" stroke="#7e8277" stroke-width=".8"/>
+        
+          <line x1="160" y1="274" x2="162" y2="226" stroke="#7e8277" stroke-width=".8"/>
+        
+          <line x1="224" y1="274" x2="186" y2="226" stroke="#7e8277" stroke-width=".8"/>
+        
+          <line x1="288" y1="274" x2="210" y2="226" stroke="#7e8277" stroke-width=".8"/>
+        
+        <rect x="10" y="9" width="146" height="18" rx="2" fill="#454249"/>
+        <text x="16" y="22" font-size="10" font-weight="bold" fill="#fff7e7">THE EXPERIMENT</text>
+        <g><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.2480;0.2620;0.9520;0.9760;1" dur="25s" repeatCount="indefinite"/>
+        <path d="M13 43 Q13 34 23 34 H185 Q195 34 195 43 V85 Q195 94 185 94 H69 L58 113 L54 94 H23 Q13 94 13 85Z" fill="#fffdf5" stroke="#453f3b" stroke-width="1.6"/>
+        
+          <text x="104" y="67" text-anchor="middle" font-size="12" fill="#302d2c">One button. One treat.</text>
+        
+        </g>
+        <g><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.3280;0.3420;0.9520;0.9760;1" dur="25s" repeatCount="indefinite"/>
+        <path d="M202 91 Q202 82 212 82 H303 Q310 82 310 91 V126 Q310 134 303 134 H265 L249 148 L251 134 H212 Q202 134 202 126Z" fill="#fffdf5" stroke="#453f3b" stroke-width="1.5"/>
+        
+          <text x="256" y="111" text-anchor="middle" font-size="13" fill="#302d2c">Allow me.</text>
+        
+        </g>
+        <g transform="translate(146 134)" stroke="#454e51" stroke-width="1.6">
+          <rect x="-35" y="6" width="70" height="91" rx="7" fill="#768d91"/>
+          <rect x="-24" y="-17" width="48" height="37" rx="7" fill="#e5eee7"/>
+          
+            <g transform="translate(2.033918288303539 5.252171069048927)" fill="#c88e43" stroke="#885e35" stroke-width=".6">
+              <rect x="-5" y="-2" width="10" height="4"/><circle cx="-5" cy="-2" r="2.7"/><circle cx="-5" cy="2" r="2.7"/><circle cx="5" cy="-2" r="2.7"/><circle cx="5" cy="2" r="2.7"/>
+            </g>
+          
+            <g transform="translate(-6.683399112895131 -11.44878606356724)" fill="#c88e43" stroke="#885e35" stroke-width=".6">
+              <rect x="-5" y="-2" width="10" height="4"/><circle cx="-5" cy="-2" r="2.7"/><circle cx="-5" cy="2" r="2.7"/><circle cx="5" cy="-2" r="2.7"/><circle cx="5" cy="2" r="2.7"/>
+            </g>
+          
+            <g transform="translate(1.7639319318113849 6.751143227200373)" fill="#c88e43" stroke="#885e35" stroke-width=".6">
+              <rect x="-5" y="-2" width="10" height="4"/><circle cx="-5" cy="-2" r="2.7"/><circle cx="-5" cy="2" r="2.7"/><circle cx="5" cy="-2" r="2.7"/><circle cx="5" cy="2" r="2.7"/>
+            </g>
+          
+            <g transform="translate(-0.8298400701023638 0.29993666402151575)" fill="#c88e43" stroke="#885e35" stroke-width=".6">
+              <rect x="-5" y="-2" width="10" height="4"/><circle cx="-5" cy="-2" r="2.7"/><circle cx="-5" cy="2" r="2.7"/><circle cx="5" cy="-2" r="2.7"/><circle cx="5" cy="2" r="2.7"/>
+            </g>
+          
+            <g transform="translate(7.3318580482155085 -5.354125836594903)" fill="#c88e43" stroke="#885e35" stroke-width=".6">
+              <rect x="-5" y="-2" width="10" height="4"/><circle cx="-5" cy="-2" r="2.7"/><circle cx="-5" cy="2" r="2.7"/><circle cx="5" cy="-2" r="2.7"/><circle cx="5" cy="2" r="2.7"/>
+            </g>
+          
+            <g transform="translate(4.448488723603077 6.768747241028905)" fill="#c88e43" stroke="#885e35" stroke-width=".6">
+              <rect x="-5" y="-2" width="10" height="4"/><circle cx="-5" cy="-2" r="2.7"/><circle cx="-5" cy="2" r="2.7"/><circle cx="5" cy="-2" r="2.7"/><circle cx="5" cy="2" r="2.7"/>
+            </g>
+          
+            <g transform="translate(-1.5156816609669477 11.984013625249645)" fill="#c88e43" stroke="#885e35" stroke-width=".6">
+              <rect x="-5" y="-2" width="10" height="4"/><circle cx="-5" cy="-2" r="2.7"/><circle cx="-5" cy="2" r="2.7"/><circle cx="5" cy="-2" r="2.7"/><circle cx="5" cy="2" r="2.7"/>
+            </g>
+          
+            <g transform="translate(-8.959565050317906 3.611152012934326)" fill="#c88e43" stroke="#885e35" stroke-width=".6">
+              <rect x="-5" y="-2" width="10" height="4"/><circle cx="-5" cy="-2" r="2.7"/><circle cx="-5" cy="2" r="2.7"/><circle cx="5" cy="-2" r="2.7"/><circle cx="5" cy="2" r="2.7"/>
+            </g>
+          
+            <g transform="translate(3.269120477605611 -7.307727147155674)" fill="#c88e43" stroke="#885e35" stroke-width=".6">
+              <rect x="-5" y="-2" width="10" height="4"/><circle cx="-5" cy="-2" r="2.7"/><circle cx="-5" cy="2" r="2.7"/><circle cx="5" cy="-2" r="2.7"/><circle cx="5" cy="2" r="2.7"/>
+            </g>
+          
+            <g transform="translate(-14.142288456554525 8.468692475151329)" fill="#c88e43" stroke="#885e35" stroke-width=".6">
+              <rect x="-5" y="-2" width="10" height="4"/><circle cx="-5" cy="-2" r="2.7"/><circle cx="-5" cy="2" r="2.7"/><circle cx="5" cy="-2" r="2.7"/><circle cx="5" cy="2" r="2.7"/>
+            </g>
+          
+            <g transform="translate(-1.1335145076736808 1.2527467710247038)" fill="#c88e43" stroke="#885e35" stroke-width=".6">
+              <rect x="-5" y="-2" width="10" height="4"/><circle cx="-5" cy="-2" r="2.7"/><circle cx="-5" cy="2" r="2.7"/><circle cx="5" cy="-2" r="2.7"/><circle cx="5" cy="2" r="2.7"/>
+            </g>
+          
+            <g transform="translate(-15.441801746477722 -6.268729216673819)" fill="#c88e43" stroke="#885e35" stroke-width=".6">
+              <rect x="-5" y="-2" width="10" height="4"/><circle cx="-5" cy="-2" r="2.7"/><circle cx="-5" cy="2" r="2.7"/><circle cx="5" cy="-2" r="2.7"/><circle cx="5" cy="2" r="2.7"/>
+            </g>
+          
+          <rect x="-23" y="31" width="46" height="20" rx="3" fill="#32474b"/>
+          <text x="0" y="44" text-anchor="middle" font-family="monospace" font-size="10" stroke="none" fill="#b8e3ab">0001</text>
+          <circle cx="0" cy="65" r="8" fill="#cf6551"><animate attributeName="r" values="8;8;8;6.6;8;8;8;8;8;6.6;8;8;8;8;8;6.6;8;8;8;8" keyTimes="0;0.2480;0.2628;0.2776;0.2924;0.3072;0.3220;0.3280;0.3428;0.3576;0.3724;0.3872;0.4020;0.4080;0.4184;0.4288;0.4392;0.4496;0.4600;1" dur="25s" repeatCount="indefinite"/></circle>
+          <path d="M-19 97 V83 H19 V97Z" fill="#35464a"/>
+        </g>
+        <g transform="translate(58 195)">
+          <use href="#comic-dog-1"/>
+          <path d="M-31 -12 H31 M-13 -7 H-3 M3 -7 H13" stroke="#475563" stroke-width="2" fill="none"/>
+          <rect x="-18" y="-13" width="15" height="12" rx="4" fill="#9fc1cb" fill-opacity=".3" stroke="#475563"/>
+          <rect x="3" y="-13" width="15" height="12" rx="4" fill="#9fc1cb" fill-opacity=".3" stroke="#475563"/>
+        </g>
+        <g transform="translate(220 205) scale(0.88)"><animateTransform attributeName="transform" type="translate" additive="sum" values="0 0;0 0;0 0;-5 0;0 0;0 0;0 0;0 0;0 0;0 0;-5 0;0 0;0 0;0 0;0 0;0 0;0 0;-5 0;0 0;0 0;0 0;0 0;0 0" keyTimes="0;0.2480;0.2603;0.2727;0.2850;0.2973;0.3097;0.3220;0.3280;0.3403;0.3527;0.3650;0.3773;0.3897;0.4020;0.4080;0.4167;0.4253;0.4340;0.4427;0.4513;0.4600;1" calcMode="spline" keySplines=".4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1" dur="25s" repeatCount="indefinite"/>
+          <use href="#comic-dog-1"/>
+          <path d="M-16 20 Q0 25 16 20" stroke="#628baa" stroke-width="5" fill="none"/>
+          <circle cy="27" r="3.5" fill="#ead392" stroke="#8b7045"/>
+          <path d="M-19 25 Q-53 8 -76 -5" stroke="#d99b49" stroke-width="12" stroke-linecap="round" fill="none"/>
+        </g>
+        
+          <g transform="translate(174.10786630318034 263.727168592799) rotate(147.47471527611197)" fill="#c68b45" stroke="#835e36" stroke-width=".8"><animateTransform attributeName="transform" type="translate" additive="sum" values="0.0 0.0;0.0 0.0;0.0 0.0;0.0 0.0;-7.5 11.8;0.0 0.0;-2.7 4.2;0.0 0.0;0.0 0.0;0.0 0.0;0.0 0.0;-7.5 11.8;0.0 0.0;-2.7 4.2;0.0 0.0;0.0 0.0;0.0 0.0;0.0 0.0;-7.5 11.8;0.0 0.0;-2.7 4.2;0.0 0.0;0.0 0.0" keyTimes="0;0.2480;0.2603;0.2727;0.2850;0.2973;0.3097;0.3220;0.3280;0.3403;0.3527;0.3650;0.3773;0.3897;0.4020;0.4080;0.4167;0.4253;0.4340;0.4427;0.4513;0.4600;1" calcMode="spline" keySplines=".4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1" dur="25s" repeatCount="indefinite"/>
+            <rect x="-5" y="-2.2" width="10" height="4.4" rx="1"/>
+            
+              <circle cx="-5" cy="-2" r="2.5"/><circle cx="-5" cy="2" r="2.5"/>
+            
+              <circle cx="5" cy="-2" r="2.5"/><circle cx="5" cy="2" r="2.5"/>
+            
+          </g>
+        
+        <g><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.4080;0.4220;0.9520;0.9760;1" dur="25s" repeatCount="indefinite"/>
+          <text x="153" y="116" transform="rotate(9 153 110)" text-anchor="middle" font-size="13" font-weight="bold" font-style="italic" stroke="#fff2b9" stroke-width="3" paint-order="stroke" fill="#a7523d">BEEP!</text>
+        </g>
+      </g>
+  
+      <g transform="translate(0 286)" clip-path="url(#comic-frame)">
+        <defs>
+          <g id="comic-dog-2" stroke="#493b32" stroke-width="1.5" stroke-linejoin="round">
+            <path d="M-18 30 Q-41 8 -26 -3 Q-16 -8 -15 4 Q-28 10 -9 17" fill="#d99b49"><animateTransform attributeName="transform" type="rotate" values="0 -13 24;0 -13 24;-12 -13 24;6 -13 24;-12 -13 24;6 -13 24;-12 -13 24;0 -13 24;0 -13 24;-12 -13 24;6 -13 24;-12 -13 24;6 -13 24;-12 -13 24;0 -13 24;0 -13 24;-12 -13 24;6 -13 24;-12 -13 24;6 -13 24;-12 -13 24;0 -13 24;0 -13 24" keyTimes="0;0.4640;0.4763;0.4887;0.5010;0.5133;0.5257;0.5380;0.5440;0.5563;0.5687;0.5810;0.5933;0.6057;0.6180;0.6240;0.6327;0.6413;0.6500;0.6587;0.6673;0.6760;1" calcMode="spline" keySplines=".4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1" dur="25s" repeatCount="indefinite"/></path>
+            <ellipse cy="25" rx="26" ry="25" fill="#d99b49"/>
+            <path d="M-20 -8 L-24 -37 L-3 -20 L17 -36 L23 -8Z" fill="#dc9a47"/>
+            <path d="M-20 -29 L-17 -10 L-7 -17Z M15 -29 L7 -17 L18 -10Z" fill="#b97156" stroke-width=".8"/>
+            <path d="M-27 0 L-19 -5 L-24 -16 L-10 -13 L0 -20 L10 -13 L24 -16 L19 -6 L27 0 L19 7 L25 13 L10 17 L0 23 L-10 17 L-25 13 L-19 7Z" fill="#f2cc89"/>
+            <ellipse cx="-9" cy="-5" rx="4" ry="5.4" fill="#443932"></ellipse>
+            <ellipse cx="9" cy="-5" rx="4" ry="5.4" fill="#443932"></ellipse>
+            <circle cx="-8" cy="-7" r="1.3" fill="white" stroke="none"></circle><circle cx="10" cy="-7" r="1.3" fill="white" stroke="none"></circle>
+            <ellipse cy="9" rx="12" ry="8" fill="#fce4ba" stroke-width=".7"/>
+            <ellipse cy="4" rx="4.6" ry="3" fill="#413930"/>
+            <path d="M-4 12 Q0 15 4 12" fill="none" stroke-width="1.1"/>
+            <ellipse cx="-14" cy="45" rx="10" ry="6" fill="#e5b46d"/>
+            <ellipse cx="14" cy="45" rx="10" ry="6" fill="#e5b46d"/>
+          </g>
+        </defs>
+        <rect x="2" y="2" width="316" height="274" rx="6" fill="#f3d2ad" stroke="#403a36" stroke-width="3"/>
+        <path d="M4 226 H316 V274 H4Z" fill="#b4b3a3"/>
+        
+          <line x1="-32" y1="274" x2="90" y2="226" stroke="#7e8277" stroke-width=".8"/>
+        
+          <line x1="32" y1="274" x2="114" y2="226" stroke="#7e8277" stroke-width=".8"/>
+        
+          <line x1="96" y1="274" x2="138" y2="226" stroke="#7e8277" stroke-width=".8"/>
+        
+          <line x1="160" y1="274" x2="162" y2="226" stroke="#7e8277" stroke-width=".8"/>
+        
+          <line x1="224" y1="274" x2="186" y2="226" stroke="#7e8277" stroke-width=".8"/>
+        
+          <line x1="288" y1="274" x2="210" y2="226" stroke="#7e8277" stroke-width=".8"/>
+        
+        <rect x="10" y="9" width="146" height="18" rx="2" fill="#454249"/>
+        <text x="16" y="22" font-size="10" font-weight="bold" fill="#fff7e7">THE UNEXPECTED RESULT</text>
+        <g><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.4640;0.4780;0.9520;0.9760;1" dur="25s" repeatCount="indefinite"/>
+        <path d="M13 43 Q13 34 23 34 H185 Q195 34 195 43 V85 Q195 94 185 94 H69 L58 113 L54 94 H23 Q13 94 13 85Z" fill="#fffdf5" stroke="#453f3b" stroke-width="1.6"/>
+        
+          <text x="104" y="52" text-anchor="middle" font-size="11.5" fill="#302d2c"><tspan x="104">That wasn't in the specs.</tspan><tspan x="104" dy="16">Shoulda been an hour</tspan><tspan x="104" dy="16">between treats, not a second!</tspan></text>
+        
+        </g>
+        <g><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.5440;0.5580;0.9520;0.9760;1" dur="25s" repeatCount="indefinite"/>
+        <path d="M202 91 Q202 82 212 82 H303 Q310 82 310 91 V126 Q310 134 303 134 H265 L249 148 L251 134 H212 Q202 134 202 126Z" fill="#fffdf5" stroke="#453f3b" stroke-width="1.5"/>
+        
+          <text x="256" y="104" text-anchor="middle" font-size="13" font-weight="bold" fill="#302d2c"><tspan x="256">MORE!</tspan><tspan x="256" dy="17">MORE!</tspan></text>
+        
+        </g>
+        <g transform="translate(146 134)" stroke="#454e51" stroke-width="1.6"><animateTransform attributeName="transform" type="rotate" additive="sum" values="0 0 97;0 0 97;-1.6 0 97;1.6 0 97;-1.6 0 97;1.6 0 97;-1.6 0 97;1.6 0 97;-1.6 0 97;1.6 0 97;0 0 97;0 0 97;-1.6 0 97;1.6 0 97;-1.6 0 97;1.6 0 97;-1.6 0 97;1.6 0 97;-1.6 0 97;1.6 0 97;0 0 97;0 0 97;-1.6 0 97;1.6 0 97;-1.6 0 97;1.6 0 97;-1.6 0 97;1.6 0 97;-1.6 0 97;1.6 0 97;0 0 97;0 0 97" keyTimes="0;0.4640;0.4722;0.4804;0.4887;0.4969;0.5051;0.5133;0.5216;0.5298;0.5380;0.5440;0.5522;0.5604;0.5687;0.5769;0.5851;0.5933;0.6016;0.6098;0.6180;0.6240;0.6298;0.6356;0.6413;0.6471;0.6529;0.6587;0.6644;0.6702;0.6760;1" dur="25s" repeatCount="indefinite"/>
+          <rect x="-35" y="6" width="70" height="91" rx="7" fill="#768d91"/>
+          <rect x="-24" y="-17" width="48" height="37" rx="7" fill="#e5eee7"/>
+          
+            <g transform="translate(2.033918288303539 5.252171069048927)" fill="#c88e43" stroke="#885e35" stroke-width=".6">
+              <rect x="-5" y="-2" width="10" height="4"/><circle cx="-5" cy="-2" r="2.7"/><circle cx="-5" cy="2" r="2.7"/><circle cx="5" cy="-2" r="2.7"/><circle cx="5" cy="2" r="2.7"/>
+            </g>
+          
+            <g transform="translate(-6.683399112895131 -11.44878606356724)" fill="#c88e43" stroke="#885e35" stroke-width=".6">
+              <rect x="-5" y="-2" width="10" height="4"/><circle cx="-5" cy="-2" r="2.7"/><circle cx="-5" cy="2" r="2.7"/><circle cx="5" cy="-2" r="2.7"/><circle cx="5" cy="2" r="2.7"/>
+            </g>
+          
+            <g transform="translate(1.7639319318113849 6.751143227200373)" fill="#c88e43" stroke="#885e35" stroke-width=".6">
+              <rect x="-5" y="-2" width="10" height="4"/><circle cx="-5" cy="-2" r="2.7"/><circle cx="-5" cy="2" r="2.7"/><circle cx="5" cy="-2" r="2.7"/><circle cx="5" cy="2" r="2.7"/>
+            </g>
+          
+            <g transform="translate(-0.8298400701023638 0.29993666402151575)" fill="#c88e43" stroke="#885e35" stroke-width=".6">
+              <rect x="-5" y="-2" width="10" height="4"/><circle cx="-5" cy="-2" r="2.7"/><circle cx="-5" cy="2" r="2.7"/><circle cx="5" cy="-2" r="2.7"/><circle cx="5" cy="2" r="2.7"/>
+            </g>
+          
+            <g transform="translate(7.3318580482155085 -5.354125836594903)" fill="#c88e43" stroke="#885e35" stroke-width=".6">
+              <rect x="-5" y="-2" width="10" height="4"/><circle cx="-5" cy="-2" r="2.7"/><circle cx="-5" cy="2" r="2.7"/><circle cx="5" cy="-2" r="2.7"/><circle cx="5" cy="2" r="2.7"/>
+            </g>
+          
+            <g transform="translate(4.448488723603077 6.768747241028905)" fill="#c88e43" stroke="#885e35" stroke-width=".6">
+              <rect x="-5" y="-2" width="10" height="4"/><circle cx="-5" cy="-2" r="2.7"/><circle cx="-5" cy="2" r="2.7"/><circle cx="5" cy="-2" r="2.7"/><circle cx="5" cy="2" r="2.7"/>
+            </g>
+          
+            <g transform="translate(-1.5156816609669477 11.984013625249645)" fill="#c88e43" stroke="#885e35" stroke-width=".6">
+              <rect x="-5" y="-2" width="10" height="4"/><circle cx="-5" cy="-2" r="2.7"/><circle cx="-5" cy="2" r="2.7"/><circle cx="5" cy="-2" r="2.7"/><circle cx="5" cy="2" r="2.7"/>
+            </g>
+          
+            <g transform="translate(-8.959565050317906 3.611152012934326)" fill="#c88e43" stroke="#885e35" stroke-width=".6">
+              <rect x="-5" y="-2" width="10" height="4"/><circle cx="-5" cy="-2" r="2.7"/><circle cx="-5" cy="2" r="2.7"/><circle cx="5" cy="-2" r="2.7"/><circle cx="5" cy="2" r="2.7"/>
+            </g>
+          
+            <g transform="translate(3.269120477605611 -7.307727147155674)" fill="#c88e43" stroke="#885e35" stroke-width=".6">
+              <rect x="-5" y="-2" width="10" height="4"/><circle cx="-5" cy="-2" r="2.7"/><circle cx="-5" cy="2" r="2.7"/><circle cx="5" cy="-2" r="2.7"/><circle cx="5" cy="2" r="2.7"/>
+            </g>
+          
+            <g transform="translate(-14.142288456554525 8.468692475151329)" fill="#c88e43" stroke="#885e35" stroke-width=".6">
+              <rect x="-5" y="-2" width="10" height="4"/><circle cx="-5" cy="-2" r="2.7"/><circle cx="-5" cy="2" r="2.7"/><circle cx="5" cy="-2" r="2.7"/><circle cx="5" cy="2" r="2.7"/>
+            </g>
+          
+            <g transform="translate(-1.1335145076736808 1.2527467710247038)" fill="#c88e43" stroke="#885e35" stroke-width=".6">
+              <rect x="-5" y="-2" width="10" height="4"/><circle cx="-5" cy="-2" r="2.7"/><circle cx="-5" cy="2" r="2.7"/><circle cx="5" cy="-2" r="2.7"/><circle cx="5" cy="2" r="2.7"/>
+            </g>
+          
+            <g transform="translate(-15.441801746477722 -6.268729216673819)" fill="#c88e43" stroke="#885e35" stroke-width=".6">
+              <rect x="-5" y="-2" width="10" height="4"/><circle cx="-5" cy="-2" r="2.7"/><circle cx="-5" cy="2" r="2.7"/><circle cx="5" cy="-2" r="2.7"/><circle cx="5" cy="2" r="2.7"/>
+            </g>
+          
+          <rect x="-23" y="31" width="46" height="20" rx="3" fill="#32474b"/>
+          <text x="0" y="44" text-anchor="middle" font-family="monospace" font-size="10" stroke="none" fill="#ff8c69">9999</text>
+          <circle cx="0" cy="65" r="8" fill="#cf6551"></circle>
+          <path d="M-19 97 V83 H19 V97Z" fill="#35464a"/>
+        </g>
+        <g transform="translate(58 195)"><animateTransform attributeName="transform" type="rotate" additive="sum" values="0 0 48;0 0 48;-4 0 48;4 0 48;-4 0 48;4 0 48;-4 0 48;0 0 48;0 0 48;-4 0 48;4 0 48;-4 0 48;4 0 48;-4 0 48;0 0 48;0 0 48;-4 0 48;4 0 48;-4 0 48;4 0 48;-4 0 48;0 0 48;0 0 48" keyTimes="0;0.4640;0.4763;0.4887;0.5010;0.5133;0.5257;0.5380;0.5440;0.5563;0.5687;0.5810;0.5933;0.6057;0.6180;0.6240;0.6327;0.6413;0.6500;0.6587;0.6673;0.6760;1" calcMode="spline" keySplines=".4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1" dur="25s" repeatCount="indefinite"/>
+          <use href="#comic-dog-2"/>
+          <path d="M-31 -12 H31 M-13 -7 H-3 M3 -7 H13" stroke="#475563" stroke-width="2" fill="none"/>
+          <rect x="-18" y="-13" width="15" height="12" rx="4" fill="#9fc1cb" fill-opacity=".3" stroke="#475563"/>
+          <rect x="3" y="-13" width="15" height="12" rx="4" fill="#9fc1cb" fill-opacity=".3" stroke="#475563"/>
+        </g>
+        <g transform="translate(251 211) scale(1.06)"><animateTransform attributeName="transform" type="translate" additive="sum" values="0 0;0 0;0 -11;0 0;0 -11;0 0;0 -11;0 0;0 0;0 -11;0 0;0 -11;0 0;0 -11;0 0;0 0;0 -11;0 0;0 -11;0 0;0 -11;0 0;0 0" keyTimes="0;0.4640;0.4763;0.4887;0.5010;0.5133;0.5257;0.5380;0.5440;0.5563;0.5687;0.5810;0.5933;0.6057;0.6180;0.6240;0.6327;0.6413;0.6500;0.6587;0.6673;0.6760;1" calcMode="spline" keySplines=".4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1" dur="25s" repeatCount="indefinite"/>
+          <use href="#comic-dog-2"/>
+          <path d="M-16 20 Q0 25 16 20" stroke="#628baa" stroke-width="5" fill="none"/>
+          <circle cy="27" r="3.5" fill="#ead392" stroke="#8b7045"/>
+          
+        </g>
+        
+          <g transform="translate(145.08167847798904 258.20894861699344) rotate(147.47471527611197)" fill="#c68b45" stroke="#835e36" stroke-width=".8"><animateTransform attributeName="transform" type="translate" additive="sum" values="0.0 0.0;0.0 0.0;-3.2 5.1;0.0 0.0;-6.5 10.1;0.0 0.0;-4.3 6.7;0.0 0.0;0.0 0.0;-3.2 5.1;0.0 0.0;-6.5 10.1;0.0 0.0;-4.3 6.7;0.0 0.0;0.0 0.0;-3.2 5.1;0.0 0.0;-6.5 10.1;0.0 0.0;-4.3 6.7;0.0 0.0;0.0 0.0" keyTimes="0;0.4640;0.4763;0.4887;0.5010;0.5133;0.5257;0.5380;0.5440;0.5563;0.5687;0.5810;0.5933;0.6057;0.6180;0.6240;0.6327;0.6413;0.6500;0.6587;0.6673;0.6760;1" calcMode="spline" keySplines=".4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1" dur="25s" repeatCount="indefinite"/>
+            <rect x="-5" y="-2.2" width="10" height="4.4" rx="1"/>
+            
+              <circle cx="-5" cy="-2" r="2.5"/><circle cx="-5" cy="2" r="2.5"/>
+            
+              <circle cx="5" cy="-2" r="2.5"/><circle cx="5" cy="2" r="2.5"/>
+            
+          </g>
+        
+          <g transform="translate(142.82620239219614 261.0878569116903) rotate(18.84094659049879)" fill="#c68b45" stroke="#835e36" stroke-width=".8">
+            <rect x="-5" y="-2.2" width="10" height="4.4" rx="1"/>
+            
+              <circle cx="-5" cy="-2" r="2.5"/><circle cx="-5" cy="2" r="2.5"/>
+            
+              <circle cx="5" cy="-2" r="2.5"/><circle cx="5" cy="2" r="2.5"/>
+            
+          </g>
+        
+          <g transform="translate(146.36624140731146 252.3446719362255) rotate(144.02016410138458)" fill="#c68b45" stroke="#835e36" stroke-width=".8">
+            <rect x="-5" y="-2.2" width="10" height="4.4" rx="1"/>
+            
+              <circle cx="-5" cy="-2" r="2.5"/><circle cx="-5" cy="2" r="2.5"/>
+            
+              <circle cx="5" cy="-2" r="2.5"/><circle cx="5" cy="2" r="2.5"/>
+            
+          </g>
+        
+          <g transform="translate(90.4464469564191 233.7765985276019) rotate(113.3485199441202)" fill="#c68b45" stroke="#835e36" stroke-width=".8"><animateTransform attributeName="transform" type="translate" additive="sum" values="0.0 0.0;0.0 0.0;-13.8 5.9;0.0 0.0;-5.5 2.4;0.0 0.0;-7.3 3.2;0.0 0.0;0.0 0.0;-13.8 5.9;0.0 0.0;-5.5 2.4;0.0 0.0;-7.3 3.2;0.0 0.0;0.0 0.0;-13.8 5.9;0.0 0.0;-5.5 2.4;0.0 0.0;-7.3 3.2;0.0 0.0;0.0 0.0" keyTimes="0;0.4640;0.4763;0.4887;0.5010;0.5133;0.5257;0.5380;0.5440;0.5563;0.5687;0.5810;0.5933;0.6057;0.6180;0.6240;0.6327;0.6413;0.6500;0.6587;0.6673;0.6760;1" calcMode="spline" keySplines=".4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1" dur="25s" repeatCount="indefinite"/>
+            <rect x="-5" y="-2.2" width="10" height="4.4" rx="1"/>
+            
+              <circle cx="-5" cy="-2" r="2.5"/><circle cx="-5" cy="2" r="2.5"/>
+            
+              <circle cx="5" cy="-2" r="2.5"/><circle cx="5" cy="2" r="2.5"/>
+            
+          </g>
+        
+          <g transform="translate(201.0333034366413 232.1365044675622) rotate(140.1301907459856)" fill="#c68b45" stroke="#835e36" stroke-width=".8">
+            <rect x="-5" y="-2.2" width="10" height="4.4" rx="1"/>
+            
+              <circle cx="-5" cy="-2" r="2.5"/><circle cx="-5" cy="2" r="2.5"/>
+            
+              <circle cx="5" cy="-2" r="2.5"/><circle cx="5" cy="2" r="2.5"/>
+            
+          </g>
+        
+          <g transform="translate(132.11161140844342 247.4401204462265) rotate(101.22640837784274)" fill="#c68b45" stroke="#835e36" stroke-width=".8">
+            <rect x="-5" y="-2.2" width="10" height="4.4" rx="1"/>
+            
+              <circle cx="-5" cy="-2" r="2.5"/><circle cx="-5" cy="2" r="2.5"/>
+            
+              <circle cx="5" cy="-2" r="2.5"/><circle cx="5" cy="2" r="2.5"/>
+            
+          </g>
+        
+          <g transform="translate(138.79838166886475 260.71791240523453) rotate(176.75009608710752)" fill="#c68b45" stroke="#835e36" stroke-width=".8"><animateTransform attributeName="transform" type="translate" additive="sum" values="0.0 0.0;0.0 0.0;-0.7 12.0;0.0 0.0;-0.5 8.0;0.0 0.0;-0.5 8.0;0.0 0.0;0.0 0.0;-0.7 12.0;0.0 0.0;-0.5 8.0;0.0 0.0;-0.5 8.0;0.0 0.0;0.0 0.0;-0.7 12.0;0.0 0.0;-0.5 8.0;0.0 0.0;-0.5 8.0;0.0 0.0;0.0 0.0" keyTimes="0;0.4640;0.4763;0.4887;0.5010;0.5133;0.5257;0.5380;0.5440;0.5563;0.5687;0.5810;0.5933;0.6057;0.6180;0.6240;0.6327;0.6413;0.6500;0.6587;0.6673;0.6760;1" calcMode="spline" keySplines=".4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1" dur="25s" repeatCount="indefinite"/>
+            <rect x="-5" y="-2.2" width="10" height="4.4" rx="1"/>
+            
+              <circle cx="-5" cy="-2" r="2.5"/><circle cx="-5" cy="2" r="2.5"/>
+            
+              <circle cx="5" cy="-2" r="2.5"/><circle cx="5" cy="2" r="2.5"/>
+            
+          </g>
+        
+          <g transform="translate(207.9430025811506 245.11526900331376) rotate(165.2160389254277)" fill="#c68b45" stroke="#835e36" stroke-width=".8">
+            <rect x="-5" y="-2.2" width="10" height="4.4" rx="1"/>
+            
+              <circle cx="-5" cy="-2" r="2.5"/><circle cx="-5" cy="2" r="2.5"/>
+            
+              <circle cx="5" cy="-2" r="2.5"/><circle cx="5" cy="2" r="2.5"/>
+            
+          </g>
+        
+          <g transform="translate(156.75699069289112 235.08481311557262) rotate(148.01654120834428)" fill="#c68b45" stroke="#835e36" stroke-width=".8">
+            <rect x="-5" y="-2.2" width="10" height="4.4" rx="1"/>
+            
+              <circle cx="-5" cy="-2" r="2.5"/><circle cx="-5" cy="2" r="2.5"/>
+            
+              <circle cx="5" cy="-2" r="2.5"/><circle cx="5" cy="2" r="2.5"/>
+            
+          </g>
+        
+          <g transform="translate(84.8010474987932 234.43239605993767) rotate(170.7754996418953)" fill="#c68b45" stroke="#835e36" stroke-width=".8"><animateTransform attributeName="transform" type="translate" additive="sum" values="0.0 0.0;0.0 0.0;-1.4 8.9;0.0 0.0;-1.6 9.9;0.0 0.0;-1.3 7.9;0.0 0.0;0.0 0.0;-1.4 8.9;0.0 0.0;-1.6 9.9;0.0 0.0;-1.3 7.9;0.0 0.0;0.0 0.0;-1.4 8.9;0.0 0.0;-1.6 9.9;0.0 0.0;-1.3 7.9;0.0 0.0;0.0 0.0" keyTimes="0;0.4640;0.4763;0.4887;0.5010;0.5133;0.5257;0.5380;0.5440;0.5563;0.5687;0.5810;0.5933;0.6057;0.6180;0.6240;0.6327;0.6413;0.6500;0.6587;0.6673;0.6760;1" calcMode="spline" keySplines=".4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1" dur="25s" repeatCount="indefinite"/>
+            <rect x="-5" y="-2.2" width="10" height="4.4" rx="1"/>
+            
+              <circle cx="-5" cy="-2" r="2.5"/><circle cx="-5" cy="2" r="2.5"/>
+            
+              <circle cx="5" cy="-2" r="2.5"/><circle cx="5" cy="2" r="2.5"/>
+            
+          </g>
+        
+          <g transform="translate(100.13739804472425 256.45760983174114) rotate(134.94034596827987)" fill="#c68b45" stroke="#835e36" stroke-width=".8">
+            <rect x="-5" y="-2.2" width="10" height="4.4" rx="1"/>
+            
+              <circle cx="-5" cy="-2" r="2.5"/><circle cx="-5" cy="2" r="2.5"/>
+            
+              <circle cx="5" cy="-2" r="2.5"/><circle cx="5" cy="2" r="2.5"/>
+            
+          </g>
+        
+          <g transform="translate(210.14148439299606 259.5168158726483) rotate(116.9172102734592)" fill="#c68b45" stroke="#835e36" stroke-width=".8">
+            <rect x="-5" y="-2.2" width="10" height="4.4" rx="1"/>
+            
+              <circle cx="-5" cy="-2" r="2.5"/><circle cx="-5" cy="2" r="2.5"/>
+            
+              <circle cx="5" cy="-2" r="2.5"/><circle cx="5" cy="2" r="2.5"/>
+            
+          </g>
+        
+          <g transform="translate(124.192347215474 241.4399231162679) rotate(37.029982621752424)" fill="#c68b45" stroke="#835e36" stroke-width=".8"><animateTransform attributeName="transform" type="translate" additive="sum" values="0.0 0.0;0.0 0.0;-3.6 -4.8;0.0 0.0;-7.2 -9.6;0.0 0.0;-4.8 -6.4;0.0 0.0;0.0 0.0;-3.6 -4.8;0.0 0.0;-7.2 -9.6;0.0 0.0;-4.8 -6.4;0.0 0.0;0.0 0.0;-3.6 -4.8;0.0 0.0;-7.2 -9.6;0.0 0.0;-4.8 -6.4;0.0 0.0;0.0 0.0" keyTimes="0;0.4640;0.4763;0.4887;0.5010;0.5133;0.5257;0.5380;0.5440;0.5563;0.5687;0.5810;0.5933;0.6057;0.6180;0.6240;0.6327;0.6413;0.6500;0.6587;0.6673;0.6760;1" calcMode="spline" keySplines=".4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1" dur="25s" repeatCount="indefinite"/>
+            <rect x="-5" y="-2.2" width="10" height="4.4" rx="1"/>
+            
+              <circle cx="-5" cy="-2" r="2.5"/><circle cx="-5" cy="2" r="2.5"/>
+            
+              <circle cx="5" cy="-2" r="2.5"/><circle cx="5" cy="2" r="2.5"/>
+            
+          </g>
+        
+          <g transform="translate(193.5842160177417 246.3821763771557) rotate(168.44140816938307)" fill="#c68b45" stroke="#835e36" stroke-width=".8">
+            <rect x="-5" y="-2.2" width="10" height="4.4" rx="1"/>
+            
+              <circle cx="-5" cy="-2" r="2.5"/><circle cx="-5" cy="2" r="2.5"/>
+            
+              <circle cx="5" cy="-2" r="2.5"/><circle cx="5" cy="2" r="2.5"/>
+            
+          </g>
+        
+          <g transform="translate(151.84403882850165 247.4307499618044) rotate(21.716595737671014)" fill="#c68b45" stroke="#835e36" stroke-width=".8">
+            <rect x="-5" y="-2.2" width="10" height="4.4" rx="1"/>
+            
+              <circle cx="-5" cy="-2" r="2.5"/><circle cx="-5" cy="2" r="2.5"/>
+            
+              <circle cx="5" cy="-2" r="2.5"/><circle cx="5" cy="2" r="2.5"/>
+            
+          </g>
+        
+          <g transform="translate(103.75996463427145 231.15793402961572) rotate(149.46374427996489)" fill="#c68b45" stroke="#835e36" stroke-width=".8"><animateTransform attributeName="transform" type="translate" additive="sum" values="0.0 0.0;0.0 0.0;-7.6 12.9;0.0 0.0;-3.0 5.2;0.0 0.0;-4.1 6.9;0.0 0.0;0.0 0.0;-7.6 12.9;0.0 0.0;-3.0 5.2;0.0 0.0;-4.1 6.9;0.0 0.0;0.0 0.0;-7.6 12.9;0.0 0.0;-3.0 5.2;0.0 0.0;-4.1 6.9;0.0 0.0;0.0 0.0" keyTimes="0;0.4640;0.4763;0.4887;0.5010;0.5133;0.5257;0.5380;0.5440;0.5563;0.5687;0.5810;0.5933;0.6057;0.6180;0.6240;0.6327;0.6413;0.6500;0.6587;0.6673;0.6760;1" calcMode="spline" keySplines=".4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1" dur="25s" repeatCount="indefinite"/>
+            <rect x="-5" y="-2.2" width="10" height="4.4" rx="1"/>
+            
+              <circle cx="-5" cy="-2" r="2.5"/><circle cx="-5" cy="2" r="2.5"/>
+            
+              <circle cx="5" cy="-2" r="2.5"/><circle cx="5" cy="2" r="2.5"/>
+            
+          </g>
+        
+          <g transform="translate(104.81188389959061 245.0826032794157) rotate(31.19890082452912)" fill="#c68b45" stroke="#835e36" stroke-width=".8">
+            <rect x="-5" y="-2.2" width="10" height="4.4" rx="1"/>
+            
+              <circle cx="-5" cy="-2" r="2.5"/><circle cx="-5" cy="2" r="2.5"/>
+            
+              <circle cx="5" cy="-2" r="2.5"/><circle cx="5" cy="2" r="2.5"/>
+            
+          </g>
+        
+          <g transform="translate(100.95506597918575 241.6700644474986) rotate(12.11617550887695)" fill="#c68b45" stroke="#835e36" stroke-width=".8">
+            <rect x="-5" y="-2.2" width="10" height="4.4" rx="1"/>
+            
+              <circle cx="-5" cy="-2" r="2.5"/><circle cx="-5" cy="2" r="2.5"/>
+            
+              <circle cx="5" cy="-2" r="2.5"/><circle cx="5" cy="2" r="2.5"/>
+            
+          </g>
+        
+          <g transform="translate(211.4540866080988 251.95028608922712) rotate(170.1371138963441)" fill="#c68b45" stroke="#835e36" stroke-width=".8"><animateTransform attributeName="transform" type="translate" additive="sum" values="0.0 0.0;0.0 0.0;-2.1 11.8;0.0 0.0;-1.4 7.9;0.0 0.0;-1.4 7.9;0.0 0.0;0.0 0.0;-2.1 11.8;0.0 0.0;-1.4 7.9;0.0 0.0;-1.4 7.9;0.0 0.0;0.0 0.0;-2.1 11.8;0.0 0.0;-1.4 7.9;0.0 0.0;-1.4 7.9;0.0 0.0;0.0 0.0" keyTimes="0;0.4640;0.4763;0.4887;0.5010;0.5133;0.5257;0.5380;0.5440;0.5563;0.5687;0.5810;0.5933;0.6057;0.6180;0.6240;0.6327;0.6413;0.6500;0.6587;0.6673;0.6760;1" calcMode="spline" keySplines=".4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1" dur="25s" repeatCount="indefinite"/>
+            <rect x="-5" y="-2.2" width="10" height="4.4" rx="1"/>
+            
+              <circle cx="-5" cy="-2" r="2.5"/><circle cx="-5" cy="2" r="2.5"/>
+            
+              <circle cx="5" cy="-2" r="2.5"/><circle cx="5" cy="2" r="2.5"/>
+            
+          </g>
+        
+          <g transform="translate(148.38297996794427 247.0679163720706) rotate(35.835904211162415)" fill="#c68b45" stroke="#835e36" stroke-width=".8">
+            <rect x="-5" y="-2.2" width="10" height="4.4" rx="1"/>
+            
+              <circle cx="-5" cy="-2" r="2.5"/><circle cx="-5" cy="2" r="2.5"/>
+            
+              <circle cx="5" cy="-2" r="2.5"/><circle cx="5" cy="2" r="2.5"/>
+            
+          </g>
+        
+          <g transform="translate(208.0797691554908 256.336764645921) rotate(131.07330599566922)" fill="#c68b45" stroke="#835e36" stroke-width=".8">
+            <rect x="-5" y="-2.2" width="10" height="4.4" rx="1"/>
+            
+              <circle cx="-5" cy="-2" r="2.5"/><circle cx="-5" cy="2" r="2.5"/>
+            
+              <circle cx="5" cy="-2" r="2.5"/><circle cx="5" cy="2" r="2.5"/>
+            
+          </g>
+        
+          <g transform="translate(159.69532354375406 249.9492781011577) rotate(19.23266430021613)" fill="#c68b45" stroke="#835e36" stroke-width=".8"><animateTransform attributeName="transform" type="translate" additive="sum" values="0.0 0.0;0.0 0.0;-3.0 -8.5;0.0 0.0;-3.3 -9.4;0.0 0.0;-2.6 -7.6;0.0 0.0;0.0 0.0;-3.0 -8.5;0.0 0.0;-3.3 -9.4;0.0 0.0;-2.6 -7.6;0.0 0.0;0.0 0.0;-3.0 -8.5;0.0 0.0;-3.3 -9.4;0.0 0.0;-2.6 -7.6;0.0 0.0;0.0 0.0" keyTimes="0;0.4640;0.4763;0.4887;0.5010;0.5133;0.5257;0.5380;0.5440;0.5563;0.5687;0.5810;0.5933;0.6057;0.6180;0.6240;0.6327;0.6413;0.6500;0.6587;0.6673;0.6760;1" calcMode="spline" keySplines=".4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1" dur="25s" repeatCount="indefinite"/>
+            <rect x="-5" y="-2.2" width="10" height="4.4" rx="1"/>
+            
+              <circle cx="-5" cy="-2" r="2.5"/><circle cx="-5" cy="2" r="2.5"/>
+            
+              <circle cx="5" cy="-2" r="2.5"/><circle cx="5" cy="2" r="2.5"/>
+            
+          </g>
+        
+          <g transform="translate(130.89952608762178 251.04973873632844) rotate(70.82598842607695)" fill="#c68b45" stroke="#835e36" stroke-width=".8">
+            <rect x="-5" y="-2.2" width="10" height="4.4" rx="1"/>
+            
+              <circle cx="-5" cy="-2" r="2.5"/><circle cx="-5" cy="2" r="2.5"/>
+            
+              <circle cx="5" cy="-2" r="2.5"/><circle cx="5" cy="2" r="2.5"/>
+            
+          </g>
+        
+          <g transform="translate(169.76168100573705 249.64579704213975) rotate(153.15559311769903)" fill="#c68b45" stroke="#835e36" stroke-width=".8">
+            <rect x="-5" y="-2.2" width="10" height="4.4" rx="1"/>
+            
+              <circle cx="-5" cy="-2" r="2.5"/><circle cx="-5" cy="2" r="2.5"/>
+            
+              <circle cx="5" cy="-2" r="2.5"/><circle cx="5" cy="2" r="2.5"/>
+            
+          </g>
+        
+          <g transform="translate(213.27365421721697 236.71362273838895) rotate(40.98518458282342)" fill="#c68b45" stroke="#835e36" stroke-width=".8"><animateTransform attributeName="transform" type="translate" additive="sum" values="0.0 0.0;0.0 0.0;-3.9 -4.5;0.0 0.0;-7.9 -9.1;0.0 0.0;-5.2 -6.0;0.0 0.0;0.0 0.0;-3.9 -4.5;0.0 0.0;-7.9 -9.1;0.0 0.0;-5.2 -6.0;0.0 0.0;0.0 0.0;-3.9 -4.5;0.0 0.0;-7.9 -9.1;0.0 0.0;-5.2 -6.0;0.0 0.0;0.0 0.0" keyTimes="0;0.4640;0.4763;0.4887;0.5010;0.5133;0.5257;0.5380;0.5440;0.5563;0.5687;0.5810;0.5933;0.6057;0.6180;0.6240;0.6327;0.6413;0.6500;0.6587;0.6673;0.6760;1" calcMode="spline" keySplines=".4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1" dur="25s" repeatCount="indefinite"/>
+            <rect x="-5" y="-2.2" width="10" height="4.4" rx="1"/>
+            
+              <circle cx="-5" cy="-2" r="2.5"/><circle cx="-5" cy="2" r="2.5"/>
+            
+              <circle cx="5" cy="-2" r="2.5"/><circle cx="5" cy="2" r="2.5"/>
+            
+          </g>
+        
+          <g transform="translate(144.88219781925 262.4373286334776) rotate(95.89989078653161)" fill="#c68b45" stroke="#835e36" stroke-width=".8">
+            <rect x="-5" y="-2.2" width="10" height="4.4" rx="1"/>
+            
+              <circle cx="-5" cy="-2" r="2.5"/><circle cx="-5" cy="2" r="2.5"/>
+            
+              <circle cx="5" cy="-2" r="2.5"/><circle cx="5" cy="2" r="2.5"/>
+            
+          </g>
+        
+          <g transform="translate(98.37607986756484 238.4040241351977) rotate(105.03847039195534)" fill="#c68b45" stroke="#835e36" stroke-width=".8">
+            <rect x="-5" y="-2.2" width="10" height="4.4" rx="1"/>
+            
+              <circle cx="-5" cy="-2" r="2.5"/><circle cx="-5" cy="2" r="2.5"/>
+            
+              <circle cx="5" cy="-2" r="2.5"/><circle cx="5" cy="2" r="2.5"/>
+            
+          </g>
+        
+          <g transform="translate(242.92776413586398 257.9334007822399) rotate(88.1698763249733)" fill="#c68b45" stroke="#835e36" stroke-width=".8"><animateTransform attributeName="transform" type="translate" additive="sum" values="0.0 0.0;0.0 0.0;-15.0 -0.5;0.0 0.0;-6.0 -0.2;0.0 0.0;-8.0 -0.3;0.0 0.0;0.0 0.0;-15.0 -0.5;0.0 0.0;-6.0 -0.2;0.0 0.0;-8.0 -0.3;0.0 0.0;0.0 0.0;-15.0 -0.5;0.0 0.0;-6.0 -0.2;0.0 0.0;-8.0 -0.3;0.0 0.0;0.0 0.0" keyTimes="0;0.4640;0.4763;0.4887;0.5010;0.5133;0.5257;0.5380;0.5440;0.5563;0.5687;0.5810;0.5933;0.6057;0.6180;0.6240;0.6327;0.6413;0.6500;0.6587;0.6673;0.6760;1" calcMode="spline" keySplines=".4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1" dur="25s" repeatCount="indefinite"/>
+            <rect x="-5" y="-2.2" width="10" height="4.4" rx="1"/>
+            
+              <circle cx="-5" cy="-2" r="2.5"/><circle cx="-5" cy="2" r="2.5"/>
+            
+              <circle cx="5" cy="-2" r="2.5"/><circle cx="5" cy="2" r="2.5"/>
+            
+          </g>
+        
+          <g transform="translate(142.36853812108893 232.44609249475616) rotate(9.73523312260113)" fill="#c68b45" stroke="#835e36" stroke-width=".8">
+            <rect x="-5" y="-2.2" width="10" height="4.4" rx="1"/>
+            
+              <circle cx="-5" cy="-2" r="2.5"/><circle cx="-5" cy="2" r="2.5"/>
+            
+              <circle cx="5" cy="-2" r="2.5"/><circle cx="5" cy="2" r="2.5"/>
+            
+          </g>
+        
+          <g transform="translate(233.54716505580927 259.508222264044) rotate(10.254262148664566)" fill="#c68b45" stroke="#835e36" stroke-width=".8">
+            <rect x="-5" y="-2.2" width="10" height="4.4" rx="1"/>
+            
+              <circle cx="-5" cy="-2" r="2.5"/><circle cx="-5" cy="2" r="2.5"/>
+            
+              <circle cx="5" cy="-2" r="2.5"/><circle cx="5" cy="2" r="2.5"/>
+            
+          </g>
+        
+          <g transform="translate(168.53765467386256 255.234393650353) rotate(52.354817709565395)" fill="#c68b45" stroke="#835e36" stroke-width=".8"><animateTransform attributeName="transform" type="translate" additive="sum" values="0.0 0.0;0.0 0.0;-9.5 -7.3;0.0 0.0;-6.3 -4.9;0.0 0.0;-6.3 -4.9;0.0 0.0;0.0 0.0;-9.5 -7.3;0.0 0.0;-6.3 -4.9;0.0 0.0;-6.3 -4.9;0.0 0.0;0.0 0.0;-9.5 -7.3;0.0 0.0;-6.3 -4.9;0.0 0.0;-6.3 -4.9;0.0 0.0;0.0 0.0" keyTimes="0;0.4640;0.4763;0.4887;0.5010;0.5133;0.5257;0.5380;0.5440;0.5563;0.5687;0.5810;0.5933;0.6057;0.6180;0.6240;0.6327;0.6413;0.6500;0.6587;0.6673;0.6760;1" calcMode="spline" keySplines=".4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1" dur="25s" repeatCount="indefinite"/>
+            <rect x="-5" y="-2.2" width="10" height="4.4" rx="1"/>
+            
+              <circle cx="-5" cy="-2" r="2.5"/><circle cx="-5" cy="2" r="2.5"/>
+            
+              <circle cx="5" cy="-2" r="2.5"/><circle cx="5" cy="2" r="2.5"/>
+            
+          </g>
+        
+          <g transform="translate(91.56057687583416 244.68187328079011) rotate(114.04111473559169)" fill="#c68b45" stroke="#835e36" stroke-width=".8">
+            <rect x="-5" y="-2.2" width="10" height="4.4" rx="1"/>
+            
+              <circle cx="-5" cy="-2" r="2.5"/><circle cx="-5" cy="2" r="2.5"/>
+            
+              <circle cx="5" cy="-2" r="2.5"/><circle cx="5" cy="2" r="2.5"/>
+            
+          </g>
+        
+          <g transform="translate(83.79726924104762 264.197761304531) rotate(7.176903121144278)" fill="#c68b45" stroke="#835e36" stroke-width=".8">
+            <rect x="-5" y="-2.2" width="10" height="4.4" rx="1"/>
+            
+              <circle cx="-5" cy="-2" r="2.5"/><circle cx="-5" cy="2" r="2.5"/>
+            
+              <circle cx="5" cy="-2" r="2.5"/><circle cx="5" cy="2" r="2.5"/>
+            
+          </g>
+        
+          <g transform="translate(206.30480289510888 232.5670819241259) rotate(64.80375367827946)" fill="#c68b45" stroke="#835e36" stroke-width=".8"><animateTransform attributeName="transform" type="translate" additive="sum" values="0.0 0.0;0.0 0.0;-8.1 -3.8;0.0 0.0;-9.0 -4.3;0.0 0.0;-7.2 -3.4;0.0 0.0;0.0 0.0;-8.1 -3.8;0.0 0.0;-9.0 -4.3;0.0 0.0;-7.2 -3.4;0.0 0.0;0.0 0.0;-8.1 -3.8;0.0 0.0;-9.0 -4.3;0.0 0.0;-7.2 -3.4;0.0 0.0;0.0 0.0" keyTimes="0;0.4640;0.4763;0.4887;0.5010;0.5133;0.5257;0.5380;0.5440;0.5563;0.5687;0.5810;0.5933;0.6057;0.6180;0.6240;0.6327;0.6413;0.6500;0.6587;0.6673;0.6760;1" calcMode="spline" keySplines=".4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1" dur="25s" repeatCount="indefinite"/>
+            <rect x="-5" y="-2.2" width="10" height="4.4" rx="1"/>
+            
+              <circle cx="-5" cy="-2" r="2.5"/><circle cx="-5" cy="2" r="2.5"/>
+            
+              <circle cx="5" cy="-2" r="2.5"/><circle cx="5" cy="2" r="2.5"/>
+            
+          </g>
+        
+          <g transform="translate(142.63556241586048 232.3336632882274) rotate(134.07115431393322)" fill="#c68b45" stroke="#835e36" stroke-width=".8">
+            <rect x="-5" y="-2.2" width="10" height="4.4" rx="1"/>
+            
+              <circle cx="-5" cy="-2" r="2.5"/><circle cx="-5" cy="2" r="2.5"/>
+            
+              <circle cx="5" cy="-2" r="2.5"/><circle cx="5" cy="2" r="2.5"/>
+            
+          </g>
+        
+          <g transform="translate(219.41832669773066 245.0557398949968) rotate(6.897833863549749)" fill="#c68b45" stroke="#835e36" stroke-width=".8">
+            <rect x="-5" y="-2.2" width="10" height="4.4" rx="1"/>
+            
+              <circle cx="-5" cy="-2" r="2.5"/><circle cx="-5" cy="2" r="2.5"/>
+            
+              <circle cx="5" cy="-2" r="2.5"/><circle cx="5" cy="2" r="2.5"/>
+            
+          </g>
+        
+          <g transform="translate(166.33488141652197 250.10968823335133) rotate(177.9104132000066)" fill="#c68b45" stroke="#835e36" stroke-width=".8"><animateTransform attributeName="transform" type="translate" additive="sum" values="0.0 0.0;0.0 0.0;-0.2 6.0;0.0 0.0;-0.4 12.0;0.0 0.0;-0.3 8.0;0.0 0.0;0.0 0.0;-0.2 6.0;0.0 0.0;-0.4 12.0;0.0 0.0;-0.3 8.0;0.0 0.0;0.0 0.0;-0.2 6.0;0.0 0.0;-0.4 12.0;0.0 0.0;-0.3 8.0;0.0 0.0;0.0 0.0" keyTimes="0;0.4640;0.4763;0.4887;0.5010;0.5133;0.5257;0.5380;0.5440;0.5563;0.5687;0.5810;0.5933;0.6057;0.6180;0.6240;0.6327;0.6413;0.6500;0.6587;0.6673;0.6760;1" calcMode="spline" keySplines=".4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1" dur="25s" repeatCount="indefinite"/>
+            <rect x="-5" y="-2.2" width="10" height="4.4" rx="1"/>
+            
+              <circle cx="-5" cy="-2" r="2.5"/><circle cx="-5" cy="2" r="2.5"/>
+            
+              <circle cx="5" cy="-2" r="2.5"/><circle cx="5" cy="2" r="2.5"/>
+            
+          </g>
+        
+          <g transform="translate(152.64014704444708 233.02792009504628) rotate(9.236337070906302)" fill="#c68b45" stroke="#835e36" stroke-width=".8">
+            <rect x="-5" y="-2.2" width="10" height="4.4" rx="1"/>
+            
+              <circle cx="-5" cy="-2" r="2.5"/><circle cx="-5" cy="2" r="2.5"/>
+            
+              <circle cx="5" cy="-2" r="2.5"/><circle cx="5" cy="2" r="2.5"/>
+            
+          </g>
+        
+          <g transform="translate(139.12767911889023 244.2887700981737) rotate(55.210580162820406)" fill="#c68b45" stroke="#835e36" stroke-width=".8">
+            <rect x="-5" y="-2.2" width="10" height="4.4" rx="1"/>
+            
+              <circle cx="-5" cy="-2" r="2.5"/><circle cx="-5" cy="2" r="2.5"/>
+            
+              <circle cx="5" cy="-2" r="2.5"/><circle cx="5" cy="2" r="2.5"/>
+            
+          </g>
+        
+          <g transform="translate(240.81796469618712 235.25987994678871) rotate(159.37028944414124)" fill="#c68b45" stroke="#835e36" stroke-width=".8"><animateTransform attributeName="transform" type="translate" additive="sum" values="0.0 0.0;0.0 0.0;-5.3 14.0;0.0 0.0;-2.1 5.6;0.0 0.0;-2.8 7.5;0.0 0.0;0.0 0.0;-5.3 14.0;0.0 0.0;-2.1 5.6;0.0 0.0;-2.8 7.5;0.0 0.0;0.0 0.0;-5.3 14.0;0.0 0.0;-2.1 5.6;0.0 0.0;-2.8 7.5;0.0 0.0;0.0 0.0" keyTimes="0;0.4640;0.4763;0.4887;0.5010;0.5133;0.5257;0.5380;0.5440;0.5563;0.5687;0.5810;0.5933;0.6057;0.6180;0.6240;0.6327;0.6413;0.6500;0.6587;0.6673;0.6760;1" calcMode="spline" keySplines=".4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1" dur="25s" repeatCount="indefinite"/>
+            <rect x="-5" y="-2.2" width="10" height="4.4" rx="1"/>
+            
+              <circle cx="-5" cy="-2" r="2.5"/><circle cx="-5" cy="2" r="2.5"/>
+            
+              <circle cx="5" cy="-2" r="2.5"/><circle cx="5" cy="2" r="2.5"/>
+            
+          </g>
+        
+        <g><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.6240;0.6380;0.9520;0.9760;1" dur="25s" repeatCount="indefinite"/>
+          <text x="147" y="108" transform="rotate(-7 153 110)" text-anchor="middle" font-size="18" font-weight="bold" font-style="italic" stroke="#fff2b9" stroke-width="3" paint-order="stroke" fill="#a7523d">KRRR-CHUNK!</text>
+        </g>
+      </g>
+  
+      <g transform="translate(328 286)" clip-path="url(#comic-frame)">
+        <defs>
+          <g id="comic-dog-3" stroke="#493b32" stroke-width="1.5" stroke-linejoin="round">
+            <path d="M-18 30 Q-41 8 -26 -3 Q-16 -8 -15 4 Q-28 10 -9 17" fill="#d99b49"><animateTransform attributeName="transform" type="rotate" values="0 -13 24;0 -13 24;-12 -13 24;6 -13 24;-12 -13 24;6 -13 24;-12 -13 24;0 -13 24;0 -13 24;-12 -13 24;6 -13 24;-12 -13 24;6 -13 24;-12 -13 24;0 -13 24;0 -13 24;-12 -13 24;6 -13 24;-12 -13 24;6 -13 24;-12 -13 24;0 -13 24;0 -13 24" keyTimes="0;0.6800;0.6923;0.7047;0.7170;0.7293;0.7417;0.7540;0.7600;0.7723;0.7847;0.7970;0.8093;0.8217;0.8340;0.8400;0.8487;0.8573;0.8660;0.8747;0.8833;0.8920;1" calcMode="spline" keySplines=".4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1" dur="25s" repeatCount="indefinite"/></path>
+            <ellipse cy="25" rx="26" ry="25" fill="#d99b49"/>
+            <path d="M-20 -8 L-24 -37 L-3 -20 L17 -36 L23 -8Z" fill="#dc9a47"/>
+            <path d="M-20 -29 L-17 -10 L-7 -17Z M15 -29 L7 -17 L18 -10Z" fill="#b97156" stroke-width=".8"/>
+            <path d="M-27 0 L-19 -5 L-24 -16 L-10 -13 L0 -20 L10 -13 L24 -16 L19 -6 L27 0 L19 7 L25 13 L10 17 L0 23 L-10 17 L-25 13 L-19 7Z" fill="#f2cc89"/>
+            <ellipse cx="-9" cy="-5" rx="4" ry="5.4" fill="#443932"><animate attributeName="ry" values="5.4;5.4;5.4;5.4;5.4;5.4;0.7;5.4;5.4;5.4;5.4;5.4;5.4;5.4;5.4;5.4;5.4;0.7;5.4;5.4;5.4;5.4;5.4;5.4;5.4;5.4;5.4;5.4;0.7;5.4;5.4;5.4;5.4;5.4;5.4" keyTimes="0;0.6800;0.6874;0.6948;0.7022;0.7096;0.7170;0.7244;0.7318;0.7392;0.7466;0.7540;0.7600;0.7674;0.7748;0.7822;0.7896;0.7970;0.8044;0.8118;0.8192;0.8266;0.8340;0.8400;0.8452;0.8504;0.8556;0.8608;0.8660;0.8712;0.8764;0.8816;0.8868;0.8920;1" dur="25s" repeatCount="indefinite"/></ellipse>
+            <ellipse cx="9" cy="-5" rx="4" ry="5.4" fill="#443932"><animate attributeName="ry" values="5.4;5.4;5.4;5.4;5.4;5.4;0.7;5.4;5.4;5.4;5.4;5.4;5.4;5.4;5.4;5.4;5.4;0.7;5.4;5.4;5.4;5.4;5.4;5.4;5.4;5.4;5.4;5.4;0.7;5.4;5.4;5.4;5.4;5.4;5.4" keyTimes="0;0.6800;0.6874;0.6948;0.7022;0.7096;0.7170;0.7244;0.7318;0.7392;0.7466;0.7540;0.7600;0.7674;0.7748;0.7822;0.7896;0.7970;0.8044;0.8118;0.8192;0.8266;0.8340;0.8400;0.8452;0.8504;0.8556;0.8608;0.8660;0.8712;0.8764;0.8816;0.8868;0.8920;1" dur="25s" repeatCount="indefinite"/></ellipse>
+            <circle cx="-8" cy="-7" r="1.3" fill="white" stroke="none"><animate attributeName="r" values="1.3;1.3;1.3;1.3;1.3;1.3;0;1.3;1.3;1.3;1.3;1.3;1.3;1.3;1.3;1.3;1.3;0;1.3;1.3;1.3;1.3;1.3;1.3;1.3;1.3;1.3;1.3;0;1.3;1.3;1.3;1.3;1.3;1.3" keyTimes="0;0.6800;0.6874;0.6948;0.7022;0.7096;0.7170;0.7244;0.7318;0.7392;0.7466;0.7540;0.7600;0.7674;0.7748;0.7822;0.7896;0.7970;0.8044;0.8118;0.8192;0.8266;0.8340;0.8400;0.8452;0.8504;0.8556;0.8608;0.8660;0.8712;0.8764;0.8816;0.8868;0.8920;1" dur="25s" repeatCount="indefinite"/></circle><circle cx="10" cy="-7" r="1.3" fill="white" stroke="none"><animate attributeName="r" values="1.3;1.3;1.3;1.3;1.3;1.3;0;1.3;1.3;1.3;1.3;1.3;1.3;1.3;1.3;1.3;1.3;0;1.3;1.3;1.3;1.3;1.3;1.3;1.3;1.3;1.3;1.3;0;1.3;1.3;1.3;1.3;1.3;1.3" keyTimes="0;0.6800;0.6874;0.6948;0.7022;0.7096;0.7170;0.7244;0.7318;0.7392;0.7466;0.7540;0.7600;0.7674;0.7748;0.7822;0.7896;0.7970;0.8044;0.8118;0.8192;0.8266;0.8340;0.8400;0.8452;0.8504;0.8556;0.8608;0.8660;0.8712;0.8764;0.8816;0.8868;0.8920;1" dur="25s" repeatCount="indefinite"/></circle>
+            <ellipse cy="9" rx="12" ry="8" fill="#fce4ba" stroke-width=".7"/>
+            <ellipse cy="4" rx="4.6" ry="3" fill="#413930"/>
+            <path d="M-4 12 Q0 15 4 12" fill="none" stroke-width="1.1"/>
+            <ellipse cx="-14" cy="45" rx="10" ry="6" fill="#e5b46d"/>
+            <ellipse cx="14" cy="45" rx="10" ry="6" fill="#e5b46d"/>
+          </g>
+        </defs>
+        <rect x="2" y="2" width="316" height="274" rx="6" fill="#dedcef" stroke="#403a36" stroke-width="3"/>
+        <path d="M4 226 H316 V274 H4Z" fill="#b4b3a3"/>
+        
+          <line x1="-32" y1="274" x2="90" y2="226" stroke="#7e8277" stroke-width=".8"/>
+        
+          <line x1="32" y1="274" x2="114" y2="226" stroke="#7e8277" stroke-width=".8"/>
+        
+          <line x1="96" y1="274" x2="138" y2="226" stroke="#7e8277" stroke-width=".8"/>
+        
+          <line x1="160" y1="274" x2="162" y2="226" stroke="#7e8277" stroke-width=".8"/>
+        
+          <line x1="224" y1="274" x2="186" y2="226" stroke="#7e8277" stroke-width=".8"/>
+        
+          <line x1="288" y1="274" x2="210" y2="226" stroke="#7e8277" stroke-width=".8"/>
+        
+        <rect x="10" y="9" width="146" height="18" rx="2" fill="#454249"/>
+        <text x="16" y="22" font-size="10" font-weight="bold" fill="#fff7e7">THE REVIEW</text>
+        <g><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.6800;0.6940;0.9520;0.9760;1" dur="25s" repeatCount="indefinite"/>
+        <path d="M13 43 Q13 34 23 34 H185 Q195 34 195 43 V85 Q195 94 185 94 H69 L58 113 L54 94 H23 Q13 94 13 85Z" fill="#fffdf5" stroke="#453f3b" stroke-width="1.6"/>
+        
+          <text x="104" y="57" text-anchor="middle" font-size="12" fill="#302d2c"><tspan x="104">We should probably</tspan><tspan x="104" dy="17">fix that bug.</tspan></text>
+        
+        </g>
+        <g><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.7600;0.7740;0.9520;0.9760;1" dur="25s" repeatCount="indefinite"/>
+        <path d="M202 73 Q202 64 212 64 H303 Q310 64 310 73 V126 Q310 134 303 134 H265 L249 148 L251 134 H212 Q202 134 202 126Z" fill="#fffdf5" stroke="#453f3b" stroke-width="1.5"/>
+        
+          <text x="256" y="81" text-anchor="middle" font-size="12" fill="#302d2c"><tspan x="256">That's not a bug.</tspan><tspan x="256" dy="15">It's a feature.</tspan><tspan x="256" dy="15">Just add</tspan><tspan x="256" dy="15">more treats!</tspan></text>
+        
+        </g>
+        <g transform="translate(146 134)" stroke="#454e51" stroke-width="1.6">
+          <rect x="-35" y="6" width="70" height="91" rx="7" fill="#768d91"/>
+          <rect x="-24" y="-17" width="48" height="37" rx="7" fill="#e5eee7"/>
+          
+          <rect x="-23" y="31" width="46" height="20" rx="3" fill="#32474b"/>
+          <text x="0" y="44" text-anchor="middle" font-family="monospace" font-size="10" stroke="none" fill="#b8e3ab">EMPTY</text>
+          <circle cx="0" cy="65" r="8" fill="#cf6551"></circle>
+          <path d="M-19 97 V83 H19 V97Z" fill="#35464a"/>
+        </g>
+        <g transform="translate(58 195)"><animateTransform attributeName="transform" type="rotate" additive="sum" values="0 0 48;0 0 48;4 0 48;0 0 48;4 0 48;0 0 48;0 0 48;0 0 48;0 0 48;4 0 48;0 0 48;4 0 48;0 0 48;0 0 48;0 0 48;0 0 48;4 0 48;0 0 48;4 0 48;0 0 48;0 0 48;0 0 48;0 0 48" keyTimes="0;0.6800;0.6923;0.7047;0.7170;0.7293;0.7417;0.7540;0.7600;0.7723;0.7847;0.7970;0.8093;0.8217;0.8340;0.8400;0.8487;0.8573;0.8660;0.8747;0.8833;0.8920;1" calcMode="spline" keySplines=".4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1" dur="25s" repeatCount="indefinite"/>
+          <use href="#comic-dog-3"/>
+          <path d="M-31 -12 H31 M-13 -7 H-3 M3 -7 H13" stroke="#475563" stroke-width="2" fill="none"/>
+          <rect x="-18" y="-13" width="15" height="12" rx="4" fill="#9fc1cb" fill-opacity=".3" stroke="#475563"/>
+          <rect x="3" y="-13" width="15" height="12" rx="4" fill="#9fc1cb" fill-opacity=".3" stroke="#475563"/>
+        </g>
+        <g transform="translate(251 205) scale(0.88)"><animateTransform attributeName="transform" type="translate" additive="sum" values="0 0;0 0;0 3;0 0;0 3;0 0;0 3;0 0;0 0;0 3;0 0;0 3;0 0;0 3;0 0;0 0;0 3;0 0;0 3;0 0;0 3;0 0;0 0" keyTimes="0;0.6800;0.6923;0.7047;0.7170;0.7293;0.7417;0.7540;0.7600;0.7723;0.7847;0.7970;0.8093;0.8217;0.8340;0.8400;0.8487;0.8573;0.8660;0.8747;0.8833;0.8920;1" calcMode="spline" keySplines=".4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1" dur="25s" repeatCount="indefinite"/>
+          <use href="#comic-dog-3"/>
+          <path d="M-16 20 Q0 25 16 20" stroke="#628baa" stroke-width="5" fill="none"/>
+          <circle cy="27" r="3.5" fill="#ead392" stroke="#8b7045"/>
+          
+        </g>
+        
+          <g transform="translate(174.10786630318034 263.727168592799) rotate(147.47471527611197)" fill="#c68b45" stroke="#835e36" stroke-width=".8">
+            <rect x="-5" y="-2.2" width="10" height="4.4" rx="1"/>
+            
+              <circle cx="-5" cy="-2" r="2.5"/><circle cx="-5" cy="2" r="2.5"/>
+            
+              <circle cx="5" cy="-2" r="2.5"/><circle cx="5" cy="2" r="2.5"/>
+            
+          </g>
+        
+          <g transform="translate(185.60741180020705 247.14372961045592) rotate(18.84094659049879)" fill="#c68b45" stroke="#835e36" stroke-width=".8">
+            <rect x="-5" y="-2.2" width="10" height="4.4" rx="1"/>
+            
+              <circle cx="-5" cy="-2" r="2.5"/><circle cx="-5" cy="2" r="2.5"/>
+            
+              <circle cx="5" cy="-2" r="2.5"/><circle cx="5" cy="2" r="2.5"/>
+            
+          </g>
+        
+          <g transform="translate(202.5216926301946 244.29774502356304) rotate(144.02016410138458)" fill="#c68b45" stroke="#835e36" stroke-width=".8">
+            <rect x="-5" y="-2.2" width="10" height="4.4" rx="1"/>
+            
+              <circle cx="-5" cy="-2" r="2.5"/><circle cx="-5" cy="2" r="2.5"/>
+            
+              <circle cx="5" cy="-2" r="2.5"/><circle cx="5" cy="2" r="2.5"/>
+            
+          </g>
+        
+          <g transform="translate(132.05920544326182 244.3936522733784) rotate(113.3485199441202)" fill="#c68b45" stroke="#835e36" stroke-width=".8">
+            <rect x="-5" y="-2.2" width="10" height="4.4" rx="1"/>
+            
+              <circle cx="-5" cy="-2" r="2.5"/><circle cx="-5" cy="2" r="2.5"/>
+            
+              <circle cx="5" cy="-2" r="2.5"/><circle cx="5" cy="2" r="2.5"/>
+            
+          </g>
+        
+          <g transform="translate(231.83884478575783 250.91619634759263) rotate(140.1301907459856)" fill="#c68b45" stroke="#835e36" stroke-width=".8">
+            <rect x="-5" y="-2.2" width="10" height="4.4" rx="1"/>
+            
+              <circle cx="-5" cy="-2" r="2.5"/><circle cx="-5" cy="2" r="2.5"/>
+            
+              <circle cx="5" cy="-2" r="2.5"/><circle cx="5" cy="2" r="2.5"/>
+            
+          </g>
+        
+          <g transform="translate(146.84951791861386 253.12322849137126) rotate(101.22640837784274)" fill="#c68b45" stroke="#835e36" stroke-width=".8">
+            <rect x="-5" y="-2.2" width="10" height="4.4" rx="1"/>
+            
+              <circle cx="-5" cy="-2" r="2.5"/><circle cx="-5" cy="2" r="2.5"/>
+            
+              <circle cx="5" cy="-2" r="2.5"/><circle cx="5" cy="2" r="2.5"/>
+            
+          </g>
+        
+          <g transform="translate(174.55203688173788 259.13508165407984) rotate(176.75009608710752)" fill="#c68b45" stroke="#835e36" stroke-width=".8">
+            <rect x="-5" y="-2.2" width="10" height="4.4" rx="1"/>
+            
+              <circle cx="-5" cy="-2" r="2.5"/><circle cx="-5" cy="2" r="2.5"/>
+            
+              <circle cx="5" cy="-2" r="2.5"/><circle cx="5" cy="2" r="2.5"/>
+            
+          </g>
+        
+          <g transform="translate(201.1395492285519 256.35223579700687) rotate(165.2160389254277)" fill="#c68b45" stroke="#835e36" stroke-width=".8">
+            <rect x="-5" y="-2.2" width="10" height="4.4" rx="1"/>
+            
+              <circle cx="-5" cy="-2" r="2.5"/><circle cx="-5" cy="2" r="2.5"/>
+            
+              <circle cx="5" cy="-2" r="2.5"/><circle cx="5" cy="2" r="2.5"/>
+            
+          </g>
+        
+          <g transform="translate(233.6747725563473 255.30254251685983) rotate(148.01654120834428)" fill="#c68b45" stroke="#835e36" stroke-width=".8">
+            <rect x="-5" y="-2.2" width="10" height="4.4" rx="1"/>
+            
+              <circle cx="-5" cy="-2" r="2.5"/><circle cx="-5" cy="2" r="2.5"/>
+            
+              <circle cx="5" cy="-2" r="2.5"/><circle cx="5" cy="2" r="2.5"/>
+            
+          </g>
+        
+          <g transform="translate(213.39369334231014 246.22411956929136) rotate(170.7754996418953)" fill="#c68b45" stroke="#835e36" stroke-width=".8">
+            <rect x="-5" y="-2.2" width="10" height="4.4" rx="1"/>
+            
+              <circle cx="-5" cy="-2" r="2.5"/><circle cx="-5" cy="2" r="2.5"/>
+            
+              <circle cx="5" cy="-2" r="2.5"/><circle cx="5" cy="2" r="2.5"/>
+            
+          </g>
+        
+          <g transform="translate(214.51582020462956 260.69939260817046) rotate(134.94034596827987)" fill="#c68b45" stroke="#835e36" stroke-width=".8">
+            <rect x="-5" y="-2.2" width="10" height="4.4" rx="1"/>
+            
+              <circle cx="-5" cy="-2" r="2.5"/><circle cx="-5" cy="2" r="2.5"/>
+            
+              <circle cx="5" cy="-2" r="2.5"/><circle cx="5" cy="2" r="2.5"/>
+            
+          </g>
+        
+          <g transform="translate(134.73458153320826 258.2379921700922) rotate(116.9172102734592)" fill="#c68b45" stroke="#835e36" stroke-width=".8">
+            <rect x="-5" y="-2.2" width="10" height="4.4" rx="1"/>
+            
+              <circle cx="-5" cy="-2" r="2.5"/><circle cx="-5" cy="2" r="2.5"/>
+            
+              <circle cx="5" cy="-2" r="2.5"/><circle cx="5" cy="2" r="2.5"/>
+            
+          </g>
+        
+          <g transform="translate(111.06608448944462 263.71991188913194) rotate(37.029982621752424)" fill="#c68b45" stroke="#835e36" stroke-width=".8">
+            <rect x="-5" y="-2.2" width="10" height="4.4" rx="1"/>
+            
+              <circle cx="-5" cy="-2" r="2.5"/><circle cx="-5" cy="2" r="2.5"/>
+            
+              <circle cx="5" cy="-2" r="2.5"/><circle cx="5" cy="2" r="2.5"/>
+            
+          </g>
+        
+          <g transform="translate(126.97053503341158 248.5773656028905) rotate(168.44140816938307)" fill="#c68b45" stroke="#835e36" stroke-width=".8">
+            <rect x="-5" y="-2.2" width="10" height="4.4" rx="1"/>
+            
+              <circle cx="-5" cy="-2" r="2.5"/><circle cx="-5" cy="2" r="2.5"/>
+            
+              <circle cx="5" cy="-2" r="2.5"/><circle cx="5" cy="2" r="2.5"/>
+            
+          </g>
+        
+        <g><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.8400;0.8540;0.9520;0.9760;1" dur="25s" repeatCount="indefinite"/>
+          <text x="153" y="116" transform="rotate(9 153 110)" text-anchor="middle" font-size="13" font-weight="bold" font-style="italic" stroke="#fff2b9" stroke-width="3" paint-order="stroke" fill="#a7523d">ERROR!</text>
+        </g>
+      </g>
+  
+</svg>

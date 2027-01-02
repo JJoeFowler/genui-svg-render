@@ -43,8 +43,8 @@
 
 /**
  * Why a drawing was refused, for a program to act on: a message's wording may
- * change in any version, and these never do. `cases/README.md` says what each
- * one means.
+ * change in any version, and these never do. `docs/drawings/error-codes.md` says
+ * what each one means.
  */
 export type RefusalCode =
   | "too-much-work"

@@ -1,0 +1,66 @@
+<svg viewBox="0 0 380 264" xmlns="http://www.w3.org/2000/svg" color="#e6edf3" font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+  <defs><radialGradient id="lampglow"><stop stop-color="#ffe69a" stop-opacity=".9"/><stop offset="1" stop-color="#ffe69a" stop-opacity="0"/></radialGradient></defs>
+  <rect x="6" y="22" width="368" height="162" rx="10" stroke="#c3c9cd" fill="#eef1f3"/>
+  <text x="190" y="13" text-anchor="middle" font-size="11" fill="currentColor">Conceptual three-way switching circuit</text>
+  <rect x="64" y="51" width="86" height="86" rx="8" fill="#dde4e9" stroke="#8b9ca8"/>
+  <rect x="193" y="51" width="86" height="86" rx="8" fill="#dde4e9" stroke="#8b9ca8"/>
+  <path d="M22 94 H80 M80 94 L133 68 H209 L260 94 H311" stroke="#c36e46" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  <path d="M133 119 H209" stroke="#7286a0" stroke-width="3.5" fill="none"/>
+  
+    <circle cx="80" cy="94" r="4.5" fill="#fff" stroke="#64748b" stroke-width="2"/>
+  
+    <circle cx="133" cy="68" r="4.5" fill="#fff" stroke="#64748b" stroke-width="2"/>
+  
+    <circle cx="133" cy="119" r="4.5" fill="#fff" stroke="#64748b" stroke-width="2"/>
+  
+    <circle cx="209" cy="68" r="4.5" fill="#fff" stroke="#64748b" stroke-width="2"/>
+  
+    <circle cx="209" cy="119" r="4.5" fill="#fff" stroke="#64748b" stroke-width="2"/>
+  
+    <circle cx="260" cy="94" r="4.5" fill="#fff" stroke="#64748b" stroke-width="2"/>
+  
+  <circle cx="327" cy="94" r="36" fill="url(#lampglow)"/>
+  <circle cx="327" cy="94" r="16" fill="#ffeb9f" stroke="#a89865" stroke-width="2"/>
+  <path d="M319 86 L335 102 M319 102 L335 86" stroke="#c39c46" stroke-width="1.5"/>
+  <path d="M343 94 H353 V161 H22" stroke="#8c9ca6" stroke-width="3" fill="none"/>
+  <path d="M22 94 V109 M22 145 V161" stroke="#64748b" stroke-width="2"/>
+  <path d="M13 113 H31 M17 120 H27 M13 128 H31 M17 135 H27" stroke="#64748b" stroke-width="1.5"/>
+  <g font-size="10" fill="#425466" text-anchor="middle">
+    <text x="107" y="42">Switch A</text><text x="236" y="42">Switch B</text>
+    <text x="171" y="62">Traveler 1</text>
+    <text x="171" y="133">Traveler 2</text>
+    <text x="107" y="150">Common</text>
+    <text x="237" y="150">Common</text>
+    <text x="327" y="129">Lamp ON</text>
+    <text x="188" y="174">Neutral return</text>
+  </g>
+  
+    <g transform="translate(9 193)">
+      <rect width="88" height="62" rx="7" fill="#e5ebd5"/>
+      <text x="44" y="14" text-anchor="middle" font-size="9" fill="#485766">A:1 · B:1</text>
+      <circle cx="44" cy="32" r="12" fill="#f5ce62" stroke="#bd9944"/>
+      <text x="44" y="54" text-anchor="middle" font-size="9" font-weight="700" fill="#485766">ON</text>
+    </g>
+  
+    <g transform="translate(100 193)">
+      <rect width="88" height="62" rx="7" fill="#dfe4e8"/>
+      <text x="44" y="14" text-anchor="middle" font-size="9" fill="#485766">A:1 · B:2</text>
+      <circle cx="44" cy="32" r="12" fill="#98a6b0" stroke="#7b8b98"/>
+      <text x="44" y="54" text-anchor="middle" font-size="9" font-weight="700" fill="#485766">OFF</text>
+    </g>
+  
+    <g transform="translate(191 193)">
+      <rect width="88" height="62" rx="7" fill="#dfe4e8"/>
+      <text x="44" y="14" text-anchor="middle" font-size="9" fill="#485766">A:2 · B:1</text>
+      <circle cx="44" cy="32" r="12" fill="#98a6b0" stroke="#7b8b98"/>
+      <text x="44" y="54" text-anchor="middle" font-size="9" font-weight="700" fill="#485766">OFF</text>
+    </g>
+  
+    <g transform="translate(282 193)">
+      <rect width="88" height="62" rx="7" fill="#e5ebd5"/>
+      <text x="44" y="14" text-anchor="middle" font-size="9" fill="#485766">A:2 · B:2</text>
+      <circle cx="44" cy="32" r="12" fill="#f5ce62" stroke="#bd9944"/>
+      <text x="44" y="54" text-anchor="middle" font-size="9" font-weight="700" fill="#485766">ON</text>
+    </g>
+  
+</svg>

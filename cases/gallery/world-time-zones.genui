@@ -1,0 +1,25 @@
+{@body const [zoneSeason,setZoneSeason]=DIL.useState("winter")}
+{@body const [localHour,setLocalHour]=DIL.useState(12)}
+{@body const homeOffset=zoneSeason==="winter"?-7:-6}
+{@body const zonePlaces=[{name:"Los Angeles",off:zoneSeason==="winter"?-8:-7},{name:"Denver",off:zoneSeason==="winter"?-7:-6},{name:"New York",off:zoneSeason==="winter"?-5:-4},{name:"London",off:zoneSeason==="winter"?0:1},{name:"Delhi",off:5.5},{name:"Tokyo",off:9},{name:"Sydney",off:zoneSeason==="winter"?11:10}]}
+{@body const zoneTime=h=>{const m=((Math.round(h*60)%1440)+1440)%1440;return `${String(Math.floor(m/60)).padStart(2,"0")}:${String(m%60).padStart(2,"0")}`}}
+  <svg viewBox="0 0 360 306" width="100%">
+    {#each zonePlaces as place,i}
+      <g transform={`translate(0 ${i*43})`}>
+        <rect x="1" y="1" width="358" height="39" rx="6" fill={place.name==="Denver"?"#5a9085":((localHour-homeOffset+place.off)%24+24)%24>=6&&((localHour-homeOffset+place.off)%24+24)%24<18?"#e9dcba":"#35495f"}/>
+        <g transform="translate(24 20)">
+          <circle r="15" fill="#fafbf9" stroke="#8495a3"/>
+          {#each Array.from({length:12},(_,j)=>j) as j}
+            <path d="M0 -12 V-10" transform={`rotate(${j*30})`} stroke="#75838c" strokeWidth="1"/>
+          {/each}
+          <path d="M0 0 V-8" stroke="#334155" strokeWidth="2.5" strokeLinecap="round" transform={`rotate(${(localHour-homeOffset+place.off)*30})`}/>
+          <path d="M0 0 V-11" stroke="#334155" strokeWidth="1.5" strokeLinecap="round" transform={`rotate(${(localHour-homeOffset+place.off)*360})`}/>
+          <circle r="2" fill="#334155"/>
+        </g>
+        <text x="47" y="18" fontSize="12" fontWeight="700" fill={place.name==="Denver"||!(((localHour-homeOffset+place.off)%24+24)%24>=6&&((localHour-homeOffset+place.off)%24+24)%24<18)?"white":"#665731"}>{place.name}</text>
+        <text x="47" y="31" fontSize="9" fill={place.name==="Denver"||!(((localHour-homeOffset+place.off)%24+24)%24>=6&&((localHour-homeOffset+place.off)%24+24)%24<18)?"#dbe8ee":"#746850"}>UTC{place.off>=0?"+":""}{place.off}</text>
+        <text x="298" y="24" fontSize="19" textAnchor="end" fontWeight="700" fill={place.name==="Denver"||!(((localHour-homeOffset+place.off)%24+24)%24>=6&&((localHour-homeOffset+place.off)%24+24)%24<18)?"white":"#665731"}>{zoneTime(localHour-homeOffset+place.off)}</text>
+        <text x="345" y="24" fontSize="9" textAnchor="end" fill={place.name==="Denver"||!(((localHour-homeOffset+place.off)%24+24)%24>=6&&((localHour-homeOffset+place.off)%24+24)%24<18)?"#dbe8ee":"#665731"}>{localHour-homeOffset+place.off>=24?"+1 day":localHour-homeOffset+place.off<0?"−1 day":"Same day"}</text>
+      </g>
+    {/each}
+  </svg>

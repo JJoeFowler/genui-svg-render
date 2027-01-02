@@ -6,7 +6,7 @@ from functools import wraps
 
 
 class RefusalCode(StrEnum):
-    r"""Why an input was refused: the codes of ``cases/README.md``.
+    r"""Why an input was refused: the codes of ``docs/drawings/error-codes.md``.
 
     Attributes:
         TOO_MUCH_WORK: It spent the budget's steps or size.

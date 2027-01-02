@@ -1,0 +1,40 @@
+<svg viewBox="0 0 200 200" width="200" height="200" xmlns="http://www.w3.org/2000/svg" color="#1f2937" font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+  
+    <ellipse cx="100" cy="52" rx="16" ry="40" fill="hsl(0 85% 62%)"
+      opacity="0.75" transform="rotate(0 100 100)" />
+  
+    <ellipse cx="100" cy="52" rx="16" ry="40" fill="hsl(30 85% 62%)"
+      opacity="0.75" transform="rotate(30 100 100)" />
+  
+    <ellipse cx="100" cy="52" rx="16" ry="40" fill="hsl(60 85% 62%)"
+      opacity="0.75" transform="rotate(60 100 100)" />
+  
+    <ellipse cx="100" cy="52" rx="16" ry="40" fill="hsl(90 85% 62%)"
+      opacity="0.75" transform="rotate(90 100 100)" />
+  
+    <ellipse cx="100" cy="52" rx="16" ry="40" fill="hsl(120 85% 62%)"
+      opacity="0.75" transform="rotate(120 100 100)" />
+  
+    <ellipse cx="100" cy="52" rx="16" ry="40" fill="hsl(150 85% 62%)"
+      opacity="0.75" transform="rotate(150 100 100)" />
+  
+    <ellipse cx="100" cy="52" rx="16" ry="40" fill="hsl(180 85% 62%)"
+      opacity="0.75" transform="rotate(180 100 100)" />
+  
+    <ellipse cx="100" cy="52" rx="16" ry="40" fill="hsl(210 85% 62%)"
+      opacity="0.75" transform="rotate(210 100 100)" />
+  
+    <ellipse cx="100" cy="52" rx="16" ry="40" fill="hsl(240 85% 62%)"
+      opacity="0.75" transform="rotate(240 100 100)" />
+  
+    <ellipse cx="100" cy="52" rx="16" ry="40" fill="hsl(270 85% 62%)"
+      opacity="0.75" transform="rotate(270 100 100)" />
+  
+    <ellipse cx="100" cy="52" rx="16" ry="40" fill="hsl(300 85% 62%)"
+      opacity="0.75" transform="rotate(300 100 100)" />
+  
+    <ellipse cx="100" cy="52" rx="16" ry="40" fill="hsl(330 85% 62%)"
+      opacity="0.75" transform="rotate(330 100 100)" />
+  
+  <circle cx="100" cy="100" r="20" fill="#fde68a" />
+</svg>

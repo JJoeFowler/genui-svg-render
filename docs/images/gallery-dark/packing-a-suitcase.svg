@@ -1,0 +1,97 @@
+<svg viewBox="0 0 380 385" xmlns="http://www.w3.org/2000/svg" color="#e6edf3" font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <pattern id="suitcaselining" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#b8c4ca"/><path d="M0 0 L10 10 M-5 5 L5 15 M5 -5 L15 5" stroke="#a7b6bd" stroke-width=".7"/></pattern>
+    <pattern id="suitcaseshirt" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#b8ced8"/><path d="M0 4 H8" stroke="#8faebc" stroke-width="1.7"/></pattern>
+  </defs>
+  <path d="M151 24 V9 Q151 3 158 3 H222 Q229 3 229 9 V24" fill="none" stroke="#65727b" stroke-width="6"/>
+  <rect x="22" y="23" width="336" height="337" rx="25" fill="#4c697b" stroke="#304c60" stroke-width="3"/>
+  <rect x="34" y="36" width="312" height="311" rx="19" fill="url(#suitcaselining)" stroke="#d5dfe3" stroke-width="3"/>
+  <rect x="45" y="48" width="290" height="288" rx="13" stroke="#657e8b" stroke-width="1.5" stroke-dasharray="3 3" fill="#c3cdd1" fill-opacity=".4"/>
+  
+    <rect x="53" y="58" width="153" height="108" rx="9" fill="#b8d3ca" stroke="#728b98" stroke-width="1.5"/>
+    <rect x="58" y="63" width="143" height="98" rx="6" stroke="#7b99a0" stroke-dasharray="2 2" fill="none"/>
+    <rect x="121.5" y="55" width="16" height="6" rx="3" fill="#687f86"/>
+    <text x="129.5" y="156" text-anchor="middle" font-size="10" font-weight="700" fill="#4c6b75">Rolled shirts</text>
+  
+    <rect x="53" y="174" width="153" height="151" rx="9" fill="#b8c5d5" stroke="#728b98" stroke-width="1.5"/>
+    <rect x="58" y="179" width="143" height="141" rx="6" stroke="#7b99a0" stroke-dasharray="2 2" fill="none"/>
+    <rect x="121.5" y="171" width="16" height="6" rx="3" fill="#687f86"/>
+    <text x="129.5" y="315" text-anchor="middle" font-size="10" font-weight="700" fill="#4c6b75">Trousers and layers</text>
+  
+  
+    <g transform="translate(63 71)">
+      <rect width="28" height="73" rx="9" fill="#ddc7a6" stroke="#7a8e95" stroke-width=".8"/>
+      <ellipse cx="14" cy="12" rx="9" ry="7" fill="none" stroke="#536d79" stroke-width="1" opacity=".6"/>
+      <path d="M14 12 Q8 5 6 12 Q7 19 18 16" stroke="#536d79" stroke-width=".8" fill="none" opacity=".7"/>
+    </g>
+  
+    <g transform="translate(96 71)">
+      <rect width="28" height="73" rx="9" fill="#718fa5" stroke="#7a8e95" stroke-width=".8"/>
+      <ellipse cx="14" cy="12" rx="9" ry="7" fill="none" stroke="#536d79" stroke-width="1" opacity=".6"/>
+      <path d="M14 12 Q8 5 6 12 Q7 19 18 16" stroke="#536d79" stroke-width=".8" fill="none" opacity=".7"/>
+    </g>
+  
+    <g transform="translate(129 71)">
+      <rect width="28" height="73" rx="9" fill="url(#suitcaseshirt)" stroke="#7a8e95" stroke-width=".8"/>
+      <ellipse cx="14" cy="12" rx="9" ry="7" fill="none" stroke="#536d79" stroke-width="1" opacity=".6"/>
+      <path d="M14 12 Q8 5 6 12 Q7 19 18 16" stroke="#536d79" stroke-width=".8" fill="none" opacity=".7"/>
+    </g>
+  
+    <g transform="translate(162 71)">
+      <rect width="28" height="73" rx="9" fill="#ce9e9d" stroke="#7a8e95" stroke-width=".8"/>
+      <ellipse cx="14" cy="12" rx="9" ry="7" fill="none" stroke="#536d79" stroke-width="1" opacity=".6"/>
+      <path d="M14 12 Q8 5 6 12 Q7 19 18 16" stroke="#536d79" stroke-width=".8" fill="none" opacity=".7"/>
+    </g>
+  
+  
+    <rect x="63" y="190" width="132" height="48" rx="5" fill="#7494a9" stroke="#586a76"/>
+    <path d="M76 198 H182 M132 199 V229" stroke="#d0dce1" stroke-width=".9" opacity=".55"/>
+  
+    <rect x="66" y="224" width="126" height="48" rx="5" fill="#65728d" stroke="#586a76"/>
+    <path d="M79 232 H179 M132 233 V263" stroke="#d0dce1" stroke-width=".9" opacity=".55"/>
+  
+    <rect x="69" y="258" width="120" height="48" rx="5" fill="#998b7e" stroke="#586a76"/>
+    <path d="M82 266 H176 M132 267 V297" stroke="#d0dce1" stroke-width=".9" opacity=".55"/>
+  
+  
+    <g transform="translate(240 109) rotate(-9)">
+      <path d="M-20 48 Q-25 30 -15 5 L-18 -17 Q-23 -49 0 -59 Q23 -55 21 -27 L16 1 Q28 31 22 49Z" fill="#e5dfd1" stroke="#6f8290" stroke-width="2"/>
+      <path d="M-12 33 Q-15 12 -7 -1 H7 Q17 17 12 34Z" fill="#8fa8b5" stroke="#6a8494"/>
+      <path d="M-9 -27 H9 M-10 -20 H10 M-9 -13 H9 M-7 -6 H7" stroke="#899da7" stroke-width="2.5"/>
+      <rect x="-9" y="23" width="18" height="16" rx="6" fill="#e3c397"/>
+    </g>
+  
+    <g transform="translate(291 109) rotate(9)">
+      <path d="M-20 48 Q-25 30 -15 5 L-18 -17 Q-23 -49 0 -59 Q23 -55 21 -27 L16 1 Q28 31 22 49Z" fill="#e5dfd1" stroke="#6f8290" stroke-width="2"/>
+      <path d="M-12 33 Q-15 12 -7 -1 H7 Q17 17 12 34Z" fill="#8fa8b5" stroke="#6a8494"/>
+      <path d="M-9 -27 H9 M-10 -20 H10 M-9 -13 H9 M-7 -6 H7" stroke="#899da7" stroke-width="2.5"/>
+      <rect x="-9" y="23" width="18" height="16" rx="6" fill="#b7acbb"/>
+    </g>
+  
+  <text x="271" y="172" font-size="9" text-anchor="middle" font-weight="700" fill="#4d6570">Shoes with socks inside</text>
+  <rect x="214" y="184" width="112" height="65" rx="9" fill="#d7e0dc" fill-opacity=".8" stroke="#8fa39f"/>
+  <path d="M219 192 H321" stroke="#758c8d" stroke-width="2" stroke-dasharray="3 2"/>
+  
+    <rect x="222" y="199" width="20" height="37" rx="4" fill="#94b6c1" stroke="#6a8b8d" stroke-width=".6"/>
+    <rect x="226" y="196" width="12" height="4" rx="1" fill="#71878c"/>
+  
+    <rect x="248" y="205" width="23" height="30" rx="4" fill="#d9b883" stroke="#6a8b8d" stroke-width=".6"/>
+    <rect x="252" y="202" width="15" height="4" rx="1" fill="#71878c"/>
+  
+    <rect x="277" y="199" width="18" height="37" rx="4" fill="#b8adc5" stroke="#6a8b8d" stroke-width=".6"/>
+    <rect x="281" y="196" width="10" height="4" rx="1" fill="#71878c"/>
+  
+    <rect x="301" y="209" width="17" height="27" rx="4" fill="#87aa97" stroke="#6a8b8d" stroke-width=".6"/>
+    <rect x="305" y="206" width="9" height="4" rx="1" fill="#71878c"/>
+  
+  <text x="270" y="246" font-size="9" text-anchor="middle" fill="#4c6b75">Toiletries in sealed bag</text>
+  <rect x="214" y="258" width="112" height="67" rx="8" fill="#b0abbc" stroke="#888098"/>
+  <path d="M221 272 H319" stroke="#756f83" stroke-width="2" stroke-dasharray="2 2"/>
+  <path d="M246 281 C220 283 234 303 260 300 S284 281 301 287" stroke="#625e72" stroke-width="2" fill="none"/>
+  <rect x="278" y="287" width="19" height="17" rx="3" fill="#e1dfdd"/>
+  <path d="M283 287 V279 M291 287 V279" stroke="#7e7e83" stroke-width="2"/>
+  <text x="270" y="318" font-size="9" fill="#4e485f" text-anchor="middle">Accessories pouch</text>
+  <rect x="48" y="354" width="28" height="13" rx="5" fill="#354a58"/>
+  <rect x="304" y="354" width="28" height="13" rx="5" fill="#354a58"/>
+  <text x="190" y="380" font-size="10" fill="currentColor" text-anchor="middle">Wheel end · Position heavier articles toward this end</text>
+</svg>

@@ -37,7 +37,7 @@ OPERATIONS = frozenset({"expand", "valid", "drawing", "answer"})
 # The fields that hold what a case expects.
 OUTPUT_FIELDS = ("value", "svg", "svgFile", "drawings", "refuses")
 
-# The refusal codes of cases/README.md.
+# The refusal codes of docs/drawings/error-codes.md.
 REFUSAL_CODES = frozenset(
     {
         "too-much-work",
