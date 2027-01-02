@@ -1,7 +1,6 @@
 """Runs a template's tree into plain markup."""
 
 import re
-from collections.abc import Callable, Iterable
 
 from genui_svg_render._budget import (
     Budget,
@@ -12,16 +11,17 @@ from genui_svg_render._budget import (
 )
 from genui_svg_render._builtins import array_from
 from genui_svg_render._containers import (
-    Definition,
-    EmptyPlaces,
     JSSet,
     ListIterator,
-    Scope,
     share,
 )
-from genui_svg_render._definitions import LazyDefinition, WrittenDefinition
+from genui_svg_render._definitions import (
+    Surroundings,
+    WrittenDefinition,
+    enter_definitions,
+)
 from genui_svg_render._errors import ExprError, RefusalCode
-from genui_svg_render._evaluator import bind_item, evaluate, use_definitions
+from genui_svg_render._evaluator import bind_item, evaluate
 from genui_svg_render._numbers import number_to_text
 from genui_svg_render._template import (
     MAX_MARKUP,
@@ -29,12 +29,14 @@ from genui_svg_render._template import (
     Expression,
     IfBlock,
     Markup,
+    TemplateBody,
     TemplateNode,
     build_tree,
     tokenize_template,
 )
 from genui_svg_render._values import (
     UNDEFINED,
+    EmptyPlaces,
     JSArray,
     JSFunction,
     JSNamespace,
@@ -42,6 +44,7 @@ from genui_svg_render._values import (
     Value,
     is_true,
     logical_size,
+    refused_places,
 )
 from genui_svg_render._walk import Walk, run_walk
 
@@ -121,7 +124,7 @@ def kebab_case(name: str) -> str:
     return _CAPITAL.sub(lambda match: f"-{match.group().lower()}", name)
 
 
-def read_template(source: str) -> list[TemplateNode]:
+def read_template(source: str) -> TemplateBody:
     """Read a template, for ``run_template``.
 
     Args:
@@ -137,22 +140,16 @@ def read_template(source: str) -> list[TemplateNode]:
     return build_tree(tokenize_template(source))
 
 
-def run_template(
-    nodes: list[TemplateNode],
-    budget: Budget,
-    scope: Scope,
-    outside: Callable[[str], Definition | None] = lambda _name: None,
-) -> str:
+def run_template(template: TemplateBody, budget: Budget, around: Surroundings) -> str:
     """Run a template's blocks and expressions.
 
     The definitions around the drawing see each other and not the drawing's own, which
-    are written inside it (``LazyDefinition``).
+    are written inside it (``DefinitionPlace``).
 
     Args:
-        nodes: Its tree.
+        template: Its tree.
         budget: The drawing's budget, which every expression and loop round spends.
-        scope: The names it can see.
-        outside: Finds the definitions around the drawing. Its own come first.
+        around: What it can see of the names around it.
 
     Returns:
         Markup that holds only literal values. An attribute whose value came out empty
@@ -163,57 +160,9 @@ def run_template(
             or needs too much work.
 
     """
-    # These are looked up and not put into the scope, which each function call copies:
-    # an answer can have a hundred of them.
-    own: dict[str, Definition] = {}
-
-    def find(name: str) -> Definition | None:
-        """Find what a name of the drawing stands for.
-
-        Args:
-            name: The name.
-
-        Returns:
-            The drawing's own definition, or else one around it, or None.
-
-        """
-        return own.get(name) or outside(name)
-
-    # An answer can run the same drawing thousands of times, so its nodes and
-    # definitions are charged as those of a block are.
-    charge_places(budget, len(nodes))
-    definitions = _definitions_in(nodes)
-    charge_names(budget, _set_up_count(definitions))
-    names = [name for written in definitions for name in written.names]
-    scope = without_names(names, scope, budget)
-    for written in definitions:
-        definition = LazyDefinition(written, scope, budget, find)
-        own.update(dict.fromkeys(written.names, definition))
-    use_definitions(budget, find)
     writer = _Writer(budget)
-    _render(nodes, scope, budget, writer)
+    _run_body(template, around, budget, writer)
     return writer.written()
-
-
-def without_names(names: Iterable[str], scope: Scope, budget: Budget) -> Scope:
-    """Leave out of a scope the names that definitions inside it give again.
-
-    Those are looked up last, and would be hidden by the names from further out.
-
-    Args:
-        names: The names the definitions give.
-        scope: The names from further out.
-        budget: The drawing's budget, charged for a copy.
-
-    Returns:
-        A new scope, or the same one when no name is in both.
-
-    """
-    hidden = {name for name in names if name in scope}
-    if not hidden:
-        return scope
-    charge_names(budget, len(scope))
-    return {name: value for name, value in scope.items() if name not in hidden}
 
 
 def list_items(values: Value, budget: Budget) -> list[Value]:
@@ -239,69 +188,12 @@ def list_items(values: Value, budget: Budget) -> list[Value]:
         return []
     # An object with a length counts as a list: {#each {length: 5} as _, i}. Empty
     # places have one.
-    is_list_like = isinstance(
-        values, JSArray | str | JSSet | ListIterator | EmptyPlaces
-    ) or (isinstance(values, JSObject) and isinstance(values.get("length"), float))
+    is_list_like = isinstance(values, JSArray | str | JSSet | ListIterator) or (
+        isinstance(values, JSObject) and isinstance(values.get("length"), float)
+    )
     if not is_list_like:
         raise ExprError("{#each} needs a list", RefusalCode.BAD_TEMPLATE)
     return array_from(budget, values)
-
-
-def define_in(
-    definitions: list[WrittenDefinition], scope: Scope, budget: Budget
-) -> Scope:
-    """Give a block's scope the names its definitions give.
-
-    Setting up a definition is charged like copying a name, whether it gives a name or
-    not: a line that can't be read gives none, and a loop could hold thousands of those.
-
-    Args:
-        definitions: The definitions in the block, in order. When two give the same
-            name, the last one counts.
-        scope: The names around it.
-        budget: The drawing's budget, charged for the names copied and the definitions.
-
-    Returns:
-        A new scope, or the same one when nothing is defined.
-
-    Raises:
-        ExprError: If the budget runs out.
-
-    """
-    if not definitions:
-        return scope
-    charge_names(budget, len(scope) + _set_up_count(definitions))
-    inner = dict(scope)
-    for written in definitions:
-        definition = LazyDefinition(written, inner, budget)
-        inner.update(dict.fromkeys(written.names, definition))
-    return inner
-
-
-def _set_up_count(definitions: list[WrittenDefinition]) -> int:
-    """Say what setting up some definitions counts for, in names.
-
-    Args:
-        definitions: The definitions.
-
-    Returns:
-        One for each and one for each name it gives.
-
-    """
-    return len(definitions) + sum(len(written.names) for written in definitions)
-
-
-def _definitions_in(nodes: list[TemplateNode]) -> list[WrittenDefinition]:
-    """List the definitions among some nodes, without those in blocks inside.
-
-    Args:
-        nodes: The nodes.
-
-    Returns:
-        The definitions, in order.
-
-    """
-    return [node for node in nodes if isinstance(node, WrittenDefinition)]
 
 
 def _too_large(budget: Budget) -> ExprError:
@@ -378,8 +270,9 @@ class _Writer:
                 an attribute's value a space, as for a list of classes, or a comma.
 
         Raises:
-            ExprError: If it holds an object, which has no text in a drawing, or the
-                drawing becomes too large or needs too much work.
+            ExprError: If it holds an object or an ``Array(n)`` that is not filled,
+                which have no text in a drawing, or the drawing becomes too large or
+                needs too much work.
 
         """
         if isinstance(value, JSArray):
@@ -397,8 +290,13 @@ class _Writer:
             escapes: As in ``add_value``.
             separator: As in ``add_value``.
 
+        Raises:
+            ExprError: As ``add_value`` does.
+
         """
         spend(self._budget)
+        if isinstance(items, EmptyPlaces):
+            raise refused_places()
         # Measuring it refuses an array that holds itself. Its size is not charged, so
         # the walk is.
         logical_size(items, self._budget, is_walk_paid=False)
@@ -443,44 +341,51 @@ class _Writer:
 
 
 def _run_body(
-    nodes: list[TemplateNode], scope: Scope, budget: Budget, writer: _Writer
+    body: TemplateBody, around: Surroundings, budget: Budget, writer: _Writer
 ) -> None:
-    """Run the body of a block: its definitions are set up, and then its nodes run.
+    """Run the body of a block, or a whole drawing.
 
-    Its nodes are charged each time, all at once. Text and definitions cost no step when
-    they are passed, and a loop could go past any number of them.
+    Its definitions are set up, and then its nodes run. The nodes are charged each time,
+    all at once. Text and definitions cost no step when they are passed, and a loop
+    could go past any number of them. An answer can run the same drawing thousands of
+    times, too.
 
     Args:
-        nodes: What the block holds.
-        scope: The names around it.
+        body: What the block holds.
+        around: What the code around it can see, which holds again once it is done.
         budget: The drawing's budget.
         writer: Where the markup goes.
 
     """
-    charge_places(budget, len(nodes))
-    inner = define_in(_definitions_in(nodes), scope, budget)
-    _render(nodes, inner, budget, writer)
+    charge_places(budget, len(body.nodes))
+    inside = enter_definitions(body.definitions, 0, around, budget)
+    inside.use(budget)
+    _render(body.nodes, inside, budget, writer)
+    around.use(budget)
 
 
 def _render(
     nodes: list[TemplateNode],
-    scope: Scope,
+    inside: Surroundings,
     budget: Budget,
     writer: _Writer,
 ) -> None:
     """Run part of a tree.
 
-    It calls itself for a block's body, and blocks nest 64 deep at most.
+    It calls itself for a block's body, and blocks nest 64 deep at most. A definition
+    gives its names to everything beside it and inside that, wherever it stands; of two
+    with the same name the last one before a node counts for it (``DefinitionPlace``),
+    so the place moves on with each definition passed.
 
     Args:
         nodes: The nodes.
-        scope: The names its expressions can see. A definition's are there wherever in
-            the block it stands.
+        inside: What the first of them can see. Its ``use`` has been called already.
         budget: The drawing's budget.
         writer: Where the markup goes.
 
     """
-    for node in nodes:
+    scope = inside.scope
+    for position, node in enumerate(nodes):
         match node:
             case Markup(text):
                 writer.add(text)
@@ -488,16 +393,22 @@ def _render(
                 value = evaluate(node.source, scope, budget)
                 _show(node, value, budget, writer)
             case EachBlock():
-                _render_each(node, scope, budget, writer)
+                _render_each(node, inside, budget, writer)
             case IfBlock(branches):
                 for condition, body in branches:
                     if condition is None or is_true(evaluate(condition, scope, budget)):
-                        _run_body(body, scope, budget, writer)
+                        _run_body(body, inside, budget, writer)
                         break
+            case WrittenDefinition() if inside.place is not None:
+                # What follows sees this one. It stands before the next node's place.
+                place = inside.place.move_to(position + 1)
+                if place is not inside.place:
+                    inside = Surroundings(scope, place)
+                    inside.use(budget)
 
 
 def _render_each(
-    block: EachBlock, scope: Scope, budget: Budget, writer: _Writer
+    block: EachBlock, around: Surroundings, budget: Budget, writer: _Writer
 ) -> None:
     """Run an ``{#each}``: its body once for each item of its list.
 
@@ -508,7 +419,7 @@ def _render_each(
 
     Args:
         block: The block.
-        scope: The names around it.
+        around: What the code around it can see.
         budget: The drawing's budget.
         writer: Where the markup goes.
 
@@ -516,7 +427,7 @@ def _render_each(
         ExprError: If what it goes through is not a list.
 
     """
-    tag = block.tag
+    tag, scope = block.tag, around.scope
     values = list_items(evaluate(tag.source, scope, budget), budget)
     # Each round copies the names around it, and its own, into its scope.
     names = len(scope) + len(tag.names) + 1
@@ -531,7 +442,7 @@ def _render_each(
             share(inner[name])
         if tag.index is not None:
             inner[tag.index] = float(index)
-        _run_body(block.body, inner, budget, writer)
+        _run_body(block.body, Surroundings(inner, around.place), budget, writer)
 
 
 def _show(node: Expression, value: Value, budget: Budget, writer: _Writer) -> None:

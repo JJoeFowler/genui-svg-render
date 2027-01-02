@@ -3,6 +3,12 @@
 Every charge here is the same as in the TypeScript package, to the unit, so both refuse
 the same drawings and the shared cases about limits hold for both.
 
+These are counted allowances: exact, and the same on every computer and in the
+TypeScript package. What they take in seconds and bytes depends on the computer and is
+measured nowhere here. The prices below are chosen so that both stay in proportion, and
+the documentation says what was measured. A hard limit on time or memory is for the
+calling program to set, around the whole conversion.
+
 The rule for every change: whatever loops, copies, sets up, keeps, looks up or writes
 something whose amount the drawing decides is charged here first, steps for the time and
 size for the memory. These are the places, and what pays for each:
@@ -49,10 +55,14 @@ from genui_svg_render._errors import ExprError, RefusalCode
 DEFAULT_MAX_STEPS = 85_000_000
 
 # The most the TypeScript package can count exactly.
-_LARGEST_COUNT = 2**53 - 1
+LARGEST_COUNT = 2**53 - 1
 
-# The size of what one drawing may make. It keeps the memory within bounds, so unlike
-# the steps it is no choice of the caller's.
+# A size no budget can pay, one more than the TypeScript package can count exactly.
+# Whatever is larger or endless is taken for this much.
+PAST_ANY_BUDGET = LARGEST_COUNT + 1
+
+# The size of what one drawing may make. It stands for the memory, so unlike the steps
+# it is no choice of the caller's.
 _MAX_SIZE = 8_000_000
 
 # How many characters a built-in may compare, search or read as a number for one unit of
@@ -127,9 +137,9 @@ def drawing_budget(max_steps: int = DEFAULT_MAX_STEPS) -> Budget:
     """Make a fresh budget for one drawing.
 
     Args:
-        max_steps: How many steps it allows, a whole number from 1 up. There is no value
-            for "no limit", because a drawing can go on without end, but the number may
-            be as large as you like.
+        max_steps: How many steps it allows, a whole number from 1 up to 2^53 - 1, the
+            last one that the TypeScript package can count down one by one. There is no
+            value for "no limit", because a drawing can go on without end.
 
     Returns:
         The budget.
@@ -141,17 +151,28 @@ def drawing_budget(max_steps: int = DEFAULT_MAX_STEPS) -> Budget:
     """
     if not isinstance(max_steps, int) or isinstance(max_steps, bool):
         raise TypeError(f"max_steps must be a whole number, not {max_steps!r}")
-    if not 1 <= max_steps <= _LARGEST_COUNT:
-        raise ValueError(f"max_steps must be a whole number from 1 up, not {max_steps}")
+    if not 1 <= max_steps <= LARGEST_COUNT:
+        raise ValueError(
+            f"max_steps must be a whole number from 1 to {LARGEST_COUNT}, "
+            f"not {max_steps}"
+        )
     return Budget(steps=max_steps, size=_MAX_SIZE)
 
 
 def spend(budget: Budget, size: int = 0, steps: int = 1) -> None:
     """Take steps and some size from a budget.
 
+    What can't be paid uses up everything that was left, whether it asks for a little
+    too much or for an endless amount, as ``"x".padEnd(Infinity)`` does. So in an answer
+    it takes the same share from the drawings after it. A size from ``PAST_ANY_BUDGET``
+    up is refused for any budget, and leaves a fixed number: in the TypeScript package
+    plain subtraction would leave -Infinity, or round a large number another way than
+    here.
+
     Args:
         budget: The drawing's budget.
-        size: How many items or characters are about to be made.
+        size: How many items or characters are about to be made. An endless number has
+            to be given as ``PAST_ANY_BUDGET``.
         steps: How many steps: 1 for nearly everything, and more for a calculation that
             takes as long as several (``_prices``).
 
@@ -160,7 +181,7 @@ def spend(budget: Budget, size: int = 0, steps: int = 1) -> None:
 
     """
     budget.steps -= steps
-    budget.size -= size
+    budget.size = budget.size - size if size < PAST_ANY_BUDGET else -PAST_ANY_BUDGET
     # Written this way round, a budget that is not a number is refused as well.
     if not (budget.steps >= 0 and budget.size >= 0):
         raise out_of_budget(budget)
@@ -168,6 +189,10 @@ def spend(budget: Budget, size: int = 0, steps: int = 1) -> None:
 
 def out_of_budget(budget: Budget) -> ExprError:
     """Make the error for a drawing that needs too much work.
+
+    It takes nothing from the budget and only reads which part ran out. So it is for
+    code that has just charged it: a refusal made with this alone would cost less than
+    the same one in the TypeScript package.
 
     Args:
         budget: The drawing's budget.
@@ -274,6 +299,22 @@ def note_change(budget: Budget) -> None:
     """
     budget._has_changed = True
     budget._stamp = object()
+
+
+def last_change(budget: Budget) -> object:
+    """Give what stands for the last change that ``note_change`` was told of.
+
+    A method that calls the drawing's own code compares it with the one before, to see
+    whether that code changed anything.
+
+    Args:
+        budget: The drawing's budget.
+
+    Returns:
+        The stamp, which is another object after each change.
+
+    """
+    return budget._stamp
 
 
 @contextmanager

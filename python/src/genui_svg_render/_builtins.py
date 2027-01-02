@@ -7,21 +7,18 @@ Anything else of JavaScript's, such as ``window`` or ``fetch``, is absent.
 from __future__ import annotations
 
 import math
-from collections.abc import Callable
-from random import Random
+from collections.abc import Callable, Iterator
 from typing import Final
 
 from genui_svg_render import _math, _power
-from genui_svg_render._budget import Budget, out_of_budget, spend
+from genui_svg_render._budget import PAST_ANY_BUDGET, Budget, spend
 from genui_svg_render._calls import charged_function
 from genui_svg_render._containers import (
     ArrayNamespace,
-    EmptyPlaces,
     JSONNamespace,
     JSSet,
     ListIterator,
     items_of,
-    refused_places,
     spread_items,
 )
 from genui_svg_render._errors import ExprError, RefusalCode, native_error
@@ -41,9 +38,11 @@ from genui_svg_render._prices import (
     price_of_series,
 )
 from genui_svg_render._properties import refuse_key
+from genui_svg_render._randomness import next_random
 from genui_svg_render._text import to_units
 from genui_svg_render._values import (
     UNDEFINED,
+    EmptyPlaces,
     JSArray,
     JSFunction,
     JSNamespace,
@@ -52,16 +51,13 @@ from genui_svg_render._values import (
     Price,
     Value,
     is_true,
+    refused_places,
     to_number,
     to_text,
 )
 
 _MAX_SAFE_INTEGER = 2.0**53 - 1
 
-# For Math.random, which isn't for secrets in JavaScript either. It is separate from
-# Python's shared one, so a drawing doesn't change the numbers of a caller who set a
-# seed.
-_RANDOM = Random()  # noqa: S311
 _LAST_CODE_POINT = 0x10FFFF
 
 # The array methods' and a drawing's own code hand over up to this many arguments.
@@ -245,7 +241,7 @@ _MATH_FUNCTIONS = (
     _built_in(
         "random",
         0,
-        lambda _this, _arguments: _RANDOM.random(),
+        lambda _this, _arguments: next_random(),
     ),
 )
 
@@ -489,6 +485,11 @@ def array_from(budget: Budget, value: Value, function: Value = UNDEFINED) -> JSA
     The length is charged before anything is made, so ``Array.from({length: 1e9})`` is
     refused at once.
 
+    With a function, each item is read right before the function gets it, as in
+    JavaScript. The function can change the array or object it is made from, and the
+    calls after that see the change. Only the length of an object stays what it was; an
+    array that grows gives its new items, too.
+
     Args:
         budget: The drawing's budget.
         value: An array, a set, a text, or an object with a ``length`` and items by
@@ -508,34 +509,51 @@ def array_from(budget: Budget, value: Value, function: Value = UNDEFINED) -> JSA
     # A function has a length, but one that says nothing about the drawing's own.
     if value is None or value is UNDEFINED or isinstance(value, JSFunction):
         raise ExprError("Array.from needs a list", RefusalCode.BAD_TYPE)
-    if isinstance(value, str | JSArray | JSSet | ListIterator | EmptyPlaces):
+    if isinstance(value, str | JSArray | JSSet | ListIterator):
         if function is UNDEFINED:
             return JSArray(spread_items(budget, value))
-        items = items_of(budget, value)
+        iterator = items_of(budget, value)
         # What the function adds meanwhile is paid for where it is added.
-        spend(budget, items.left)
+        spend(budget, iterator.left)
+        items = _items_left(iterator, budget)
     else:
         # JavaScript rounds a length down, and takes NaN or a negative one as 0.
-        length = max(0.0, to_integer(_length_of(value)))
-        if math.isinf(length):
-            raise out_of_budget(budget)
-        spend(budget, int(length))
+        given = max(0.0, to_integer(_length_of(value)))
+        # An endless one has to be a whole number to be charged, which refuses it.
+        length = int(min(given, PAST_ANY_BUDGET))
+        spend(budget, length)
         # Only an object of the drawing's can have items; the rest have a length at
         # most.
         properties = value if isinstance(value, JSObject) else {}
-        made = JSArray(
-            properties.get(str(index), UNDEFINED) for index in range(int(length))
-        )
+        # Each is read only when the loop below, or the array, asks for it.
+        items = (properties.get(str(index), UNDEFINED) for index in range(length))
         if function is UNDEFINED:
-            return made
-        items = ListIterator(made)
+            return JSArray(items)
     if not isinstance(function, JSFunction):
         raise ExprError("Array.from needs a function", RefusalCode.BAD_TYPE)
     paying = charged_function(budget, function)
     results = JSArray()
-    while (item := items.next(budget)) is not None:
-        results.append(paying.run(UNDEFINED, [*item, float(len(results))]))
+    for item in items:
+        results.append(paying.run(UNDEFINED, [item, float(len(results))]))
     return results
+
+
+def _items_left(iterator: ListIterator, budget: Budget) -> Iterator[Value]:
+    """Give what is left of an iterator, each item only when it is asked for.
+
+    Args:
+        iterator: The iterator.
+        budget: The drawing's budget, charged as ``ListIterator.next`` does.
+
+    Yields:
+        The items.
+
+    Raises:
+        ExprError: If the budget runs out.
+
+    """
+    while (item := iterator.next(budget)) is not None:
+        yield item[0]
 
 
 def _length_of(value: Value) -> float:

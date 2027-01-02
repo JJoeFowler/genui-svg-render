@@ -31,6 +31,7 @@ import {
   EVERYTHING,
   ExprError,
   forgetState,
+  isSmall,
   logicalSize,
   MAX_DEPTH,
   NEW_KEY_COST,
@@ -44,7 +45,7 @@ import {
   type Value,
 } from "./budget.js";
 import {
-  Definition,
+  type Definition,
   DrawingSet,
   EmptyPlaces,
   ListIterator,
@@ -66,6 +67,7 @@ import {
 } from "./methods.js";
 import { pow, power } from "./power.js";
 import { NUMBER_TEXT_COST, powerSteps, slowSteps } from "./prices.js";
+import { drawingRandom } from "./random.js";
 
 /**
  * Property names an expression may never read. Through them, code can reach
@@ -182,6 +184,11 @@ const MAX_NESTING = 200;
  * own `valueOf` could otherwise be charged as 1 and allocated as a billion.
  * An endless length is past any budget.
  *
+ * With a function, each item is read right before the function gets it, as in
+ * JavaScript. The function can change the array or object it is made from, and
+ * the calls after that see the change. Only the length of an object stays what
+ * it was; an array that grows gives its new items, too.
+ *
  * @param budget - The budget every array it makes is charged to.
  * @returns The function. It takes an array, a set, a text (cut into whole
  *   characters) or an object with a `length`, and a function to run on each
@@ -200,12 +207,12 @@ export function boundedFrom(budget: Budget) {
       typeof value === "string" ||
       Array.isArray(value) ||
       value instanceof DrawingSet ||
-      value instanceof ListIterator ||
-      value instanceof EmptyPlaces;
-    let items: ListIterator;
+      value instanceof ListIterator;
+    let next: () => { item: Value } | undefined;
     if (isListLike) {
       if (map === undefined) return spreadable(value, budget);
-      items = itemsOf(value, budget);
+      const items = itemsOf(value, budget);
+      next = () => items.next(budget);
       // What the function adds meanwhile is paid for where it is added.
       spend(budget, items.left);
     } else {
@@ -222,12 +229,11 @@ export function boundedFrom(budget: Budget) {
       // all its other properties too. The assertion names what was just asked:
       // an object or simple value whose items, if it has any, are properties
       // named by their position.
-      const made = Array.from(
-        { length },
-        (_, i) => (value as Record<number, Value>)[i],
-      );
-      if (map === undefined) return made;
-      items = new ListIterator(made);
+      const properties = value as Record<number, Value>;
+      if (map === undefined)
+        return Array.from({ length }, (_, i) => properties[i]);
+      let place = 0;
+      next = () => (place < length ? { item: properties[place++] } : undefined);
     }
     if (typeof map !== "function")
       throw new ExprError("Array.from needs a function", "bad-type");
@@ -236,12 +242,8 @@ export function boundedFrom(budget: Budget) {
     const mapItem = chargedFunction(map as Callable, budget);
 
     const results: Value[] = [];
-    for (
-      let next = items.next(budget);
-      next !== undefined;
-      next = items.next(budget)
-    )
-      results.push(mapItem(next.item, results.length));
+    for (let given = next(); given !== undefined; given = next())
+      results.push(mapItem(given.item, results.length));
     return results;
   };
 }
@@ -280,8 +282,8 @@ const MAX_JSON_DEPTH = 500;
  *   replacer (a function or a list of keys) and an indent. It gives undefined
  *   for a value JSON cannot hold.
  * @throws {ExprError} From the function it returns: `blocked` for a listed key
- *   an expression may never read, `bad-type` when the replacer gives back an
- *   `Array(n)` before it is filled, `too-deep` past `MAX_JSON_DEPTH`, and
+ *   an expression may never read, `bad-type` for an `Array(n)` that would be
+ *   written before it is filled, `too-deep` past `MAX_JSON_DEPTH`, and
  *   `too-much-work` when the budget runs out.
  */
 export function boundedStringify(budget: Budget) {
@@ -308,24 +310,34 @@ export function boundedStringify(budget: Budget) {
      * Charges one value, after giving it to the drawing's own replacer when
      * that is a function.
      *
+     * The value is read from its holder, because the engine hands over what
+     * `toJSON` made of it. That is an empty object for a set or an iterator,
+     * while the drawing's replacer must get the set itself, to write its items
+     * or its size. What the replacer gives back is not asked for a `toJSON`, and
+     * the engine writes a set as `{}` by itself, since it has no properties that
+     * can be listed.
+     *
      * The replacer comes first, as in JavaScript. It can wrap every value in
      * another one without end, so with a replacer there is a limit on the
      * depth. Without one, only the value's own depth counts, and that has an
      * end.
      *
-     * @param key - The key or position of the item in its holder; empty for the
+     * @param this - The array or object that holds the value; for the outermost
+     *   one an object the engine made for it.
+     * @param key - The key or position of the value in its holder; empty for the
      *   outermost.
-     * @param item - The value, after any `toJSON`.
      * @returns What is written in its place: what the drawing's replacer gave,
-     *   or the item.
+     *   or the value.
      */
-    function charge(this: object, key: string, item: Value): Value {
+    function charge(this: object, key: string): Value {
+      // Every array and object can be read by name; its type doesn't say so.
+      const item = (this as Scope)[key];
       const written =
         typeof replacer === "function"
           ? // Any function will do; what it returns is checked as it is written.
             (replacer as Callable)(key, item)
           : item;
-      // One in the value itself has refused already, in its `toJSON`.
+      // The replacer may still make something else of it, such as its length.
       if (written instanceof EmptyPlaces) throw refusedPlaces();
       const depth = (depths.get(this) ?? -1) + 1;
       if (typeof replacer === "function" && depth > MAX_JSON_DEPTH)
@@ -429,7 +441,8 @@ const MATH_NAMES = [
  * The `Math` a drawing sees. With the engine's own, a newer function such as
  * `f16round` would work in one browser and be refused in another. Its
  * properties are copied as they are, so they still can't be listed. `pow` is
- * the library's own, which gives the same last digit on every computer.
+ * the library's own, which gives the same last digit on every computer, and so
+ * is `random`, which gives a definition the same numbers for each drawing.
  */
 const DRAWING_MATH: object = Object.freeze(
   Object.defineProperties(
@@ -440,7 +453,9 @@ const DRAWING_MATH: object = Object.freeze(
         name,
         name === "pow"
           ? { value: pow }
-          : (Object.getOwnPropertyDescriptor(Math, name) ?? {}),
+          : name === "random"
+            ? { value: drawingRandom }
+            : (Object.getOwnPropertyDescriptor(Math, name) ?? {}),
       ]),
     ),
   ),
@@ -1182,6 +1197,12 @@ type Node =
       /** Its own name, by which it can call itself. */
       name: string | null;
       params: Parameters;
+      /**
+       * Whether its body is an expression with something in it that may change
+       * a parameter. False for one with statements, whose parameters can always
+       * be changed.
+       */
+      changesParams: boolean;
       body: Node | Block;
     }
   | { type: "set"; items: Node | null }
@@ -1292,6 +1313,8 @@ const BINARY: Record<string, number> = {
  * @param budget - The drawing's budget.
  * @param isInBody - Whether it stands in the braces of a function, where it may
  *   change something.
+ * @param changes - Where to note the variables it changes. Only the `${…}` of a
+ *   template literal is given one, that of the source around it.
  * @returns The tree, which `evaluate` runs.
  * @throws {ExprError} With `syntax` or `bad-escape` for a source outside the
  *   supported language, `too-deep` past `MAX_NESTING`, or `too-much-work` when
@@ -1301,7 +1324,9 @@ export const parseExpr = (
   src: string,
   budget: Budget,
   isInBody = false,
-): Node => parseSource(src, budget, (parser) => parser.expression(isInBody));
+  changes: Changes = { count: 0, last: new Map() },
+): Node =>
+  parseSource(src, budget, (parser) => parser.expression(isInBody), changes);
 
 /**
  * The statements of a `{@body}` line: one or more `const`, `let` or function
@@ -1340,6 +1365,7 @@ export function parsePattern(
  * @param src - The source, whose length is charged first.
  * @param budget - The drawing's budget.
  * @param read - Which rule to use.
+ * @param changes - Where to note the variables it changes.
  * @returns What the rule returned.
  * @throws {ExprError} As `parseExpr` does.
  */
@@ -1347,10 +1373,11 @@ function parseSource<T>(
   src: string,
   budget: Budget,
   read: (parser: ReturnType<typeof parserOf>) => T,
+  changes: Changes = { count: 0, last: new Map() },
 ): T {
   spend(budget, src.length);
   return deeper(() => {
-    const parser = parserOf(tokenize(src), budget);
+    const parser = parserOf(tokenize(src), budget, changes);
     const result = read(parser);
     parser.end();
     return result;
@@ -1389,6 +1416,21 @@ function deeper<T>(read: () => T): T {
 }
 
 /**
+ * Which variables the source read so far changes, by `=`, `+=`, `++` and the
+ * like. An arrow function asks it whether its body changed one of its
+ * parameters: it remembers the count before the body, and looks whether the
+ * name was changed after that. So the answer takes one look for each parameter,
+ * however long the body is and however many functions are inside each other.
+ */
+interface Changes {
+  /** How many changes were read. */
+  count: number;
+
+  /** For each name, which of those was the last one of it, from 1. */
+  last: Map<string, number>;
+}
+
+/**
  * The rules that build a syntax tree from tokens (see `parseExpr`).
  *
  * It is a function for each kind of thing in the language, from a statement
@@ -1398,10 +1440,12 @@ function deeper<T>(read: () => T): T {
  *
  * @param toks - The tokens, ending with `eof`.
  * @param budget - The drawing's budget, for the template literals among them.
+ * @param changes - Where to note the variables it changes, shared with the
+ *   template literals among the tokens.
  * @returns The rules a source can start with, and `end`, which checks that
  *   nothing is left. Each throws an `ExprError` as `parseExpr` does.
  */
-function parserOf(toks: Token[], budget: Budget) {
+function parserOf(toks: Token[], budget: Budget, changes: Changes) {
   /** Index of the next token to read. */
   let k = 0;
 
@@ -1508,13 +1552,16 @@ function parserOf(toks: Token[], budget: Budget) {
     });
 
   /**
-   * The left side of an assignment.
+   * The left side of an assignment. A variable is noted in `changes`, whoever
+   * it belongs to: a name that means another variable there costs an arrow
+   * function around it a little time and changes nothing else.
    *
    * @param node - What was read there.
    * @returns The same node.
    * @throws {ExprError} With `syntax` when it is nothing that can be changed.
    */
   function changeable(node: Node): Target {
+    if (node.type === "id") changes.last.set(node.name, ++changes.count);
     if (
       node.type === "id" ||
       (node.type === "member" && !isOptionalChain(node))
@@ -1562,6 +1609,13 @@ function parserOf(toks: Token[], budget: Budget) {
    * its brackets. Braces after the arrow are always a body, never an object, as
    * in JavaScript.
    *
+   * A body without braces can still change a parameter, in a function with
+   * statements inside it, as in `x => list.map(() => { return x++ })`, or when
+   * the arrow itself stands in such a function. Whether it does is noted for
+   * the evaluator, which then makes the parameters variables. It doesn't do that
+   * for every arrow function, because most run once for each item and a plain
+   * value is faster.
+   *
    * @returns The function's node.
    * @throws {ExprError} With `syntax` for a parameter this does not support.
    */
@@ -1580,12 +1634,22 @@ function parserOf(toks: Token[], budget: Budget) {
     }
     expect("=>");
     functionCount++;
-    return {
-      type: "function",
-      name: null,
-      params,
-      body: isP("{") ? functionBody(params) : expression(),
-    };
+    if (isP("{")) {
+      const body = functionBody(params);
+      return {
+        type: "function",
+        name: null,
+        params,
+        changesParams: false,
+        body,
+      };
+    }
+    const before = changes.count;
+    const body = expression();
+    const changesParams = params.names.some(
+      (name) => (changes.last.get(name) ?? 0) > before,
+    );
+    return { type: "function", name: null, params, changesParams, body };
   }
 
   /**
@@ -1711,7 +1775,8 @@ function parserOf(toks: Token[], budget: Budget) {
     const name = isP("(") ? null : newName();
     const params = parameters();
     functionCount++;
-    return { type: "function", name, params, body: functionBody(params) };
+    const body = functionBody(params);
+    return { type: "function", name, params, changesParams: false, body };
   }
 
   /**
@@ -2272,7 +2337,7 @@ function parserOf(toks: Token[], budget: Budget) {
             // A function in it is read by another parser, which doesn't count
             // here.
             if (/=>|function/.test(expr)) functionCount++;
-            return parseExpr(expr, budget, isInBody);
+            return parseExpr(expr, budget, isInBody, changes);
           }),
         };
       case "id":
@@ -2468,7 +2533,7 @@ function lookup(name: string, scope: Scope, budget: Budget): Value {
         throw new ExprError(`${name} has no value yet`, "unknown-name");
       return found.value;
     }
-    return found instanceof Definition ? found.read(name) : found;
+    return found;
   }
   const definition = visibleTo(budget).find(name);
   if (definition) return definition.read(name);
@@ -2978,18 +3043,9 @@ const isRecord = (value: Value): value is Scope =>
   Object.getPrototypeOf(value) === Object.prototype;
 
 /**
- * Whether a value takes one place and holds nothing, so that putting another
- * such value in its place leaves every size as it was.
- *
- * @param value - Any value.
- * @returns True for numbers, booleans, null and undefined.
- */
-const isSmall = (value: Value) =>
-  value === null || !/^(?:object|string|function)$/.test(typeof value);
-
-/**
  * `obj[key] = value`, for an array or object the same code made. An array takes
  * one at a place it has, or at its end. A place further on would leave holes.
+ * The places of `Array(n)` can only be filled with `fill`.
  *
  * What it holds may already be seen by something else, such as a loop's list or
  * another drawing, and then a change is refused. The size that was worked out
@@ -3010,7 +3066,7 @@ function setProp(obj: Value, key: Value, value: Value, budget: Budget): void {
     throw new ExprError(`Cannot set ${name} of ${String(obj)}`, "bad-type");
   refuseKey(name, value);
   if (obj === DRAWING_MATH) requireOwn(DRAWING_MATH, budget);
-  if (Array.isArray(obj)) {
+  if (Array.isArray(obj) && !(obj instanceof EmptyPlaces)) {
     // isArray gives any[]; its items may be anything.
     const list = obj as Value[];
     requireOwn(list, budget);
@@ -3438,8 +3494,10 @@ const FUNCTION_COST = 24;
  * Making it costs size, for the names around it too, because it keeps them for
  * as long as it exists. The parameters are filled from left to right. With
  * statements or a fallback they are variables, which have no value until their
- * turn: a fallback that asks for a later one is refused, as in JavaScript. The
- * body's variables usually stand beside the parameters, which saves a scope for
+ * turn: a fallback that asks for a later one is refused, as in JavaScript. They
+ * are variables, too, when a function inside an expression changes one. In every
+ * other function they are plain values, which takes less time and costs the same
+ * steps. The body's variables usually stand beside the parameters, which saves a scope for
  * every call; only when a fallback holds a function do they get a scope of
  * their own, since that function must not see them.
  *
@@ -3465,8 +3523,10 @@ function makeFunction(
   const outerNames = Object.keys(scope).length;
   spend(budget, FUNCTION_COST + outerNames);
   // The parameters of a function with statements are variables, too, and those
-  // that a fallback may ask for before they have a value.
-  const hasVariables = body.type === "block" || params.hasFallbacks;
+  // that a fallback may ask for before they have a value, or that a function
+  // inside the expression changes.
+  const hasVariables =
+    body.type === "block" || params.hasFallbacks || node.changesParams;
   const variables = hasVariables
     ? params.names.map((name) => ({ name, isConstant: false }))
     : [];

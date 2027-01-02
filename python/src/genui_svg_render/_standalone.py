@@ -5,11 +5,11 @@ the page's font. It may also still use JSX's names, such as ``strokeWidth``.
 """
 
 import re
-from collections.abc import Callable, Iterable, Set
+from collections.abc import Iterable, Set
 from dataclasses import dataclass
 
 from genui_svg_render._budget import Budget, spend
-from genui_svg_render._containers import Definition, Scope
+from genui_svg_render._definitions import Surroundings
 from genui_svg_render._entities import NAMED_CHARACTERS
 from genui_svg_render._errors import ExprError, RefusalCode
 from genui_svg_render._raw_sections import RawSections, read_doctype
@@ -18,7 +18,7 @@ from genui_svg_render._template import (
     EVENT_NAME,
     MAX_MARKUP,
     STARTS_TAG,
-    TemplateNode,
+    TemplateBody,
 )
 from genui_svg_render._text import WHITESPACE
 from genui_svg_render._text import WHITESPACE_CLASS as SPACE
@@ -304,11 +304,10 @@ class _Tag:
 
 
 def draw_template(
-    nodes: list[TemplateNode],
+    template: TemplateBody,
     budget: Budget,
-    scope: Scope,
+    around: Surroundings,
     page: tuple[str, str],
-    outside: Callable[[str], Definition | None] = lambda _name: None,
 ) -> str:
     """Run a template and make the markup an SVG of its own.
 
@@ -317,11 +316,10 @@ def draw_template(
     costs its length before it is finished.
 
     Args:
-        nodes: The template's tree.
+        template: Its tree.
         budget: The drawing's budget.
-        scope: The names it can see.
+        around: What it can see of the names around it.
         page: The color and the font of the page, as UTF-16 units.
-        outside: Finds the definitions around the drawing.
 
     Returns:
         The SVG, as UTF-16 units.
@@ -330,7 +328,7 @@ def draw_template(
         ExprError: As ``run_template`` and ``make_standalone`` do.
 
     """
-    markup = run_template(nodes, budget, scope, outside)
+    markup = run_template(template, budget, around)
     spend(budget, len(markup))
     return make_standalone(markup, *page)
 

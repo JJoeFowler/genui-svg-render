@@ -108,7 +108,7 @@ class Names:
             if not found.is_set:
                 raise ExprError(f"{name} has no value yet", RefusalCode.UNKNOWN_NAME)
             return found.value
-        return found.read(name) if isinstance(found, Definition) else found
+        return found
 
     def has(self, name: str, scope: Scope) -> bool:
         """Say whether something has a name.

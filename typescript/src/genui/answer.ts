@@ -11,7 +11,12 @@
  *
  * It works in two steps: `readAnswer` finds the pieces and nests them, and
  * `Run` goes through them, with one budget for the whole answer. No refusal
- * goes further than the drawings it is about.
+ * goes further than the drawings it is about. For the first step, `MarkdownCode`
+ * knows where the code in the text ends, and `PageLexer` which parts of a tag
+ * or of a `{…}` are only text or a comment.
+ *
+ * Reading costs no steps, so the first step keeps a count of its own: whatever
+ * it looks at ahead of its place goes through `LookAhead`.
  */
 import {
   asRefusal,
@@ -23,7 +28,15 @@ import {
   type Budget,
 } from "./budget.js";
 import { share, type Scope } from "./containers.js";
-import { LazyDefinition, type WrittenDefinition } from "./definitions.js";
+import {
+  DefinitionList,
+  DefinitionPlace,
+  enterDefinitions,
+  RunningDefinitions,
+  withoutNames,
+  type PlacedDefinition,
+  type Surroundings,
+} from "./definitions.js";
 import {
   bindItem,
   callerScope,
@@ -32,15 +45,15 @@ import {
   startNext,
   useDefinitions,
   type Pattern,
-  type Resolver,
 } from "./expr.js";
+import { MarkdownCode } from "./markdown-code.js";
+import { LookAhead } from "./look-ahead.js";
+import { PageLexer } from "./page-lexer.js";
 import {
   blockToken,
-  defineIn,
   drawTemplate,
   listItems,
   readTemplate,
-  withoutNames,
   type DrawingOptions,
   type SvgOptions,
 } from "./svg.js";
@@ -106,8 +119,10 @@ interface AnswerBlock {
   error: ExprError | null;
 
   /**
-   * Whether its tag stands in a drawing that never ends. Then it may be a part
-   * of that drawing, and is only text when it never closes.
+   * Whether its tag is only text when its end never comes. So it is for one in a
+   * drawing that never ends, which may be a part of that drawing. And so it is,
+   * outside all other blocks, for an `{#await}` and for a tag without its `}`,
+   * which may be a word in a sentence.
    */
   isDoubtful: boolean;
 }
@@ -117,24 +132,8 @@ interface Contents {
   /** The drawings, and the blocks that hold any, in order. */
   parts: (WrittenDrawing | AnswerBlock)[];
 
-  /** The definitions, with their places. */
-  definitions: PlacedDefinition[];
-
-  /**
-   * The same definitions without their places, as a drawing in a block needs
-   * them: there the last one of a name counts, wherever it stands. The list is
-   * made while the answer is read, since every round of a loop asks for it.
-   */
-  written: WrittenDefinition[];
-}
-
-/** A definition with its place in the answer. */
-interface PlacedDefinition {
-  /** Where its tag stands. */
-  start: number;
-
-  /** What it defines. */
-  written: WrittenDefinition;
+  /** The definitions, each with the place where its tag stands. */
+  definitions: DefinitionList;
 }
 
 /**
@@ -144,20 +143,26 @@ interface PlacedDefinition {
  */
 const noContents = (): Contents => ({
   parts: [],
-  definitions: [],
-  written: [],
+  definitions: new DefinitionList(),
 });
 
 /**
- * Adds a definition to both of its lists.
+ * Adds a definition.
  *
  * @param contents - Where it stands.
  * @param definition - The definition, which comes after those already there.
  */
 function addDefinition(contents: Contents, definition: PlacedDefinition): void {
-  contents.definitions.push(definition);
-  contents.written.push(definition.written);
+  contents.definitions.add(definition);
 }
+
+/** What stands for the list of an `{#each}` whose tag can't be read. */
+const UNREAD_EACH: AnswerBlock["each"] = {
+  src: "",
+  item: "_",
+  names: [],
+  index: null,
+};
 
 /**
  * Blocks nested deeper than this are not nested any further, and nothing in
@@ -166,36 +171,56 @@ function addDefinition(contents: Contents, definition: PlacedDefinition): void {
 const MAX_BLOCKS = 64;
 
 /**
- * How many characters may be read in vain for the end of a brace or a drawing
- * that never ends. Each such search goes on to the end of the answer, and after
- * so many characters no further end is looked for.
+ * What can start something that matters between drawings: code, a drawing, a
+ * brace, a comment, or any other tag, whose attributes can hold source that is
+ * only text.
+ */
+const PIECE = /`+|~{3,}|<svg(?=[\s/>])|<[A-Za-z]|\{|<!--/g;
+
+/**
+ * How a definition, a block or its end starts. Together with `BRANCH` these are
+ * the `{…}` this reads; any other belongs to a part of the page.
  *
- * It counts characters and not searches, because a short answer can mention
- * `<svg` in its sentences hundreds of times and still have a drawing at the
- * end, while a few dozen searches through the longest answer take most of a
- * minute.
- */
-const MAX_SEARCHED = 16_000_000;
-
-/**
- * What can start something that matters between drawings: code, a drawing, a tag
- * in braces or a comment.
- */
-const PIECE = /`+|~{3,}|<svg(?=[\s/>])|\{|<!--/g;
-
-/**
- * The `{…}` this reads; any other belongs to a part of the page. What starts a
- * branch counts however it is misspelled, such as `{:elseif …}`, `{:elsif …}`
- * or `{else}`: taken for a part of the page, it would put the drawings of two
- * branches into one.
+ * Any amount of space may stand in it. Each `{` has only the space after it to
+ * look at, and no other `{` looks at the same. That holds for `BRANCH`, too.
+ *
+ * Space after the `#` or `/` is a mistake, as it is in a drawing. Such a tag
+ * counts as what it was meant to be, and its block is refused (`readTag`).
  */
 const TAG_IN_BRACES =
-  /^\{\s*(?:@(?:body|module|const)|[#/](?:each|if|else)|:\s*(?:each|if|[Ee][Ll][A-Za-z]*)|else(?:if)?|elif)\b/;
+  /\{\s*(?:@(?:body|module|const)|[#/]\s*(?:each|if|await))\b/y;
 
-/** What a tag starts with that is no branch: a definition, a block or its end. */
-const NO_BRANCH = /^[@#/]/;
+/** The space in such a tag that may not be there. */
+const SPACE_IN_TAG = /^([#/])\s+/;
 
-/** What can end a drawing or hide its end, outside its tags. */
+/**
+ * What can only be meant as a branch of a block, right or wrong: a colon with a
+ * word, a number or nothing after it, such as `{:else}`, `{:otherwise}` or
+ * `{:}`, and `else` in any other spelling, such as `{else if b}`, `{elsif b}`,
+ * `{@else}` or `{/else}`. Everything outside ASCII counts as a letter.
+ *
+ * In an open block it must not be taken for a part of the page, since that would
+ * put the drawings of two branches into one. No expression starts with a colon
+ * or with the word `else`. `elseif`, `elsif` and `elif` could be names, but who
+ * writes them in an `{#if}` means a branch. A longer word such as `{elsewhere}`
+ * is an expression, and a colon with another sign, as in `{:)}`, is text.
+ */
+const BRANCH =
+  // eslint-disable-next-line no-control-regex -- leaves out all of ASCII
+  /\{\s*(?:(?:[:@#/]\s*)?(?:else(?:if)?|elsif|elif)(?![\w$]|[^\x00-\x7f\s])|:\s*(?:[\w$}]|[^\x00-\x7f\s]))/y;
+
+/**
+ * What a block's tag can't hold when its end was found by its braces alone: the
+ * next tag, or a drawing. An end found behind these belongs to something else.
+ */
+const PAST_TAG = new RegExp(
+  `${TAG_IN_BRACES.source}|${BRANCH.source}|<svg(?=[\\s/>])`,
+);
+
+/**
+ * What can end a drawing or hide its end, outside its tags. A `</svg` with space
+ * but no `>` after it is read no further than that space.
+ */
 const IN_CONTENT = /\{|<svg(?=[\s/>])|<\/svg\s*>|<!--|<!\[CDATA\[|<[A-Za-z/]/g;
 
 /** The same inside a tag. */
@@ -206,18 +231,6 @@ const OPENS_SVG = "<svg";
 
 /** Where a drawing that never ends is taken to end. */
 const SVG_TAG = /<svg(?=[\s/>])|<\/svg\s*>/g;
-
-/** The end of a paragraph, past which inline code does not go. */
-const BLANK_LINE = /\n[^\S\n]*\n/g;
-
-/** A line that can end a block of code: nothing but marks, in a quotation too. */
-const FENCE_LINE = /^[ \t>]*(`{3,}|~{3,})[ \t\r]*$/gm;
-
-/**
- * What may stand before the marks of a code block in their line: space, and the
- * marks of a quotation.
- */
-const BEFORE_FENCE = /[^\S\n]|>/;
 
 /**
  * The first match of a pattern from a place on.
@@ -237,85 +250,20 @@ function matchFrom(
 }
 
 /**
- * Makes the function that finds where a piece of code in Markdown ends.
+ * The first match of a pattern at exactly one place.
  *
- * A block starts at the beginning of its line, after nothing but spaces and
- * `>`, with three marks or more. It ends at a line that holds only the same
- * mark, at least as many times, or at the end of the answer. Backticks with
- * another backtick later in their line can't start a block, since Markdown
- * allows none in a block's first line; they are inline code, which ends at the
- * next run of exactly as many backticks, unless an empty line comes first.
- * Marks that start neither are plain text, so only they are passed over:
- * skipping more would hide a drawing after them.
- *
- * The runs of backticks are listed by their length when the first inline code
- * is met, and the next empty line is kept until the reading has passed it. So
- * the answer is gone through once, however many pieces of code it has. Nothing
- * is searched with a pattern made from the marks: an answer can have tens of
- * thousands in a row, and an engine refuses a pattern that long.
- *
- * @param text - The answer.
- * @returns The function. It takes where the first mark is and the marks, which
- *   are backticks, or tildes for a block, and has to be asked from front to
- *   back. It gives the place after the code: the end of the text for a block
- *   that never closes, and just after the marks when they start no code.
+ * @param pattern - A pattern with the `y` flag.
+ * @param text - The text.
+ * @param at - The place.
+ * @returns The match, or null.
  */
-function codeEnds(text: string): (start: number, marks: string) => number {
-  /** Where the runs of backticks start, in order, by their length. */
-  let runs: Map<number, { start: number }[]> | null = null;
-  /** Where the last empty line looked for starts; -1 before the first. */
-  let blankLine = -1;
-
-  /**
-   * The next run of exactly as many backticks.
-   *
-   * @param length - How many.
-   * @param from - Where to start.
-   * @returns Where it starts, or undefined when there is none.
-   */
-  const nextRun = (length: number, from: number): number | undefined => {
-    if (!runs) {
-      runs = new Map();
-      for (const { 0: run, index } of text.matchAll(/`+/g)) {
-        const same = runs.get(run.length);
-        if (same) same.push({ start: index });
-        else runs.set(run.length, [{ start: index }]);
-      }
-    }
-    const all = runs.get(length) ?? [];
-    return all[countBefore(all, from)]?.start;
-  };
-
-  return (start, marks) => {
-    const after = start + marks.length;
-    let before = start;
-    while (before > 0 && BEFORE_FENCE.test(text.charAt(before - 1))) before--;
-    const startsLine = before === 0 || text.charAt(before - 1) === "\n";
-    // Backticks with another one later in their line are inline code.
-    const isInline =
-      marks.startsWith("`") && matchFrom(/[`\n]/g, text, after)?.[0] === "`";
-    if (marks.length >= 3 && startsLine && !isInline) {
-      for (
-        let line = matchFrom(FENCE_LINE, text, after);
-        line;
-        line = FENCE_LINE.exec(text)
-      ) {
-        const [whole, closing = ""] = line;
-        if (
-          closing.length >= marks.length &&
-          closing.startsWith(marks.charAt(0))
-        )
-          return line.index + whole.length;
-      }
-      return text.length;
-    }
-    if (marks.startsWith("~")) return after;
-    const close = nextRun(marks.length, after);
-    if (close === undefined) return after;
-    if (blankLine < after)
-      blankLine = matchFrom(BLANK_LINE, text, after)?.index ?? text.length;
-    return close < blankLine ? close + marks.length : after;
-  };
+function matchAt(
+  pattern: RegExp,
+  text: string,
+  at: number,
+): RegExpExecArray | null {
+  pattern.lastIndex = at;
+  return pattern.exec(text);
 }
 
 /** A `{` of the page that is open, and what is known about a condition in it. */
@@ -339,6 +287,9 @@ const BEFORE_CHOSEN = /[\s(]/;
 /** What may stand between such a drawing and the end of its choice. */
 const AFTER_CHOSEN = /[\s)\]]/;
 
+/** What can follow a choice. */
+const ENDS_CHOICE = /(?:[};,:]|&&|\|\||\?\?)/y;
+
 /**
  * Finds the drawings that a condition of JSX chooses, as in
  * `{a ? (<svg>…</svg>) : (<svg>…</svg>)}` or `{a && (<svg>…</svg>)}`.
@@ -349,13 +300,14 @@ const AFTER_CHOSEN = /[\s)\]]/;
  *
  * Text around a drawing can hold a stray `{` or a question mark as well, and
  * that must never cost a picture. So three things have to hold: the sign of the
- * condition stands directly before the drawing, with only space and `(`
- * between; what can follow a choice stands directly after it; and the brace
+ * condition stands directly before the drawing, with only space, comments and
+ * `(` between; what can follow a choice stands directly after it; and the brace
  * around both is closed further on. For a `:` a `?` must have come before it in
- * the same brace, too.
+ * the same brace, too. What can follow includes the sign of another condition:
+ * in `{a && <svg>…</svg> || b}` the drawing is a choice as well.
  *
- * It is told of everything in the order it stands, and looks at each character
- * a fixed number of times.
+ * It is told of everything in the order it stands, but for the texts and
+ * comments of the page, where a brace or a `?` means nothing.
  */
 class Conditions {
   /** The braces open now, the innermost last. */
@@ -365,8 +317,14 @@ class Conditions {
    * Starts at the beginning of an answer.
    *
    * @param text - The answer.
+   * @param page - Knows the comments in the braces read so far.
+   * @param ahead - Counts what is looked at.
    */
-  constructor(private readonly text: string) {}
+  constructor(
+    private readonly text: string,
+    private readonly page: PageLexer,
+    private readonly ahead: LookAhead,
+  ) {}
 
   /**
    * Goes through a part of the page with nothing in it that was read.
@@ -380,19 +338,38 @@ class Conditions {
    */
   pass(from: number, to: number): void {
     if (this.open.length === 0) return;
-    for (const { 0: found } of this.text.slice(from, to).matchAll(IN_PAGE)) {
+    for (const { 0: found } of this.ahead.slice(from, to).matchAll(IN_PAGE)) {
       if (found === "?") {
         const innermost = this.open.at(-1);
         if (innermost) innermost.hasQuestion = true;
       } else if (found === "}")
-        for (const drawing of this.open.pop()?.chosen ?? [])
-          if (!(drawing.template instanceof ExprError))
-            drawing.template = new ExprError(
-              "A condition such as {a ? b : c} around a drawing is not " +
-                "supported; {#if} is",
-              "bad-template",
-            );
+        this.refuseChosen(
+          new ExprError(
+            "A condition such as {a ? b : c} around a drawing is not " +
+              "supported; {#if} is",
+            "bad-template",
+          ),
+        );
     }
+  }
+
+  /**
+   * Refuses the drawings that a condition may choose in any brace still open.
+   * That is for an answer that is given up: nobody knows whether the brace would
+   * have been closed.
+   */
+  giveUp(): void {
+    while (this.open.length > 0) this.refuseChosen(givenUp());
+  }
+
+  /**
+   * Closes the innermost brace and refuses the drawings noted in it.
+   *
+   * @param error - Why, for those that have no refusal of their own.
+   */
+  private refuseChosen(error: ExprError): void {
+    for (const drawing of this.open.pop()?.chosen ?? [])
+      if (!(drawing.template instanceof ExprError)) drawing.template = error;
   }
 
   /**
@@ -414,18 +391,32 @@ class Conditions {
     const around = this.open.at(-1);
     if (!around) return;
     const { text } = this;
+    const { commentStarts, commentEnds } = this.page;
     let before = drawing.start;
-    while (BEFORE_CHOSEN.test(text.charAt(before - 1))) before--;
+    for (;;) {
+      const comment = commentStarts.get(before);
+      if (comment !== undefined) before = comment;
+      else if (BEFORE_CHOSEN.test(text.charAt(before - 1))) before--;
+      else break;
+    }
     let after = drawing.end;
-    while (AFTER_CHOSEN.test(text.charAt(after))) after++;
+    for (;;) {
+      const comment = commentEnds.get(after);
+      if (comment !== undefined) after = comment;
+      else if (AFTER_CHOSEN.test(text.charAt(after))) after++;
+      else break;
+    }
+    this.ahead.charge(before, drawing.start);
+    this.ahead.charge(drawing.end, after);
 
-    const next = text.charAt(after);
     const sign = text.slice(Math.max(around.start + 1, before - 2), before);
+    ENDS_CHOICE.lastIndex = after;
+    const isAtEnd = ENDS_CHOICE.test(text);
     const isChosen = /^(?:&&|\|\||\?\?)$/.test(sign)
-      ? /[};,:]/.test(next)
+      ? isAtEnd
       : sign.endsWith("?")
-        ? next === ":"
-        : sign.endsWith(":") && around.hasQuestion && /[};,:]/.test(next);
+        ? text.charAt(after) === ":"
+        : sign.endsWith(":") && around.hasQuestion && isAtEnd;
     if (isChosen) around.chosen.push(drawing);
   }
 }
@@ -441,16 +432,11 @@ class Conditions {
  *
  * @param text - The answer.
  * @param start - Where its `<svg` is.
- * @param closeBrace - Finds the end of a `{…}`.
- * @returns The place after it.
+ * @returns The place after it. Nothing behind that was read.
  * @throws {ExprError} With `bad-template` when the drawing never ends, and as
- *   `closeBrace` does.
+ *   `matchBrace` does.
  */
-function endOfDrawing(
-  text: string,
-  start: number,
-  closeBrace: (open: number) => number,
-): number {
+function endOfDrawing(text: string, start: number): number {
   let depth = 0;
   let at = start;
   /** Whether the tag being read is an `<svg …>`; null outside a tag. */
@@ -460,13 +446,13 @@ function endOfDrawing(
     if (!stop) break;
     const [found] = stop;
     at = stop.index + found.length;
-    if (found === "{") at = closeBrace(stop.index) + 1;
+    if (found === "{") at = matchBrace(text, stop.index) + 1;
     else if (found === '"' || found === "'") {
       // An expression inside the quotes can hold the same quote.
       const inQuotes = new RegExp(`[{${found}]`, "g");
       let part = matchFrom(inQuotes, text, at);
       while (part?.[0] === "{")
-        part = matchFrom(inQuotes, text, closeBrace(part.index) + 1);
+        part = matchFrom(inQuotes, text, matchBrace(text, part.index) + 1);
       if (!part) break;
       at = part.index + 1;
     } else if (found === ">") {
@@ -497,10 +483,24 @@ function endOfDrawing(
 const neverEnds = () => new ExprError("The drawing never ends", "bad-template");
 
 /**
+ * The refusal of everything that stands where the answer was given up.
+ *
+ * @returns The error.
+ */
+const givenUp = () =>
+  new ExprError(
+    "The answer makes its reader look ahead too often",
+    "too-much-work",
+  );
+
+/**
  * Finds the drawings of an answer and what they depend on.
  *
- * The answer is read once from front to back. Code, comments and tags are
- * passed over as a whole, so nothing in them counts. Blocks and definitions are
+ * The answer is read from front to back. Code, comments and the tags of
+ * blocks are passed over as a whole, so nothing in them counts. Of any other tag
+ * or brace of the page only the texts and comments are passed over
+ * (`PageLexer`), since a drawing can stand in it: `<Card icon={<svg>…</svg>}>`
+ * holds one, and `<Card title="<svg>…</svg>">` doesn't. Blocks and definitions are
  * noted where they stand, and a drawing goes into the block around it. Where a
  * drawing ends is found by reading it as a template, because a text or an
  * expression in it may hold `</svg>` too. When that fails, because a brace or a
@@ -511,47 +511,82 @@ const neverEnds = () => new ExprError("The drawing never ends", "bad-template");
  * between the two may belong to the drawing that follows. Such blocks are
  * doubtful, and count as plain text when they never close.
  *
- * A brace that is no tag is part of the page, and reading goes on inside it. It
- * is only noted, for a drawing that a condition in it chooses (`Conditions`).
+ * A comment that never ends is only text, and reading goes on right after its
+ * `<!--`. An XML or HTML reader would hide the rest of the answer. Here the mark
+ * is far more often a word in a sentence about comments, and then every drawing
+ * after it would be lost.
+ *
+ * A brace that is no block's tag is part of the page, and reading goes on inside
+ * it. It is noted for a drawing that a condition in it chooses (`Conditions`).
  *
  * A drawing that can't be read is kept with its refusal, so that it has its
  * place in the list.
+ *
+ * Once the `LookAhead` of the answer is used up, the answer is given up at that
+ * place. What was finished before stays. From there on no end is looked for any
+ * more: each further drawing is refused, each `{` is only text, and so the
+ * blocks that are open never close. They are refused with all that is in them,
+ * the doubtful ones too, since nobody knows what would have come. So is a
+ * drawing that a condition may choose in a brace that is still open.
  *
  * @param text - The answer.
  * @returns Its contents. A block without a drawing in it is left out.
  */
 function readAnswer(text: string): Contents {
   const top = noContents();
-  const endOfCode = codeEnds(text);
-  const conditions = new Conditions(text);
+  const code = new MarkdownCode(text);
+  /** Where the drawings end that `PageLexer` came to first, by their start. */
+  const knownEnds = new Map<number, number>();
+  const ahead = new LookAhead(text);
+  const page = new PageLexer(text, ahead, (start) => {
+    try {
+      const end = ahead.endFrom(start, () => endOfDrawing(text, start));
+      knownEnds.set(start, end);
+      return end;
+    } catch {
+      return null;
+    }
+  });
+  const conditions = new Conditions(text, page, ahead);
   /** The blocks open now, the innermost last. */
   const open: AnswerBlock[] = [];
-  /** How many characters were read for an end that never came. */
-  let searched = 0;
-  /** Whether a comment never ended, so that no later one does. */
-  let hasOpenComment = false;
   /** Where the last drawing that never ended is taken to end. */
   let doubtfulUntil = 0;
+  /** How many open blocks past `MAX_BLOCKS` are not nested. */
+  let ignored = 0;
 
   /**
-   * `matchBrace`, which gives up after `MAX_SEARCHED` characters read in vain.
+   * Where the tag of a block or a definition ends.
    *
-   * Each failure has read the rest of the answer, so thousands of them would
-   * take the square of its length, and no budget counts that.
+   * `PageLexer` is asked first, because only it knows a regular expression: the
+   * quote in `{#if /'/.test(a)}` starts no text. What it can't read may still be
+   * a tag with a mistake in it, whose drawings have to be refused, so then the
+   * braces are only counted.
    *
-   * @param at - Where the `{` is.
-   * @returns Where its `}` is.
-   * @throws {ExprError} As `matchBrace` does.
+   * For a block or a branch, an end that is found so counts only when no other
+   * tag and no drawing stands before it. In `{:else it's}B{/if} isn't }` the
+   * quotes would pair up, and the last brace would close the tag.
+   *
+   * @param start - Where its `{` is.
+   * @param end - Where `PageLexer` found its `}`, or null.
+   * @param isDefinition - Whether it is the tag of a definition.
+   * @returns Where its `}` is, or null when it never closes.
    */
-  const closeBrace = (at: number): number => {
-    if (searched >= MAX_SEARCHED)
-      throw new ExprError("Unbalanced braces", "syntax");
+  const endOfTag = (
+    start: number,
+    end: number | null,
+    isDefinition: boolean,
+  ): number | null => {
+    if (end !== null) return end;
+    let close: number;
     try {
-      return matchBrace(text, at);
-    } catch (error) {
-      searched += text.length - at;
-      throw error;
+      close = ahead.endFrom(start, () => matchBrace(text, start));
+    } catch {
+      return null;
     }
+    const isPastTag =
+      !isDefinition && PAST_TAG.test(ahead.slice(start + 1, close));
+    return isPastTag ? null : close;
   };
 
   /**
@@ -600,12 +635,15 @@ function readAnswer(text: string): Contents {
    * @param each - What an `{#each}` repeats, or null.
    * @param src - The condition of an `{#if}`, or null.
    * @param error - Why the tag can't be read, or null.
+   * @param isMention - Whether its tag may be only a word in a sentence. Then it
+   *   is doubtful, unless it stands in a block that is not.
    */
   const push = (
     start: number,
     each: AnswerBlock["each"],
     src: string | null,
     error: ExprError | null,
+    isMention = false,
   ) => {
     open.push({
       type: "block",
@@ -614,7 +652,9 @@ function readAnswer(text: string): Contents {
       branches: [{ src, body: noContents() }],
       held: [],
       error,
-      isDoubtful: start < doubtfulUntil,
+      isDoubtful:
+        start < doubtfulUntil ||
+        (isMention && open.every((block) => block.isDoubtful)),
     });
   };
 
@@ -623,19 +663,34 @@ function readAnswer(text: string): Contents {
    *
    * Only an `{#if}` has branches here, and none after its `{:else}`. With any
    * other tag nobody knows which of the block's drawings was meant, so the block
-   * gets a refusal and all of them are refused. Outside any block the tag is
-   * only text.
+   * gets a refusal and all of them are refused. So it does when the tag never
+   * closes: what comes after it may belong to the next branch.
    *
-   * @param token - The tag, null for one that starts no branch, or why it can't
-   *   be read.
+   * It is only called inside a block. Outside one such a tag is text.
+   *
+   * @param inner - What its braces hold, or null when it never closes.
+   * @returns Whether it is one of the two that are known, `{:else}` and
+   *   `{:else if …}`. Of any other only the start was understood, and a drawing
+   *   can stand in the rest.
    */
-  const addBranch = (token: ReturnType<typeof blockToken> | ExprError) => {
+  const addBranch = (inner: string | null): boolean => {
     const current = open.at(-1);
-    if (!current) return;
-    if (token instanceof ExprError) current.error ??= token;
-    else if (token?.t !== "elseif" && token?.t !== "else")
-      current.error ??= new ExprError("Unknown branch", "bad-template");
-    else if (current.each)
+    if (!current || ignored > 0) return inner !== null;
+    let token: ReturnType<typeof blockToken> = null;
+    let error = new ExprError(
+      inner === null ? "A branch that never closes" : "Unknown branch",
+      "bad-template",
+    );
+    try {
+      if (inner !== null) token = blockToken(inner);
+    } catch (refusal) {
+      error = asRefusal(refusal);
+    }
+    if (token?.t !== "elseif" && token?.t !== "else") {
+      current.error ??= error;
+      return false;
+    }
+    if (current.each)
       current.error ??= new ExprError(
         "{:else} in an {#each} around a drawing is not supported",
         "bad-template",
@@ -651,57 +706,165 @@ function readAnswer(text: string): Contents {
         body: noContents(),
       });
     }
+    return true;
   };
 
-  /** How many open blocks past `MAX_BLOCKS` are not nested. */
-  let ignored = 0;
+  /**
+   * The blocks that an `{#await}` opened. They count as an `{#if}` that is
+   * refused, and are only kept apart to find their own `{/await}`.
+   */
+  const awaits = new Set<AnswerBlock>();
 
   /**
-   * Reads a tag in braces.
+   * The word of a block.
+   *
+   * @param block - The block.
+   * @returns What stands in its closing tag.
+   */
+  const wordOf = (block: AnswerBlock): "each" | "if" | "await" =>
+    block.each !== null ? "each" : awaits.has(block) ? "await" : "if";
+
+  /**
+   * Closes the innermost block of a kind, and those left open inside it with a
+   * refusal, since they never closed. An end that closes nothing is only text.
+   *
+   * @param word - The word in the closing tag.
+   * @param mistake - What is wrong with that tag, or null. Then the block is
+   *   refused.
+   */
+  const endBlock = (word: "each" | "if" | "await", mistake: string | null) => {
+    if (!open.some((block) => wordOf(block) === word)) return;
+    for (
+      let block = open.at(-1);
+      block && wordOf(block) !== word;
+      block = open.at(-1)
+    )
+      close(neverClosed());
+    const ended = open.at(-1);
+    if (ended && mistake !== null)
+      ended.error ??= new ExprError(mistake, "bad-template");
+    close(null);
+  };
+
+  /**
+   * Opens an `{#await}`, which shows one of its branches as a promise goes on.
+   * No drawing can wait for one, so those in it are refused.
+   *
+   * Outside any other block it can be a mention, which is doubtful like a tag in
+   * a drawing that was cut off: without its end it is taken for a word in a
+   * sentence and costs no drawing. Inside another block it is not. There a
+   * `{:else}` after it may be the other block's, and as plain text it would let
+   * both branches be shown.
+   *
+   * @param start - Where its tag is.
+   */
+  const pushAwait = (start: number) => {
+    push(
+      start,
+      null,
+      null,
+      new ExprError(
+        "An {#await} around a drawing is not supported",
+        "bad-template",
+      ),
+      true,
+    );
+    const block = open.at(-1);
+    if (block) awaits.add(block);
+  };
+
+  /**
+   * Whether another block would be nested too deeply. Then it is only counted,
+   * and the deepest one kept is refused.
+   *
+   * @returns True when it must not be opened.
+   */
+  const isTooDeep = (): boolean => {
+    const deepest = open.at(-1);
+    if (!deepest || open.length < MAX_BLOCKS) return false;
+    ignored++;
+    deepest.error ??= new ExprError("Blocks nested too deeply", "too-deep");
+    return true;
+  };
+
+  /**
+   * Opens a block whose tag has a mistake that a mention in a sentence has as
+   * well: it never closes, as in `{#if it's false}…{/if}`, or it has space after
+   * its `#`, as in `{# if a}…{/if}`.
+   *
+   * Its drawings are refused when its end comes, such as `{/if}`, because then a
+   * block was meant. Without an end it is a word in a sentence, such as "Svelte
+   * has {#if for this", and costs no drawing. Inside another block it is taken
+   * for a block in any case: it may have been meant to hide what follows.
+   *
+   * @param start - Where its tag is.
+   * @param tag - How the tag starts, such as `{#if`.
+   * @param mistake - What is wrong with it.
+   */
+  const pushMistaken = (start: number, tag: string, mistake: string) => {
+    if (isTooDeep()) return;
+    if (tag.endsWith("await")) pushAwait(start);
+    else
+      push(
+        start,
+        tag.endsWith("each") ? UNREAD_EACH : null,
+        null,
+        new ExprError(mistake, "bad-template"),
+        true,
+      );
+  };
+
+  /**
+   * Reads the tag of a definition, a block or its end.
    *
    * A definition goes to the innermost open block, and an opening tag starts a
-   * new one. The tag of a branch goes to `addBranch`. A closing tag closes the
-   * innermost block of its kind, and those opened inside it with a refusal,
-   * since they never closed.
+   * new one. A closing tag goes to `endBlock`.
    *
    * An opening tag that can't be read still opens a block, with its refusal, so
    * that its closing tag finds it. Blocks past `MAX_BLOCKS` are only counted,
    * and refuse the deepest one kept.
    *
+   * With space after its `#` or `/` a tag is a mistake. `{# if a}` opens a block
+   * that is refused, and `{/ if}` closes one, which is refused then.
+   *
    * @param start - Where it is.
-   * @param inner - What its braces hold.
+   * @param tag - How it starts, such as `{#if`.
+   * @param written - What its braces hold.
    */
-  const readTag = (start: number, inner: string) => {
-    const isOpening = inner.startsWith("#");
-    if (isOpening && open.length >= MAX_BLOCKS) {
-      ignored++;
-      const deepest = open.at(-1);
-      if (deepest)
-        deepest.error ??= new ExprError("Blocks nested too deeply", "too-deep");
+  const readTag = (start: number, tag: string, written: string) => {
+    const inner = written.replace(SPACE_IN_TAG, "$1");
+    const mistake =
+      inner === written ? null : `Space after the ${inner.charAt(0)} of a tag`;
+    if (mistake !== null && inner.startsWith("#")) {
+      pushMistaken(start, tag, mistake);
       return;
     }
+    const isOpening = inner.startsWith("#");
+    if (isOpening && isTooDeep()) return;
     if (ignored > 0 && !inner.startsWith("@")) {
       if (inner.startsWith("/")) ignored--;
+      return;
+    }
+    if (inner.startsWith("#await")) {
+      // With nothing to wait for, it is only mentioned.
+      if (inner !== "#await") pushAwait(start);
+      return;
+    }
+    if (inner === "/await") {
+      endBlock("await", mistake);
       return;
     }
     let token: ReturnType<typeof blockToken>;
     try {
       token = blockToken(inner);
     } catch (error) {
-      if (!NO_BRANCH.test(inner)) addBranch(asRefusal(error));
-      else if (isOpening)
+      if (isOpening)
         push(
           start,
-          inner.startsWith("#each")
-            ? { src: "", item: "_", names: [], index: null }
-            : null,
+          inner.startsWith("#each") ? UNREAD_EACH : null,
           null,
           asRefusal(error),
         );
-      return;
-    }
-    if (!NO_BRANCH.test(inner)) {
-      addBranch(token);
       return;
     }
     switch (token?.t) {
@@ -715,52 +878,79 @@ function readAnswer(text: string): Contents {
         push(start, null, token.src, null);
         return;
       case "endeach":
-      case "endif": {
-        const isEach = token.t === "endeach";
-        // One that closes nothing is only text.
-        if (!open.some(({ each }) => (each !== null) === isEach)) return;
-        while (open.length > 0 && (open.at(-1)?.each !== null) !== isEach)
-          close(neverClosed());
-        close(null);
-      }
+        endBlock("each", mistake);
+        return;
+      case "endif":
+        endBlock("if", mistake);
     }
+  };
+
+  /** How many of the texts and comments in `page.hidden` were passed. */
+  let passed = 0;
+
+  /**
+   * Goes over the page up to a place, without the texts and comments before it.
+   * One that holds the place, or starts there, is passed over to its end, and so
+   * is each that follows it at once. A row of a million backticks can be half a
+   * million empty texts, and the reading would take up the rest of the row again
+   * after each.
+   *
+   * @param from - Where the reading is.
+   * @param to - The place.
+   * @returns Where to read on: the place, or the end of what holds it.
+   */
+  const passOver = (from: number, to: number): number => {
+    let reached = from;
+    for (
+      let part = page.hidden[passed];
+      part && part.start <= Math.max(reached, to);
+      part = page.hidden[passed]
+    ) {
+      passed++;
+      // A tag or a drawing that was read as a whole can hold some, too.
+      if (part.start < reached) continue;
+      conditions.pass(reached, part.start);
+      reached = part.end;
+    }
+    if (reached < to) conditions.pass(reached, to);
+    return Math.max(reached, to);
   };
 
   let at = 0;
   for (
-    let piece = matchFrom(PIECE, text, at);
+    let piece = ahead.search(PIECE, at);
     piece;
-    piece = matchFrom(PIECE, text, at)
+    piece = ahead.search(PIECE, at)
   ) {
     const [found] = piece;
     const start = piece.index;
-    conditions.pass(at, start);
+    const reached = passOver(at, start);
+    if (reached > start) {
+      at = reached;
+      continue;
+    }
     at = start + found.length;
     if (found === "<svg") {
-      let end: number | undefined;
+      let end = knownEnds.get(start);
       let template: WrittenDrawing["template"];
       try {
-        if (searched >= MAX_SEARCHED) throw neverEnds();
-        end = endOfDrawing(text, start, closeBrace);
-        template = readTemplate(text.slice(start, end));
-        at = end;
+        if (ahead.isUsedUp) throw givenUp();
+        end ??= ahead.endFrom(start, () => endOfDrawing(text, start));
+        template = readTemplate(ahead.slice(start, end));
       } catch (error) {
         template = asRefusal(error);
-        if (end !== undefined) at = end;
-        else {
-          // Found by its text alone when its braces or tags don't match: its
-          // own `</svg>`, or else the next drawing. Then this one was cut off,
-          // or it is only a word in a sentence, and what stands between the two
-          // may belong to the next one.
-          searched += text.length - start;
-          const next = matchFrom(SVG_TAG, text, at);
-          const isCutOff = next?.[0] === OPENS_SVG;
-          end = next
-            ? next.index + (isCutOff ? 0 : next[0].length)
-            : text.length;
-          if (isCutOff) doubtfulUntil = end;
-          else at = end;
-        }
+      }
+      if (end !== undefined) at = end;
+      else {
+        // Found by its text alone when its braces or tags don't match: its own
+        // `</svg>`, or else the next drawing. Then this one was cut off, or it
+        // is only a word in a sentence, and what stands between the two may
+        // belong to the next one.
+        const next = ahead.search(SVG_TAG, at);
+        const isCutOff = next?.[0] === OPENS_SVG;
+        end = next ? next.index + (isCutOff ? 0 : next[0].length) : text.length;
+        if (isCutOff) doubtfulUntil = end;
+        else at = end;
       }
       const drawing: WrittenDrawing = {
         type: "drawing",
@@ -772,27 +962,44 @@ function readAnswer(text: string): Contents {
       // One that was cut off has no end to look behind.
       if (at === end) conditions.addDrawing(drawing);
     } else if (found === "<!--") {
-      const end: number = hasOpenComment ? -1 : text.indexOf("-->", at);
-      hasOpenComment = end < 0;
-      if (end >= 0) at = end + 3;
-    } else if (found !== "{") at = endOfCode(start, found);
-    else {
-      const isTag = TAG_IN_BRACES.test(text.slice(start, start + 64));
-      if (!isTag && !text.startsWith("{/*", start)) {
-        conditions.openBrace(start);
-        continue;
+      at = ahead.after("-->", at) ?? at;
+    } else if (found === "{") {
+      const end = page.read(start);
+      const tag = matchAt(TAG_IN_BRACES, text, start)?.[0];
+      // Outside any block the word of a branch is only text.
+      const isBranch = open.length > 0 && matchAt(BRANCH, text, start) !== null;
+      if ((tag !== undefined || isBranch) && !ahead.isUsedUp) {
+        const isDefinition = tag?.includes("@") ?? false;
+        const close = endOfTag(start, end, isDefinition);
+        const inner =
+          close === null ? null : ahead.slice(start + 1, close).trim();
+        let isRead = inner !== null;
+        if (isBranch) isRead = addBranch(inner);
+        else if (tag !== undefined && inner !== null)
+          readTag(start, tag, inner);
+        else if (tag?.includes("#"))
+          pushMistaken(start, tag, "The tag of a block never closes");
+        if (isRead && close !== null) {
+          at = close + 1;
+          continue;
+        }
+        // Only its start counts, and reading goes on inside it.
       }
-      try {
-        const end = closeBrace(start);
-        at = end + 1;
-        if (isTag) readTag(start, text.slice(start + 1, end).trim());
-      } catch {
-        // A brace that never closes is only text.
-      }
-    }
+      // No expression, but what starts so is a comment all the same.
+      if (end === null && text.startsWith("{/*", start))
+        at = ahead.after("*/", at + 2) ?? at;
+      conditions.openBrace(start);
+    } else if (found.startsWith("<"))
+      // Only for what it hides; a drawing in it is found on the way.
+      page.read(start);
+    else at = code.endOf(start, found);
   }
-  conditions.pass(at, text.length);
-  while (open.length > 0) close(neverClosed());
+  passOver(at, text.length);
+  if (ahead.isUsedUp) conditions.giveUp();
+  for (let block = open.at(-1); block; block = open.at(-1)) {
+    if (ahead.isUsedUp) block.isDoubtful = false;
+    close(ahead.isUsedUp ? givenUp() : neverClosed());
+  }
   return top;
 }
 
@@ -810,6 +1017,20 @@ const neverClosed = () =>
  */
 const STEP_BUDGETS = 2;
 
+/**
+ * The steps a whole answer may use.
+ *
+ * Past 2^53 - 1 a number can no longer hold every whole number, so that taking
+ * one step off could change nothing. `maxSteps` may be as large as that, so the
+ * answer's share stops there, too. Nobody can wait for so many steps, so no
+ * answer notices.
+ *
+ * @param maxSteps - The steps of one drawing.
+ * @returns `STEP_BUDGETS` times as many, but no more than can be counted.
+ */
+export const stepsOfAnswer = (maxSteps: number): number =>
+  Math.min(maxSteps * STEP_BUDGETS, Number.MAX_SAFE_INTEGER);
+
 /** The same for the size of what is made. */
 const SIZE_BUDGETS = 3;
 
@@ -820,9 +1041,14 @@ const SIZE_BUDGETS = 3;
 const MAX_ANSWER = 2_000_000;
 
 /**
- * How many drawings and blocks of an answer are gone through or refused, each
- * round of a loop counted again. Without it a loop could give any number of
- * tiny ones.
+ * How many drawings and blocks of an answer are gone through, each round of a
+ * loop counted again. Without it a loop could give any number of tiny ones.
+ *
+ * Every drawing after that is refused with `too-much-work`, also one in a block
+ * that is broken; only one that never ends keeps its own reason. All are still
+ * in the list, since a caller must learn about every drawing of the text. What a
+ * loop has left is refused only once, so the list can't grow past what the
+ * answer's own length allows.
  */
 const MAX_PARTS = 50_000;
 
@@ -833,13 +1059,20 @@ const MAX_PARTS = 50_000;
  */
 const ROUND_COST = 64;
 
-/** What the blocks around a drawing add to its scope, from the outside in. */
+/** What the blocks around a drawing add to its names, from the outside in. */
 interface Layer {
   /** The variables of a loop's round. */
   names: Scope;
 
   /** The definitions beside the drawing or around it. */
-  definitions: WrittenDefinition[];
+  definitions: DefinitionList;
+
+  /**
+   * Tells this block, and this round of it, from all others. It is a part of
+   * what decides the random numbers of its definitions, so that each round has
+   * its own.
+   */
+  round: string;
 }
 
 /** One conversion of an answer. */
@@ -860,11 +1093,18 @@ class Run {
   /** How many more drawings and blocks may be gone through. */
   private parts = MAX_PARTS;
 
+  /** The refusal of every drawing in a broken block past `MAX_PARTS`. */
+  private readonly tooManyParts = tooMuchWork();
+
   /** The caller's names, without those the answer defines itself. */
   private readonly scope: Scope;
 
-  /** The definitions outside any block, by each name they give. */
-  private readonly byName = new Map<string, PlacedDefinition[]>();
+  /**
+   * What decides the random numbers of the answer's definitions, together with
+   * where each stands. It is another one each time an answer is converted, and
+   * stays the same for all of its drawings (random.ts).
+   */
+  private readonly seed = `${String(Math.random())}${String(Math.random())}`;
 
   /**
    * The blocks whose drawings were refused because nothing was left. A loop
@@ -881,26 +1121,20 @@ class Run {
    * @param maxSteps - The steps for each drawing, or undefined for the default.
    */
   constructor(
-    top: Contents,
+    private readonly top: Contents,
     scope: Scope,
     private readonly options: SvgOptions,
     maxSteps: number | undefined,
   ) {
     this.full = drawingBudget(maxSteps);
     this.budget = {
-      steps: this.full.steps * STEP_BUDGETS,
+      steps: stepsOfAnswer(this.full.steps),
       size: this.full.size * SIZE_BUDGETS,
       depth: 0,
     };
-    for (const definition of top.definitions)
-      for (const given of definition.written.names) {
-        const same = this.byName.get(given);
-        if (same) same.push(definition);
-        else this.byName.set(given, [definition]);
-      }
     // The caller's own names are the caller's to limit.
     const others = drawingBudget();
-    this.scope = withoutNames([...this.byName.keys()], scope, others);
+    this.scope = withoutNames(top.definitions.names, scope, others);
   }
 
   /**
@@ -924,14 +1158,13 @@ class Run {
    *
    * @param start - Where in the answer it stands.
    * @param layers - What the blocks around it add.
-   * @param work - What to do, given the budget, the names it can see and the
-   *   definitions of the answer.
+   * @param work - What to do, given the budget and what it can see.
    * @returns What `work` returned, or the refusal.
    */
   private withBudget<T>(
     start: number,
     layers: Layer[],
-    work: (budget: Budget, scope: Scope, resolver: Resolver) => T,
+    work: (budget: Budget, around: Surroundings) => T,
   ): T | ExprError {
     if (this.isSpent) return tooMuchWork();
     const { budget, full } = this;
@@ -943,10 +1176,10 @@ class Run {
     budget.size -= aside.size;
     const given = { ...budget };
     startNext(budget);
-    const resolver = this.resolverAt(start);
-    useDefinitions(budget, resolver);
     try {
-      return work(budget, scopeOf(this.scope, layers, budget), resolver);
+      const around = this.surroundingsOf(start, layers);
+      useDefinitions(budget, around.place?.find ?? (() => undefined));
+      return work(budget, around);
     } catch (error) {
       const isAnswerSpent =
         (budget.steps < 0 && given.steps < full.steps) ||
@@ -960,56 +1193,51 @@ class Run {
   }
 
   /**
-   * Finds the answer's definitions as a place in it sees them.
+   * What a place in the answer can see: the caller's names, the definitions
+   * outside any block, and what each block around the place adds.
    *
-   * An answer that defines a name again, for its next drawing, means the last
-   * one before that drawing. In the same way a definition means the last one
-   * before itself, wherever it is used. A name only defined further down is
-   * found, too.
+   * It is made anew for each budget, because a definition is worked out, and
+   * paid for, by the drawing that uses it. What a loop's round and the
+   * definitions of a block need is charged. Those outside any block are not
+   * gone through here, but looked up by name.
    *
-   * @param start - The place.
-   * @returns The resolver, for one drawing: it keeps what it has worked out.
+   * @param start - The place. It tells also which definitions of the blocks
+   *   around it stand before it, since the places in an answer count through.
+   * @param layers - What the blocks add.
+   * @returns The names and definitions.
+   * @throws {ExprError} With `too-much-work` when the budget runs out.
    */
-  private resolverAt(start: number): Resolver {
-    const found = new Map<WrittenDefinition, LazyDefinition>();
-
-    /**
-     * The resolver of one place.
-     *
-     * The nearest definition written before the place counts. It gets a
-     * resolver of its own, for the place where it is written, so the names in
-     * it mean what they mean there and not where it is used. One that was found
-     * before is the same object, so its line runs once for a drawing.
-     *
-     * @param place - Where the names are read.
-     * @returns The resolver.
-     */
-    const at = (place: number): Resolver => {
-      /** What it found by name, for the next time the name is read. */
-      const known = new Map<string, LazyDefinition>();
-      return (name) => {
-        const before = known.get(name);
-        if (before) return before;
-        const all = this.byName.get(name);
-        if (!all) return undefined;
-        const nearest = lastBefore(all, place);
-        if (!nearest) return undefined;
-        const { written } = nearest;
-        let definition = found.get(written);
-        if (!definition) {
-          definition = new LazyDefinition(
-            written,
-            this.scope,
-            this.budget,
-            at(nearest.start),
-          );
-          found.set(written, definition);
-        }
-        known.set(name, definition);
-        return definition;
-      };
-    };
-    return at(start);
+  private surroundingsOf(start: number, layers: Layer[]): Surroundings {
+    const { budget, top } = this;
+    let { scope, seed } = this;
+    const outermost = new RunningDefinitions(
+      top.definitions,
+      scope,
+      budget,
+      seed,
+    );
+    let place: DefinitionPlace | null = new DefinitionPlace(
+      outermost,
+      start,
+      null,
+    );
+    for (const { names, definitions, round } of layers) {
+      chargeNames(
+        budget,
+        Object.keys(scope).length + Object.keys(names).length,
+      );
+      // A copy without a prototype, as every scope is; create gives any.
+      scope = Object.assign(Object.create(null) as Scope, scope, names);
+      seed += `:${round}`;
+      ({ scope, place } = enterDefinitions(
+        definitions,
+        start,
+        { scope, place },
+        budget,
+        seed,
+      ));
+    }
+    return { scope, place };
   }
 
   /**
@@ -1036,8 +1264,12 @@ class Run {
    *
    * A drawing that could not be read has its refusal already. Any other is run
    * and finished with what is left of the answer's budget. The length of its
-   * SVG is then taken off the answer's size for good, because the result stays
-   * in memory until the caller gets the list.
+   * SVG is then charged to the answer, because the result stays in memory until
+   * the caller gets the list. It is charged to the answer and not to the
+   * drawing, whose own work is done by then. An SVG the answer can't pay is
+   * dropped, and the drawing refused like any other for which nothing is left:
+   * the finished SVG can be a few times longer than the markup that was paid
+   * for.
    *
    * @param drawing - The drawing.
    * @param layers - What the blocks around it add.
@@ -1047,24 +1279,31 @@ class Run {
     const svg =
       template instanceof ExprError
         ? template
-        : this.withBudget(start, layers, (budget, scope, resolver) =>
-            drawTemplate(template, budget, scope, this.options, resolver),
+        : this.withBudget(start, layers, (budget, around) =>
+            drawTemplate(template, budget, around, this.options),
           );
     if (svg instanceof ExprError) {
       this.drawings.push({ start, end, error: svg });
       return;
     }
-    // It is kept until the whole answer is done.
-    this.budget.size -= svg.length;
-    this.drawings.push({ start, end, svg });
+    try {
+      spend(this.budget, svg.length, 0);
+      this.drawings.push({ start, end, svg });
+    } catch {
+      // `spend` refuses for no other reason, and its message is about a single
+      // drawing. Below 0 means that it asked for more than there was.
+      this.budget.size = 0;
+      this.drawings.push({ start, end, error: tooMuchWork() });
+    }
   }
 
   /**
    * Refuses every drawing in a block, once each. That costs something, too: a
-   * loop could do it any number of times.
+   * loop could do it any number of times. Each is a part, and past `MAX_PARTS`
+   * it gets the same refusal as a drawing outside a block does there.
    *
    * @param block - The block.
-   * @param error - Why.
+   * @param error - Why, for those within the limit.
    */
   private refuse(block: AnswerBlock, error: ExprError): void {
     if (this.isSpent) {
@@ -1076,7 +1315,8 @@ class Run {
       else {
         this.parts--;
         const { start, end } = part;
-        this.drawings.push({ start, end, error });
+        const reason = this.parts > 0 ? error : this.tooManyParts;
+        this.drawings.push({ start, end, error: reason });
       }
   }
 
@@ -1102,14 +1342,14 @@ class Run {
     each: NonNullable<AnswerBlock["each"]>,
     layers: Layer[],
   ): void {
-    const rounds = this.withBudget(block.start, layers, (budget, scope) =>
+    const rounds = this.withBudget(block.start, layers, (budget, { scope }) =>
       listItems(evalInDrawing(each.src, scope, budget), budget).map(
         (item, i) => {
           spend(budget, ROUND_COST);
           // Several drawings see the item, and none may change it for the next.
           share(item);
           // A fallback in the pattern can use the names around the loop. As in
-          // `scopeOf`, create gives any.
+          // `surroundingsOf`, create gives any.
           chargeNames(budget, Object.keys(scope).length + each.names.length);
           const inner = Object.assign(Object.create(null) as Scope, scope);
           bindItem(each.item, item, inner, budget);
@@ -1129,14 +1369,15 @@ class Run {
     }
     const [branch] = block.branches;
     if (!branch) return;
-    const definitions = branch.body.written;
-    for (const names of rounds) {
+    const { definitions } = branch.body;
+    for (const [i, names] of rounds.entries()) {
       if (this.isSpent) {
         // One refusal of each drawing stands for all rounds that are left.
         this.refuse(block, tooMuchWork());
         return;
       }
-      this.show(branch.body.parts, [...layers, { names, definitions }]);
+      const round = `${String(block.start)}/${String(i)}`;
+      this.show(branch.body.parts, [...layers, { names, definitions, round }]);
     }
   }
 
@@ -1153,7 +1394,7 @@ class Run {
    * @param layers - What the blocks around it add.
    */
   private choose(block: AnswerBlock, layers: Layer[]): void {
-    const branch = this.withBudget(block.start, layers, (budget, scope) =>
+    const branch = this.withBudget(block.start, layers, (budget, { scope }) =>
       block.branches.find(
         ({ src }) => src === null || evalInDrawing(src, scope, budget),
       ),
@@ -1162,44 +1403,14 @@ class Run {
     else if (branch)
       this.show(branch.body.parts, [
         ...layers,
-        { names: {}, definitions: branch.body.written },
+        {
+          names: {},
+          definitions: branch.body.definitions,
+          round: String(block.start),
+        },
       ]);
   }
 }
-
-/**
- * Counts how many of some places stand before another one, by halving the list
- * again and again. An answer can define a name thousands of times and read it in
- * thousands of drawings, and no budget counts this search.
- *
- * @param all - The places, in order.
- * @param place - The other one.
- * @returns The count, which is also where in the list the first one stands that
- *   does not start before it.
- */
-function countBefore(all: readonly { start: number }[], place: number): number {
-  let low = 0;
-  let high = all.length;
-  while (low < high) {
-    const middle = Math.floor((low + high) / 2);
-    if ((all[middle]?.start ?? place) < place) low = middle + 1;
-    else high = middle;
-  }
-  return low;
-}
-
-/**
- * Finds the last of some places before another one.
- *
- * @param all - The places, in order.
- * @param place - The other one.
- * @returns The last that starts before it, or the first of all when none does;
- *   undefined for an empty list.
- */
-export const lastBefore = <T extends { start: number }>(
-  all: readonly T[],
-  place: number,
-): T | undefined => all[Math.max(0, countBefore(all, place) - 1)];
 
 /**
  * The refusal of a drawing that the others have left no work for.
@@ -1212,27 +1423,6 @@ const tooMuchWork = (): ExprError =>
       "large, or take more than twice maxSteps together",
     "too-much-work",
   );
-
-/**
- * The scope inside some blocks. It is made anew for each budget, because a
- * definition in a block is worked out, and paid for, by the drawing that uses
- * it.
- *
- * @param scope - The caller's names.
- * @param layers - What the blocks add.
- * @param budget - Who pays.
- * @returns The scope.
- */
-function scopeOf(scope: Scope, layers: Layer[], budget: Budget): Scope {
-  let inner = scope;
-  for (const { names, definitions } of layers) {
-    chargeNames(budget, Object.keys(inner).length + Object.keys(names).length);
-    // A copy without a prototype, as every scope is; create gives any.
-    inner = Object.assign(Object.create(null) as Scope, inner, names);
-    inner = defineIn(definitions, inner, budget);
-  }
-  return inner;
-}
 
 /**
  * Every drawing in a ChatGPT answer, as SVG files of their own.

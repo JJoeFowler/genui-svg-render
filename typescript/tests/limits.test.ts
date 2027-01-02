@@ -63,6 +63,28 @@ function milliseconds(run: () => unknown): number {
 
 describe("evalExpr", () => {
   /**
+   * A caller can use one budget for several expressions, and an answer does so
+   * for its drawings. After -Infinity or NaN nothing could be added up again.
+   * The shared cases count everything below 0 as 0, so they can't see it.
+   */
+  it.each([
+    "'x'.padEnd(Infinity)",
+    "'x'.padStart(Infinity, 'ab')",
+    "'ab'.repeat(1e308)",
+    "Array.from({length: Infinity})",
+  ])("evalExpr with %s leaves a number in the budget", (source) => {
+    // Arrange: a budget that is large enough for everything before the request.
+    const budget = { steps: 1000, size: 1000, depth: 0 };
+
+    // Act: ask for more than there can be.
+    const run = () => evalExpr(source, {}, budget);
+
+    // Assert: refused, and what is left is a whole number below 0.
+    expect(run).toThrow(ExprError);
+    expect(budget.size).toBe(-(2 ** 53));
+  });
+
+  /**
    * `flatMap` copies every array its function returns, so a short expression
    * returning one shared array thousands of times fills gigabytes unless each
    * copy is charged as it's made. Counting the calls shows when it stopped.

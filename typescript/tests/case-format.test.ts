@@ -172,6 +172,46 @@ describe("loadCases", () => {
       message: "budget is for expand only",
     },
     {
+      name: "a budget left of a drawing",
+      files: {
+        "a.jsonl": lines({
+          name: "d",
+          guards: "g",
+          op: "drawing",
+          markup: "<svg/>",
+          svg: "<svg/>",
+          budgetLeft: { steps: 1 },
+        }),
+      },
+      message: "budgetLeft is for expand only",
+    },
+    {
+      name: "a budget left that says nothing",
+      files: {
+        "a.jsonl": lines({
+          name: "d",
+          guards: "g",
+          expr: "1",
+          value: 1,
+          budgetLeft: {},
+        }),
+      },
+      message: "budgetLeft is empty",
+    },
+    {
+      name: "a budget left with an unknown field",
+      files: {
+        "a.jsonl": lines({
+          name: "d",
+          guards: "g",
+          expr: "1",
+          value: 1,
+          budgetLeft: { depth: 1 },
+        }),
+      },
+      message: "unknown budgetLeft field depth",
+    },
+    {
       name: "an answer that expects one SVG",
       files: {
         "a.jsonl": lines({
@@ -353,6 +393,49 @@ describe("runCase", () => {
         budget: { steps: 8_000_000, size: 5, depth: 0 },
       },
     });
+  });
+
+  /**
+   * What is left of the budget is the only sign of work that one package pays
+   * for and the other doesn't. A number below 0 only says that it ran out.
+   */
+  it.each([
+    { spent: { steps: 30, size: 2 }, left: { steps: 70, size: 3 } },
+    { spent: { steps: 30, size: 9 }, left: { steps: 70, size: 0 } },
+  ])("runCase with budgetLeft gives what $spent leaves", ({ spent, left }) => {
+    // Arrange: a case with a budget and what must be left of it, and a stand-in
+    // that takes a fixed amount from the budget and then refuses.
+    const { folder, loaded } = onlyCase({
+      "a.jsonl": lines({
+        name: "a",
+        guards: "g",
+        expr: "x",
+        budget: { steps: 100, size: 5 },
+        refuses: "unknown-name",
+        budgetLeft: left,
+      }),
+    });
+    const spender: Implementation = {
+      ...EVALUATOR_ONLY,
+      evalExpr: (_source, _scope, budget) => {
+        budget.steps -= spent.steps;
+        budget.size -= spent.size;
+        throw new StandInError("refused");
+      },
+    };
+
+    // Act: run it, and read what it expects.
+    const actual = runCase(folder, loaded, spender);
+    const expected = expectedOutcome(folder, loaded);
+
+    // Assert: both say what is left beside the refusal, so a wrong number would
+    // make the case fail.
+    expect(actual).toStrictEqual({
+      refused: true,
+      code: "unknown-name",
+      left,
+    });
+    expect(expected).toStrictEqual(actual);
   });
 
   /** A renderer's input read from a file must reach it as a reply holds it. */

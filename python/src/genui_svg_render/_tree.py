@@ -182,12 +182,16 @@ class Function:
         name: Its own name, by which it can call itself, or None.
         parameters: What it is given.
         body: What it gives back, or its statements.
+        changes_parameters: Whether the body is an expression with something in it that
+            may change a parameter. False for one with statements, whose parameters can
+            always be changed.
 
     """
 
     name: str | None
     parameters: Parameters
     body: Node | Block
+    changes_parameters: bool = False
 
 
 @dataclass(frozen=True, slots=True, eq=False)

@@ -8,10 +8,12 @@
  * with the same charges.
  */
 import {
+  changeCount,
   chargeCoercion,
   chargeScan,
   CONTAINER_COST,
   ExprError,
+  isSmall,
   logicalSize,
   NEW_KEY_COST,
   noteChange,
@@ -73,7 +75,8 @@ function placeIn(v: Value, length: number, missing: number): number {
  * @param v - The value after the `...`, or the list of a loop.
  * @param budget - The drawing's budget, charged for each item.
  * @returns A new array: an array's or set's items, a text's whole characters,
- *   what is left of an iterator, or an undefined for each empty place.
+ *   or what is left of an iterator. An empty place of `Array(n)` gives
+ *   undefined.
  * @throws {ExprError} With `bad-type` for any other value, `blocked` for an
  *   iterator that other code can see, or `too-much-work` when the budget runs
  *   out.
@@ -82,7 +85,7 @@ export function spreadable(v: Value, budget: Budget): Value[] {
   if (typeof v === "string" || Array.isArray(v)) {
     spend(budget, v.length);
     // isArray gives any[], hence the assertion. Array.from cuts a string into
-    // the same whole characters as spreading it.
+    // the same whole characters as spreading it. An empty place gives undefined.
     return typeof v === "string" ? Array.from(v) : [...(v as Value[])];
   }
   if (v instanceof DrawingSet) {
@@ -94,10 +97,6 @@ export function spreadable(v: Value, budget: Budget): Value[] {
     requireOwn(v, budget);
     return v.takeAll(budget);
   }
-  if (v instanceof EmptyPlaces) {
-    spend(budget, v.length);
-    return Array.from({ length: v.length }, () => undefined);
-  }
   throw new ExprError("Only arrays and strings can be spread", "bad-type");
 }
 
@@ -107,7 +106,8 @@ export function spreadable(v: Value, budget: Budget): Value[] {
  *
  * @param v - The list of a loop, or what a pattern takes apart.
  * @param budget - The drawing's budget, charged as `spreadable` does when the
- *   items have to be made first.
+ *   items have to be made first. An `Array(n)` is walked as it is, like any
+ *   array, so a loop sees what is filled in meanwhile.
  * @returns The value itself when it is an iterator, so that it stays where the
  *   loop left it, or a new one.
  * @throws {ExprError} As `spreadable` does.
@@ -165,8 +165,8 @@ export function makeArray(args: Value[], budget: Budget): Value {
  * @param refuseKey - Refuses a name an object may not have, or not with that
  *   value.
  * @returns The object.
- * @throws {ExprError} With `bad-type` when a pair is no array, and as
- *   `refuseKey` does.
+ * @throws {ExprError} With `bad-type` when a pair is no array or an `Array(n)`
+ *   that is not filled, and as `refuseKey` does.
  */
 export function objectFrom(
   entries: Value,
@@ -175,7 +175,7 @@ export function objectFrom(
 ): Value {
   const made: Record<string, Value> = {};
   for (const entry of spreadable(entries, budget)) {
-    if (!Array.isArray(entry))
+    if (!Array.isArray(entry) || entry instanceof EmptyPlaces)
       throw new ExprError("Object.fromEntries needs pairs", "bad-type");
     // isArray gives any[]; as Value[] both are checked below.
     const [key, value] = entry as Value[];
@@ -428,7 +428,8 @@ const replacing =
  * `padStart` or `padEnd`.
  *
  * The filling is repeated and cut off where the length is reached, and the
- * added characters are charged before they are made.
+ * added characters are charged before they are made. An endless length is
+ * charged like any other that is past the budget.
  *
  * @param isStart - Whether the filling goes before the text.
  * @returns The method.
@@ -540,7 +541,25 @@ define(Array.prototype, "shift", (self, _args, budget) => {
   return list.shift();
 });
 
-define(Array.prototype, "fill", (self, args, budget) => {
+/**
+ * `fill`, for an array and for the places of `Array(n)`: puts one value in
+ * every place, or in those between two, and gives the same array.
+ *
+ * Each place is charged for everything the value stands for, before any is
+ * filled. Sizes worked out before are forgotten, with one exception: an empty
+ * place counts for one, and so does a number, so `Array(5).fill(0)` changes no
+ * size. That is how most drawings start a list, and each measuring after a
+ * change is charged.
+ *
+ * @param self - The array.
+ * @param args - The value and the two places, the second one not included. A
+ *   negative place counts from the end.
+ * @param budget - The drawing's budget.
+ * @returns The same array.
+ * @throws {ExprError} With `blocked` when other code can see the array, or
+ *   `too-much-work` when the budget runs out.
+ */
+const fill: OwnMethod = (self, args, budget) => {
   const list = asArray(self);
   requireOwn(list, budget);
   const [value, from, to] = args;
@@ -550,10 +569,19 @@ define(Array.prototype, "fill", (self, args, budget) => {
     budget,
     Math.max(0, end - start) * Math.max(1, logicalSize(value, budget)),
   );
-  noteChange(budget);
-  return list.fill(value, start, end);
-});
+  if (!(list instanceof EmptyPlaces)) {
+    noteChange(budget);
+    return list.fill(value, start, end);
+  }
+  if (!list.isUntouched || !isSmall(value)) noteChange(budget);
+  list.fillPlaces(value, start, end);
+  return list;
+};
+define(Array.prototype, "fill", fill);
 
+// The items are paid for by `callNative`, before and after: for walking the array
+// and for returning it. No `noteChange`, because the same items in another order
+// have the same size.
 define(Array.prototype, "reverse", (self, _args, budget) => {
   const list = asArray(self);
   requireOwn(list, budget);
@@ -565,7 +593,12 @@ define(Array.prototype, "toReversed", (self) => [...asArray(self)].reverse());
 define(Array.prototype, "sort", (self, args, budget) => {
   const list = asArray(self);
   requireOwn(list, budget);
+  const before = changeCount(budget);
   sorted(list, args, budget).forEach((item, i) => (list[i] = item));
+  // Another order has the same size, as for `reverse`. But the comparison may have
+  // put something else in the list and had that measured, and now the old items
+  // are back. Without this a long text could be in it and count for nothing.
+  if (changeCount(budget) !== before) noteChange(budget);
   return list;
 });
 
@@ -663,35 +696,21 @@ const SET_METHODS = new Map([
 
 /** What can be called on empty places. */
 const PLACES_METHODS = new Map([
-  [
-    "fill",
-    named((self, args, budget) => {
-      const [value, from, to] = args;
-      // Filling a part would leave the rest empty.
-      if (from !== undefined || to !== undefined) throw refusedPlaces();
-      // As above, only for empty places.
-      const { length } = self as EmptyPlaces;
-      spend(budget, length * Math.max(1, logicalSize(value, budget)));
-      return Array.from({ length }, () => value);
-    }),
-  ],
-  [
-    "keys",
-    // Only their count is read, never an item.
-    named((self) => {
-      const { length } = self as EmptyPlaces;
-      return new ListIterator({ length }, "keys");
-    }),
-  ],
+  ["fill", named(fill)],
+  ["keys", named((self) => new ListIterator(asArray(self), "keys"))],
   [
     "join",
     named((self, args, budget) => {
+      // As above, only for empty places.
+      const places = self as EmptyPlaces;
+      // What is filled already would be left out of the text.
+      if (!places.isUntouched) throw refusedPlaces();
       const [separator] = args;
       refuseTextOfFunction(separator, budget);
       // As above, for any argument.
       // eslint-disable-next-line @typescript-eslint/no-base-to-string
       const between = separator === undefined ? "," : String(separator);
-      const count = Math.max(0, (self as EmptyPlaces).length - 1);
+      const count = Math.max(0, places.length - 1);
       spend(budget, count * between.length);
       return between.repeat(count);
     }),

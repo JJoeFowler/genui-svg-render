@@ -26,16 +26,18 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from genui_svg_render import Budget, ExprError, RefusalCode, to_valid_svg
+from genui_svg_render import Budget, ExprError, to_valid_svg
 from genui_svg_render._answer import find_drawings
-from genui_svg_render._containers import EmptyPlaces, JSSet, ListIterator, Scope
+from genui_svg_render._containers import JSSet, ListIterator, Scope
 from genui_svg_render._convert import scope_from_python
+from genui_svg_render._definitions import Surroundings
 from genui_svg_render._evaluator import evaluate
 from genui_svg_render._renderer import read_template, run_template
 from genui_svg_render._standalone import SvgOptions
 from genui_svg_render._text import from_units, to_units
 from genui_svg_render._values import (
     UNDEFINED,
+    EmptyPlaces,
     JSArray,
     JSFunction,
     JSNamespace,
@@ -170,8 +172,8 @@ def run_in_python(kind: str, source: str, limit: int, scope: Scope) -> object:
         scope: The names an expression can see.
 
     Returns:
-        Its result or refusal code, and the budget left. What is left of a budget that
-        ran out is not compared: where in the last charge it ended says nothing.
+        Its result or refusal code, and the budget left. Less than 0 counts as 0: how
+        far a budget is overdrawn depends on how the last charges are put together.
 
     """
     if kind == "answer":
@@ -183,13 +185,29 @@ def run_in_python(kind: str, source: str, limit: int, scope: Scope) -> object:
         if kind == "expression":
             outcome = {"result": encode(evaluate(units, scope, budget))}
         else:
-            markup = from_units(run_template(read_template(units), budget, {}))
+            markup = from_units(
+                run_template(read_template(units), budget, Surroundings({}))
+            )
             outcome = {"result": to_valid_svg(markup)}
     except ExprError as refusal:
         outcome = {"refuses": refusal.code.value}
-        if refusal.code is RefusalCode.TOO_MUCH_WORK:
-            return outcome
-    return {**outcome, "left": [budget.steps, budget.size]}
+    return {**outcome, "left": left_over(budget.steps, budget.size)}
+
+
+def left_over(steps: int, size: int) -> list[int]:
+    """Say what is left of a budget, for a comparison.
+
+    Args:
+        steps: The steps left, below 0 when more were asked for.
+        size: The size left, likewise.
+
+    Returns:
+        Both, with 0 for less than 0. When the steps ran out, only that is compared:
+        this package takes the steps of several parts of an expression at once, so it
+        can end before a charge for size that the other one still makes.
+
+    """
+    return [0, 0] if steps < 0 else [steps, max(0, size)]
 
 
 def run_answer(source: str, limit: int, scope: Scope) -> object:
@@ -253,8 +271,8 @@ def compare_run(seed: int, count: int) -> tuple[int, list[Difference]]:
         expected = {
             key: case[key] for key in ("result", "refuses", "left") if key in case
         }
-        if case.get("refuses") == RefusalCode.TOO_MUCH_WORK.value:
-            del expected["left"]
+        if "left" in expected:
+            expected["left"] = left_over(*expected["left"])
         actual = run_in_python(case["kind"], case["source"], case["limit"], scope)
         if as_text(actual) != as_text(expected):
             differences.append(

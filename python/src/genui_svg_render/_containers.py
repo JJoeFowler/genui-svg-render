@@ -82,7 +82,7 @@ class Definition(ABC):
 
 
 # What a name in a scope stands for.
-type Named = Value | Variable | Definition
+type Named = Value | Variable
 
 # The names an expression can see.
 type Scope = dict[str, Named]
@@ -294,53 +294,6 @@ class ListIterator(JSNamespace):
         return [JSArray((float(place), item)) for place, item in enumerate(left, start)]
 
 
-class EmptyPlaces(JSNamespace):
-    """What ``Array(5)`` gives before it is filled: five places with nothing in them.
-
-    In JavaScript that is an array whose ``map`` calls nothing, which surprises people.
-    Here it has only the uses that make sense: filling it, spreading it, joining it,
-    looping over it and asking for its keys or length. Any other use is refused.
-
-    Attributes:
-        length: How many places.
-
-    """
-
-    __slots__ = ("length",)
-
-    def __init__(self, length: int) -> None:
-        """Make the places, without setting any memory aside.
-
-        Args:
-            length: How many, already charged for.
-
-        """
-        super().__init__("Array", {})
-        self.length = length
-
-    def to_text(self) -> str:
-        """Refuse to become text.
-
-        Returns:
-            Nothing: it never returns.
-
-        Raises:
-            ExprError: Always.
-
-        """
-        raise refused_places()
-
-
-def refused_places() -> ExprError:
-    """Make the refusal of an ``Array(5)`` used before it is filled.
-
-    Returns:
-        The error, to be raised.
-
-    """
-    return ExprError("Array(n) must be filled before it is used", RefusalCode.BAD_TYPE)
-
-
 def share(value: object) -> None:
     """Mark everything that can be reached from a value as never to be changed.
 
@@ -444,8 +397,8 @@ def spread_items(budget: Budget, value: Value) -> list[Value]:
 
     Args:
         budget: The drawing's budget, charged for each.
-        value: An array or a set, a text, whose items are its whole characters, what is
-            left of an iterator, or empty places, which give undefined.
+        value: An array or a set, a text, whose items are its whole characters, or what
+            is left of an iterator. An empty place of ``Array(n)`` gives undefined.
 
     Returns:
         The items, in a new list.
@@ -468,9 +421,6 @@ def spread_items(budget: Budget, value: Value) -> list[Value]:
         # Reading it uses it up, which is a change like any other.
         require_own(value, budget)
         return value.take_all(budget)
-    if isinstance(value, EmptyPlaces):
-        spend(budget, value.length)
-        return [UNDEFINED] * value.length
     raise ExprError("Only arrays and strings can be spread", RefusalCode.BAD_TYPE)
 
 
@@ -481,7 +431,8 @@ def items_of(budget: Budget, value: Value) -> ListIterator:
 
     Args:
         budget: The drawing's budget, charged as ``spread_items`` does when the items
-            have to be made first.
+            have to be made first. An ``Array(n)`` is walked as it is, like any array,
+            so a loop sees what is filled in meanwhile.
         value: The list of a loop, or what a pattern takes apart.
 
     Returns:

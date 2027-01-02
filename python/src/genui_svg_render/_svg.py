@@ -20,6 +20,7 @@ from collections.abc import Mapping
 from genui_svg_render._answer import AnswerDrawing, find_drawings
 from genui_svg_render._budget import DEFAULT_MAX_STEPS, Budget, drawing_budget
 from genui_svg_render._convert import scope_from_python
+from genui_svg_render._definitions import Surroundings
 from genui_svg_render._errors import refusing
 from genui_svg_render._renderer import read_template, run_template
 from genui_svg_render._standalone import SvgOptions, draw_template, make_standalone
@@ -43,8 +44,9 @@ def genui_svg_to_svg(
         scope: Names the drawing uses that it doesn't define itself, with their values,
             as for ``eval_expr``. They are copied, so the drawing can't change them.
         max_steps: How many steps of work it may take before it is refused with
-            ``too-much-work``: a whole number from 1 up. Lower it where a drawing must
-            be done soon, and raise it for one that needs more.
+            ``too-much-work``: a whole number from 1 up to 2^53 - 1. Lower it where a
+            drawing must be done soon, and raise it for one that needs more. It limits
+            counted steps and not seconds.
 
     Returns:
         The SVG. It is not sanitized.
@@ -66,7 +68,9 @@ def genui_svg_to_svg(
     options = options or SvgOptions()
     page = (to_units(options.ink), to_units(options.font))
     return from_units(
-        draw_template(read_template(to_units(markup)), budget, names, page)
+        draw_template(
+            read_template(to_units(markup)), budget, Surroundings(names), page
+        )
     )
 
 
@@ -90,7 +94,8 @@ def drawings_in_answer(
         options: The color and font to use where a drawing leans on the page.
         scope: Names the drawings can see, as for ``genui_svg_to_svg``.
         max_steps: How many steps of work each drawing may take, as for
-            ``genui_svg_to_svg``. All together may take twice as many.
+            ``genui_svg_to_svg``. All together may take twice as many, and at most
+            2^53 - 1.
 
     Returns:
         The drawings in the order the page shows them, each with its place in the answer
@@ -142,7 +147,7 @@ def expand_template(
         run_template(
             read_template(to_units(markup)),
             drawing_budget() if budget is None else budget,
-            scope_from_python(scope or {}),
+            Surroundings(scope_from_python(scope or {})),
         )
     )
 

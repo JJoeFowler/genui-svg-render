@@ -10,8 +10,6 @@ from genui_svg_render._budget import (
 )
 from genui_svg_render._containers import (
     ArrayNamespace,
-    EmptyPlaces,
-    refused_places,
 )
 from genui_svg_render._errors import ExprError, RefusalCode
 from genui_svg_render._methods import (
@@ -22,12 +20,14 @@ from genui_svg_render._operators import charge_conversion, is_object
 from genui_svg_render._own_methods import make_array
 from genui_svg_render._values import (
     UNDEFINED,
+    EmptyPlaces,
     JSArray,
     JSFunction,
     JSNamespace,
     Value,
     is_small,
     logical_size,
+    refused_places,
     to_number,
 )
 

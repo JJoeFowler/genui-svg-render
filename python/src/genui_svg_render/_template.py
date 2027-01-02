@@ -8,10 +8,14 @@ from __future__ import annotations
 
 import re
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from genui_svg_render._budget import drawing_budget
-from genui_svg_render._definitions import WrittenDefinition, read_definition
+from genui_svg_render._definitions import (
+    DefinitionList,
+    WrittenDefinition,
+    read_definition,
+)
 from genui_svg_render._errors import ExprError, RefusalCode
 from genui_svg_render._parser import parse_pattern
 from genui_svg_render._raw_sections import RawSections
@@ -223,7 +227,7 @@ class EachBlock:
     """
 
     tag: EachTag
-    body: list[TemplateNode]
+    body: TemplateBody
 
 
 @dataclass(frozen=True, slots=True)
@@ -236,10 +240,37 @@ class IfBlock:
 
     """
 
-    branches: list[tuple[str | None, list[TemplateNode]]]
+    branches: list[tuple[str | None, TemplateBody]]
 
 
 type TemplateNode = Markup | Expression | WrittenDefinition | EachBlock | IfBlock
+
+
+@dataclass(eq=False)
+class TemplateBody:
+    """What a drawing or one of its blocks holds.
+
+    Attributes:
+        nodes: The nodes, in order.
+        definitions: The definitions among them, each with its place in ``nodes``. They
+            are listed here while the template is read, since every round of a loop
+            needs them.
+
+    """
+
+    nodes: list[TemplateNode] = field(default_factory=list)
+    definitions: DefinitionList = field(default_factory=DefinitionList)
+
+    def add(self, node: TemplateNode) -> None:
+        """Add a node after those already there.
+
+        Args:
+            node: The node.
+
+        """
+        if isinstance(node, WrittenDefinition):
+            self.definitions.add(len(self.nodes), node)
+        self.nodes.append(node)
 
 
 def _bad_template(message: str) -> ExprError:
@@ -482,7 +513,7 @@ def _each_tag(head: str) -> EachTag:
 # ---------- tree ----------
 
 
-def build_tree(tokens: list[TemplateToken]) -> list[TemplateNode]:
+def build_tree(tokens: list[TemplateToken]) -> TemplateBody:
     """Nest a template's tokens.
 
     It goes through the tokens once and keeps the blocks open now in a list. Each node
@@ -501,25 +532,25 @@ def build_tree(tokens: list[TemplateToken]) -> list[TemplateNode]:
             broken template is refused, not drawn wrong.
 
     """
-    tree: list[TemplateNode] = []
+    tree = TemplateBody()
     # The blocks open now, the innermost last, and where the next node goes.
     open_blocks: list[EachBlock | IfBlock] = []
-    nodes = tree
+    current = tree
     for token in tokens:
         innermost = open_blocks[-1] if open_blocks else None
         match token:
             case Markup() | Expression() | WrittenDefinition():
-                nodes.append(token)
+                current.add(token)
             case EachTag() | IfTag():
                 block: EachBlock | IfBlock
-                body: list[TemplateNode] = []
+                body = TemplateBody()
                 if isinstance(token, EachTag):
                     block = EachBlock(token, body)
                 else:
                     block = IfBlock([(token.source, body)])
-                nodes.append(block)
+                current.add(block)
                 open_blocks.append(block)
-                nodes = body
+                current = body
                 # The template itself counts as one.
                 if len(open_blocks) >= _MAX_BLOCKS:
                     raise ExprError("Blocks nested too deeply", RefusalCode.TOO_DEEP)
@@ -529,28 +560,28 @@ def build_tree(tokens: list[TemplateToken]) -> list[TemplateNode]:
                 last_condition, _ = innermost.branches[-1]
                 if last_condition is None:
                     raise _bad_template("A branch after {:else}")
-                nodes = []
-                innermost.branches.append((condition, nodes))
+                current = TemplateBody()
+                innermost.branches.append((condition, current))
             case EndTag(word):
                 expected = EachBlock if word == "each" else IfBlock
                 if not isinstance(innermost, expected):
                     raise _bad_template(f"Unexpected {{/{word}}}")
                 open_blocks.pop()
-                nodes = _innermost_nodes(open_blocks, tree)
+                current = _innermost_body(open_blocks, tree)
     if open_blocks:
         name = "each" if isinstance(open_blocks[-1], EachBlock) else "if"
         raise _bad_template(f"Unclosed {{#{name}}}")
     return tree
 
 
-def _innermost_nodes(
-    open_blocks: list[EachBlock | IfBlock], tree: list[TemplateNode]
-) -> list[TemplateNode]:
+def _innermost_body(
+    open_blocks: list[EachBlock | IfBlock], tree: TemplateBody
+) -> TemplateBody:
     """Find where the next node goes after a block has closed.
 
     Args:
         open_blocks: The blocks still open.
-        tree: The nodes outside any block.
+        tree: What stands outside any block.
 
     Returns:
         The body of the innermost block, or its last branch.

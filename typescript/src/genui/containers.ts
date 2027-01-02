@@ -107,7 +107,8 @@ export class DrawingSet {
 
   /**
    * What JSON shows of a set, which is nothing. Without this, a list of keys
-   * for `JSON.stringify` could ask for the members of this class.
+   * for `JSON.stringify` could ask for the members of this class. A drawing's
+   * replacer still gets the set itself (`boundedStringify` in expr.ts).
    *
    * @returns An empty object.
    */
@@ -222,32 +223,65 @@ export class ListIterator {
 }
 
 /**
- * What `Array(5)` gives before it is filled: five places with nothing in them.
- * In JavaScript that is an array whose `map` calls nothing, which surprises
- * people. Here it has only the uses that make sense: filling it, spreading it,
- * joining it, looping over it and asking for its keys or length. Any other use
- * is refused.
+ * What `Array(5)` gives before it is filled: an array of five places with
+ * nothing in them.
+ *
+ * In JavaScript its `map` calls nothing, which surprises people. Here it has
+ * only the uses that make sense: filling it, spreading it, joining it, looping
+ * over it and asking for its keys or length. Any other use is refused, so code
+ * that takes an array has to ask first whether it is one of these.
+ *
+ * It is a real array with holes, as in JavaScript, because filling it has to
+ * change the array that the drawing already holds and not give another one:
+ * after `const a = Array(2); const b = a; a.fill(7)` both names see the sevens.
+ * Once no place is empty any more, `fillPlaces` turns this same object into an
+ * ordinary array. While only a part is filled, the rest can still be filled, and
+ * spreading or looping gives undefined for what is empty.
  */
-export class EmptyPlaces {
-  /** How many places. */
-  readonly #length: number;
+export class EmptyPlaces extends Array<Value> {
+  /** How many places have nothing in them yet. */
+  #empty: number;
 
   /**
-   * Makes the places, without setting any memory aside.
+   * Makes the places.
    *
    * @param length - How many, a whole number already charged for.
    */
   constructor(length: number) {
-    this.#length = length;
+    super(length);
+    this.#empty = length;
   }
 
   /**
-   * How many places there are.
+   * Whether nothing was filled so far.
    *
-   * @returns The count.
+   * @returns True for the places as `Array(n)` made them.
    */
-  get length(): number {
-    return this.#length;
+  get isUntouched(): boolean {
+    return this.#empty === this.length;
+  }
+
+  /**
+   * Puts one value in every place from one to another.
+   *
+   * Every place of the stretch is asked whether it was empty, so that filling
+   * it again counts it only once. That is no more work than the filling itself,
+   * which the caller has charged. When no empty place is left, the object gets
+   * the prototype of an ordinary array and is one from then on, also for
+   * whoever had it before. `Array(0)` has none from the start, so any filling
+   * turns it into `[]`.
+   *
+   * @param value - The value.
+   * @param start - The first place.
+   * @param end - The place after the last one; nothing is filled when it is not
+   *   past `start`.
+   */
+  fillPlaces(value: Value, start: number, end: number): void {
+    for (let place = start; place < end; place++) {
+      if (!(place in this)) this.#empty--;
+      this[place] = value;
+    }
+    if (this.#empty === 0) Object.setPrototypeOf(this, Array.prototype);
   }
 
   /**
@@ -256,17 +290,7 @@ export class EmptyPlaces {
    * @returns Nothing: it always throws.
    * @throws {ExprError} With `bad-type`.
    */
-  toString(): string {
-    throw refusedPlaces();
-  }
-
-  /**
-   * Refuses to become JSON.
-   *
-   * @returns Nothing: it always throws.
-   * @throws {ExprError} With `bad-type`.
-   */
-  toJSON(): string {
+  override toString(): string {
     throw refusedPlaces();
   }
 }
@@ -327,8 +351,6 @@ export function share(value: Value): void {
   const waiting: Value[] = [value];
   while (waiting.length > 0) {
     const next = waiting.pop();
-    // A definition shares what it gives once it is worked out.
-    if (next instanceof Definition) continue;
     if (typeof next === "function") {
       const scope = FUNCTION_SCOPES.get(next);
       if (!scope || SHARED.has(scope)) continue;

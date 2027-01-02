@@ -53,15 +53,22 @@ The `<svg>` alone can't be drawn, because `heights` is unknown. There are two wa
 **Give the whole answer** to `drawingsInAnswer` in TypeScript or `drawings_in_answer` in Python. It returns every drawing in the text, in order, each with its place and either its SVG or the reason it was refused. One that fails doesn't stop the others. The function reads these things around a drawing, and passes over the rest of the page, such as cards and buttons:
 
 - `{@body const …}` and `{@module const …}`, also with `function name(…) { … }` or without the word `body`. A definition can use others, before or after it. It sees the names where it's written, as in JavaScript: a drawing with a `scale` of its own changes nothing for a definition outside that uses the answer's `scale`. It's worked out when a drawing first needs it, so a mistake in one refuses only the drawings that use it.
+- A name that is defined again. ChatGPT does that for its next drawing, although JavaScript refuses it. The definitions count from the top to the bottom: a name means the last definition before the place where it's used, or the first one after it when there is none before. A definition is such a place too, and a function in it keeps what it saw there. The same holds for definitions inside a drawing and inside an `{#each}` or an `{#if}`. What a block defines counts only in that block.
 - `const [value, setValue] = DIL.useState(first)`, which is how ChatGPT writes a slider or a choice. The picture shows the first value, and the setter does nothing. `DIL.useMemo(() => value, […])` gives its value.
 - `{#each}` and `{#if}` around a drawing. A drawing inside a loop gives one SVG for every round, all with the same place in the text. One that no condition shows isn't in the list.
 
 Some conditions around a drawing can't be followed. Showing its drawings all the same could give a wrong picture, such as two that exclude each other side by side. So they are refused with `bad-template`:
 
-- the drawings of an `{#if}` with a branch that isn't known, such as `{:elseif b}` or `{else}`, or with one after `{:else}`, and the drawings of an `{#each}` with an `{:else}`;
-- a drawing that stands directly in a condition as JSX writes it: `{a ? (<svg>…</svg>) : (<svg>…</svg>)}` or `{a && (<svg>…</svg>)}`. This counts only when the brace closes and the condition stands right beside the drawing, so a stray `{` in a sentence costs nobody a picture. A condition around a larger piece of the page that holds a drawing, such as `{a && (<div><svg>…</svg></div>)}`, and a loop such as `{list.map(x => (<svg>…</svg>))}` aren't recognized: the drawing is shown once.
+- the drawings of an `{#if}` with a branch that isn't known, or with one after `{:else}`, the drawings of an `{#each}` with an `{:else}`, and those of an `{#await}`. In an open block, whatever can only be meant as a branch counts as one: a colon with a word, a number or nothing after it, such as `{:elseif b}`, `{:otherwise}` or `{:}`, and `else`, `elseif`, `elsif` or `elif` as a whole word, such as `{else}`, `{elsif b}`, `{@else}` or `{/else}`. An expression such as `{elsewhere}` and a sign such as `{:)}` don't. Outside any block such a word is only text, and a drawing in its braces is drawn;
+- the drawings of a block with a tag that never closes. For a branch, as in `{#if a}…{:else it's}…{/if}`, where the apostrophe starts a text without an end, these are all drawings of the block. An opening tag such as `{#if it's false}` refuses what stands between it and its `{/if}`. When no such end comes, and it isn't in another block, it's a word in a sentence and costs nothing, as in "Svelte has {#if for this";
+- the drawings of a block with space after the `#` or `/` of a tag, such as `{# if a}…{/if}` or `{#if a}…{/ if}`. Inside a drawing such a tag is refused, too. Without an end, `{# if a}` is a word in a sentence like the one above;
+- a drawing that stands directly in a condition as JSX writes it: `{a ? (<svg>…</svg>) : (<svg>…</svg>)}` or `{a && (<svg>…</svg>)}`. This counts only when the brace closes and the condition stands right beside the drawing, with nothing but comments and parentheses between, so a stray `{` in a sentence costs nobody a picture. A condition around a larger piece of the page that holds a drawing, such as `{a && (<div><svg>…</svg></div>)}`, one that decides what a function returns, such as `if (a) return <svg>…</svg>`, and a loop such as `{list.map(x => (<svg>…</svg>))}` aren't recognized: each drawing is shown once. Neither is a condition with something else beside the drawing, such as a type in `{a && <svg>…</svg> as any}` or a comma in `{a && (b, <svg>…</svg>)}`, and one can be missed when a tag that never closes stands before the drawing in the same braces.
 
-A drawing in a code block, in inline code, or in an HTML comment is an example and not a drawing, so it's left out. One whose `</svg>` is missing, because the answer was cut off, is refused with `bad-template`.
+A drawing in a code block, in inline code, or in an HTML comment is an example and not a drawing, so it's left out. Code blocks and inline code are found as [CommonMark](https://spec.commonmark.org/0.31.2/) describes them, also in lists and quotations: a block ends with the list item or quotation it stands in, and inline code with its paragraph. Two things differ. Text that is code only because it's indented by four columns or more is not left out, because parts of the page are often indented that far. And a code block right after a tag of the page counts, though CommonMark sees none there.
+
+A drawing in a text of the page is left out, too, because the page shows its source or uses it for something else: in the quotes of an attribute, as in `<Card title="<svg>…</svg>">`, and in a text, template literal, regular expression, or comment inside braces, as in `{"<svg>…</svg>"}`. A drawing that is itself a value, as in `<Card icon={<svg>…</svg>}>`, counts, and so does one in the text of `{@html "…"}`. In an ordinary sentence, apostrophes, quotes, `<`, and `{` mean nothing: a tag or brace counts only when all of it, up to its end, can be read as one. Where that isn't clear, the drawing is shown. So a mistake in a tag counts for the whole tag: when an attribute of it can't be read, a drawing in the text of an earlier one is drawn. And a sentence that happens to be right code can hide a drawing: in `Type '{' <svg>…</svg> and '}' after it.` on one line, the brace holds a text.
+
+A `<!--` without its `-->` is only text, so that one stray mark doesn't cost you every drawing after it. One whose `</svg>` is missing, because the answer was cut off, is refused with `bad-template`.
 
 **Give the values yourself,** in the option `scope`, when your program knows them. A drawing can read them but not change them. Where the answer or the drawing defines the same name itself, its own definition counts.
 
@@ -85,9 +92,11 @@ These parts of JavaScript work, with the results JavaScript gives. The one known
 | Sets, made with `new Set(…)` | `add` `has`, and `size` |
 | Everywhere | `Math` with the functions and constants of ES2024, `Number`, `String`, `Boolean`, `parseInt`, `parseFloat`, `isNaN`, `isFinite`, `String.fromCharCode`, `String.fromCodePoint`, `Array(5)`, `Array.from`, `Array.isArray`, `Array.of`, `Object.keys`, `Object.values`, `Object.entries`, `Object.fromEntries`, `JSON.stringify` |
 
-`replace` and `replaceAll` look for plain text. `toLocaleString()` writes a number as English does, such as `1,234.5`. `Array(5)` has five empty places, which can be filled, spread, joined, looped over, or asked for their `keys()`.
+`replace` and `replaceAll` look for plain text. `toLocaleString()` writes a number as English does, such as `1,234.5`. `Array(5)` has five empty places, which can be filled, spread, joined, looped over, or asked for their `keys()`. `fill` fills that same array, so every name for it sees the values, and from then on it's an array like any other. When `fill` gets only a part of the places, the others stay empty: the array can still be filled, spread, and looped over, and anything else is refused, such as setting a single place, `join()`, or `map()`, which passes over empty places in JavaScript.
 
-`Math.random()` works, so a drawing that uses it comes out differently each time.
+`toUpperCase()` and `toLowerCase()` know the letters that the Unicode version of the JavaScript engine or of Python has. For a letter that is newer than that, such as one of a script added in the last few years, the two packages can differ, and so can two versions of Node.js or of Python: an older one leaves the letter as it is. Nothing in the library evens that out, because it would need a list of all letters of its own.
+
+`Math.random()` works, so a drawing that uses it comes out differently each time. In a whole answer, a definition around the drawings has one value for all of them, as on the page: two drawings that use `{@body const stars = …}` show the same stars. In a loop around drawings, each round has its own. A `Math.random()` in a drawing itself, or in a function that the drawing calls, gives another number each time.
 
 ### Functions with statements
 
@@ -122,23 +131,31 @@ These are JavaScript, and are refused all the same. The list isn't complete; any
 
 A few characters can ask for an endless amount of work, such as a loop inside a loop inside a loop. So a drawing that goes over one of these limits is refused.
 
+These limits are amounts that the library counts. They are exact, and the same on every computer and in both packages. How much time and memory a counted amount takes is another matter: the library measures neither, and the times and sizes [below](#how-long-a-drawing-may-take) were measured on one computer. Only the program that calls the library can set a hard limit on them, such as a timeout for a worker or a limit on the memory of a process.
+
 | Limit | Value |
 | --- | --- |
 | Characters of markup, before and after the template runs, and given to `toValidSvg` | 2,000,000 |
 | Characters of an answer given to `drawingsInAnswer` | 2,000,000 |
 | Steps of work, for a whole drawing | 85,000,000, or what you [set](#how-long-a-drawing-may-take) |
 | Size of what is made, for a whole drawing | 8,000,000 |
-| Steps for a whole answer | Twice those of one drawing |
+| Steps for a whole answer | Twice those of one drawing, but at most 2^53 - 1 |
 | Size for a whole answer | Three times that of one drawing |
 | Drawings and blocks of an answer, each round of a loop counted again | 50,000 |
-| Characters of an answer that are searched for the ends of drawings that never end | 16,000,000 |
+| Characters of an answer looked at ahead, to find where its tags, drawings, and comments end | 16,000,000 |
 | Blocks inside each other | 63 |
 | Calls of the drawing's own functions inside each other | 64 |
 | Definitions that need each other | 64 |
 | Brackets inside each other | 98 |
 | Lists inside each other in `JSON.stringify` with a function that replaces values | 500 |
 
-Every step a function takes, every round of a loop, and every call counts as a step. So does what stands around a drawing in an answer: the definitions it uses, the loops and conditions, and a function that such a loop made, whenever the drawing calls it. A few calculations take much longer than others, so they count for more steps: a power such as `x ** 0.7` for eight more, `Math.sin`, `Math.cos`, and `Math.tan` of an angle beyond 823,549 too, the functions of `Math` that add up a series, such as `Math.exp` and the sine of an ordinary angle, for one more, and reading a number from text and `JSON.stringify` for three more. Steps keep the time within bounds, and size keeps the memory. Every item, character, and object counts for some size, and so does every name that a drawing works out for a property, as in `o[i / 7] = 0`. A function counts for more, because it keeps the variables around it. Only the steps can be set for a drawing. For `expandTemplate` and `evalExpr` both can, in a `Budget`.
+Asking for more than is left uses up what is left, whether it's a little too much or an endless amount, as in `'x'.padEnd(Infinity)`. So such a drawing uses up its own share of the answer's limit, which is what one drawing may use. One of them leaves enough for the others. But after two drawings that reach the limit on steps, or three that reach the one on size, nothing is left, and every drawing after them is refused. The finished SVGs count for the size of the answer too, and one that no longer fits is refused.
+
+When a whole answer reaches its limit on steps, on size, or on drawings and blocks, each drawing after that is still in the list, refused with `too-much-work`. Of the rounds a loop has left then, only one is listed.
+
+To know where something ends, the library looks ahead in the answer, and sometimes reads the same characters again. An ordinary answer needs each of its characters about twice, so it doesn't come near the limit, 16,000,000 characters looked at. One made to be slow reaches that, and so can a very long one that names `<svg>` outside code far more than a hundred times. The library then gives the answer up at that place. What was finished before is shown. Every later drawing is in the list, refused with `too-much-work`, and the drawings of a block or a condition that is still open are refused, too. Definitions after that place aren't read. So if one of them has the name of a value you gave in `scope`, the finished drawings before it show your value.
+
+Every step a function takes, every round of a loop, and every call counts as a step. So does what stands around a drawing in an answer: the definitions it uses, the loops and conditions, and a function that such a loop made, whenever the drawing calls it. A few calculations take much longer than others, so they count for more steps: a power such as `x ** 0.7` for eight more, `Math.sin`, `Math.cos`, and `Math.tan` of an angle beyond 823,549 too, the functions of `Math` that add up a series, such as `Math.exp` and the sine of an ordinary angle, for one more, and reading a number from text and `JSON.stringify` for three more. Steps stand for time, and size for memory. Every item, character, and object counts for some size, and so does every name that a drawing works out for a property, as in `o[i / 7] = 0`. A function counts for more, because it keeps the variables around it. Only the steps can be set for a drawing. For `expandTemplate` and `evalExpr` both can, in a `Budget`.
 
 The finished SVG can be a few times longer than the markup, because an `&` alone becomes `&amp;`.
 
@@ -146,14 +163,14 @@ The finished SVG can be a few times longer than the markup, because an `&` alone
 
 The library's aim is to show what ChatGPT showed. Its drawings can be elaborate: some work out thousands of points, one by one. So the limit on steps is high on purpose, at five times what the heaviest real drawing we know needs. That is [`celestial-engine`](../cases/gallery/celestial-engine.genui), one of the shared cases, with about 16,700,000 steps and a size of 4,500,000. Most drawings need less than a hundredth of the limit and are done in a moment. When you export a chat, a few more seconds for a beautiful picture are well spent.
 
-A caller can change the limit with `maxSteps` in TypeScript and `max_steps` in Python. It is any whole number from 1 up:
+A caller can change the limit with `maxSteps` in TypeScript and `max_steps` in Python. It is any whole number from 1 to 9,007,199,254,740,991 (2^53 - 1), the largest up to which JavaScript can count one by one:
 
 ```text
 genuiSvgToSvg(template, { maxSteps: 8_000_000 })
 genui_svg_to_svg(template, max_steps=8_000_000)
 ```
 
-This is how long the slowest drawing we know took on a desktop computer. It was made to be slow. A real one takes about half as long for the same number of steps, or less. The time doesn't always grow with the limit, because some drawings reach the limit on size first.
+This is how long the slowest drawing we know took on one desktop computer. These are measured times and no promise: another computer, or one that is busy, takes longer. The drawing was made to be slow. A real one takes about half as long for the same number of steps, or less. The time doesn't always grow with the limit, because some drawings reach the limit on size first.
 
 | `maxSteps` | TypeScript | Python |
 | --- | --- | --- |
@@ -165,7 +182,7 @@ This is how long the slowest drawing we know took on a desktop computer. It was 
 A whole answer can take twice as long: about 20 seconds in TypeScript and about 4 and a half minutes in Python when the limit is left out. With 8,000,000, the slowest answers took 3 seconds in TypeScript and a little over a minute in Python. They repeat a very long expression, or make long lists, which depends less on the steps.
 
 - **Lower it** when the drawings come from strangers, or when a web page or a server must answer quickly.
-- **Raise it** when a drawing you want to see is refused with `too-much-work` and the message names this setting. There is no "no limit", since a drawing can go on without end, but the number may be as large as you like.
+- **Raise it** when a drawing you want to see is refused with `too-much-work` and the message names this setting. There is no "no limit", since a drawing can go on without end. A whole answer gets twice the number, but never more than 2^53 - 1, so from 2^52 up it gets less than twice as much. That makes no difference in practice: nobody can wait for so many steps.
 
 ## The finished SVG
 

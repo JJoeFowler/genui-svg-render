@@ -32,6 +32,9 @@ A runner reads every file in this folder except this one and the `LICENSE-*` fil
 | `budget` | Optional: `steps` and `size` still allowed; 8,000,000 and 4,000,000 when left out |
 | `value` | The value the expression must give |
 | `refuses` | In place of `value`: the reason the expression must be refused |
+| `budgetLeft` | Optional, beside either of them: how many `steps`, how much `size`, or both must be left of the budget afterwards |
+
+`budgetLeft` is for what a result can't show: two packages that refuse the same input can still have used up different amounts, and in a whole answer the next drawing then has more left in one of them. It names only what the case is about. Less than 0 counts as 0, because how far a budget is overdrawn depends on how an implementation puts its charges together. Where two packages differ, the rules at the top of `typescript/src/genui/budget.ts` decide which number is right.
 
 ## Template cases
 
@@ -43,7 +46,7 @@ A template case has `name` and `guards` as above, and:
 | `markup` or `markupFile` | The input. A file's text is read without its leading and trailing whitespace |
 | `options` | Optional, for `valid` and `drawing`: `ink` and `font`, and for `drawing` also `maxSteps`, the steps it may take |
 | `scope` | Optional, for `expand` and `drawing`: the names the drawing can see |
-| `budget` | Optional, for `expand` |
+| `budget`, `budgetLeft` | Optional, for `expand`, as for an [expression case](#expression-cases) |
 | `svg` or `svgFile` | The exact output. A file holds the output and nothing else, with no final newline added |
 | `refuses` | In place of the output: the reason the markup must be refused |
 | `reviewed` | Optional, with `svgFile`: whether a person has looked at the drawing, or at every drawing of an answer |
@@ -93,7 +96,7 @@ A refusal is named by its reason, never by its message.
 
 ## Limits a runner applies to every case
 
-- A refusal must come within 3 seconds in TypeScript and 30 in Python, which is slower. With the usual limit on steps a drawing may take longer than that, so a case that would use it all up sets a lower one.
+- A refusal must come within 20 seconds in TypeScript and 30 in Python. On a desktop computer the slowest takes under two seconds in TypeScript, but the computers that run the checks on GitHub are slower. With the usual limit on steps a drawing may take longer than that, so a case that would use it all up sets a lower one.
 - The cases must leave the language's built-in objects unchanged.
 
 ## Drawings ChatGPT made

@@ -252,6 +252,48 @@ class _Nesting:
         self.depth -= 1
 
 
+@dataclass
+class _Changes:
+    """Which variables the source read so far changes, by ``=``, ``+=`` and the like.
+
+    An arrow function asks it whether its body changed one of its parameters: it
+    remembers the count before the body, and looks whether the name was changed after
+    that. So the answer takes one look for each parameter, however long the body is and
+    however many functions are inside each other.
+
+    Attributes:
+        count: How many changes were read.
+        last: For each name, which of those was the last one of it, from 1.
+
+    """
+
+    count: int = 0
+    last: dict[str, int] = field(default_factory=dict)
+
+    def note(self, name: str) -> None:
+        """Note a change.
+
+        Args:
+            name: The variable's name.
+
+        """
+        self.count += 1
+        self.last[name] = self.count
+
+    def has_any(self, names: Iterable[str], before: int) -> bool:
+        """Say whether one of some names was changed since a moment.
+
+        Args:
+            names: The names.
+            before: What ``count`` was at that moment.
+
+        Returns:
+            Whether one was.
+
+        """
+        return any(self.last.get(name, 0) > before for name in names)
+
+
 def _run[Result](walk: Walk[Node, Result]) -> Result:
     """Run a walk that ends with something other than a node.
 
@@ -283,7 +325,9 @@ def _apart[Result](walk: Walk[Node, Result]) -> Walk[Node, Result]:
     return cast(Result, (yield cast(Walk[Node, Node], walk)))
 
 
-def _start(source: str, budget: Budget, nesting: _Nesting) -> _Parser:
+def _start(
+    source: str, budget: Budget, nesting: _Nesting, changes: _Changes | None = None
+) -> _Parser:
     """Make the parser of one source.
 
     Args:
@@ -291,6 +335,8 @@ def _start(source: str, budget: Budget, nesting: _Nesting) -> _Parser:
         budget: The drawing's budget, charged for its length.
         nesting: How deep it is, shared by the sources inside each other. It goes one
             level deeper.
+        changes: Where to note the variables it changes, when a source around it has
+            one.
 
     Returns:
         The parser.
@@ -301,11 +347,16 @@ def _start(source: str, budget: Budget, nesting: _Nesting) -> _Parser:
     """
     spend(budget, len(source))
     nesting.enter()
-    return _Parser(tokenize(source), budget, nesting)
+    return _Parser(tokenize(source), budget, nesting, changes or _Changes())
 
 
 def _parse_source(
-    source: str, budget: Budget, nesting: _Nesting, *, is_in_body: bool
+    source: str,
+    budget: Budget,
+    nesting: _Nesting,
+    *,
+    is_in_body: bool,
+    changes: _Changes | None = None,
 ) -> Walk[Node, Node]:
     """Parse one expression, a whole source or that of a ``${…}``.
 
@@ -314,6 +365,8 @@ def _parse_source(
         budget: The drawing's budget.
         nesting: How deep it is.
         is_in_body: Whether it stands in the braces of a function.
+        changes: As for ``_start``. Only the ``${…}`` of a template literal is given
+            one.
 
     Returns:
         The tree.
@@ -322,7 +375,7 @@ def _parse_source(
         ExprError: As ``parse`` does.
 
     """
-    parser = _start(source, budget, nesting)
+    parser = _start(source, budget, nesting, changes)
     parser.is_in_body = is_in_body
     tree = yield parser.expression()
     parser.require_end()
@@ -360,6 +413,7 @@ class _Parser:
         tokens: The tokens.
         budget: The drawing's budget.
         nesting: How deep the source is.
+        changes: The variables it changes, shared with the template literals in it.
         is_in_body: Whether what is read stands in the braces of a function. Only there
             may it change something: a picture's own expressions have no order to rely
             on.
@@ -369,6 +423,7 @@ class _Parser:
     tokens: Tokens
     budget: Budget
     nesting: _Nesting
+    changes: _Changes
     is_in_body: bool = field(default=False, init=False)
     _position: int = field(default=0, init=False)
     # The operations written in parentheses.
@@ -526,6 +581,10 @@ class _Parser:
     def _changeable(self, node: Node) -> Identifier | Member:
         """Check the left side of an assignment.
 
+        A variable is noted in ``changes``, whoever it belongs to: a name that means
+        another variable there costs an arrow function around it a little time and
+        changes nothing else.
+
         Args:
             node: What was read there.
 
@@ -536,9 +595,10 @@ class _Parser:
             ExprError: If it is nothing that can be changed.
 
         """
-        if isinstance(node, Identifier) or (
-            isinstance(node, Member) and not is_optional_chain(node)
-        ):
+        if isinstance(node, Identifier):
+            self.changes.note(node.name)
+            return node
+        if isinstance(node, Member) and not is_optional_chain(node):
             return node
         raise _syntax_error("This cannot be assigned to")
 
@@ -584,6 +644,13 @@ class _Parser:
         brackets. Braces after the arrow are always a body, never an object, as in
         JavaScript.
 
+        A body without braces can still change a parameter, in a function with
+        statements inside it, as in ``x => list.map(() => { return x++ })``, or when the
+        arrow itself stands in such a function. Whether it does is noted for the
+        evaluator, which then makes the parameters variables. It doesn't do that for
+        every arrow function, because most run once for each item and a plain value is
+        faster.
+
         Returns:
             The function.
 
@@ -598,12 +665,14 @@ class _Parser:
             parameters = Parameters([Element(name, None)], None, [name])
         self._expect("=>")
         self._function_count += 1
-        body: Node | Block
         if self._is_mark("{"):
-            body = yield from self._function_body(parameters)
-        else:
-            body = yield self.expression()
-        return Function(None, parameters, body)
+            return Function(
+                None, parameters, (yield from self._function_body(parameters))
+            )
+        before = self.changes.count
+        body = yield self.expression()
+        changes_parameters = self.changes.has_any(parameters.names, before)
+        return Function(None, parameters, body, changes_parameters)
 
     def _keyword_function(self) -> Walk[Node, Function]:
         """Read ``function (a) {…}`` after its first word.
@@ -1324,6 +1393,7 @@ class _Parser:
                                 self.budget,
                                 self.nesting,
                                 is_in_body=self.is_in_body,
+                                changes=self.changes,
                             )
                         )
                     )

@@ -26,10 +26,20 @@ const LN2: Pair = [0.6931471805599453, 2.3190468138462996e-17];
 const LARGEST_MULTIPLIED = 64;
 
 /**
- * Past this many times the logarithm of 2, a power is past the largest double
- * or below the smallest one.
+ * A power whose natural logarithm is past this is past the largest double, and
+ * one whose logarithm is below minus this is below the smallest one. Both are so
+ * from about 745 on, so nothing that a double can hold is lost.
  */
 const LARGEST_EXPONENT = 1100;
+
+/**
+ * Past this power of two, `scale` gives Infinity or 0 without working anything
+ * out. A double goes from 2 ** -1075, which rounds to 0, to 2 ** 1024. The
+ * number that is scaled can itself be as large as 2 ** 32 or as small as
+ * 2 ** -32, for `LARGEST_MULTIPLIED` factors of up to the square root of 2, so
+ * the power alone is out of range only beyond 1107.
+ */
+const LARGEST_SCALE = 1120;
 
 /**
  * How many terms the series of a logarithm has. The next one would change
@@ -134,19 +144,47 @@ function powerOfTwo(exponent: number): number {
   return result;
 }
 
+/** The smallest double above 0. */
+const SMALLEST = 5e-324;
+
+/** The smallest double that still has all its digits. */
+const SMALLEST_WHOLE = 2.2250738585072014e-308;
+
 /**
- * A number times a power of two, rounded once.
+ * A pair times a power of two, as one double, rounded as if only once.
  *
- * @param x - A number near 1.
+ * What is out of range is decided by the product and not by the power alone: a
+ * fraction to the power of 58 can be a hundred million, and then a product with
+ * 2 ** -1102 is still a number above 0.
+ *
+ * The high part of a pair is the pair rounded to a double. Below
+ * `SMALLEST_WHOLE` a double has fewer digits, so there it is rounded again. That
+ * goes wrong only when the high part lies exactly in the middle between two of
+ * those: then the multiplication picks the even one, although the low part says
+ * on which side of the middle the number is. So that case is looked for, and
+ * the result moved to the other neighbor when the low part points there.
+ *
+ * @param x - A positive pair from 2 ** -32 to 2 ** 32.
  * @param exponent - Any whole number.
  * @returns The product; Infinity or 0 when it is out of a double's range.
  */
-function scale(x: number, exponent: number): number {
-  if (exponent > LARGEST_EXPONENT) return Infinity;
-  if (exponent < -LARGEST_EXPONENT) return 0;
-  // Two steps, as the power alone may be out of range. The first is exact.
+function scale([high, low]: Pair, exponent: number): number {
+  if (exponent > LARGEST_SCALE) return Infinity;
+  if (exponent < -LARGEST_SCALE) return 0;
+  // Two steps, as the power alone may be out of range. The first is exact: it
+  // stays above 2 ** -953, where a double still has all its digits.
   const half = exponent < 0 ? -200 : 200;
-  return x * powerOfTwo(exponent - half) * powerOfTwo(half);
+  const exact = high * powerOfTwo(exponent - half);
+  const result = exact * powerOfTwo(half);
+  if (result >= SMALLEST_WHOLE) return result;
+
+  // Exact as well: what the last multiplication rounded off, still without the
+  // second step. `SMALLEST / 2` is no double, but 2 ** 200 times that is one.
+  const rest = exact - result * powerOfTwo(-half);
+  const isMiddle = Math.abs(rest) === SMALLEST * powerOfTwo(-half - 1);
+  return isMiddle && rest > 0 === low > 0 && low !== 0
+    ? result + Math.sign(rest) * SMALLEST
+    : result;
 }
 
 /**
@@ -246,7 +284,7 @@ function exponential(x: Pair): number {
   // exp(x) is 1 + x + x^2/2! + x^3/3! + …
   let sum = series(EXP_FACTORS, [rest[0] * small, rest[1] * small]);
   for (let i = 0; i < HALVINGS; i++) sum = multiply(sum, sum);
-  return scale(sum[0], twos);
+  return scale(sum, twos);
 }
 
 /**
@@ -277,8 +315,8 @@ function positivePower(base: number, exponent: number): number {
     const [fraction, twos] = normalize(base);
     const result = multiplied([fraction, 0], count);
     return exponent > 0
-      ? scale(result[0], twos * count)
-      : scale(divide([1, 0], result)[0], -twos * count);
+      ? scale(result, twos * count)
+      : scale(divide([1, 0], result), -twos * count);
   }
   const log = logarithm(base);
   // Far out of range, and perhaps too large to be split into halves.

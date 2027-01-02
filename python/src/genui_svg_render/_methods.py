@@ -10,6 +10,7 @@ Each function takes ``this`` and the list of arguments, as JavaScript would call
 import math
 import re
 from collections.abc import Callable, Iterable
+from itertools import compress
 from typing import cast
 
 from genui_svg_render._errors import native_error
@@ -232,6 +233,22 @@ def _array_flat(items: JSArray, arguments: list[Value]) -> Value:
     return result
 
 
+def _without_empty_places(items: JSArray) -> Iterable[Value]:
+    """Give an array's items as ``flat`` and ``flatMap`` see them.
+
+    They are the only two methods of a list that look into an ``Array(n)`` in it, and
+    JavaScript makes them pass over each place that is empty.
+
+    Args:
+        items: The array.
+
+    Returns:
+        The array itself, or for an ``Array(n)`` only what was filled.
+
+    """
+    return items if items.filled is None else compress(items, items.filled.marks)
+
+
 def _flat_walk(items: JSArray, levels: float, result: JSArray) -> Walk[None, None]:
     """Add one array's items to a result, asking for each array inside (see ``_walk``).
 
@@ -241,7 +258,7 @@ def _flat_walk(items: JSArray, levels: float, result: JSArray) -> Walk[None, Non
         result: Where the items go.
 
     """
-    for item in items:
+    for item in _without_empty_places(items):
         if isinstance(item, JSArray) and levels >= 1:
             yield _flat_walk(item, levels - 1, result)
         else:
@@ -267,7 +284,7 @@ def _array_flat_map(items: JSArray, arguments: list[Value]) -> Value:
     for index, item in enumerate(items):
         made = callback(UNDEFINED, [item, float(index), items])
         if isinstance(made, JSArray):
-            result.extend(made)
+            result.extend(_without_empty_places(made))
         else:
             result.append(made)
     return result

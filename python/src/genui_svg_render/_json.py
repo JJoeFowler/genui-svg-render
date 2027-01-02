@@ -14,10 +14,8 @@ from genui_svg_render._budget import (
     while_walking,
 )
 from genui_svg_render._containers import (
-    EmptyPlaces,
     JSSet,
     ListIterator,
-    refused_places,
 )
 from genui_svg_render._errors import ExprError, RefusalCode, native_error
 from genui_svg_render._numbers import number_to_text
@@ -25,11 +23,13 @@ from genui_svg_render._prices import NUMBER_TEXT_COST
 from genui_svg_render._properties import BLOCKED_NAMES
 from genui_svg_render._values import (
     UNDEFINED,
+    EmptyPlaces,
     JSArray,
     JSFunction,
     JSNamespace,
     JSObject,
     Value,
+    refused_places,
 )
 from genui_svg_render._walk import Walk, run_walk
 
@@ -174,7 +174,10 @@ class _Writer:
         """Write one value, asking for each value inside it (see ``_walk``).
 
         The replacer comes first, as in JavaScript, and what it gives is written in
-        place of the value. It can wrap every value in another one without end, so with
+        place of the value. It gets a set, an iterator or empty places as they are, so
+        that it can write their items or their number. Only what is written in the end
+        counts: nothing of a set or an iterator, and empty places are refused. It can
+        wrap every value in another one without end, so with
         a replacer there is a limit on the depth. Without one, only the value's own
         depth counts, and that has an end. Each value is charged before its text is
         made. A value inside itself is refused, as in JavaScript.
@@ -189,20 +192,18 @@ class _Writer:
             The text, or None when JSON has no way to write the value.
 
         Raises:
-            ExprError: If the budget runs out, or a value holds itself or is nested too
-                deeply.
+            ExprError: If the budget runs out, a value holds itself or is nested too
+                deeply, or empty places would be written.
 
         """
-        if isinstance(value, EmptyPlaces):
-            raise refused_places()
-        if isinstance(value, JSSet | ListIterator):
-            value = JSObject()  # JSON shows nothing of these
         if self.replacer is not None:
             value = self.replacer.run(UNDEFINED, [key, value])
-            if isinstance(value, EmptyPlaces):
-                raise refused_places()
-            if depth > _MAX_DEPTH:
-                raise ExprError("JSON nested too deeply", RefusalCode.TOO_DEEP)
+        if isinstance(value, EmptyPlaces):
+            raise refused_places()
+        if self.replacer is not None and depth > _MAX_DEPTH:
+            raise ExprError("JSON nested too deeply", RefusalCode.TOO_DEEP)
+        if isinstance(value, JSSet | ListIterator):
+            value = JSObject()  # JSON shows nothing of these
         if self.budget is not None:
             self._charge(value, depth, key_length, self.budget)
 
