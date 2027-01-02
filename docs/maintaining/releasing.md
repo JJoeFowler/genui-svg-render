@@ -46,7 +46,7 @@ The version lives in each package's manifest, such as `python/pyproject.toml` or
 How to set the version, here to `0.2.0`:
 
 - **Python:** change it in `python/pyproject.toml`, then run `uv lock` in `python/`, which updates `uv.lock`. CI refuses a `uv.lock` that still has the old version.
-- **TypeScript:** run `npm version 0.2.0 --no-git-tag-version` in `typescript/`. It changes the version in `package.json` and `package-lock.json`, and nothing else. Don't use `npm install --package-lock-only`, which can change other entries. `npm ci` accepts a `package-lock.json` with the old version, so CI won't catch a forgotten one.
+- **TypeScript:** run `npm version 0.2.0 --no-git-tag-version` in `typescript/`. It changes the version in `package.json` and `package-lock.json`, and nothing else. Don't use `npm install --package-lock-only`, which can change other entries. `npm ci` accepts a `package-lock.json` with the old version, so CI won't catch a forgotten one. The release workflow does, and stops before it publishes anything. The tag is already on GitHub by then and can't be moved or reused, so the fix is a new patch release.
 
 Check in the diff that a lockfile changed in nothing but the version.
 
@@ -107,7 +107,7 @@ git ls-remote --tags origin refs/tags/v0.1.0 "refs/tags/v0.1.0^{}"
 
 ## Publishing the packages
 
-Pushing a tag that matches `v*` starts the release workflow, [`.github/workflows/release.yml`](../../.github/workflows/release.yml). It checks that the tagged commit is on `main` and that the tag, every package's version and the changelog agree, runs every check of `ci.yml` once more, builds each package, installs it in an empty folder to try it, checks the finished files, and then publishes exactly those files, on PyPI first and on npm once that worked. It's a separate file from `ci.yml`, because it's started by a tag rather than by a change.
+Pushing a tag that matches `v*` starts the release workflow, [`.github/workflows/release.yml`](../../.github/workflows/release.yml). It checks that the tagged commit is on `main` and that the tag, the changelog and every package's version agree, in the manifest and in the lockfile that records it too, runs every check of `ci.yml` once more, builds each package, installs it in an empty folder to try it, checks the finished files, and then publishes exactly those files, on PyPI first and on npm once that worked. It's a separate file from `ci.yml`, because it's started by a tag rather than by a change.
 
 **No stored passwords.** The workflow uses **trusted publishing**, so no token or password is stored in the repository or its settings:
 
